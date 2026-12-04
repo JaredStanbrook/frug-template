@@ -44,91 +44,6 @@ export const OrbitMark = () => html`
 `;
 
 /**
- * ThemeToggle
- * Robust logic with large touch targets for mobile.
- */
-export const ThemeToggle = () => html`
-  <button
-    type="button"
-    class="theme-toggle-btn inline-flex h-11 w-11 items-center justify-center rounded-lg border border-input bg-transparent hover:bg-accent hover:text-accent-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-ring"
-    aria-label="Toggle theme"
-  >
-    <i data-theme-icon="light" data-lucide="sun" class="hidden w-5 h-5"></i>
-    <i data-theme-icon="dark" data-lucide="moon" class="hidden w-5 h-5"></i>
-    <i data-theme-icon="system" data-lucide="laptop" class="hidden w-5 h-5"></i>
-  </button>
-
-  <script>
-    (function () {
-      // 1. GUARD: Prevent script from running twice if component is rendered multiple times
-      if (window.__theme_toggle_init) return;
-      window.__theme_toggle_init = true;
-
-      const THEMES = ["light", "dark", "system"];
-      const STORAGE_KEY = "vite-ui-theme";
-      const root = document.documentElement;
-
-      function getButtons() {
-        return document.querySelectorAll(".theme-toggle-btn");
-      }
-
-      let currentTheme = localStorage.getItem(STORAGE_KEY) || "system";
-      if (!THEMES.includes(currentTheme)) currentTheme = "system";
-
-      function applyTheme(theme) {
-        root.classList.remove(...THEMES);
-        if (theme === "system") {
-          const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          root.classList.toggle("dark", prefersDark);
-        } else {
-          root.classList.add(theme);
-        }
-      }
-
-      function updateIcons(theme) {
-        // 2. SYNC: Update icons on ALL buttons (Desktop & Mobile)
-        const buttons = getButtons();
-        buttons.forEach((btn) => {
-          btn.querySelectorAll("[data-theme-icon]").forEach((icon) => {
-            icon.classList.toggle("hidden", icon.dataset.themeIcon !== theme);
-          });
-        });
-
-        // Provided by the client bundle (worker/components/main.ts).
-        if (window.renderIcons) window.renderIcons();
-      }
-
-      function setTheme(theme) {
-        // A remembered theme is a functional cookie's job: kept only with consent.
-        if (window.cookieConsent && window.cookieConsent.allows("functional")) {
-          localStorage.setItem(STORAGE_KEY, theme);
-        }
-        currentTheme = theme;
-        applyTheme(theme);
-        updateIcons(theme);
-      }
-
-      document.addEventListener("DOMContentLoaded", () => {
-        setTheme(currentTheme);
-
-        // 3. EVENT DELEGATION: Listen on document to catch clicks on any toggle button
-        document.addEventListener("click", (e) => {
-          const btn = e.target.closest(".theme-toggle-btn");
-          if (!btn) return;
-
-          const nextIdx = (THEMES.indexOf(currentTheme) + 1) % THEMES.length;
-          setTheme(THEMES[nextIdx]);
-        });
-      });
-
-      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-        if (currentTheme === "system") applyTheme("system");
-      });
-    })();
-  </script>
-`;
-
-/**
  * UserMenu (Desktop)
  * Classic dropdown for the top bar.
  */
@@ -239,8 +154,6 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
         </div>
 
         <div class="flex items-center gap-4">
-          <div class="hidden lg:block">${ThemeToggle()}</div>
-
           <div class="hidden lg:block">
             ${
               !user
@@ -315,11 +228,6 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
         <hr class="border-border/50" />
 
         <div class="mt-auto flex flex-col gap-6">
-          <div class="flex items-center justify-between px-2">
-            <span class="text-sm font-medium">Appearance</span>
-            ${ThemeToggle()}
-          </div>
-
           ${
             !user
               ? html`

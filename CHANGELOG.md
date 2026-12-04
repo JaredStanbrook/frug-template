@@ -10,6 +10,25 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [0.9.0] - 2026-12-04
+
+### Appearance switch moves to the footer
+
+- The theme toggle is gone from the header and the phone menu. The footer now
+  carries three bare icons, light, dark and system, one press each, with no
+  box around them; the chosen one is marked with `aria-pressed`, shown in full
+  colour with a dot beneath.
+- It lives in `worker/views/components/ThemeSwitch.ts`, rendered by
+  `Layout.tsx`. `ThemeToggle` is no longer exported from `NavBar.tsx`.
+- A boosted navigation keeps the chosen theme and its pressed button. Before,
+  `<theme-provider>` reconnected on the swap and fell back to the stored
+  choice, which is "system" for a visitor who has not allowed functional
+  cookies.
+- **By hand:** if your site renders `ThemeToggle()` from `NavBar.tsx`
+  anywhere else, use `ThemeSwitch()` instead. A site that added a theme to
+  the toggle's `THEMES` array adds it to `CHOICES` and `THEMES` in
+  `ThemeSwitch.ts`.
+
 ## [0.8.0] - 2026-12-04
 
 ### Email: say why a send failed
