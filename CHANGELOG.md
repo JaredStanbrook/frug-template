@@ -15,8 +15,9 @@ See `docs/template-versions.md`.
 ### Appearance switch moves to the footer
 
 - The theme toggle is gone from the header and the phone menu. The footer now
-  carries a small segmented switch with light, dark and system, one press
-  each; the chosen one is marked with `aria-pressed`.
+  carries three bare icons, light, dark and system, one press each, with no
+  box around them; the chosen one is marked with `aria-pressed`, shown in full
+  colour with a dot beneath.
 - It lives in `worker/views/components/ThemeSwitch.ts`, rendered by
   `Layout.tsx`. `ThemeToggle` is no longer exported from `NavBar.tsx`.
 - A boosted navigation keeps the chosen theme and its pressed button. Before,

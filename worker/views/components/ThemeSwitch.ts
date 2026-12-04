@@ -8,16 +8,13 @@ const CHOICES = [
 
 /**
  * ThemeSwitch
- * Light, dark or system, one press each: a small segmented pill that lives in
- * the footer. The chosen one carries aria-pressed, which also styles it.
- * Each button is a full 44px target; only the chip inside it is drawn smaller.
+ * Light, dark or system, one press each: three bare icons in the footer, no
+ * box around them. The chosen one carries aria-pressed, which also styles it:
+ * full colour and a dot beneath, so the state is not told by colour alone.
+ * Each button is still a full 44px target; only the icon is drawn.
  */
 export const ThemeSwitch = () => html`
-  <div
-    role="group"
-    aria-label="Appearance"
-    class="inline-flex shrink-0 items-center rounded-full border border-border"
-  >
+  <div role="group" aria-label="Appearance" class="inline-flex shrink-0 items-center">
     ${CHOICES.map(
       (choice) => html`
         <button
@@ -25,13 +22,13 @@ export const ThemeSwitch = () => html`
           data-theme-choice="${choice.theme}"
           aria-pressed="false"
           title="${choice.label}"
-          class="group inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground aria-pressed:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          class="group inline-flex h-11 w-11 flex-col items-center justify-center gap-1 rounded-full text-muted-foreground transition-colors hover:text-foreground aria-pressed:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
+          <i data-lucide="${choice.icon}" class="h-4 w-4" aria-hidden="true"></i>
           <span
-            class="inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors group-aria-pressed:bg-accent"
-          >
-            <i data-lucide="${choice.icon}" class="h-4 w-4" aria-hidden="true"></i>
-          </span>
+            class="h-1 w-1 rounded-full bg-transparent transition-colors group-aria-pressed:bg-foreground"
+            aria-hidden="true"
+          ></span>
           <span class="sr-only">${choice.label}</span>
         </button>
       `,
