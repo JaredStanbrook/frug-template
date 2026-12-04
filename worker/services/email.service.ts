@@ -61,19 +61,31 @@ export const emailFlowsAvailable = (env: EmailEnv) => canSendEmail(env) || isLoc
  * that asked for it; a caller that must tell the user decides from the result.
  */
 export async function sendEmail(env: EmailEnv, email: OutgoingEmail): Promise<boolean> {
+  return (await sendEmailResult(env, email)).ok;
+}
+
+/**
+ * `sendEmail`, saying why a send failed: Email Service's code
+ * (E_RATE_LIMIT_EXCEEDED, E_DAILY_LIMIT_EXCEEDED, ...), or "not-configured".
+ * For a caller that sends many and must stop at a limit (broadcasts).
+ */
+export async function sendEmailResult(
+  env: EmailEnv,
+  email: OutgoingEmail,
+): Promise<{ ok: true } | { ok: false; code: string }> {
   if (!canSendEmail(env)) {
     if (isLocalOrigin(env)) {
       console.log(
         `[email] Not configured, so printed instead. To: ${email.to}\n` +
           `Subject: ${email.subject}\n\n${email.text}`,
       );
-      return true;
+      return { ok: true };
     }
     console.warn(
       `[email] "${email.subject}" was not sent: set EMAIL_FROM and the EMAIL send_email ` +
         "binding (docs/deploy.md, Email).",
     );
-    return false;
+    return { ok: false, code: "not-configured" };
   }
 
   const from = env.EMAIL_FROM!.trim();
@@ -85,17 +97,17 @@ export async function sendEmail(env: EmailEnv, email: OutgoingEmail): Promise<bo
       text: email.text,
       html: email.html,
     });
-    return true;
+    return { ok: true };
   } catch (e) {
     // `code` says why (E_SENDER_DOMAIN_NOT_AVAILABLE, E_RECIPIENT_PLAN_RESTRICTED,
     // E_RATE_LIMIT_EXCEEDED, ...). Not the recipient: logs outlive the request.
     const code = (e as { code?: string })?.code ?? "unknown";
     console.error(`[email] "${email.subject}" failed (${code}): ${(e as Error)?.message}`);
-    return false;
+    return { ok: false, code };
   }
 }
 
-const escapeHtml = (s: string) =>
+export const escapeHtml = (s: string) =>
   s.replace(
     /[&<>"']/g,
     (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!,

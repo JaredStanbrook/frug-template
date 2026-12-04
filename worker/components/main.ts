@@ -134,8 +134,10 @@ document.body.addEventListener("htmx:afterSwap", (evt: any) => {
 });
 
 document.addEventListener("click", (event) => {
-  // 1. Find all details elements that are currently open
-  const openDetails = document.querySelectorAll("details[open]");
+  // 1. Find all details elements that are currently open. A disclosure that
+  //    holds content rather than a menu (a list of people, past sessions)
+  //    carries data-stay-open and is left as the reader set it.
+  const openDetails = document.querySelectorAll("details[open]:not([data-stay-open])");
   const target = event.target as Node;
 
   openDetails.forEach((details) => {

@@ -10,6 +10,40 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [0.8.0] - 2026-12-04
+
+### Email: say why a send failed
+
+- **`sendEmailResult(env, message)`** works like `sendEmail` but resolves
+  `{ ok: true }` or `{ ok: false, code }`, where `code` is Email Service's
+  reason (`E_RATE_LIMIT_EXCEEDED`, `E_DAILY_LIMIT_EXCEEDED`, ...) or
+  `"not-configured"`. Use it when sending many, so the batch can stop at a
+  limit. `sendEmail` is unchanged and now calls it.
+- `escapeHtml` is exported from `email.service.ts`, for building your own
+  HTML part.
+
+### A `<details>` can stay open
+
+- Clicking elsewhere on the page closes every open `<details>`. That suits
+  menus but collapses a disclosure that holds content, such as a list of
+  people. Add `data-stay-open` to one and it stays as the reader left it.
+  Every other `<details>` behaves as before.
+
+### Tests
+
+- `fakeDb`'s update chain answers `.returning()`, so a route test whose
+  update ends in `.returning()` no longer fails on the stand-in.
+
+### Skill docs
+
+- The `frugal` skill now covers: inputs in grid rows need `min-w-0`; dense
+  forms under the frosted header; a native `<dialog>` for modals and phone
+  bottom sheets, reopened after a failed form; anything hidden on a phone must
+  be reachable another way; sending an email exactly once; `sendEmailResult`
+  for bulk sends.
+
+**By hand:** nothing.
+
 ## [0.7.1] - 2026-12-04
 
 ### Docs

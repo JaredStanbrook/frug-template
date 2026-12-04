@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { linkEmail, sendEmail, emailFlowsAvailable } from "../worker/services/email.service";
+import {
+  linkEmail,
+  sendEmail,
+  sendEmailResult,
+  emailFlowsAvailable,
+} from "../worker/services/email.service";
 
 const message = linkEmail({
   to: "member@example.com",
@@ -50,6 +55,31 @@ describe("email service", () => {
     expect(console.error).toHaveBeenCalledWith(
       expect.stringContaining("E_SENDER_DOMAIN_NOT_AVAILABLE"),
     );
+  });
+
+  it("says why a send failed, for a caller that must stop at a limit", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const refuse = (code: string) =>
+      ({
+        send: async () => {
+          throw Object.assign(new Error("no"), { code });
+        },
+      }) as any;
+    const env = (EMAIL: any) => ({ EMAIL, EMAIL_FROM: "noreply@app.test" });
+
+    expect(await sendEmailResult(env({ send: async () => {} }), message)).toEqual({ ok: true });
+    expect(await sendEmailResult(env(refuse("E_RATE_LIMIT_EXCEEDED")), message)).toEqual({
+      ok: false,
+      code: "E_RATE_LIMIT_EXCEEDED",
+    });
+    expect(
+      await sendEmailResult(env({ send: async () => Promise.reject(new Error("x")) }), message),
+    ).toEqual({ ok: false, code: "unknown" });
+    expect(await sendEmailResult({ ORIGIN: "https://app.test" }, message)).toEqual({
+      ok: false,
+      code: "not-configured",
+    });
   });
 
   it("escapes the HTML part", () => {
