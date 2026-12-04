@@ -276,3 +276,11 @@ new one; `npm run test` fails with the name and the import if you forget.
 - **Long content without `truncate` or `line-clamp-*`.** Emails and titles in
   flex rows will blow out the layout; the existing components use `truncate`
   plus `min-w-0` on the flex child.
+- **An input in a grid or flex row overlapping its neighbour.** Grid and flex
+  items default to `min-width: auto`, so a control's own minimum width beats
+  `w-full`. Give the input `min-w-0`, and its wrapper too when that is a
+  `<fieldset>` (fieldsets default to `min-inline-size: min-content`).
+- **Dense forms under the frosted header.** The fixed header in `NavBar.tsx`
+  is translucent with `backdrop-blur`, so inputs scrolling under it show
+  through. On a page that is mostly form, a solid `bg-background` header
+  reads better.

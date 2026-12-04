@@ -96,7 +96,8 @@ export const createFakeDb = (data: MockData) => ({
       set() {
         return {
           where() {
-            return Promise.resolve([]);
+            // Awaited as is, or with `.returning()`: either way nothing matched.
+            return Object.assign(Promise.resolve([]), { returning: () => Promise.resolve([]) });
           },
         };
       },

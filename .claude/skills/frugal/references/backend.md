@@ -214,6 +214,28 @@ To send another kind of email, build it with `linkEmail` (or any
 `{ to, subject, text, html }`) and call `sendEmail(c.env, ...)`, after the
 response where the user does not need the result.
 
+To send many (a newsletter, reminders), call `sendEmailResult` instead. It
+resolves `{ ok: true }` or `{ ok: false, code }`, where `code` is Email
+Service's reason (`E_RATE_LIMIT_EXCEEDED`, `E_DAILY_LIMIT_EXCEEDED`, ...) or
+`"not-configured"`, so the batch can stop at a limit instead of failing down
+the whole list. `escapeHtml` is exported for building your own HTML part.
+
+**Send exactly once.** A retry, a double click or two overlapping cron runs can
+send the same email twice. Give the send a row with a unique key, insert it
+first, and send only if the insert returned a row:
+
+```ts
+const [claimed] = await db
+  .insert(sentEmail)
+  .values({ kind: "reminder", bookingId })
+  .onConflictDoNothing()
+  .returning();
+if (claimed) await sendEmail(c.env, message);
+```
+
+If a failed send should be tried again later, delete the row when `sendEmail`
+returns `false`.
+
 ## Authorisation
 
 Two layers answering different questions.

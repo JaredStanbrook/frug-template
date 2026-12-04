@@ -135,7 +135,8 @@ scripts, which cannot import from the bundle.
 It already wires the global behaviour: Lucide icons are re-rendered after
 every swap, `409` responses are allowed to swap (so a
 conflict can render a form with errors), a generic error toast fires on
-unhandled failures, open `<details>` close on outside click, and the page
+unhandled failures, open `<details>` close on outside click (add `data-stay-open`
+to one that holds content, such as a list, rather than a menu), and the page
 scrolls to top after a `#main-content` swap. Extend that file rather than
 adding page-level scripts.
 
@@ -201,6 +202,19 @@ Nav links come from `menuConfig` in `worker/views/components/NavBar.tsx`, keyed
 by role. A user sees the union of their roles' lists, de-duplicated by href.
 **A new page with no `menuConfig` entry is unreachable by clicking**, which
 usually reads as "the feature didn't work".
+
+Below `lg` the nav collapses into the ☰ menu. **Anything you hide on a phone
+(`hidden md:block`, `hidden lg:flex`) must be reachable another way**, usually
+because the ☰ menu already lists it; otherwise phone users simply lose it.
+
+**Dialogs.** Use a native `<dialog>` opened with `showModal()`, as the cookie
+preferences in `CookieConsent.tsx` do. It renders in the browser's top layer,
+above the fixed header and any `z-*`, keeps focus inside and closes on Escape.
+Pinned to the bottom at full width on small screens, it doubles as a phone
+bottom sheet. When the form inside fails validation and the page re-renders
+with its errors, render a one-line script after the dialog so it opens again:
+`<script dangerouslySetInnerHTML={{ __html: 'document.getElementById("new-note").showModal()' }} />`.
+Use a fixed id there, never anything a user typed.
 
 Page titles: `c.render(view, { title: "Things" })` or the `title` argument to
 `htmxResponse` — the layout appends the app name.
