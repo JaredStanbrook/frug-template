@@ -4,6 +4,7 @@ import { type PropsUser } from "@server/schema/auth.schema";
 import type { AppConfig } from "@server/config/app.config";
 import { jsonLdScript, type ResolvedMeta } from "@server/lib/seo";
 import { NavBar } from "./components/NavBar";
+import { ThemeSwitch } from "./components/ThemeSwitch";
 import { CookieConsent } from "./components/CookieConsent";
 import type { OptionalCategory } from "@server/config/cookies.config";
 import { CONSENT_SCRIPT, type Consent } from "@server/lib/consent";
@@ -162,12 +163,15 @@ export const Layout: FC<LayoutProps> = (props) => {
                   <p class="text-center text-sm leading-loose text-muted-foreground md:text-right">
                     ${props.app.tagline || props.app.name}
                   </p>
-                  <a
-                    href="/cookies"
-                    ${props.cookies?.offered.length ? raw("data-cookie-preferences") : ""}
-                    class="inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                    >${props.cookies?.offered.length ? "Cookie preferences" : "Cookies"}</a
-                  >
+                  <div class="flex items-center gap-4">
+                    <a
+                      href="/cookies"
+                      ${props.cookies?.offered.length ? raw("data-cookie-preferences") : ""}
+                      class="inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                      >${props.cookies?.offered.length ? "Cookie preferences" : "Cookies"}</a
+                    >
+                    ${ThemeSwitch()}
+                  </div>
                 </div>
               </footer>`
         }

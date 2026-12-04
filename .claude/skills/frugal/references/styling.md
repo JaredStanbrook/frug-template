@@ -37,8 +37,9 @@ edited together.
 
 `<theme-provider>` (in `worker/components/ui/ThemeProvider.ts`, rendered at the
 top of `Layout.tsx`) reads `localStorage["vite-ui-theme"]` and applies `.dark`
-to `<html>` before first paint, so there is no flash. The toggle in
-`NavBar.tsx` cycles light → dark → system.
+to `<html>` before first paint, so there is no flash. The switch in the
+footer (`ThemeSwitch.ts`, rendered by `Layout.tsx`) offers light, dark and
+system as three buttons; the pressed one carries `aria-pressed`.
 
 Tailwind's `dark:` variant follows that class (`@custom-variant dark` in
 `index.css`), not only the operating system's setting. Tokens are still the
@@ -168,8 +169,8 @@ desynchronises:
 1. `worker/index.css` — a class block alongside `.dark`, e.g. `.dusk { … }`,
    redefining **every** token `:root` defines. A missing one falls back to the
    light value.
-2. `worker/views/components/NavBar.tsx` — add the name to the `THEMES` array in
-   the inline toggle script, and an icon `<i data-theme-icon="dusk" …>`.
+2. `worker/views/components/ThemeSwitch.ts` — add an entry to `CHOICES` (its
+   button) and the name to the `THEMES` array in the inline script.
 3. `worker/components/ui/ThemeProvider.ts` — add it to the `Theme` union and to
    the `classList.remove(...)` call, or switching away leaves the class behind.
 
