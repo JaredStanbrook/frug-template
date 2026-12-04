@@ -258,3 +258,14 @@ Path aliases: `@server/*` → `worker/*`, `@views/*` → `worker/views/*`,
       returns only comment lines (the last three are the template demo's own
       D1 and KV, which a new site must not keep)
 - [ ] `npm run lint && npm run typecheck && npm run test` all green
+
+---
+
+## Apps on the same stack
+
+Standalone projects that follow this template's conventions (Hono, server-rendered JSX, HTMX,
+D1) but are not sites made from it. They are separate repos and get no template upgrades.
+
+- **[frugal-brain](https://github.com/JaredStanbrook/frugal-brain)**: a personal AI second
+  brain you message over WhatsApp, email or the web. Rules answer most messages for free; the
+  rest climb a cheap-first Claude model ladder behind daily and monthly budget caps.

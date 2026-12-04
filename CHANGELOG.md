@@ -10,6 +10,17 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [0.7.1] - 2026-12-04
+
+### Docs
+
+- **README lists apps built on the same stack.** A new "Apps on the same stack" section links
+  to [frugal-brain](https://github.com/JaredStanbrook/frugal-brain), a low-cost AI second brain
+  on Workers and D1. Code changes: none.
+
+**By hand:** nothing. If your site rewrote `README.md`, the upgrade may report a conflict
+there; keep your own README.
+
 ## [0.7.0] - 2026-11-27
 
 ### Sign-in returns you where you were
