@@ -55,6 +55,12 @@ minimum you need before writing a schema:
 - Whether anything is public to signed-out visitors.
 - Whether users upload files.
 
+For the look, which the schema does not need, ask too:
+
+- Any brand that already exists: an old site, a logo file, colours that are
+  fixed.
+- One to three sites whose feel they like, and what about each.
+
 Say back what you understood and get a yes before generating migrations.
 
 ## Step 1 — Decide the storage
@@ -142,8 +148,18 @@ npm run migrate:local
 
 ## Step 4 — Build the features
 
+Set the look before the first page, so every feature is built in it rather
+than restyled after (`references/design.md`):
+
+- `npm run brand`, or `npm run brand -- --from <old site>` if the owner has
+  one. Map the result onto the tokens in `worker/index.css`, then fill in
+  Voice, Rules, Density and Default theme in `design/brand.md` from the
+  brief.
+- `npm run ref -- <url> --tags …` for each site the brief names, and write
+  each one's Take and Leave.
+
 Now the ordinary loop from `SKILL.md`: views, routes, registration checklist,
-`npm run build && npm run test`. Build one feature end to end and confirm it
+`npm run build && npm run test`, and `npm run shots` for each page you add. Build one feature end to end and confirm it
 works before starting the next — a half-finished vertical slice is easier to
 fix than four of them.
 
@@ -196,7 +212,8 @@ site was made from, and is how the site upgrades later. Never edit it by hand;
 
 Tell the user, concretely:
 
-- What you built, and what is left from the brief.
+- What you built, and what is left from the brief, with `npm run shots`
+  of the main pages (`design/shots/index.html`).
 - Anything you assumed because the brief was silent.
 - The three dashboard steps if they have not done them: `JWT_SECRET` as a
   Secret, the repo connected under Settings → Builds with Build `npm run build`

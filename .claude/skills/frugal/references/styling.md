@@ -13,6 +13,7 @@ extend it without breaking a mode.
 - [Restyling the app](#restyling-the-app)
 - [Adding a token](#adding-a-token)
 - [Adding a theme](#adding-a-theme)
+- [Bringing in a design-tool export](#bringing-in-a-design-tool-export)
 - [Component patterns](#component-patterns)
 - [Pitfalls](#pitfalls)
 
@@ -173,6 +174,32 @@ desynchronises:
    button) and the name to the `THEMES` array in the inline script.
 3. `worker/components/ui/ThemeProvider.ts` — add it to the `Theme` union and to
    the `classList.remove(...)` call, or switching away leaves the class behind.
+
+## Bringing in a design-tool export
+
+A design canvas can hand over a bundle: tokens (`tokens.css`, often with a
+`tokens.json` explaining each one), component CSS and boards. Keep it in
+`design/` as it came, and wire it in without rewriting it, so the next export
+drops straight in:
+
+1. Import its tokens unchanged at the top of `worker/index.css`:
+   `@import "../design/<bundle>/tokens.css" layer(base);`.
+2. Point the semantic tokens at its variables, in `:root` and `.dark`:
+   `--background: var(--ground);`, `--primary: var(--lagoon);`. Use
+   `color-mix()` where the design has no exact match. The views keep using
+   `bg-background`, `text-primary` and the rest, so nothing else changes.
+3. If its dark theme switches on an attribute (`[data-theme="dark"]`) rather
+   than `.dark`, set that attribute alongside the class in the theme script
+   (`ThemeSwitch.ts` and the early theme script in `Layout.tsx`).
+4. Strip anything that breaks the template's rules on the way in: a Google
+   Fonts `@import` (self-host the faces instead), hard-coded colours in
+   component CSS.
+5. Read the boards as layout specs for the matching recipe in
+   `patterns.md`, and copy any rule the bundle states ("this colour never
+   carries text") into Rules in `design/brand.md`.
+
+Then `npm run brand` picks the result up in the generated block, and never
+edit the imported files by hand: change them in the tool and export again.
 
 ## Component patterns
 

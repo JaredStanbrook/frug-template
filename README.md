@@ -19,14 +19,15 @@ you ask for a feature or a visual change.
 
 ## What you get
 
-| Area        | What's included                                                                                                                                                                       |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Auth**    | Password, PIN, TOTP and passkey/WebAuthn sign-in. Failed-attempt lockout, session limits, an `auth_logs` audit trail. Which methods a site offers is one env var.                     |
-| **RBAC**    | Roles, per-role inherited permissions, per-user grants with expiry. `requireUser`, `requireRole`, `requirePermission` middleware and an `AccessControl` service for ownership checks. |
-| **Data**    | Cloudflare D1 with Drizzle ORM. Zod validators derived from the same table definitions, so a schema change propagates to validation and types.                                        |
-| **UI**      | Hono JSX server rendering, HTMX for partial updates, Tailwind v4, light/dark/system theming, toasts, dialogs. Lit Web Components only where client state is unavoidable.              |
-| **Tooling** | Vite build for client and worker bundles, TypeScript project references, ESLint, Prettier, Vitest smoke tests, GitHub Actions CI.                                                     |
-| **Deploy**  | Cloudflare's Git integration builds, migrates and deploys on every push. `BOOTSTRAP_ADMIN_EMAIL` makes the first admin without a terminal. No CLI in the loop.                        |
+| Area        | What's included                                                                                                                                                                                |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Auth**    | Password, PIN, TOTP and passkey/WebAuthn sign-in. Failed-attempt lockout, session limits, an `auth_logs` audit trail. Which methods a site offers is one env var.                              |
+| **RBAC**    | Roles, per-role inherited permissions, per-user grants with expiry. `requireUser`, `requireRole`, `requirePermission` middleware and an `AccessControl` service for ownership checks.          |
+| **Data**    | Cloudflare D1 with Drizzle ORM. Zod validators derived from the same table definitions, so a schema change propagates to validation and types.                                                 |
+| **UI**      | Hono JSX server rendering, HTMX for partial updates, Tailwind v4, light/dark/system theming, toasts, dialogs. Lit Web Components only where client state is unavoidable.                       |
+| **Design**  | A design loop for Claude (`/design`): brand read from your code or old site, a reference library of sites you pick, page recipes, and screenshots of every page in both themes at both widths. |
+| **Tooling** | Vite build for client and worker bundles, TypeScript project references, ESLint, Prettier, Vitest smoke tests, GitHub Actions CI.                                                              |
+| **Deploy**  | Cloudflare's Git integration builds, migrates and deploys on every push. `BOOTSTRAP_ADMIN_EMAIL` makes the first admin without a terminal. No CLI in the loop.                                 |
 
 ---
 
@@ -118,6 +119,8 @@ works — no terminal, and no standing back door.
 
 ### 5. Make it yours
 
+- Ask Claude to set the look: it runs `npm run brand`, captures the sites you
+  named with `npm run ref`, and follows `/design` from there.
 - Replace `worker/views/pages/Home.tsx` with a real landing page.
 - Replace `public/favicon.svg`.
 - Edit `menuConfig` in `worker/views/components/NavBar.tsx` to add nav links.
@@ -176,20 +179,23 @@ Then delete the notes files: `worker/schema/note.schema.ts`,
 You do not need any of these — Cloudflare runs the build and deploy. They are
 here for local work, and for Claude to run on your behalf.
 
-| Command                                  | Does                                                              |
-| ---------------------------------------- | ----------------------------------------------------------------- |
-| `npm run configure -- --help`            | Fill in `wrangler.jsonc` for a new site                           |
-| `npm run dev`                            | Vite dev server with hot reload at `:3000`                        |
-| `npm run build`                          | Generate types, typecheck, build client + server bundles          |
-| `npm run deploy`                         | Migrate, then deploy — **this is the dashboard's Deploy command** |
-| `npm run preview`                        | Build, then run the real worker under Wrangler                    |
-| `npm run typecheck`                      | `tsc -b`                                                          |
-| `npm run lint`                           | ESLint                                                            |
-| `npm run format:write`                   | Prettier                                                          |
-| `npm run test`                           | Vitest                                                            |
-| `npm run gen`                            | Regenerate Drizzle migrations and Wrangler types                  |
-| `npm run migrate:local` / `:remote`      | Apply D1 migrations (targets the `DB` binding)                    |
-| `npm run create-admin:local` / `:remote` | Create or promote an admin directly                               |
+| Command                                  | Does                                                               |
+| ---------------------------------------- | ------------------------------------------------------------------ |
+| `npm run configure -- --help`            | Fill in `wrangler.jsonc` for a new site                            |
+| `npm run dev`                            | Vite dev server with hot reload at `:3000`                         |
+| `npm run build`                          | Generate types, typecheck, build client + server bundles           |
+| `npm run deploy`                         | Migrate, then deploy — **this is the dashboard's Deploy command**  |
+| `npm run preview`                        | Build, then run the real worker under Wrangler                     |
+| `npm run typecheck`                      | `tsc -b`                                                           |
+| `npm run lint`                           | ESLint                                                             |
+| `npm run format:write`                   | Prettier                                                           |
+| `npm run test`                           | Vitest                                                             |
+| `npm run gen`                            | Regenerate Drizzle migrations and Wrangler types                   |
+| `npm run migrate:local` / `:remote`      | Apply D1 migrations (targets the `DB` binding)                     |
+| `npm run create-admin:local` / `:remote` | Create or promote an admin directly                                |
+| `npm run shots`                          | Screenshot pages in light/dark, desktop/phone into `design/shots/` |
+| `npm run brand`                          | Write `design/brand.md` from the code (`-- --from <url>` too)      |
+| `npm run ref -- <url> --tags …`          | Capture a reference site into `design/references/`                 |
 
 Run `npm run gen` after **any** change to `worker/schema/` or `wrangler.jsonc` —
 it regenerates both the SQL migration and `worker-configuration.d.ts`.

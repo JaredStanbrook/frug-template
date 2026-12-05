@@ -71,7 +71,9 @@ software terms.
 >    What the first screen after signing in should be.
 > 8. **Public vs private** — anything a signed-out visitor can see.
 > 9. **Files** — whether users upload anything, what kind, roughly how big.
-> 10. **Look and feel** — three adjectives, and any site whose feel I like.
+> 10. **Look and feel** — three adjectives; one to three sites whose feel I
+>     like, with the URL and what specifically to take from each; and any
+>     brand that already exists (an old site, a logo, fixed colours).
 > 11. **Out of scope** — what this version deliberately does not do.
 >
 > When you have enough, output the brief under exactly these headings, and

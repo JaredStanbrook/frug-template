@@ -174,6 +174,16 @@ does not, ask before building the home page.
 The template's own `Home.tsx` shows the shape: a one-line title, then the
 content.
 
+## Designing
+
+A new page, a restyle or "make it look better" follows the loop in
+`references/design.md`. It reads the brand from `design/brand.md`, picks the
+page's recipe from `references/patterns.md`, studies references the owner
+chose from `design/references/`, builds in tokens, then screenshots and checks
+against a checklist. `/design <change>` runs that loop, and the
+`design-reviewer` agent gives a read-only second look. The commands behind it
+are `npm run brand`, `npm run ref` and `npm run shots`.
+
 ## The split
 
 **Backend — runs in the Worker:**
@@ -452,9 +462,17 @@ To see it running: `npm run migrate:local` once, then `npm run dev` on
 `ORIGIN=http://localhost:3000` there for passkeys).
 
 **Then actually look at it.** The tests assert that HTML comes back; they never
-assert it is legible. Before calling UI work done, open the pages you touched
-in light and dark, and at 390px wide. Playwright is installed and Chromium is
-already on disk — do not run `playwright install`:
+assert it is legible. Before calling UI work done, with `npm run dev` running:
+
+```bash
+npm run shots -- /orders /orders/new     # --auth for pages behind sign-in
+```
+
+It screenshots each path in light and dark, at desktop and 390px, into
+`design/shots/` with a contact sheet, and prints any console error or
+redirect. Read the PNGs; that is the check. For a one-off script of your own,
+Playwright is installed and Chromium is already on disk. Do not run
+`playwright install`:
 
 ```ts
 const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
@@ -548,6 +566,10 @@ the visitor in. Turning it on for a site with a privacy notice means adding the
   template.** The ordered procedure from fresh copy to working app.
 - `references/bindings.md` — D1, KV and R2: which to use for what, how to wire,
   remove or add each, and how to verify before deploying.
+- `references/design.md` — the design loop: brand, references, directions,
+  screenshots, the checklist, and the commands behind them.
+- `references/patterns.md` — recipes for each kind of page and section, and
+  the tag vocabulary references share.
 - `references/styling.md` — the theme system in depth: every token and its
   role, adding a theme, component patterns, dark-mode pitfalls.
 - `references/backend.md` — schema, validation, services, auth, RBAC, HTMX

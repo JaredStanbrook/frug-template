@@ -77,7 +77,15 @@ it? Write "none" if not.
 
 ## Look and feel
 
-Three adjectives. Any site whose feel you like, and what specifically about it.
+Three adjectives.
+
+Reference sites, one to three: the URL, and what specifically to take from it
+(the way the list is laid out, the footer, how dense it is). Not to copy its
+colours or words.
+
+- <url> — <what to take>
+
+Existing brand, if any: an old site, a logo file, colours that are fixed.
 
 Density: spacious / balanced / dense
 Default theme: light / dark / follow the system
