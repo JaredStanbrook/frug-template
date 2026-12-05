@@ -68,17 +68,13 @@ notesRoute.get("/", zValidator("query", noteFilterSchema), async (c) => {
     locale: c.var.app.locale,
     query: q,
     pinnedOnly: pinned,
+    canCreate: user.permissions.includes("notes.create") || user.roles.includes("admin"),
   };
 
   if (isGridSwap) return c.html(<NoteGrid {...props} />);
 
   return c.render(
-    <NoteListPage
-      {...props}
-      total={all.length}
-      pinnedCount={all.filter((n) => n.pinned).length}
-      canCreate={user.permissions.includes("notes.create") || user.roles.includes("admin")}
-    />,
+    <NoteListPage {...props} total={all.length} pinnedCount={all.filter((n) => n.pinned).length} />,
     { title: "Notes" },
   );
 });
