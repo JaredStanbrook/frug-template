@@ -35,8 +35,11 @@ rules. It runs on your own Claude Code and adds no runtime dependencies.
   `.dev.vars`. The skill's "Verifying" step now uses it.
 - **`npm run brand`**: writes `design/brand.md` from `worker/index.css`,
   `wrangler.jsonc` and `public/`, and keeps the sections you write by hand
-  (Voice, Rules, Density, Default theme). `--from <url>` also reads an old
-  site's colours, fonts and radius into OKLCH, to map onto your tokens.
+  (Voice, Rules, Density, Default theme). It follows local `@import`s and
+  resolves each `var()`, so a site whose tokens point at a design export
+  (`--background: var(--ground)`) gets real colours for light and dark.
+  `--from <url>` also reads an old site's colours, fonts and radius into
+  OKLCH, to map onto your tokens.
 - **`npm run ref -- <url> --tags …`**: captures a site you like into
   `design/references/<name>/` (full page at both widths, one crop per
   section, and `notes.md` for what to take and leave). `--list [tag]` finds
@@ -44,7 +47,25 @@ rules. It runs on your own Claude Code and adds no runtime dependencies.
 - The brief now asks for reference sites (and what to take from each) and
   any existing brand. `new-site.md` sets the look at the start of Step 4.
 - `styling.md` has a new "Bringing in a design-tool export" section: import a
-  design canvas's tokens unchanged and point the semantic tokens at them.
+  design canvas's tokens unchanged and point the semantic tokens at them. Its
+  button and input examples are now `h-11`, the 44px target the rules ask
+  for.
+
+### Notes example, after a real design review
+
+The loop's first run was on the Notes page. If you kept Notes (or copied its
+shape for your own feature), these fixes apply to your copy too:
+
+- With no notes there is one "New note" button, in the empty state, instead
+  of two. The header button, the search and pinned filter, and the
+  developer-facing subtitle appear only once a note exists.
+- Users without `notes.create` no longer see a "New note" button that leads
+  to a 403.
+- The list and form pages lost about 96px of doubled top padding (`<main>`
+  already clears the header), and line up with the logo (`px-4`).
+- Card edit and delete buttons are 44px, with 16px icons. "No details" is
+  readable (it failed AA contrast). Card titles are `<h2>`, the date is
+  `text-xs`, and the pinned marker has screen-reader text.
 
 **By hand, after upgrading:**
 
