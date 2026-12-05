@@ -3,10 +3,12 @@ import { readFileSync } from "node:fs";
 
 import {
   ALL_TAGS,
-  cssBlock,
+  cssRules,
+  inlineImports,
   parseDevVars,
   readFrontMatter,
   replaceGenerated,
+  resolveVar,
   slug,
   staticRoutes,
   themeTokens,
@@ -37,10 +39,43 @@ describe("design script helpers", () => {
     expect(light["font-sans"]).not.toContain("\n");
   });
 
-  it("matches braces, so a nested block does not end :root early", () => {
-    const css = ":root {\n  --a: 1;\n  @media (x) { --b: 2; }\n  --c: 3;\n}\n.dark { --a: 9; }";
-    expect(cssBlock(css, ":root")).toContain("--c: 3");
-    expect(cssBlock(css, ".dark")).toContain("--a: 9");
+  it("matches braces, steps into @layer and skips statements", () => {
+    const css =
+      '@import "tailwindcss";\n:root {\n  --a: 1;\n  @media (x) { --b: 2; }\n  --c: 3;\n}\n' +
+      "@layer base { .dark { --a: 9; } }";
+    const rules = cssRules(css);
+    expect(rules.map((r) => r.selector)).toEqual([":root", ".dark"]);
+    expect(rules[0].body).toContain("--c: 3");
+    expect(rules[1].body).toContain("--a: 9");
+  });
+
+  it("follows var() into a design export's imported tokens", () => {
+    // The shape tech-with-jarry has: the export's tokens.css imported as is,
+    // with the template's semantic tokens pointed at its variables.
+    const files: Record<string, string> = {
+      "/site/design/tokens.css":
+        ':root, [data-theme="light"] { --ground: #f2f4f0; --ink: #18201c; }\n' +
+        '[data-theme="dark"] { --ground: #101412; --ink: #e8ece9; }',
+      "/site/worker/index.css":
+        '@import "tailwindcss";\n@import "../design/tokens.css" layer(base);\n' +
+        ":root { --background: var(--ground); --muted: color-mix(in oklab, var(--ink) 5%, var(--ground));" +
+        " --ring: var(--missing, oklch(0.5 0.1 200)); --gone: var(--missing); }\n" +
+        ".dark { --destructive: red; }",
+    };
+    const css = inlineImports(files["/site/worker/index.css"], "/site/worker/index.css", (path) =>
+      path in files ? files[path] : null,
+    );
+    expect(css).toContain("#101412");
+    expect(css).toContain('@import "tailwindcss"');
+
+    const { light, dark } = themeTokens(css);
+    const darkScope = { ...light, ...dark };
+    expect(resolveVar(light.background, light)).toBe("#f2f4f0");
+    expect(resolveVar(darkScope.background, darkScope)).toBe("#101412");
+    expect(resolveVar(darkScope.muted, darkScope)).toBe("color-mix(in oklab, #e8ece9 5%, #101412)");
+    expect(resolveVar(light.ring, light)).toBe("oklch(0.5 0.1 200)");
+    expect(resolveVar(light.gone, light)).toBe("var(--missing)");
+    expect(dark.destructive).toBe("red");
   });
 
   it("finds the public pages in STATIC_ROUTES", () => {

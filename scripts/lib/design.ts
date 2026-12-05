@@ -1,38 +1,126 @@
 /**
  * Pure helpers shared by the design scripts (shots, brand, ref). Nothing here
- * touches a browser or the file system, so tests/design-scripts.test.ts can
- * check each one against the real source files without Playwright.
+ * touches a browser or the file system (inlineImports takes a loader), so
+ * tests/design-scripts.test.ts can check each one without Playwright.
  */
+
+import { dirname, join } from "node:path";
 
 export type Tokens = Record<string, string>;
 
-/** The body of the first `<selector> { … }` block, braces matched. */
-export function cssBlock(css: string, selector: string): string {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const start = css.search(new RegExp(`(^|\\n)\\s*${escaped}\\s*\\{`));
-  if (start === -1) return "";
-  const open = css.indexOf("{", start);
-  let depth = 0;
-  for (let i = open; i < css.length; i++) {
-    if (css[i] === "{") depth++;
-    else if (css[i] === "}" && --depth === 0) return css.slice(open + 1, i);
+const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
+
+/**
+ * Every rule in a stylesheet as `{ selector, body }`, in source order, with
+ * braces matched. Rules inside `@layer` blocks are included; statements such
+ * as `@import` and `@custom-variant` are skipped.
+ */
+export function cssRules(css: string): { selector: string; body: string }[] {
+  const rules: { selector: string; body: string }[] = [];
+  const text = stripComments(css);
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === ";") start = i + 1;
+    else if (text[i] === "{") {
+      const selector = text.slice(start, i).trim();
+      let depth = 0;
+      let end = i;
+      for (; end < text.length; end++) {
+        if (text[end] === "{") depth++;
+        else if (text[end] === "}" && --depth === 0) break;
+      }
+      const body = text.slice(i + 1, end);
+      if (selector.startsWith("@layer")) rules.push(...cssRules(body));
+      else rules.push({ selector, body });
+      i = end;
+      start = end + 1;
+    }
   }
-  return "";
+  return rules;
 }
 
 /** Every `--name: value;` in a block, comments stripped, whitespace collapsed. */
 export function parseTokens(block: string): Tokens {
   const tokens: Tokens = {};
-  const clean = block.replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const m of clean.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) {
+  for (const m of stripComments(block).matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) {
     tokens[m[1]] = m[2].replace(/\s+/g, " ").trim();
   }
   return tokens;
 }
 
-/** Light tokens live on `:root`, dark on `.dark` (worker/index.css). */
+// The selectors a theme's tokens sit on: the template's `:root` and `.dark`,
+// and the `[data-theme]` pair design-tool exports use.
+const LIGHT = /^(:root|html|\.light|\[data-theme=["']?light["']?\])$/;
+const DARK = /^(:root|html)?(\.dark|\[data-theme=["']?dark["']?\])$/;
+const every = (selector: string, re: RegExp) =>
+  selector.split(",").every((part) => re.test(part.trim()));
+
+/**
+ * Light and dark tokens, as written: every light rule merged in source order
+ * (later wins, as in the cascade), then every dark one. Pass CSS with its
+ * imports inlined (`inlineImports`) so tokens a design export defines count.
+ */
 export function themeTokens(css: string): { light: Tokens; dark: Tokens } {
-  return { light: parseTokens(cssBlock(css, ":root")), dark: parseTokens(cssBlock(css, ".dark")) };
+  const light: Tokens = {};
+  const dark: Tokens = {};
+  for (const { selector, body } of cssRules(css)) {
+    if (every(selector, DARK)) Object.assign(dark, parseTokens(body));
+    else if (every(selector, LIGHT)) Object.assign(light, parseTokens(body));
+  }
+  return { light, dark };
+}
+
+/**
+ * `css` with each local `@import "./x.css" …;` replaced by that file's text,
+ * itself inlined, so the tokens it defines are read too. Package imports such
+ * as `@import "tailwindcss"` stay as they are. `load` returns a file's text,
+ * or null when it is missing.
+ */
+export function inlineImports(
+  css: string,
+  file: string,
+  load: (path: string) => string | null,
+  seen = new Set([file]),
+): string {
+  return css.replace(/@import\s+(?:url\()?["'](\.{1,2}\/[^"']+)["']\)?[^;]*;/g, (all, rel) => {
+    const path = join(dirname(file), rel);
+    if (seen.has(path)) return "";
+    seen.add(path);
+    const text = load(path);
+    return text === null ? all : inlineImports(text, path, load, seen);
+  });
+}
+
+/**
+ * A token's value with every `var(--x)` replaced by what `--x` holds in
+ * `scope`, or by the var's fallback when `--x` is not set. Unknown names
+ * without a fallback stay as written.
+ */
+export function resolveVar(value: string, scope: Tokens, depth = 0): string {
+  if (depth > 8) return value;
+  let out = "";
+  let from = 0;
+  for (let at = value.indexOf("var("); at !== -1; at = value.indexOf("var(", from)) {
+    // Find the var's closing paren and its first top-level comma.
+    let level = 0;
+    let end = at + 3;
+    let comma = -1;
+    for (; end < value.length; end++) {
+      if (value[end] === "(") level++;
+      else if (value[end] === ")" && --level === 0) break;
+      else if (value[end] === "," && level === 1 && comma === -1) comma = end;
+    }
+    const name = value
+      .slice(at + 4, comma === -1 ? end : comma)
+      .trim()
+      .replace(/^--/, "");
+    const found = scope[name] ?? (comma === -1 ? undefined : value.slice(comma + 1, end).trim());
+    out +=
+      value.slice(from, at) +
+      (found === undefined ? value.slice(at, end + 1) : resolveVar(found, scope, depth + 1));
+    from = end + 1;
+  }
+  return out + value.slice(from);
 }
 
 /** The paths in `STATIC_ROUTES` (worker/routes/seo.ts): the public pages. */

@@ -198,8 +198,10 @@ drops straight in:
    `patterns.md`, and copy any rule the bundle states ("this colour never
    carries text") into Rules in `design/brand.md`.
 
-Then `npm run brand` picks the result up in the generated block, and never
-edit the imported files by hand: change them in the tool and export again.
+Then `npm run brand` picks the result up in the generated block: it reads
+the imported `tokens.css` too and follows each `var()` to its value, so
+`--background` shows as the export's colour in light and dark. Never edit the
+imported files by hand: change them in the tool and export again.
 
 ## Component patterns
 
@@ -216,19 +218,19 @@ Copy these rather than inventing variants — they are what the existing UI uses
 ```html
 <!-- primary -->
 <button
-  class="inline-flex items-center justify-center rounded-lg bg-primary px-4 h-10 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
+  class="inline-flex items-center justify-center rounded-lg bg-primary px-4 h-11 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
   Save
 </button>
 
 <!-- secondary / outline -->
 <button
-  class="inline-flex items-center justify-center rounded-lg border border-input px-4 h-10 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors">
+  class="inline-flex items-center justify-center rounded-lg border border-input px-4 h-11 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors">
   Cancel
 </button>
 
 <!-- destructive -->
 <button
-  class="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors">
+  class="inline-flex h-11 items-center gap-2 rounded-md px-3 text-sm text-destructive hover:bg-destructive/10 transition-colors">
   Delete
 </button>
 ```
@@ -237,7 +239,7 @@ Copy these rather than inventing variants — they are what the existing UI uses
 
 ```html
 <input
-  class="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+  class="flex h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
 />
 ```
 

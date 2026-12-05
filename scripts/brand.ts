@@ -2,7 +2,9 @@
  * Write design/brand.md: the brand as the agent should design with it.
  *
  * By default it reads the repo. Tokens for light and dark, fonts, radius and
- * shadows come from worker/index.css, the name and tagline from
+ * shadows come from worker/index.css and the local files it @imports (a
+ * design-tool export's tokens.css), with each var() followed to the value it
+ * ends at. The name and tagline come from
  * wrangler.jsonc, and the logo, fonts and view components from the tree. They
  * go in a generated block. Re-running replaces only that block, so Voice,
  * Rules, Density and the other sections you write by hand survive.
@@ -20,7 +22,16 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { fontFaces, replaceGenerated, slug, themeTokens, toOklch, wranglerVar } from "./lib/design";
+import {
+  fontFaces,
+  inlineImports,
+  replaceGenerated,
+  resolveVar,
+  slug,
+  themeTokens,
+  toOklch,
+  wranglerVar,
+} from "./lib/design";
 import { allowPageEvaluate, launchChromium } from "./lib/browser";
 
 const ROOT = new URL("..", import.meta.url).pathname;
@@ -63,11 +74,21 @@ rewritten on every run.
 `;
 
 function fromCode(): string {
-  const css = read("worker/index.css");
-  const { light, dark } = themeTokens(css);
+  const css = inlineImports(read("worker/index.css"), join(ROOT, "worker/index.css"), (path) =>
+    existsSync(path) ? readFileSync(path, "utf8") : null,
+  );
+  const tokens = themeTokens(css);
+  // In dark mode the light tokens still apply where dark does not override
+  // them, so `--background: var(--ground)` picks up the dark --ground.
+  const darkScope = { ...tokens.light, ...tokens.dark };
+  const light = (k: string) => resolveVar(tokens.light[k], tokens.light);
+  const dark = (k: string) => resolveVar(darkScope[k], darkScope);
+  // The value, and where it came from when that was a var().
+  const cell = (raw: string, value: string) =>
+    `\`${value.replace(/\|/g, "\\|")}\`${raw.includes("var(") ? ` ← \`${raw}\`` : ""}`;
   const isColour = (v: string) => /^(oklch|oklab|rgb|hsl|lab|lch|#|color)/i.test(v);
-  const colours = Object.keys(light).filter((k) => isColour(light[k]));
-  const other = Object.keys(light).filter((k) => !isColour(light[k]));
+  const colours = Object.keys(tokens.light).filter((k) => isColour(light(k)));
+  const other = Object.keys(tokens.light).filter((k) => !isColour(light(k)));
 
   const faces = new Map<string, { weights: string[]; files: string[] }>();
   for (const f of fontFaces(css)) {
@@ -94,15 +115,17 @@ function fromCode(): string {
     "",
     "### Colour tokens",
     "",
-    "| Token | Light (`:root`) | Dark (`.dark`) |",
+    "| Token | Light | Dark |",
     "| --- | --- | --- |",
-    ...colours.map((k) => `| \`--${k}\` | \`${light[k]}\` | \`${dark[k] ?? light[k]}\` |`),
+    ...colours.map(
+      (k) => `| \`--${k}\` | ${cell(tokens.light[k], light(k))} | ${cell(darkScope[k], dark(k))} |`,
+    ),
     "",
     "### Type, shape and depth",
     "",
     "| Token | Value |",
     "| --- | --- |",
-    ...other.map((k) => `| \`--${k}\` | \`${light[k].replace(/\|/g, "\\|")}\` |`),
+    ...other.map((k) => `| \`--${k}\` | ${cell(tokens.light[k], light(k))} |`),
   ].join("\n");
 }
 

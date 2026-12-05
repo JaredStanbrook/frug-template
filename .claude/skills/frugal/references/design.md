@@ -47,7 +47,11 @@ Rules says a colour never carries text, no reference or recipe changes that.
 6. **Look at it.** Run `npm run shots -- <paths>` (`--auth` for a page behind
    sign-in), read every PNG it wrote, and go through the checklist below. Fix
    what fails and shoot again. After three rounds, stop and report what is
-   still open, rather than going round again.
+   still open, rather than going round again. A page that lists records
+   needs two looks: empty, and with a few real-looking rows. Add those
+   through the app's own form (or `npx wrangler d1 execute DB --local`,
+   giving every `NOT NULL` column, `updated_at` included), and delete them
+   when done.
 7. **Show it.** Put the shots in the pull request. `AGENTS.md` asks for
    before-and-after screenshots of any visible change. Shoot the old page
    before you start if it is a restyle.
@@ -121,7 +125,7 @@ Go through it with the PNGs open, in both modes and at both widths.
 | Command | Does |
 | --- | --- |
 | `npm run shots` | Screenshots every page in `STATIC_ROUTES`, light and dark, desktop and phone, into `design/shots/` with a contact sheet (`index.html`). Pass paths to shoot only those; `--auth` signs in with `SHOTS_EMAIL`/`SHOTS_PASSWORD` from `.dev.vars`; `--only dark`, `--size phone`. Needs `npm run dev` running. |
-| `npm run brand` | Writes the generated block of `design/brand.md` from `worker/index.css`, `wrangler.jsonc` and `public/`. Hand-written sections are kept. |
+| `npm run brand` | Writes the generated block of `design/brand.md` from `worker/index.css` (and the local files it imports, `var()`s resolved), `wrangler.jsonc` and `public/`. Hand-written sections are kept. |
 | `npm run brand -- --from <url>` | Also reads a live site's colours, fonts and radius, in OKLCH, into an Imported block, with screenshots in `design/brand/`. |
 | `npm run ref -- <url> --tags a,b` | Captures a reference into `design/references/<name>/`: full page at both widths, one crop per section, and `notes.md`. `--name` sets the folder. |
 | `npm run ref -- --list [tag]` | Lists references, by tag, with the first thing each says to take. |
