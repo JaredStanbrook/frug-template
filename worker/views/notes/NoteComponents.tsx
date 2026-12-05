@@ -33,6 +33,8 @@ interface NoteListProps {
   locale: string;
   query: string;
   pinnedOnly: boolean;
+  /** Whether this user may add a note; without it there is no "New note" anywhere. */
+  canCreate: boolean;
 }
 
 // ==========================================
@@ -51,20 +53,23 @@ export const NoteCard = ({ note, locale }: { note: SelectNote; locale: string })
 
       <div class="flex flex-1 flex-col gap-2 p-5">
         <div class="flex items-start justify-between gap-2">
-          <h3 class="font-medium leading-snug line-clamp-2 min-w-0">{note.title}</h3>
+          <h2 class="font-medium leading-snug line-clamp-2 min-w-0">{note.title}</h2>
           {note.pinned ? (
-            <i data-lucide="pin" class="h-4 w-4 shrink-0 text-primary" title="Pinned"></i>
+            <span class="shrink-0 text-primary" title="Pinned">
+              <i data-lucide="pin" class="h-4 w-4" aria-hidden="true"></i>
+              <span class="sr-only">Pinned</span>
+            </span>
           ) : null}
         </div>
 
         {note.body ? (
           <p class="text-sm text-muted-foreground line-clamp-4 whitespace-pre-line">{note.body}</p>
         ) : (
-          <p class="text-sm italic text-muted-foreground/70">No details</p>
+          <p class="text-sm italic text-muted-foreground">No details</p>
         )}
 
         <div class="mt-auto flex items-center justify-between gap-2 pt-4">
-          <span class="text-tiny uppercase tracking-wider text-muted-foreground">
+          <span class="text-xs uppercase tracking-wider text-muted-foreground">
             {formatDateShort(note.updatedAt, locale)}
           </span>
 
@@ -73,9 +78,9 @@ export const NoteCard = ({ note, locale }: { note: SelectNote; locale: string })
             <a
               href={`/notes/${note.id}/edit`}
               aria-label={`Edit ${note.title}`}
-              class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+              class="inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
             >
-              <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
+              <i data-lucide="pencil" class="h-4 w-4"></i>
             </a>
             <button
               hx-delete={`/notes/${note.id}`}
@@ -83,9 +88,9 @@ export const NoteCard = ({ note, locale }: { note: SelectNote; locale: string })
               hx-swap="outerHTML swap:200ms"
               hx-confirm={`Delete "${note.title}"?`}
               aria-label={`Delete ${note.title}`}
-              class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+              class="inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
             >
-              <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+              <i data-lucide="trash-2" class="h-4 w-4"></i>
             </button>
           </div>
         </div>
@@ -98,11 +103,20 @@ export const NoteCard = ({ note, locale }: { note: SelectNote; locale: string })
 // GRID  (the HTMX swap target)
 // ==========================================
 
-const EmptyState = ({ query, pinnedOnly }: { query: string; pinnedOnly: boolean }) => {
+const EmptyState = ({
+  query,
+  pinnedOnly,
+  canCreate,
+}: {
+  query: string;
+  pinnedOnly: boolean;
+  canCreate: boolean;
+}) => {
   const filtered = Boolean(query) || pinnedOnly;
 
+  // No fill on the frame: the icon's bg-muted circle has to read against it.
   return (
-    <div class="col-span-full flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed bg-muted/30 px-6 py-16 text-center">
+    <div class="col-span-full flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed px-6 py-16 text-center">
       <div class="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
         <i
           data-lucide={filtered ? "search-x" : "notebook-pen"}
@@ -115,6 +129,8 @@ const EmptyState = ({ query, pinnedOnly }: { query: string; pinnedOnly: boolean 
           ? "Try a different search, or clear the filters to see everything."
           : "Create your first note and it will show up here."}
       </p>
+      {/* With no notes, this is the page's one primary action: the header
+          hides its own "New note" until there is something to list. */}
       {filtered ? (
         <a
           href="/notes"
@@ -122,22 +138,22 @@ const EmptyState = ({ query, pinnedOnly }: { query: string; pinnedOnly: boolean 
         >
           <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i> Clear filters
         </a>
-      ) : (
+      ) : canCreate ? (
         <a
           href="/notes/new"
           class="mt-1 inline-flex items-center gap-2 rounded-lg bg-primary px-4 h-11 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
         >
           <i data-lucide="plus" class="h-3.5 w-3.5"></i> New note
         </a>
-      )}
+      ) : null}
     </div>
   );
 };
 
-export const NoteGrid = ({ notes, locale, query, pinnedOnly }: NoteListProps) => (
+export const NoteGrid = ({ notes, locale, query, pinnedOnly, canCreate }: NoteListProps) => (
   <div id="note-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
     {notes.length === 0 ? (
-      <EmptyState query={query} pinnedOnly={pinnedOnly} />
+      <EmptyState query={query} pinnedOnly={pinnedOnly} canCreate={canCreate} />
     ) : (
       notes.map((note) => <NoteCard note={note} locale={locale} />)
     )}
@@ -149,7 +165,6 @@ export const NoteGrid = ({ notes, locale, query, pinnedOnly }: NoteListProps) =>
 // ==========================================
 
 interface NotePageProps extends NoteListProps {
-  canCreate: boolean;
   total: number;
   pinnedCount: number;
 }
@@ -194,7 +209,7 @@ const Toolbar = ({
     </div>
 
     <label
-      class={`inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors ${
+      class={`inline-flex h-11 shrink-0 cursor-pointer self-start sm:self-auto items-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors ${
         pinnedOnly
           ? "border-primary/30 bg-primary/10 text-primary"
           : "border-input hover:bg-accent hover:text-accent-foreground"
@@ -216,7 +231,7 @@ const Toolbar = ({
       />
       <i data-lucide="pin" class="h-4 w-4"></i>
       Pinned
-      <span class="text-tiny tabular-nums opacity-70">{pinnedCount}</span>
+      <span class="text-xs tabular-nums text-muted-foreground">{pinnedCount}</span>
     </label>
   </form>
 );
@@ -230,18 +245,20 @@ export const NoteListPage = ({
   total,
   pinnedCount,
 }: NotePageProps) => (
-  <div class="mx-auto max-w-6xl space-y-6 p-6 pt-20 sm:p-8 sm:pt-24 animate-in fade-in duration-500">
+  // <main> already clears the fixed header (pt-14), so the page adds only
+  // its own breathing room; px-4 lines the title up with the logo.
+  <div class="mx-auto max-w-6xl space-y-6 px-4 pt-8 pb-12 md:pt-12 animate-in fade-in duration-500">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="space-y-1">
         <h1 class="text-3xl font-bold tracking-tight">Notes</h1>
-        <p class="text-sm text-muted-foreground">
-          {total === 0
-            ? "An example feature. Copy its shape for your own, then delete it."
-            : `${total} note${total === 1 ? "" : "s"}${pinnedCount > 0 ? ` · ${pinnedCount} pinned` : ""}`}
-        </p>
+        {total > 0 ? (
+          <p class="text-sm text-muted-foreground">
+            {`${total} note${total === 1 ? "" : "s"}${pinnedCount > 0 ? ` · ${pinnedCount} pinned` : ""}`}
+          </p>
+        ) : null}
       </div>
 
-      {canCreate ? (
+      {canCreate && total > 0 ? (
         <a
           href="/notes/new"
           class="inline-flex shrink-0 items-center gap-2 rounded-lg bg-primary px-4 h-11 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
@@ -251,9 +268,16 @@ export const NoteListPage = ({
       ) : null}
     </div>
 
-    <Toolbar query={query} pinnedOnly={pinnedOnly} pinnedCount={pinnedCount} />
+    {/* Search and the pinned filter have nothing to act on until a note exists. */}
+    {total > 0 ? <Toolbar query={query} pinnedOnly={pinnedOnly} pinnedCount={pinnedCount} /> : null}
 
-    <NoteGrid notes={notes} locale={locale} query={query} pinnedOnly={pinnedOnly} />
+    <NoteGrid
+      notes={notes}
+      locale={locale}
+      query={query}
+      pinnedOnly={pinnedOnly}
+      canCreate={canCreate}
+    />
   </div>
 );
 
@@ -272,7 +296,7 @@ export const NoteFormPage = ({ note, errors }: NoteFormProps) => {
   const current = (note?.accent as NoteAccent) ?? "neutral";
 
   return (
-    <div class="mx-auto max-w-2xl space-y-6 p-6 pt-20 sm:p-8 sm:pt-24 animate-in fade-in duration-500">
+    <div class="mx-auto max-w-2xl space-y-6 px-4 pt-8 pb-12 md:pt-12 animate-in fade-in duration-500">
       <div class="flex items-center gap-3">
         <a
           href="/notes"
