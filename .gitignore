@@ -183,3 +183,6 @@ worker-configuration.d.ts
 .dev.vars
 .dev.vars.*
 !.dev.vars.example
+
+# `npm run shots` output: regenerated on demand, attached to PRs, not kept.
+design/shots/

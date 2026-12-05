@@ -52,6 +52,9 @@ Path aliases: `@server/*` → `worker/*`, `@views/*` → `worker/views/*`,
   does not always show up before the deploy — check that a cross-platform
   entry such as `node_modules/@tailwindcss/oxide-darwin-arm64` exists.
 - `npm run migrate:local` — apply D1 migrations locally.
+- `npm run shots`, `npm run brand`, `npm run ref` — design tools (screenshots,
+  brand, references); see the frugal skill's `references/design.md`. They use
+  Playwright, which is not a dependency.
 - `npm run preview` — build and run the real worker under Wrangler.
 
 ## Coding Style & Naming Conventions

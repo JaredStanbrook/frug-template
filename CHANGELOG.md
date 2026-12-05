@@ -10,6 +10,52 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [0.10.0] - 2026-12-05
+
+### A design process for Claude
+
+The template now gives Claude a design loop to follow, not just styling
+rules. It runs on your own Claude Code and adds no runtime dependencies.
+
+- **`/design <change>`** runs the loop in the frugal skill's new
+  `references/design.md`: read the brand, pick the page's recipe, study your
+  references, offer directions, build in tokens, screenshot, check against a
+  checklist, then get a review.
+- **`design-reviewer` agent** (`.claude/agents/`): screenshots the pages you
+  name, reads them and returns ranked findings with file and line. It never
+  edits.
+- **`references/patterns.md`**: recipes for each kind of page (home, list,
+  detail, form, settings, empty, dashboard and more) and section (nav,
+  pricing, FAQ, footer and more), with one tag vocabulary that references
+  share.
+- **`npm run shots`**: screenshots every page in `STATIC_ROUTES` (or the paths
+  you give) in light and dark, at desktop and phone width, into
+  `design/shots/` with a contact sheet, and prints console errors and
+  redirects. `--auth` signs in with `SHOTS_EMAIL`/`SHOTS_PASSWORD` from
+  `.dev.vars`. The skill's "Verifying" step now uses it.
+- **`npm run brand`**: writes `design/brand.md` from `worker/index.css`,
+  `wrangler.jsonc` and `public/`, and keeps the sections you write by hand
+  (Voice, Rules, Density, Default theme). `--from <url>` also reads an old
+  site's colours, fonts and radius into OKLCH, to map onto your tokens.
+- **`npm run ref -- <url> --tags …`**: captures a site you like into
+  `design/references/<name>/` (full page at both widths, one crop per
+  section, and `notes.md` for what to take and leave). `--list [tag]` finds
+  them again.
+- The brief now asks for reference sites (and what to take from each) and
+  any existing brand. `new-site.md` sets the look at the start of Step 4.
+- `styling.md` has a new "Bringing in a design-tool export" section: import a
+  design canvas's tokens unchanged and point the semantic tokens at them.
+
+**By hand, after upgrading:**
+
+- Make sure `.gitignore` has `design/shots/`.
+- The design commands use Playwright, which is not a dependency. In a web
+  session Chromium is already on disk. Locally, run
+  `npm i -D playwright && npx playwright install chromium`, or set
+  `CHROMIUM_PATH`.
+- Optional: run `npm run brand` and fill in its hand-written sections, and
+  add `SHOTS_EMAIL`/`SHOTS_PASSWORD` to `.dev.vars` for signed-in screenshots.
+
 ## [0.9.0] - 2026-12-04
 
 ### Appearance switch moves to the footer

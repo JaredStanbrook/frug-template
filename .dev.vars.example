@@ -35,3 +35,11 @@ EMAIL_FROM=""
 # --- Optional providers ----------------------------------------------
 # Only needed if AUTH_METHODS includes "sms".
 # SMS_PROVIDER_API_KEY=""
+
+# --- Design tools -------------------------------------------------------
+# `npm run shots -- <paths> --auth` signs in with these to screenshot pages
+# behind sign-in. Make the account with:
+#   npm run create-admin:local -- --email shots@example.test --password '…'
+# An account with a second factor cannot sign in this way.
+# SHOTS_EMAIL=""
+# SHOTS_PASSWORD=""

@@ -1,0 +1,201 @@
+/**
+ * Screenshot the running site: every page in light and dark, at desktop and
+ * phone width, plus a contact sheet to look at them side by side.
+ *
+ * It is the "open it in a real browser" step from the frugal skill made into
+ * one command, so the agent (and you) can look at a change rather than trust
+ * that HTML came back. The same PNGs go in a pull request.
+ *
+ * Usage (start the site first with `npm run dev`):
+ *   npm run shots                         # every page in STATIC_ROUTES
+ *   npm run shots -- /notes /profile --auth
+ *   npm run shots -- / --only dark --size phone
+ *   npm run shots -- --url https://staging.example.com
+ *
+ * --auth signs in through /login with SHOTS_EMAIL and SHOTS_PASSWORD from
+ * .dev.vars (make the account with `npm run create-admin:local`). An account
+ * with a second factor cannot sign in this way.
+ *
+ * Writes design/shots/<page>.<theme>.<size>.png and design/shots/index.html.
+ * design/shots/ is git-ignored. Playwright is not a dependency: see
+ * scripts/lib/browser.ts.
+ */
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { parseArgs } from "node:util";
+import { launchChromium, SIZES, skipConsentBanner, type SizeName } from "./lib/browser";
+import { parseDevVars, slug, staticRoutes } from "./lib/design";
+
+const ROOT = new URL("..", import.meta.url).pathname;
+const OUT = join(ROOT, "design/shots");
+const read = (file: string) => readFileSync(join(ROOT, file), "utf8");
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    url: { type: "string", default: "http://localhost:3000" },
+    only: { type: "string" },
+    size: { type: "string" },
+    auth: { type: "boolean", default: false },
+  },
+});
+
+const fail = (message: string): never => {
+  console.error(message);
+  process.exit(1);
+};
+
+const THEMES = ["light", "dark"] as const;
+type Theme = (typeof THEMES)[number];
+const themes: Theme[] = values.only
+  ? THEMES.includes(values.only as Theme)
+    ? [values.only as Theme]
+    : fail("--only takes light or dark")
+  : [...THEMES];
+const sizes: SizeName[] = values.size
+  ? values.size in SIZES
+    ? [values.size as SizeName]
+    : fail("--size takes desktop or phone")
+  : ["desktop", "phone"];
+
+const paths = positionals.length ? positionals : staticRoutes(read("worker/routes/seo.ts"));
+if (paths.length === 0) fail("No pages: pass paths, or list some in STATIC_ROUTES.");
+
+const base = new URL(values.url!);
+
+interface Shot {
+  path: string;
+  theme: Theme;
+  size: SizeName;
+  file: string;
+  status: number;
+  landedOn: string;
+  errors: string[];
+}
+
+async function signIn(browser: any): Promise<unknown> {
+  const devVars = existsSync(join(ROOT, ".dev.vars")) ? parseDevVars(read(".dev.vars")) : {};
+  const email = process.env.SHOTS_EMAIL ?? devVars.SHOTS_EMAIL;
+  const password = process.env.SHOTS_PASSWORD ?? devVars.SHOTS_PASSWORD;
+  if (!email || !password) {
+    fail("--auth needs SHOTS_EMAIL and SHOTS_PASSWORD in .dev.vars (npm run create-admin:local).");
+  }
+  const context = await browser.newContext({ ignoreHTTPSErrors: true });
+  await skipConsentBanner(context, base.origin);
+  const page = await context.newPage();
+  await page.goto(new URL("/login", base).href, { waitUntil: "networkidle" });
+  await page.fill("#login-form [name=email]", email);
+  await page.fill("#login-form [name=password]", password);
+  await page.click("#login-form button");
+  await page
+    .waitForURL((url: URL) => !url.pathname.startsWith("/login"), { timeout: 15_000 })
+    .catch(() => fail("Sign-in did not leave /login. Check SHOTS_EMAIL and SHOTS_PASSWORD."));
+  const state = await context.storageState();
+  await context.close();
+  return state;
+}
+
+const escapeHtml = (s: string) =>
+  s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
+
+function contactSheet(shots: Shot[]): string {
+  const rows = paths.map((path) => {
+    const cells = shots
+      .filter((s) => s.path === path)
+      .map(
+        (s) => `<figure class="${s.size}">
+          <a href="${s.file}"><img src="${s.file}" alt="${escapeHtml(`${path}, ${s.theme}, ${s.size}`)}" loading="lazy" /></a>
+          <figcaption>${s.theme} · ${s.size}${s.landedOn !== path ? ` · landed on ${escapeHtml(s.landedOn)}` : ""}</figcaption>
+          ${s.errors.length ? `<ul>${s.errors.map((e) => `<li>${escapeHtml(e)}</li>`).join("")}</ul>` : ""}
+        </figure>`,
+      )
+      .join("");
+    return `<section><h2>${escapeHtml(path)}</h2><div class="row">${cells}</div></section>`;
+  });
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Shots</title>
+<style>
+  :root { color-scheme: light dark; font-family: ui-sans-serif, system-ui, sans-serif; }
+  body { margin: 0; padding: 24px; background: Canvas; color: CanvasText; }
+  h1 { font-size: 20px; margin: 0 0 4px; } p { margin: 0 0 24px; opacity: 0.7; }
+  h2 { font-size: 15px; margin: 32px 0 12px; font-family: ui-monospace, monospace; }
+  .row { display: flex; gap: 16px; align-items: flex-start; overflow-x: auto; }
+  figure { margin: 0; flex: none; }
+  figure.desktop img { width: 480px; } figure.phone img { width: 180px; }
+  img { display: block; border: 1px solid color-mix(in srgb, CanvasText 20%, transparent); }
+  figcaption { font-size: 12px; margin-top: 6px; opacity: 0.7; }
+  ul { color: #c0392b; font-size: 12px; max-width: 480px; padding-left: 16px; } /* error text on Canvas, either scheme */
+</style></head>
+<body><h1>Shots</h1><p>${escapeHtml(base.origin)} · ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC</p>
+${rows.join("\n")}
+</body></html>`;
+}
+
+mkdirSync(OUT, { recursive: true });
+const browser = await launchChromium();
+const storageState = values.auth ? await signIn(browser) : undefined;
+const shots: Shot[] = [];
+
+for (const theme of themes) {
+  for (const size of sizes) {
+    const context = await browser.newContext({
+      viewport: SIZES[size],
+      colorScheme: theme,
+      reducedMotion: "reduce",
+      deviceScaleFactor: 1,
+      ignoreHTTPSErrors: true,
+      storageState,
+    });
+    await skipConsentBanner(context, base.origin);
+    const page = await context.newPage();
+    let errors: string[] = [];
+    page.on("pageerror", (e: Error) => errors.push(e.message));
+    page.on("console", (m: any) => m.type() === "error" && errors.push(m.text()));
+
+    for (const path of paths) {
+      errors = [];
+      const response = await page
+        .goto(new URL(path, base).href, { waitUntil: "networkidle" })
+        .catch((e: Error) => {
+          errors.push(e.message.split("\n")[0]);
+          return null;
+        });
+      await page.evaluate(() => document.fonts.ready).catch(() => {});
+      const file = `${slug(path)}.${theme}.${size}.png`;
+      await page.screenshot({ path: join(OUT, file), fullPage: true });
+      const landed = new URL(page.url());
+      shots.push({
+        path,
+        theme,
+        size,
+        file,
+        status: response?.status() ?? 0,
+        landedOn: landed.pathname + landed.search,
+        errors,
+      });
+    }
+    await context.close();
+  }
+}
+await browser.close();
+
+writeFileSync(join(OUT, "index.html"), contactSheet(shots));
+
+const problems = shots.filter(
+  (s) => s.errors.length || s.status >= 400 || s.status === 0 || s.landedOn !== s.path,
+);
+for (const s of problems) {
+  const notes = [
+    s.status >= 400 || s.status === 0 ? `HTTP ${s.status}` : "",
+    s.landedOn !== s.path
+      ? `landed on ${s.landedOn}${s.landedOn.startsWith("/login") ? " (pass --auth)" : ""}`
+      : "",
+    ...s.errors,
+  ].filter(Boolean);
+  console.log(`! ${s.path} [${s.theme}, ${s.size}] ${notes.join("; ")}`);
+}
+console.log(
+  `Wrote ${shots.length} screenshots and design/shots/index.html` +
+    (problems.length ? ` (${problems.length} with problems, listed above).` : "."),
+);
