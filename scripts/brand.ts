@@ -93,11 +93,15 @@ function fromCode(): string {
   const faces = new Map<string, { weights: string[]; files: string[] }>();
   for (const f of fontFaces(css)) {
     const entry = faces.get(f.family) ?? { weights: [], files: [] };
-    entry.weights.push(f.weight);
+    // A variable font's range ("200 800") reads as one value: 200–800.
+    entry.weights.push(f.weight.replace(/\s+/g, "–"));
     if (f.file) entry.files.push(f.file);
     faces.set(f.family, entry);
   }
-  const logos = list("public").filter((f) => /\.(svg|png|webp)$/.test(f) && f !== "og.png");
+  // By name, so a photo in public/ is not listed as a logo.
+  const logos = list("public").filter(
+    (f) => /\.(svg|png|webp)$/.test(f) && /logo|icon|mark|brand/i.test(f) && f !== "og.png",
+  );
 
   return [
     "## From the code",
