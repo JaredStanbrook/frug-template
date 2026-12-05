@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 import {
   ALL_TAGS,
@@ -27,13 +27,19 @@ import {
 const read = (file: string) => readFileSync(file, "utf8");
 
 describe("design script helpers", () => {
-  it("reads light and dark tokens from worker/index.css", () => {
-    const { light, dark } = themeTokens(read("worker/index.css"));
+  it("reads light and dark tokens from worker/index.css and what it imports", () => {
+    // As npm run brand reads them: a site whose tokens point at a design
+    // export (`--background: var(--ground)`) has its values in another file.
+    const file = "worker/index.css";
+    const css = inlineImports(read(file), file, (path) => (existsSync(path) ? read(path) : null));
+    const { light, dark } = themeTokens(css);
     for (const name of ["background", "foreground", "primary", "border", "radius"]) {
-      expect(light[name], `--${name} on :root`).toBeTruthy();
+      expect(light[name], `--${name} for light`).toBeTruthy();
     }
-    expect(dark.background).toBeTruthy();
-    expect(dark.background).not.toEqual(light.background);
+    const darkScope = { ...light, ...dark };
+    expect(resolveVar(darkScope.background, darkScope)).not.toEqual(
+      resolveVar(light.background, light),
+    );
     // Comments are stripped and multi-line values collapsed.
     expect(light.background).not.toContain("/*");
     expect(light["font-sans"]).not.toContain("\n");

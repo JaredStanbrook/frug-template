@@ -10,6 +10,30 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [0.10.1] - 2026-12-05
+
+### Tests that pass on a real site
+
+Found by upgrading a site that deleted the Notes example and imports its
+colours from a design export:
+
+- `tests/real-db.test.ts` joined `note` to `users`, so it failed to load on
+  any site that had deleted Notes, as the template suggests. It now joins
+  `sessions` to `users`, which every site keeps.
+- The token test in `tests/design-scripts.test.ts` read `worker/index.css`
+  alone, so it failed when the colours live in an imported `tokens.css`. It
+  now follows imports and `var()`, as `npm run brand` does.
+
+### `npm run brand` output
+
+- The logo line lists only files named like a logo or icon (`logo`, `icon`,
+  `mark`, `brand`, so `favicon.svg` too), not every image in `public/`.
+- A variable font's weight range shows as `200–800` rather than `200 800`.
+
+**By hand:** if you already upgraded to 0.10.0 and fixed either test
+yourself, keep this release's version of the file. Re-run `npm run brand` to
+refresh the generated block.
+
 ## [0.10.0] - 2026-12-05
 
 ### A design process for Claude
