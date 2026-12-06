@@ -174,7 +174,9 @@ export class TotpSetupButton extends LitElement {
           @click=${(e: Event) => e.stopPropagation()}
         >
           <div class="flex flex-col space-y-1.5 text-center sm:text-left">
-            <h2 class="text-lg font-semibold leading-none tracking-tight">Setup Authenticator</h2>
+            <h2 class="text-lg font-semibold leading-none tracking-tight">
+              Set up an authenticator app
+            </h2>
             <p class="text-sm text-muted-foreground">
               Follow the steps below to secure your account.
             </p>
@@ -264,9 +266,7 @@ export class TotpSetupButton extends LitElement {
         </div>
 
         <div class="space-y-2">
-          <label class="text-xs uppercase text-muted-foreground font-semibold tracking-wider">
-            Or enter code manually
-          </label>
+          <label class="text-sm text-muted-foreground"> Or enter code manually </label>
           <div class="flex gap-2">
             <div class="relative flex-1">
               <input
@@ -312,7 +312,7 @@ export class TotpSetupButton extends LitElement {
         </div>
 
         <div class="space-y-2 pt-2">
-          <label class="text-sm font-medium">Verify Code</label>
+          <label class="text-sm font-medium">Code from the app</label>
           <input
             .value="${this.code}"
             @input=${this.handleInput}

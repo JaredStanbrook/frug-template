@@ -31,10 +31,10 @@ logsRoute.get("/", async (c) => {
 
   return htmxResponse(
     c,
-    "System Logs",
-    <div class="max-w-5xl mx-auto space-y-8 p-4 py-8 animate-in fade-in duration-500">
+    "System logs",
+    <div class="mx-auto max-w-6xl space-y-8 px-4 py-10">
       <div class="space-y-2">
-        <h2 class="text-3xl font-bold tracking-tight">System Logs</h2>
+        <h1 class="text-4xl">System logs</h1>
         <p class="text-muted-foreground">
           Authentication audit trail from <code>auth_logs</code>.
         </p>

@@ -13,8 +13,11 @@
  *   npm run shots -- --url https://staging.example.com
  *
  * --auth signs in through /login with SHOTS_EMAIL and SHOTS_PASSWORD from
- * .dev.vars (make the account with `npm run create-admin:local`). An account
- * with a second factor cannot sign in this way.
+ * .dev.vars (make the account with `npm run create-admin:local`) for the
+ * pages that need it: each page is shot signed out first, and again signed
+ * in only if it sent the visitor to /login. So /login and /register still
+ * show their forms in the same run. An account with a second factor cannot
+ * sign in this way.
  *
  * Writes design/shots/<page>.<theme>.<size>.png and design/shots/index.html.
  * design/shots/ is git-ignored. Playwright is not a dependency: see
@@ -137,45 +140,56 @@ const browser = await launchChromium();
 const storageState = values.auth ? await signIn(browser) : undefined;
 const shots: Shot[] = [];
 
+let errors: string[] = [];
+
+/** A page in one theme and size, signed in when `state` is given. */
+async function openPage(theme: Theme, size: SizeName, state?: unknown) {
+  const context = await browser.newContext({
+    viewport: SIZES[size],
+    colorScheme: theme,
+    reducedMotion: "reduce",
+    deviceScaleFactor: 1,
+    ignoreHTTPSErrors: true,
+    storageState: state,
+  });
+  await skipConsentBanner(context, base.origin);
+  const page = await context.newPage();
+  page.on("pageerror", (e: Error) => errors.push(e.message));
+  page.on("console", (m: any) => m.type() === "error" && errors.push(m.text()));
+  return page;
+}
+
+/** Load a path; the status it answered with, and where it ended up. */
+async function visit(page: any, path: string) {
+  errors = [];
+  const response = await page
+    .goto(new URL(path, base).href, { waitUntil: "networkidle" })
+    .catch((e: Error) => {
+      errors.push(e.message.split("\n")[0]);
+      return null;
+    });
+  await page.evaluate(() => document.fonts.ready).catch(() => {});
+  const landed = new URL(page.url());
+  return { status: response?.status() ?? 0, landedOn: landed.pathname + landed.search };
+}
+
 for (const theme of themes) {
   for (const size of sizes) {
-    const context = await browser.newContext({
-      viewport: SIZES[size],
-      colorScheme: theme,
-      reducedMotion: "reduce",
-      deviceScaleFactor: 1,
-      ignoreHTTPSErrors: true,
-      storageState,
-    });
-    await skipConsentBanner(context, base.origin);
-    const page = await context.newPage();
-    let errors: string[] = [];
-    page.on("pageerror", (e: Error) => errors.push(e.message));
-    page.on("console", (m: any) => m.type() === "error" && errors.push(m.text()));
-
+    const guest = await openPage(theme, size);
+    const member = storageState ? await openPage(theme, size, storageState) : null;
     for (const path of paths) {
-      errors = [];
-      const response = await page
-        .goto(new URL(path, base).href, { waitUntil: "networkidle" })
-        .catch((e: Error) => {
-          errors.push(e.message.split("\n")[0]);
-          return null;
-        });
-      await page.evaluate(() => document.fonts.ready).catch(() => {});
+      let page = guest;
+      let result = await visit(guest, path);
+      if (member && result.landedOn.startsWith("/login") && !path.startsWith("/login")) {
+        page = member;
+        result = await visit(member, path);
+      }
       const file = `${slug(path)}.${theme}.${size}.png`;
       await page.screenshot({ path: join(OUT, file), fullPage: true });
-      const landed = new URL(page.url());
-      shots.push({
-        path,
-        theme,
-        size,
-        file,
-        status: response?.status() ?? 0,
-        landedOn: landed.pathname + landed.search,
-        errors,
-      });
+      shots.push({ path, theme, size, file, ...result, errors });
     }
-    await context.close();
+    await guest.context().close();
+    await member?.context().close();
   }
 }
 await browser.close();

@@ -93,7 +93,7 @@ export const AuthNote = ({ icon, children }: { icon: string; children?: unknown 
 
 export const AuthHeading = ({ title, sub }: { title: string; sub: string }) => (
   <div class="flex flex-col space-y-2 text-center">
-    <h1 class="text-3xl font-bold tracking-tight">{title}</h1>
+    <h1 class="text-4xl">{title}</h1>
     <p class="text-sm text-muted-foreground">{sub}</p>
   </div>
 );

@@ -5,6 +5,7 @@ import type { AppConfig } from "@server/config/app.config";
 import { jsonLdScript, type ResolvedMeta } from "@server/lib/seo";
 import { NavBar } from "./components/NavBar";
 import { ThemeSwitch } from "./components/ThemeSwitch";
+import { BrandMark } from "./components/Guilloche";
 import { CookieConsent } from "./components/CookieConsent";
 import type { OptionalCategory } from "@server/config/cookies.config";
 import { CONSENT_SCRIPT, type Consent } from "@server/lib/consent";
@@ -86,19 +87,12 @@ export const Layout: FC<LayoutProps> = (props) => {
         )}
 
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <!-- The two faces above the fold. Without a preload the browser only
-             discovers them after parsing the stylesheet, and the headline
-             visibly swaps. crossorigin is required even same-origin. -->
+        <!-- The one font file (every weight and width). Without a preload the
+             browser only discovers it after parsing the stylesheet, and the
+             headline visibly swaps. crossorigin is required even same-origin. -->
         <link
           rel="preload"
-          href="/fonts/michroma-400.woff2"
-          as="font"
-          type="font/woff2"
-          crossorigin
-        />
-        <link
-          rel="preload"
-          href="/fonts/plex-sans-400.woff2"
+          href="/fonts/archivo-variable.woff2"
           as="font"
           type="font/woff2"
           crossorigin
@@ -123,11 +117,13 @@ export const Layout: FC<LayoutProps> = (props) => {
 
         ${
           props.meta.bare
-            ? html`<header class="border-b">
-                <div class="flex h-14 items-center px-4 font-display text-base tracking-wide">
-                  ${props.app.name}
+            ? html`<header>
+                <div
+                  class="mx-auto flex h-14 max-w-6xl items-center gap-2.5 px-4 font-display text-xl leading-none"
+                >
+                  ${BrandMark()} ${props.app.name}
                 </div>
-                <div class="retro-stripes h-[9px]" aria-hidden="true"></div>
+                <div class="guilloche-edge h-2" aria-hidden="true"></div>
               </header>`
             : NavBar({
                 appName: props.app.name,
@@ -152,17 +148,17 @@ export const Layout: FC<LayoutProps> = (props) => {
         ${
           props.meta.bare
             ? ""
-            : html`<footer class="mt-16">
-                <div class="retro-stripes h-[9px]" aria-hidden="true"></div>
+            : html`<footer class="mt-20 overflow-hidden">
+                <div class="guilloche-edge h-2" aria-hidden="true"></div>
                 <div
-                  class="flex flex-col items-center justify-between gap-2 px-4 py-6 md:h-24 md:flex-row md:px-8 md:py-0"
+                  class="mx-auto flex max-w-6xl flex-col gap-4 px-4 pt-8 pb-6 md:flex-row md:items-center md:justify-between"
                 >
-                  <p class="font-display text-xs tracking-wide text-foreground">
-                    ${props.app.name}
-                  </p>
-                  <p class="text-center text-sm leading-loose text-muted-foreground md:text-right">
-                    ${props.app.tagline || props.app.name}
-                  </p>
+                  <div class="space-y-1">
+                    <p class="font-display text-xl leading-none">${props.app.name}</p>
+                    <p class="text-sm text-muted-foreground">
+                      ${props.app.tagline || props.app.name}
+                    </p>
+                  </div>
                   <div class="flex items-center gap-4">
                     <a
                       href="/cookies"
@@ -173,6 +169,14 @@ export const Layout: FC<LayoutProps> = (props) => {
                     ${ThemeSwitch()}
                   </div>
                 </div>
+                <!-- The site's name engraved across the foot of the page, cut
+                     by its edge. Decoration only: the name is said above. -->
+                <p
+                  aria-hidden="true"
+                  class="font-display mx-auto -mb-[0.24em] max-w-6xl select-none whitespace-nowrap px-4 text-[min(24vw,17rem)] leading-none text-transparent [-webkit-text-stroke:1px_var(--engrave)]"
+                >
+                  ${props.app.name}
+                </p>
               </footer>`
         }
         ${props.meta.bare || !props.cookies ? "" : CookieConsent(props.cookies)}

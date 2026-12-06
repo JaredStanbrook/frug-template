@@ -21,7 +21,7 @@ cookiesRoute.get("/cookies", (c) => {
   const offered = offeredCategories(c.env);
   return c.render(
     <div class="mx-auto max-w-2xl px-4 pt-8 pb-12">
-      <h1 class="text-2xl font-bold tracking-tight">Cookies</h1>
+      <h1 class="text-3xl">Cookies</h1>
       <p class="mt-2 text-muted-foreground">
         What this site stores in your browser, and why. Your choices are saved for six months.
       </p>

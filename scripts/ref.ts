@@ -161,7 +161,12 @@ async function capture(url: string) {
           const min = el.matches("header, nav, [role=banner], [role=navigation]") ? 40 : 120;
           return r.height >= min && r.width >= innerWidth * 0.6;
         };
-        const blocks = (el: Element) => [...el.children].filter(big);
+        // A `display: contents` wrapper has no box of its own: look through it.
+        const kids = (el: Element): Element[] =>
+          [...el.children].flatMap((c) =>
+            getComputedStyle(c).display === "contents" ? kids(c) : [c],
+          );
+        const blocks = (el: Element) => kids(el).filter(big);
         const split = (el: Element, depth: number): Element[] => {
           let inner = blocks(el);
           for (let i = 0; i < 8 && inner.length === 1; i++) inner = blocks(inner[0]);

@@ -11,7 +11,7 @@ const BUTTON_CLASS =
  */
 export const GonePage: FC = () => (
   <div class="mx-auto max-w-xl px-4 py-24 text-center">
-    <h1 class="text-3xl font-bold tracking-tight">Nothing to see here</h1>
+    <h1 class="text-4xl">Nothing to see here</h1>
     <p class="mt-4 text-muted-foreground text-pretty">
       This site isn't open to the public yet. If someone sent you a link, it may have expired — ask
       them for a new one.
@@ -26,7 +26,7 @@ export const GonePage: FC = () => (
  */
 export const EnterPage: FC<{ token: string; mode: GateMode }> = ({ token, mode }) => (
   <div class="mx-auto max-w-xl px-4 py-24 text-center">
-    <h1 class="text-3xl font-bold tracking-tight">You're invited</h1>
+    <h1 class="text-4xl">You're invited</h1>
     <p class="mt-4 text-muted-foreground text-pretty">
       {mode === "session"
         ? "This link works once and then belongs to this browser. Continue to open the site."

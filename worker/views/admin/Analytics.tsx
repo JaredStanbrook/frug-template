@@ -79,7 +79,7 @@ export const AnalyticsPage: FC<{ report: Report; app: AppConfig; consentOn: bool
   <div class="mx-auto max-w-6xl space-y-6 p-4 py-8">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 class="text-3xl font-bold tracking-tight">Analytics</h1>
+        <h1 class="text-4xl">Analytics</h1>
         <p class="mt-1 text-sm text-muted-foreground">
           Only visitors who allowed performance cookies are counted.
         </p>
@@ -245,7 +245,7 @@ export const UserJourneyPage: FC<{
         <a href="/admin/analytics" class="text-sm text-muted-foreground hover:underline">
           Analytics
         </a>
-        <h1 class="mt-1 text-3xl font-bold tracking-tight">{name}</h1>
+        <h1 class="mt-1 text-4xl">{name}</h1>
         <p class="mt-1 text-sm text-muted-foreground">
           Their last {events.length} page views and forms, newest first, one block per visit.
         </p>

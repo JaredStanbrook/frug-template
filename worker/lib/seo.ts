@@ -45,8 +45,8 @@ export interface PageMeta {
    * Render without the site nav.
    *
    * For a page that is public but does not belong to the signed-in app — a
-   * share link, an unlisted per-recipient page, a print view. Offering "Login"
-   * and "Get Started" to someone who has no account and cannot get one is
+   * share link, an unlisted per-recipient page, a print view. Offering "Sign in"
+   * and "Create account" to someone who has no account and cannot get one is
    * noise at best; pair it with `noindex` when the URL itself is the secret.
    */
   bare?: boolean;

@@ -10,6 +10,57 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [0.11.0] - 2026-12-06
+
+### A new look: Banknote
+
+The template's own theme is redone. It was designed with the 0.10 design
+loop, taking layout ideas from opencode.ai and Hermes Agent. Every page
+changes, through the theme tokens wherever possible.
+
+- **Colours:** mint paper (`--background`) and note-green ink (`--primary`),
+  with teal, ochre, seal red and plum for charts and note accents. Dark mode
+  is the same note at night. Every text pair passes WCAG AA in both modes.
+- **Type:** one variable font, Archivo, in place of IBM Plex Sans and
+  Michroma. Headings and `font-display` use a condensed heavy cut
+  (`font-stretch: 72%`, weight 800). Numbers are tabular everywhere.
+- **Ornament:** guilloche, the engraved linework on banknotes. The new
+  `worker/views/components/Guilloche.ts` draws `Rosette()` and `BrandMark()`
+  from a few short SVG paths. The `guilloche-edge` utility replaces
+  `retro-stripes` under the header and above the footer. A new `--engrave`
+  token (`text-engrave`) colours it. `public/favicon.svg` is the new mark.
+- **Home:** the price, `$0`, sits in the rosette beside one statement and two
+  actions. Below are label/content rows for what you get and the four steps
+  to start, with copy buttons on the commands.
+- **Footer:** name, tagline, cookie link and theme switch on one row, then the
+  site name as a giant outline wordmark, cut by the bottom of the page.
+- **Profile** uses the same rows: Details, Sign-in, Delete account.
+- **Copy:** the nav says "Sign in" and "Create account". Page titles,
+  labels and buttons are in sentence case throughout. All-caps labels are
+  gone from Profile, note cards and the authenticator setup. The logs page
+  has a real `<h1>`.
+- **Fixes:** the sign-in and sign-up cards lost their empty band under the
+  button (a zero-height element still took a gap). Admin pages line up with
+  the header.
+
+### Design tools
+
+- `npm run shots -- --auth` signs in only for pages that need it. Each page is
+  shot signed out first, then again signed in if it was sent to `/login`. So
+  `/login` and `/register` show their forms in the same run.
+- `npm run ref` finds the sections of sites that wrap them in
+  `display: contents` elements, where it used to see one section.
+
+**By hand:**
+
+- If your site has its own theme, keep your side of the conflicts in
+  `worker/index.css`, `Layout.tsx`, `NavBar.tsx`, `Home.tsx`, `Profile.tsx`
+  and `public/favicon.svg`. You can still take `Guilloche.ts`, which nothing
+  uses unless you import it.
+- The old font files (`michroma-400.woff2`, `plex-sans-*.woff2`) are deleted.
+  If your `index.css` still names them, keep them, or switch to
+  `archivo-variable.woff2` and its `@font-face` from this release.
+
 ## [0.10.1] - 2026-12-05
 
 ### Tests that pass on a real site
