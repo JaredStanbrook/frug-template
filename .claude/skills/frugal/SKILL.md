@@ -171,8 +171,10 @@ does not, ask before building the home page.
 - **Words name things; they do not sell them.** If a page needs a paragraph
   to explain itself, the layout is wrong.
 
-The template's own `Home.tsx` shows the shape: a one-line title, then the
-content.
+`worker/views/notes/` shows the shape: a one-line title, then the content.
+The template's own `Home.tsx` is the exception, because the template has no
+content of its own to open on: it is the template's landing page, and a
+real site replaces it.
 
 ## Designing
 

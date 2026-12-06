@@ -1,6 +1,6 @@
 import { html } from "hono/html";
 import { PropsUser } from "@server/schema/auth.schema";
-import { BrandMark } from "./Guilloche";
+import { BrandMark } from "./BrandMark";
 
 // --- CONFIGURATION ---
 /**
@@ -164,7 +164,7 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
           </button>
         </div>
       </div>
-      <div class="guilloche-edge h-2" aria-hidden="true"></div>
+      <div class="ruler h-2" aria-hidden="true"></div>
     </header>
 
     <div

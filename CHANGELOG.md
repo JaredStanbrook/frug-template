@@ -10,6 +10,56 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [0.13.0] - 2026-12-06
+
+### A new look: Ink and cobalt
+
+The template's own theme is redone again, this time from the example sites:
+Millrace's framed, ruled layout, in saturated colour with strong contrast.
+Every page changes, through the theme tokens wherever possible.
+
+- **Colours:** near-black ink on white, and one electric cobalt
+  (`--primary`, #1D40E7, 7.1:1 with white text) for the action, links, focus
+  and the parts of a diagram that matter. Dark mode is the same drawing on
+  blue-black, with a brighter cobalt (#5583FE). The pale mint and green are
+  gone. Charts get cobalt, signal orange, cyan, magenta and amber. Every text
+  pair passes WCAG AA in both modes.
+- **Corners:** `--radius` is 0.25rem, so corners are square and just
+  softened (`rounded-lg` is 4px).
+- **Ornament:** a ruler. The new `ruler` utility draws a rule with tick
+  marks, in `--border` and `--input`. It replaces `guilloche-edge` under the
+  header and above the footer, and separates the home page's bands. The
+  `--engrave` token is removed.
+- **Mark:** `worker/views/components/BrandMark.ts` draws the new mark, an F
+  cut out of a cobalt square, in the header and footer. `public/favicon.svg`
+  is the same drawing. `Guilloche.ts` (`Rosette()`, the old `BrandMark()`) is
+  deleted.
+- **Footer:** the giant outline wordmark is gone. The footer is the ruler,
+  then name, tagline, cookie link and theme switch on one row.
+- **Home** is built from section components copied out of `examples/` into
+  the new `worker/views/components/sections/`: a hero with a terminal and
+  the repository's files, three figures, what you get beside a guarded
+  route, the stack as layers, four numbered steps with copy buttons, an FAQ
+  and a closing band. It all sits in one framed column that runs down into
+  the footer's ruler.
+- **`LayerStack`** (in `examples/` and `sections/`) mixes its steps in
+  oklab. In oklch, a white card's hue of 0 swung the tint through pink on
+  its way to the primary.
+
+**By hand:**
+
+- If your site has its own theme, keep your side of the conflicts in
+  `worker/index.css`, `Layout.tsx`, `NavBar.tsx`, `Home.tsx` and
+  `public/favicon.svg`. The ruler adds no height: the header is still 4rem,
+  so `<main>`'s `pt-16` is unchanged.
+- `Guilloche.ts` is deleted. If your site imports `Rosette` or `BrandMark`
+  from it, keep the file from your side of the merge, or switch to your own
+  logo (or `BrandMark.ts`).
+- If your CSS uses `guilloche-edge`, `text-engrave` or `bg-engrave`, keep
+  their definitions from your `index.css`, or move to `ruler`.
+- `worker/views/components/sections/` is new and only the template's home
+  page uses it. Keep what your pages need and delete the rest.
+
 ## [0.12.0] - 2026-12-06
 
 ### Example sites to build from

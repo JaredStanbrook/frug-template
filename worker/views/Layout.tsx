@@ -5,7 +5,7 @@ import type { AppConfig } from "@server/config/app.config";
 import { jsonLdScript, type ResolvedMeta } from "@server/lib/seo";
 import { NavBar } from "./components/NavBar";
 import { ThemeSwitch } from "./components/ThemeSwitch";
-import { BrandMark } from "./components/Guilloche";
+import { BrandMark } from "./components/BrandMark";
 import { CookieConsent } from "./components/CookieConsent";
 import type { OptionalCategory } from "@server/config/cookies.config";
 import { CONSENT_SCRIPT, type Consent } from "@server/lib/consent";
@@ -125,7 +125,7 @@ export const Layout: FC<LayoutProps> = (props) => {
                   >
                     ${BrandMark()} ${props.app.name}
                   </div>
-                  <div class="guilloche-edge h-2" aria-hidden="true"></div>
+                  <div class="ruler h-2" aria-hidden="true"></div>
                 </header>`
               : NavBar({
                   appName: props.app.name,
@@ -150,13 +150,15 @@ export const Layout: FC<LayoutProps> = (props) => {
         ${
           props.meta.bare || props.meta.standalone
             ? ""
-            : html`<footer class="mt-20 overflow-hidden">
-                <div class="guilloche-edge h-2" aria-hidden="true"></div>
+            : html`<footer class="mt-20">
+                <div class="ruler h-2" aria-hidden="true"></div>
                 <div
                   class="mx-auto flex max-w-6xl flex-col gap-4 px-4 pt-8 pb-6 md:flex-row md:items-center md:justify-between"
                 >
                   <div class="space-y-1">
-                    <p class="font-display text-xl leading-none">${props.app.name}</p>
+                    <p class="flex items-center gap-2.5 font-display text-xl leading-none">
+                      ${BrandMark({ class: "h-6 w-6" })} ${props.app.name}
+                    </p>
                     <p class="text-sm text-muted-foreground">
                       ${props.app.tagline || props.app.name}
                     </p>
@@ -171,14 +173,6 @@ export const Layout: FC<LayoutProps> = (props) => {
                     ${ThemeSwitch()}
                   </div>
                 </div>
-                <!-- The site's name engraved across the foot of the page, cut
-                     by its edge. Decoration only: the name is said above. -->
-                <p
-                  aria-hidden="true"
-                  class="font-display mx-auto -mb-[0.24em] max-w-6xl select-none whitespace-nowrap px-4 text-[min(24vw,17rem)] leading-none text-transparent [-webkit-text-stroke:1px_var(--engrave)]"
-                >
-                  ${props.app.name}
-                </p>
               </footer>`
         }
         ${

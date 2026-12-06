@@ -27,7 +27,7 @@ export const LayerStack = ({
             style={
               last
                 ? undefined
-                : `background: color-mix(in oklch, var(--primary) ${mix}%, var(--card))`
+                : `background: color-mix(in oklab, var(--primary) ${mix}%, var(--card))`
             }
           >
             <span class="font-display text-lg">{layer.name}</span>
