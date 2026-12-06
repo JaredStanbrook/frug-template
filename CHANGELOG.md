@@ -10,6 +10,18 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [1.0.1] - 2026-12-06
+
+### The template is MIT licensed
+
+The repository now has a `LICENSE` file (MIT) and a Licence section in the
+README. Before this the template had no licence, which by default reserves
+every right to its author and lets no one else reuse it.
+
+**By hand:** keep the `LICENSE` file the upgrade adds. MIT asks for its
+notice to stay with any copy of the template's code. Your own code can be
+under any terms: add your own licence beside it, or none.
+
 ## [1.0.0] - 2026-12-06
 
 ### daisyUI is installed, and the divider token is now `--line`

@@ -275,3 +275,12 @@ D1) but are not sites made from it. They are separate repos and get no template 
 - **[frugal-brain](https://github.com/JaredStanbrook/frugal-brain)**: a personal AI second
   brain you message over WhatsApp, email or the web. Rules answer most messages for free; the
   rest climb a cheap-first Claude model ladder behind daily and monthly budget caps.
+
+---
+
+## Licence
+
+The template is free and open source under the [MIT License](LICENSE). A site made from it
+keeps that file, since MIT asks for its notice to stay with the code, and can put its own work
+under whatever terms it likes. Components adapted from outside libraries carry those libraries'
+licences, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
