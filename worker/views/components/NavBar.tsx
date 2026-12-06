@@ -42,20 +42,25 @@ const getMenuItems = (user: PropsUser | null | undefined) => {
 
 // --- ICONS (inline, so they draw before any script runs) ---
 
-const svg = (d: string, size = "size-5") => html`
+const svg = (d: string, cls = "size-5") => html`
   <svg
     xmlns="http://www.w3.org/2000/svg"
     fill="none"
     viewBox="0 0 24 24"
     stroke-width="1.5"
     stroke="currentColor"
-    class="${size} shrink-0"
+    class="${cls} shrink-0"
     aria-hidden="true"
   >
     <path stroke-linecap="round" stroke-linejoin="round" d="${d}" />
   </svg>
 `;
-const menuIcon = svg("M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5", "size-6");
+// The toggle shows one or the other from its own aria-expanded.
+const menuIcon = svg(
+  "M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5",
+  "size-6 group-aria-expanded:hidden",
+);
+const closeIcon = svg("M6 18 18 6M6 6l12 12", "hidden size-6 group-aria-expanded:block");
 const userIcon = svg(
   "M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z",
   "size-4",
@@ -76,24 +81,27 @@ const initials = (user: PropsUser) =>
 
 /**
  * daisyUI's menu, with every row at least 44px tall and the current page
- * marked by a quiet fill rather than daisyUI's ink one.
+ * marked by a quiet fill and bold text rather than daisyUI's ink fill.
  */
 const menuClass =
   "d-menu w-full p-0 [--d-menu-active-bg:var(--color-base-300)] [--d-menu-active-fg:var(--color-base-content)] " +
-  "[&_li>*]:min-h-11 [&_li>*]:content-center";
+  "[&_li>*]:min-h-11 [&_li>*]:content-center [&_[aria-current]]:font-semibold";
 
-/** Name and email, then Profile and Log out. Shared by the dropdown and the phone panel. */
-const accountItems = (user: PropsUser) => html`
-  <div class="px-3 py-2">
-    <p class="truncate text-sm font-medium">${user.displayName || "Your account"}</p>
-    <p class="truncate text-sm text-base-content/70">${user.email}</p>
+/**
+ * Name and email, then Profile and Log out. Shared by the dropdown (`text-sm`)
+ * and the phone panel (`text-base`, to match its links).
+ */
+const accountItems = (user: PropsUser, size = "text-sm") => html`
+  <div class="px-3 py-2 ${size}">
+    <p class="truncate font-medium">${user.displayName || "Your account"}</p>
+    <p class="truncate text-base-content/70">${user.email}</p>
   </div>
-  <ul class="${menuClass} border-t pt-1">
+  <ul class="${menuClass} ${size} border-t pt-1">
     <li>
       <a href="/profile">${userIcon} Profile</a>
     </li>
     <li>
-      <button hx-post="/web/auth/logout" class="text-error">${logoutIcon} Log out</button>
+      <button hx-post="/web/auth/logout">${logoutIcon} Log out</button>
     </li>
   </ul>
 `;
@@ -130,7 +138,10 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
       <!-- h-14 plus the 8px ruler below: 4rem in all, which main's pt-16 clears. -->
       <div class="d-navbar mx-auto h-14 min-h-14 max-w-6xl gap-4 px-4 py-0">
         <div class="d-navbar-start w-auto flex-1 gap-8">
-          <a href="/" class="flex h-11 items-center gap-2.5 font-display text-xl leading-none">
+          <a
+            href="/"
+            class="flex h-11 items-center gap-2.5 rounded-lg font-display text-xl leading-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+          >
             ${BrandMark()} ${appName}
           </a>
           ${
@@ -143,7 +154,7 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
                           <a
                             href="${item.to}"
                             ${current(item.to)}
-                            class="inline-flex h-11 items-center rounded-lg px-3 text-sm font-medium text-base-content/70 transition-colors hover:bg-base-300 hover:text-base-content aria-[current=page]:bg-base-300 aria-[current=page]:text-base-content"
+                            class="inline-flex h-11 items-center rounded-lg px-3 text-sm font-medium text-base-content/70 transition-colors hover:bg-base-300 hover:text-base-content focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none aria-[current=page]:bg-base-300 aria-[current=page]:font-semibold aria-[current=page]:text-base-content"
                             >${item.name}</a
                           >
                         </li>
@@ -164,11 +175,11 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
                     popovertarget="account-menu"
                     aria-expanded="false"
                     style="anchor-name: --account-menu"
-                    class="hidden size-11 items-center justify-center rounded-full transition-colors hover:bg-base-300 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none lg:inline-flex"
+                    class="-mr-1 hidden size-11 items-center justify-center rounded-lg transition-colors hover:bg-base-300 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none lg:inline-flex"
                   >
                     <span class="sr-only">Account menu</span>
                     <span
-                      class="flex size-9 items-center justify-center rounded-full border bg-base-100 text-xs font-semibold"
+                      class="flex size-9 items-center justify-center rounded-lg border bg-base-100 text-xs font-semibold"
                       aria-hidden="true"
                       >${initials(user)}</span
                     >
@@ -177,7 +188,7 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
                     id="account-menu"
                     popover
                     style="position-anchor: --account-menu"
-                    class="d-dropdown d-dropdown-end w-64 rounded-lg border bg-base-100 p-1 shadow-md supports-[position-area:bottom]:mt-2"
+                    class="d-dropdown d-dropdown-end w-64 rounded-lg border bg-base-100 p-1 shadow-md supports-[position-area:bottom]:mt-3.5"
                   >
                     ${accountItems(user)}
                   </div>
@@ -206,10 +217,10 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
             popovertarget="mobile-menu"
             aria-expanded="false"
             aria-controls="mobile-menu"
-            class="inline-flex size-11 items-center justify-center rounded-lg transition-colors hover:bg-base-300 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none lg:hidden"
+            class="group -mr-3 inline-flex size-11 items-center justify-center rounded-lg transition-colors hover:bg-base-300 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none lg:hidden"
           >
             <span class="sr-only">Menu</span>
-            ${menuIcon}
+            ${menuIcon} ${closeIcon}
           </button>
         </div>
       </div>
@@ -234,13 +245,21 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
         ${
           user
             ? html`<div class="${menuItems.length ? "mt-4 border-t pt-2" : ""}">
-                ${accountItems(user)}
+                ${accountItems(user, "text-base")}
               </div>`
-            : html`<div
-                class="${menuItems.length ? "mt-4 border-t pt-4" : ""} grid grid-cols-2 gap-2"
-              >
-                <a href="/login" class="${button("outline", "square")}">Sign in</a>
-                <a href="/register" class="${button("primary", "square")}">Create account</a>
+            : html`<div class="${menuItems.length ? "mt-4 border-t pt-4" : ""} flex gap-2">
+                ${
+                  onAuthPage("/login")
+                    ? ""
+                    : html`<a href="/login" class="${button("ghost", "square")} flex-1">Sign in</a>`
+                }
+                ${
+                  onAuthPage("/register")
+                    ? ""
+                    : html`<a href="/register" class="${button("outline", "square")} flex-1"
+                        >Create account</a
+                      >`
+                }
               </div>`
         }
       </nav>

@@ -25,9 +25,14 @@ the account menu.
   screen. Where a browser cannot anchor a popover to its button yet
   (Firefox, for now), daisyUI opens the account menu in the middle of the
   screen.
-- **The current page** is marked with `aria-current="page"` and a quiet fill.
-- **The account button** shows your initials in a hairline circle rather
-  than a cobalt one, so cobalt stays for the page's one action.
+- **The current page** is marked with `aria-current="page"`, a quiet fill
+  and bold text.
+- **The account button** shows your initials in a hairline box rather than
+  a cobalt circle, and Log out is ink rather than red, so cobalt stays for
+  the page's one action. The phone menu offers Sign in and Create account
+  without a second cobalt button, and leaves out the one for the page you
+  are on.
+- **The phone toggle** turns into a close button while its menu is open.
 - **Icons are inline SVG**, so the bar draws complete before the client
   script runs.
 - `menuConfig` is unchanged: links per role, as before.
