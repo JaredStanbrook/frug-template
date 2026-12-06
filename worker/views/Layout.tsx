@@ -4,7 +4,7 @@ import { type PropsUser } from "@server/schema/auth.schema";
 import type { AppConfig } from "@server/config/app.config";
 import { jsonLdScript, type ResolvedMeta } from "@server/lib/seo";
 import { NavBar } from "./components/NavBar";
-import { ThemeSwitch } from "./components/ThemeSwitch";
+import { Footer } from "./components/Footer";
 import { BrandMark } from "./components/BrandMark";
 import { CookieConsent } from "./components/CookieConsent";
 import type { OptionalCategory } from "@server/config/cookies.config";
@@ -150,30 +150,12 @@ export const Layout: FC<LayoutProps> = (props) => {
         ${
           props.meta.bare || props.meta.standalone
             ? ""
-            : html`<footer class="mt-20">
-                <div class="ruler h-2" aria-hidden="true"></div>
-                <div
-                  class="mx-auto flex max-w-6xl flex-col gap-4 px-4 pt-8 pb-6 md:flex-row md:items-center md:justify-between"
-                >
-                  <div class="space-y-1">
-                    <p class="flex items-center gap-2.5 font-display text-xl leading-none">
-                      ${BrandMark({ class: "h-6 w-6" })} ${props.app.name}
-                    </p>
-                    <p class="text-sm text-base-content/70">
-                      ${props.app.tagline || props.app.name}
-                    </p>
-                  </div>
-                  <div class="flex items-center gap-4">
-                    <a
-                      href="/cookies"
-                      ${props.cookies?.offered.length ? raw("data-cookie-preferences") : ""}
-                      class="inline-flex min-h-11 items-center text-sm text-base-content/70 underline-offset-4 hover:text-base-content hover:underline"
-                      >${props.cookies?.offered.length ? "Cookie preferences" : "Cookies"}</a
-                    >
-                    ${ThemeSwitch()}
-                  </div>
-                </div>
-              </footer>`
+            : Footer({
+                appName: props.app.name,
+                tagline: props.app.tagline,
+                user: props.user,
+                cookieChoice: !!props.cookies?.offered.length,
+              })
         }
         ${
           props.meta.bare || props.meta.standalone || !props.cookies

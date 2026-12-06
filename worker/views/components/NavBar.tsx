@@ -24,7 +24,8 @@ const menuConfig: Record<string, Array<{ to: string; name: string }>> = {
   ],
 };
 
-const getMenuItems = (user: PropsUser | null | undefined) => {
+/** The links a user sees: the nav's, and the footer's Pages column. */
+export const getMenuItems = (user: PropsUser | null | undefined) => {
   const items: { to: string; name: string }[] = [];
   const seen = new Set<string>();
 
