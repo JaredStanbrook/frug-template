@@ -31,7 +31,8 @@ export const AUTH_TAB =
   "tab-btn inline-flex h-11 items-center justify-center whitespace-nowrap rounded-lg px-3 " +
   "text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 " +
   "focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 " +
-  "data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm";
+  "data-[state=active]:bg-background data-[state=active]:font-semibold data-[state=active]:text-foreground " +
+  "data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-input";
 
 export const AUTH_INPUT =
   "flex h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm " +

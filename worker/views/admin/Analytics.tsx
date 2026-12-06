@@ -32,7 +32,7 @@ const Panel: FC<{ title: string; class?: string; children?: unknown }> = ({
   children,
   class: cls = "",
 }) => (
-  <section class={`rounded-2xl border bg-card p-5 shadow-sm ${cls}`}>
+  <section class={`rounded-lg border bg-card p-5 shadow-sm ${cls}`}>
     <h2 class="mb-3 text-base font-semibold">{title}</h2>
     {children}
   </section>
@@ -65,7 +65,7 @@ const Bars: FC<{ rows: { label: string; value: number }[] }> = ({ rows }) => {
 };
 
 const Stat: FC<{ label: string; value: string | number }> = ({ label, value }) => (
-  <div class="rounded-2xl border bg-card p-4 shadow-sm">
+  <div class="rounded-lg border bg-card p-4 shadow-sm">
     <p class="text-sm text-muted-foreground">{label}</p>
     <p class="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
   </div>
@@ -80,7 +80,7 @@ export const AnalyticsPage: FC<{ report: Report; app: AppConfig; consentOn: bool
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 class="text-4xl">Analytics</h1>
-        <p class="mt-1 text-sm text-muted-foreground">
+        <p class="mt-1 text-muted-foreground">
           Only visitors who allowed performance cookies are counted.
         </p>
       </div>
@@ -240,19 +240,19 @@ export const UserJourneyPage: FC<{
     else visits.push([e]);
   }
   return (
-    <div class="mx-auto max-w-4xl space-y-6 p-4 py-8">
+    <div class="mx-auto max-w-6xl space-y-6 p-4 py-8">
       <div>
         <a href="/admin/analytics" class="text-sm text-muted-foreground hover:underline">
           Analytics
         </a>
         <h1 class="mt-1 text-4xl">{name}</h1>
-        <p class="mt-1 text-sm text-muted-foreground">
+        <p class="mt-1 text-muted-foreground">
           Their last {events.length} page views and forms, newest first, one block per visit.
         </p>
       </div>
       {visits.length === 0 ? <Empty /> : null}
       {visits.map((visit) => (
-        <section class="rounded-2xl border bg-card p-5 shadow-sm">
+        <section class="rounded-lg border bg-card p-5 shadow-sm">
           <p class="text-sm text-muted-foreground">
             {when(visit[visit.length - 1].createdAt, app)} · {visit[0].device ?? "?"},{" "}
             {visit[0].browser ?? "?"} on {visit[0].os ?? "?"}

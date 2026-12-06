@@ -132,13 +132,13 @@ export const Layout: FC<LayoutProps> = (props) => {
               })
         }
 
-        <!-- pt-14 clears the FIXED NavBar (h-14). Without it the top of every
+        <!-- pt-16 clears the FIXED NavBar (4rem with its edge). Without it the top of every
              page renders underneath the bar. A bare page has no NavBar, so it
              needs no offset. -->
         <main
           hx-boost="true"
           id="main-content"
-          class="relative flex-grow w-full ${props.meta.bare ? "" : "pt-14"}"
+          class="relative flex-grow w-full ${props.meta.bare ? "" : "pt-16"}"
         >
           ${props.children}
         </main>

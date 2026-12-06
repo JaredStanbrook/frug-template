@@ -47,7 +47,7 @@ export const NoteCard = ({ note, locale }: { note: SelectNote; locale: string })
   return (
     <article
       id={`note-${note.id}`}
-      class="group relative flex flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5"
+      class="group relative flex flex-col overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5"
     >
       <div class={`h-1 w-full ${accent.bar}`}></div>
 
@@ -116,7 +116,7 @@ const EmptyState = ({
 
   // No fill on the frame: the icon's bg-muted circle has to read against it.
   return (
-    <div class="col-span-full flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed px-6 py-16 text-center">
+    <div class="col-span-full flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-6 py-16 text-center">
       <div class="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
         <i
           data-lucide={filtered ? "search-x" : "notebook-pen"}
@@ -296,7 +296,7 @@ export const NoteFormPage = ({ note, errors }: NoteFormProps) => {
   const current = (note?.accent as NoteAccent) ?? "neutral";
 
   return (
-    <div class="mx-auto max-w-2xl space-y-6 px-4 pt-8 pb-12 md:pt-12 animate-in fade-in duration-500">
+    <div class="mx-auto max-w-6xl space-y-6 px-4 pt-8 pb-12 md:pt-12 [&>*]:max-w-2xl">
       <div class="flex items-center gap-3">
         <a
           href="/notes"
@@ -305,14 +305,14 @@ export const NoteFormPage = ({ note, errors }: NoteFormProps) => {
         >
           <i data-lucide="arrow-left" class="h-4 w-4"></i>
         </a>
-        <h1 class="text-3xl">{isEdit ? "Edit note" : "New note"}</h1>
+        <h1 class="text-4xl">{isEdit ? "Edit note" : "New note"}</h1>
       </div>
 
       <form
         hx-post={action}
         hx-target="body"
         hx-swap="outerHTML"
-        class="space-y-6 rounded-2xl border bg-card text-card-foreground p-6 shadow-sm"
+        class="space-y-6 rounded-lg border bg-card text-card-foreground p-6 shadow-sm"
       >
         <div class="space-y-2">
           <label for="title" class="text-sm font-medium">

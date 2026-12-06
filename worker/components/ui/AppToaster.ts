@@ -199,7 +199,7 @@ export class AppToaster extends LitElement {
     // its content is not reliably read out.
     return html`
       <section
-        class="pointer-events-none fixed inset-x-0 top-14 z-[100] flex flex-col gap-2 p-4 sm:left-auto sm:w-[380px]"
+        class="pointer-events-none fixed inset-x-0 top-16 z-[100] flex flex-col gap-2 p-4 sm:left-auto sm:w-[380px]"
         aria-label="Notifications"
       >
         <div aria-live="polite" aria-relevant="additions text" class="flex flex-col gap-2">
