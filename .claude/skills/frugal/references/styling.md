@@ -343,6 +343,12 @@ They read the theme variables above, so they take the brand and flip with
   template's own UI. Both read the same variables, so they sit together fine.
 - **Sizes.** `d-btn-sm`, `d-btn-xs`, `d-input-sm` and the like are below the
   44px target. Keep them off anything a thumb has to hit.
+- **A component's own variables take the prefix too.** daisyUI's docs say
+  `--menu-active-bg`; here it is `--d-menu-active-bg`, so
+  `[--d-menu-active-bg:var(--color-base-300)]` on a `d-menu` changes its
+  current-page fill. The unprefixed name sets nothing, without an error.
+  The theme variables (`--color-*`, `--radius-*`, `--size-*`, `--border`,
+  `--depth`, `--noise`) keep their names.
 - **Inactive tabs.** daisyUI draws an inactive `d-tab` in half-strength text,
   which fails AA in light mode. Add `text-base-content/70` to the inactive
   ones.

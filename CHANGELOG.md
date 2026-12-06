@@ -10,6 +10,39 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [2.2.0] - 2026-12-06
+
+### A new top bar
+
+`worker/views/components/NavBar.tsx` is rebuilt from component libraries,
+crediting each on its first lines: daisyUI's navbar for the bar, HyperUI's
+header for the links and the phone menu, and daisyUI's dropdown and menu for
+the account menu.
+
+- **Both menus are native popovers.** They open from a button with no
+  script, close on Escape or a click outside, and keep `aria-expanded` in
+  step. The phone menu drops down under the bar instead of covering the
+  screen. Where a browser cannot anchor a popover to its button yet
+  (Firefox, for now), daisyUI opens the account menu in the middle of the
+  screen.
+- **The current page** is marked with `aria-current="page"` and a quiet fill.
+- **The account button** shows your initials in a hairline circle rather
+  than a cobalt one, so cobalt stays for the page's one action.
+- **Icons are inline SVG**, so the bar draws complete before the client
+  script runs.
+- `menuConfig` is unchanged: links per role, as before.
+
+### Docs
+
+- The styling reference notes that the `d-` prefix renames daisyUI's own
+  component variables too: `--d-menu-active-bg`, not `--menu-active-bg`.
+
+### By hand
+
+- **If you changed `NavBar.tsx` beyond `menuConfig`,** the upgrade may leave
+  conflict markers in it. Take the new file and copy your `menuConfig`
+  entries back in.
+
 ## [2.1.0] - 2026-12-06
 
 ### The template's own brand, kept out of sites

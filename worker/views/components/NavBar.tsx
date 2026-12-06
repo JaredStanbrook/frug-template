@@ -1,6 +1,10 @@
+// Adapted from HyperUI marketing/headers #4 (MIT) https://hyperui.dev/components/marketing/headers
+// Adapted from daisyUI navbar #1 (MIT) https://daisyui.com/components/navbar/
+// Adapted from daisyUI dropdown #1 (MIT) https://daisyui.com/components/dropdown/
 import { html } from "hono/html";
 import { PropsUser } from "@server/schema/auth.schema";
 import { BrandMark } from "./BrandMark";
+import { button } from "./sections/button";
 
 // --- CONFIGURATION ---
 /**
@@ -20,62 +24,6 @@ const menuConfig: Record<string, Array<{ to: string; name: string }>> = {
   ],
 };
 
-// --- COMPONENTS ---
-
-/**
- * UserMenu (Desktop)
- * Classic dropdown for the top bar.
- */
-const UserMenu = ({ user }: { user: PropsUser }) => html`
-  <div class="relative">
-    <details class="group relative">
-      <summary
-        class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-content hover:bg-primary/85 transition-colors list-none marker:hidden [&::-webkit-details-marker]:hidden border border-transparent focus:border-primary ring-offset-base-200"
-      >
-        <span class="font-bold text-sm">${(user.email || "??").substring(0, 2).toUpperCase()}</span>
-      </summary>
-
-      <div
-        class="fixed inset-0 z-40 hidden"
-        onclick="this.parentNode.removeAttribute('open')"
-      ></div>
-
-      <div
-        class="absolute right-0 top-full mt-2 w-56 rounded-lg border bg-base-100 p-1 text-base-content shadow-md animate-in fade-in zoom-in-95 z-50"
-      >
-        <div class="px-2 py-1.5 text-sm">
-          <div class="flex flex-col space-y-1">
-            <p class="font-medium leading-none truncate">${user.displayName || "User"}</p>
-            <p class="text-xs leading-none text-base-content/70 truncate">${user.email}</p>
-          </div>
-        </div>
-        <div class="h-px bg-base-300 my-1"></div>
-        <a
-          href="/profile"
-          class="flex h-11 w-full items-center rounded-sm px-2 text-sm hover:bg-base-300 transition-colors no-underline"
-        >
-          <i data-lucide="user" class="mr-2 h-4 w-4"></i> Profile
-        </a>
-        <div class="h-px bg-base-300 my-1"></div>
-        <button
-          hx-post="/web/auth/logout"
-          class="flex h-11 w-full items-center rounded-sm px-2 text-sm text-error hover:bg-error/10 transition-colors"
-        >
-          <i data-lucide="log-out" class="mr-2 h-4 w-4"></i> Log out
-        </button>
-      </div>
-    </details>
-  </div>
-`;
-
-// --- MAIN NAVBAR ---
-
-interface NavBarProps {
-  appName: string;
-  user?: PropsUser | null;
-  currentPath?: string;
-}
-
 const getMenuItems = (user: PropsUser | null | undefined) => {
   const items: { to: string; name: string }[] = [];
   const seen = new Set<string>();
@@ -92,197 +40,221 @@ const getMenuItems = (user: PropsUser | null | undefined) => {
   return items.length > 0 ? items : menuConfig.default;
 };
 
+// --- ICONS (inline, so they draw before any script runs) ---
+
+const svg = (d: string, size = "size-5") => html`
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke-width="1.5"
+    stroke="currentColor"
+    class="${size} shrink-0"
+    aria-hidden="true"
+  >
+    <path stroke-linecap="round" stroke-linejoin="round" d="${d}" />
+  </svg>
+`;
+const menuIcon = svg("M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5", "size-6");
+const userIcon = svg(
+  "M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z",
+  "size-4",
+);
+const logoutIcon = svg("M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3", "size-4");
+
+// --- PARTS ---
+
+/** Two letters for the account button. */
+const initials = (user: PropsUser) =>
+  (user.displayName || user.email || "??")
+    .split(/[\s@.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+
+/**
+ * daisyUI's menu, with every row at least 44px tall and the current page
+ * marked by a quiet fill rather than daisyUI's ink one.
+ */
+const menuClass =
+  "d-menu w-full p-0 [--d-menu-active-bg:var(--color-base-300)] [--d-menu-active-fg:var(--color-base-content)] " +
+  "[&_li>*]:min-h-11 [&_li>*]:content-center";
+
+/** Name and email, then Profile and Log out. Shared by the dropdown and the phone panel. */
+const accountItems = (user: PropsUser) => html`
+  <div class="px-3 py-2">
+    <p class="truncate text-sm font-medium">${user.displayName || "Your account"}</p>
+    <p class="truncate text-sm text-base-content/70">${user.email}</p>
+  </div>
+  <ul class="${menuClass} border-t pt-1">
+    <li>
+      <a href="/profile">${userIcon} Profile</a>
+    </li>
+    <li>
+      <button hx-post="/web/auth/logout" class="text-error">${logoutIcon} Log out</button>
+    </li>
+  </ul>
+`;
+
+// --- MAIN NAVBAR ---
+
+interface NavBarProps {
+  appName: string;
+  user?: PropsUser | null;
+  currentPath?: string;
+}
+
+/**
+ * The top bar: the brand and the links on the left, account on the right.
+ * Both menus are native popovers (HyperUI's mobile menu, daisyUI's dropdown):
+ * they open from a button with no script, and Escape or a click outside
+ * closes them. Where the browser cannot anchor a popover to its button yet,
+ * daisyUI opens the account menu in the middle of the screen instead.
+ */
 export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
   const menuItems = getMenuItems(user);
 
   const isActive = (to: string) => {
     if (to === "/") return currentPath === to;
-    return currentPath?.startsWith(to);
+    return currentPath?.startsWith(to) ?? false;
   };
+  const current = (to: string) => (isActive(to) ? html`aria-current="page"` : "");
+  const onAuthPage = (path: string) => currentPath?.startsWith(path) ?? false;
 
   return html`
     <header
-      class="fixed top-0 left-0 right-0 z-40 w-full bg-base-200/95 backdrop-blur supports-[backdrop-filter]:bg-base-200/75"
+      class="fixed inset-x-0 top-0 z-40 bg-base-200/95 backdrop-blur supports-[backdrop-filter]:bg-base-200/75"
     >
-      <!-- h-14 plus the 8px edge below: 4rem in all, which main's pt-16 clears. -->
-      <div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-        <div class="flex items-center gap-6">
-          <a href="/" class="mr-4 flex h-11 items-center gap-2.5 font-display text-xl leading-none">
+      <!-- h-14 plus the 8px ruler below: 4rem in all, which main's pt-16 clears. -->
+      <div class="d-navbar mx-auto h-14 min-h-14 max-w-6xl gap-4 px-4 py-0">
+        <div class="d-navbar-start w-auto flex-1 gap-8">
+          <a href="/" class="flex h-11 items-center gap-2.5 font-display text-xl leading-none">
             ${BrandMark()} ${appName}
           </a>
-
-          <nav class="hidden lg:flex items-center gap-2">
-            ${menuItems.map(
-              (item) => html`
-                <a
-                  href="${item.to}"
-                  class="inline-flex h-11 items-center border-b-2 px-2 text-sm font-medium transition-colors hover:text-primary ${
-                    isActive(item.to)
-                      ? "border-primary text-base-content"
-                      : "border-transparent text-base-content/70"
-                  }"
-                >
-                  ${item.name}
-                </a>
-              `,
-            )}
-          </nav>
+          ${
+            menuItems.length
+              ? html`<nav aria-label="Main" class="hidden lg:block">
+                  <ul class="flex items-center gap-1">
+                    ${menuItems.map(
+                      (item) => html`
+                        <li>
+                          <a
+                            href="${item.to}"
+                            ${current(item.to)}
+                            class="inline-flex h-11 items-center rounded-lg px-3 text-sm font-medium text-base-content/70 transition-colors hover:bg-base-300 hover:text-base-content aria-[current=page]:bg-base-300 aria-[current=page]:text-base-content"
+                            >${item.name}</a
+                          >
+                        </li>
+                      `,
+                    )}
+                  </ul>
+                </nav>`
+              : ""
+          }
         </div>
 
-        <div class="flex items-center gap-4">
-          <div class="hidden lg:block">
-            ${
-              !user
-                ? html`
-                    <div class="flex items-center gap-2">
-                      ${
-                        currentPath?.startsWith("/login")
-                          ? ""
-                          : html`<a
-                              href="/login"
-                              class="inline-flex h-11 items-center px-3 text-sm font-medium text-base-content/70 hover:text-base-content"
-                              >Sign in</a
-                            >`
-                      }
-                      ${
-                        currentPath?.startsWith("/register")
-                          ? ""
-                          : html`<a
-                              href="/register"
-                              class="inline-flex h-11 items-center justify-center rounded-md border border-base-content/50 px-4 text-sm font-semibold transition-colors hover:bg-base-300"
-                              >Create account</a
-                            >`
-                      }
-                    </div>
-                  `
-                : UserMenu({ user })
-            }
-          </div>
+        <div class="d-navbar-end w-auto gap-2">
+          ${
+            user
+              ? html`
+                  <button
+                    type="button"
+                    popovertarget="account-menu"
+                    aria-expanded="false"
+                    style="anchor-name: --account-menu"
+                    class="hidden size-11 items-center justify-center rounded-full transition-colors hover:bg-base-300 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none lg:inline-flex"
+                  >
+                    <span class="sr-only">Account menu</span>
+                    <span
+                      class="flex size-9 items-center justify-center rounded-full border bg-base-100 text-xs font-semibold"
+                      aria-hidden="true"
+                      >${initials(user)}</span
+                    >
+                  </button>
+                  <div
+                    id="account-menu"
+                    popover
+                    style="position-anchor: --account-menu"
+                    class="d-dropdown d-dropdown-end w-64 rounded-lg border bg-base-100 p-1 shadow-md supports-[position-area:bottom]:mt-2"
+                  >
+                    ${accountItems(user)}
+                  </div>
+                `
+              : html`
+                  <div class="hidden items-center gap-2 lg:flex">
+                    ${
+                      onAuthPage("/login")
+                        ? ""
+                        : html`<a href="/login" class="${button("ghost", "square")}">Sign in</a>`
+                    }
+                    ${
+                      onAuthPage("/register")
+                        ? ""
+                        : html`<a href="/register" class="${button("outline", "square")}"
+                            >Create account</a
+                          >`
+                    }
+                  </div>
+                `
+          }
 
           <button
+            type="button"
             id="mobile-menu-toggle"
-            class="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-md text-base-content hover:bg-base-300 focus:outline-none focus:ring-2 focus:ring-primary"
-            aria-label="Open menu"
+            popovertarget="mobile-menu"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+            class="inline-flex size-11 items-center justify-center rounded-lg transition-colors hover:bg-base-300 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none lg:hidden"
           >
-            <i data-lucide="menu" class="h-6 w-6"></i>
+            <span class="sr-only">Menu</span>
+            ${menuIcon}
           </button>
         </div>
       </div>
       <div class="ruler h-2" aria-hidden="true"></div>
-    </header>
 
-    <div
-      id="mobile-menu"
-      class="hidden fixed inset-0 z-[100] bg-base-200 text-base-content lg:hidden flex flex-col animate-in slide-in-from-right-10 duration-200"
-    >
-      <div class="flex items-center justify-between px-4 h-14 border-b">
-        <span class="flex items-center gap-2.5 font-display text-xl leading-none">
-          ${BrandMark()} Menu
-        </span>
-        <button
-          id="mobile-menu-close"
-          class="inline-flex size-11 items-center justify-center rounded-md hover:bg-base-300 focus:outline-none focus:ring-2 focus:ring-primary"
-          aria-label="Close menu"
-        >
-          <i data-lucide="x" class="h-6 w-6"></i>
-        </button>
-      </div>
-
-      <div class="flex-1 overflow-y-auto p-4 flex flex-col gap-6">
-        <nav class="flex flex-col gap-2">
-          ${menuItems.map(
-            (item) => html`
-              <a
-                href="${item.to}"
-                class="flex items-center py-3 px-4 rounded-lg text-lg font-medium transition-colors hover:bg-base-300 ${
-                  isActive(item.to) ? "bg-base-300 text-base-content" : "text-base-content/70"
-                }"
+      <nav
+        id="mobile-menu"
+        popover
+        aria-label="Mobile"
+        class="inset-x-0 top-16 bottom-auto m-0 max-h-[calc(100dvh-4rem)] w-full border-0 border-b bg-base-200 p-4 text-base-content shadow-md transition-[opacity,translate] duration-150 starting:open:-translate-y-1 starting:open:opacity-0 motion-reduce:transition-none lg:hidden"
+      >
+        ${
+          menuItems.length
+            ? html`<ul class="${menuClass} text-base">
+                ${menuItems.map(
+                  (item) =>
+                    html`<li><a href="${item.to}" ${current(item.to)}>${item.name}</a></li>`,
+                )}
+              </ul>`
+            : ""
+        }
+        ${
+          user
+            ? html`<div class="${menuItems.length ? "mt-4 border-t pt-2" : ""}">
+                ${accountItems(user)}
+              </div>`
+            : html`<div
+                class="${menuItems.length ? "mt-4 border-t pt-4" : ""} grid grid-cols-2 gap-2"
               >
-                ${item.name}
-                ${
-                  isActive(item.to)
-                    ? html`<i data-lucide="chevron-right" class="ml-auto h-5 w-5 opacity-50"></i>`
-                    : ""
-                }
-              </a>
-            `,
-          )}
-        </nav>
-
-        <hr class="border-base-content/6" />
-
-        <div class="mt-auto flex flex-col gap-6">
-          ${
-            !user
-              ? html`
-                  <div class="grid grid-cols-2 gap-4">
-                    <a
-                      href="/login"
-                      class="inline-flex items-center justify-center rounded-md h-12 border border-base-content/50 bg-base-200 px-4 py-2 text-base font-medium hover:bg-base-300 hover:text-base-content"
-                    >
-                      Sign in
-                    </a>
-                    <a
-                      href="/register"
-                      class="inline-flex items-center justify-center rounded-md h-12 bg-primary px-4 py-2 text-base font-semibold text-primary-content hover:bg-primary/90"
-                    >
-                      Create account
-                    </a>
-                  </div>
-                `
-              : html`
-                  <div class="rounded-xl border bg-base-100 text-base-content shadow-sm">
-                    <div class="p-4 flex items-center gap-3 border-b">
-                      <div
-                        class="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-content font-bold"
-                      >
-                        ${(user.email || "??").substring(0, 2).toUpperCase()}
-                      </div>
-                      <div class="flex flex-col min-w-0">
-                        <span class="font-medium truncate">${user.displayName || "User"}</span>
-                        <span class="text-xs text-base-content/70 truncate">${user.email}</span>
-                      </div>
-                    </div>
-                    <div class="p-2 grid grid-cols-2 gap-2">
-                      <a
-                        href="/profile"
-                        class="flex h-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium hover:bg-base-300 transition-colors"
-                      >
-                        <i data-lucide="user" class="h-4 w-4"></i> Profile
-                      </a>
-                      <button
-                        hx-post="/web/auth/logout"
-                        class="flex h-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium text-error hover:bg-error/10 transition-colors"
-                      >
-                        <i data-lucide="log-out" class="h-4 w-4"></i> Log out
-                      </button>
-                    </div>
-                  </div>
-                `
-          }
-        </div>
-      </div>
-    </div>
-
-    <script>
-      (function () {
-        const toggleBtn = document.getElementById("mobile-menu-toggle");
-        const closeBtn = document.getElementById("mobile-menu-close");
-        const menu = document.getElementById("mobile-menu");
-
-        function openMenu() {
-          menu.classList.remove("hidden");
-          document.body.style.overflow = "hidden"; // Prevent background scroll
+                <a href="/login" class="${button("outline", "square")}">Sign in</a>
+                <a href="/register" class="${button("primary", "square")}">Create account</a>
+              </div>`
         }
+      </nav>
 
-        function closeMenu() {
-          menu.classList.add("hidden");
-          document.body.style.overflow = "";
-        }
-
-        if (toggleBtn) toggleBtn.addEventListener("click", openMenu);
-        if (closeBtn) closeBtn.addEventListener("click", closeMenu);
-      })();
-    </script>
+      <script>
+        // A popover's button does not report whether it is open; this keeps
+        // aria-expanded in step (HyperUI's script, for both menus).
+        document.querySelectorAll("header [popovertarget]").forEach((button) => {
+          const menu = document.getElementById(button.getAttribute("popovertarget"));
+          menu?.addEventListener("toggle", (e) =>
+            button.setAttribute("aria-expanded", String(e.newState === "open")),
+          );
+        });
+      </script>
+    </header>
   `;
 };
