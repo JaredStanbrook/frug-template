@@ -30,11 +30,9 @@ const UserMenu = ({ user }: { user: PropsUser }) => html`
   <div class="relative">
     <details class="group relative">
       <summary
-        class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-primary/10 hover:bg-primary/20 transition-colors list-none marker:hidden [&::-webkit-details-marker]:hidden border border-transparent focus:border-ring ring-offset-background"
+        class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground hover:bg-primary/85 transition-colors list-none marker:hidden [&::-webkit-details-marker]:hidden border border-transparent focus:border-ring ring-offset-background"
       >
-        <span class="font-bold text-sm text-primary"
-          >${(user.email || "??").substring(0, 2).toUpperCase()}</span
-        >
+        <span class="font-bold text-sm">${(user.email || "??").substring(0, 2).toUpperCase()}</span>
       </summary>
 
       <div
@@ -54,14 +52,14 @@ const UserMenu = ({ user }: { user: PropsUser }) => html`
         <div class="h-px bg-muted my-1"></div>
         <a
           href="/profile"
-          class="flex w-full items-center rounded-sm px-2 py-2 text-sm hover:bg-accent transition-colors no-underline"
+          class="flex h-11 w-full items-center rounded-sm px-2 text-sm hover:bg-accent transition-colors no-underline"
         >
           <i data-lucide="user" class="mr-2 h-4 w-4"></i> Profile
         </a>
         <div class="h-px bg-muted my-1"></div>
         <button
           hx-post="/web/auth/logout"
-          class="flex w-full items-center rounded-sm px-2 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors"
+          class="flex h-11 w-full items-center rounded-sm px-2 text-sm text-destructive hover:bg-destructive/10 transition-colors"
         >
           <i data-lucide="log-out" class="mr-2 h-4 w-4"></i> Log out
         </button>
@@ -118,8 +116,10 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
               (item) => html`
                 <a
                   href="${item.to}"
-                  class="inline-flex h-11 items-center px-2 text-sm font-medium transition-colors hover:text-primary ${
-                    isActive(item.to) ? "text-foreground" : "text-muted-foreground"
+                  class="inline-flex h-11 items-center border-b-2 px-2 text-sm font-medium transition-colors hover:text-primary ${
+                    isActive(item.to)
+                      ? "border-primary text-foreground"
+                      : "border-transparent text-muted-foreground"
                   }"
                 >
                   ${item.name}
@@ -135,11 +135,15 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
               !user
                 ? html`
                     <div class="flex items-center gap-2">
-                      <a
-                        href="/login"
-                        class="inline-flex h-11 items-center px-3 text-sm font-medium text-muted-foreground hover:text-foreground"
-                        >Sign in</a
-                      >
+                      ${
+                        currentPath?.startsWith("/login")
+                          ? ""
+                          : html`<a
+                              href="/login"
+                              class="inline-flex h-11 items-center px-3 text-sm font-medium text-muted-foreground hover:text-foreground"
+                              >Sign in</a
+                            >`
+                      }
                       ${
                         currentPath?.startsWith("/register")
                           ? ""
@@ -177,7 +181,7 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
         </span>
         <button
           id="mobile-menu-close"
-          class="p-2 rounded-md hover:bg-accent focus:outline-none"
+          class="inline-flex size-11 items-center justify-center rounded-md hover:bg-accent focus:outline-none focus:ring-2 focus:ring-ring"
           aria-label="Close menu"
         >
           <i data-lucide="x" class="h-6 w-6"></i>
@@ -230,7 +234,7 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
                   <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
                     <div class="p-4 flex items-center gap-3 border-b">
                       <div
-                        class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary font-bold"
+                        class="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold"
                       >
                         ${(user.email || "??").substring(0, 2).toUpperCase()}
                       </div>
@@ -242,13 +246,13 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
                     <div class="p-2 grid grid-cols-2 gap-2">
                       <a
                         href="/profile"
-                        class="flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium hover:bg-accent transition-colors"
+                        class="flex h-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium hover:bg-accent transition-colors"
                       >
                         <i data-lucide="user" class="h-4 w-4"></i> Profile
                       </a>
                       <button
                         hx-post="/web/auth/logout"
-                        class="flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
+                        class="flex h-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
                       >
                         <i data-lucide="log-out" class="h-4 w-4"></i> Log out
                       </button>

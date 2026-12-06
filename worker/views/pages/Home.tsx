@@ -66,9 +66,7 @@ const tree: [string, boolean?][] = [
   ["├ worker/"],
   ["│ ├ routes/"],
   ["│ ├ views/"],
-  ["│ ├ schema/"],
-  ["│ └ components/"],
-  ["├ drizzle/"],
+  ["│ └ schema/"],
   ["├ examples/"],
   ["├ wrangler.jsonc", true],
   ["└ frugal.json"],
@@ -84,7 +82,8 @@ const SetupWindow = () => (
           { kind: "cmd", text: "npm run configure -- --name my-site …" },
           { kind: "ok", text: "wrangler.jsonc: D1, KV and domain set" },
           { kind: "cmd", text: "git push" },
-          { kind: "dim", text: "Cloudflare: build, migrate, deploy" },
+          { kind: "dim", text: "build: npm run build" },
+          { kind: "dim", text: "deploy: migrations applied, Worker up" },
           { kind: "ok", text: "Live at my-site.example.com" },
         ]}
       />
@@ -163,7 +162,12 @@ export const Home = () => (
       title="What you get"
       lead="The parts every site needs and nobody wants to write again, wired together and tested."
       items={parts}
-      panel={<RouteWindow />}
+      panel={
+        // Code does not fit a phone; the list beside it already says what it shows.
+        <div class="hidden md:block">
+          <RouteWindow />
+        </div>
+      }
     />
     <Rule />
     <LayerStack
@@ -197,18 +201,23 @@ export const Home = () => (
       <h2 class="font-display text-3xl md:text-4xl">Start a site</h2>
       <ol class="mt-10 divide-y border-y">
         {steps.map((step, i) => (
-          <li class="grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-3 py-6 sm:grid-cols-[3rem_1fr_minmax(0,20rem)] sm:items-center">
-            <span class="font-mono text-sm text-primary">{String(i + 1).padStart(2, "0")}</span>
+          <li class="grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-3 py-6 sm:grid-cols-[3rem_1fr_minmax(0,20rem)]">
+            <span class="font-mono text-sm leading-6 text-primary">
+              {String(i + 1).padStart(2, "0")}
+            </span>
             <div class="space-y-1">
               <h3 class="font-semibold">{step.title}</h3>
               <p class="leading-relaxed text-muted-foreground">{step.body}</p>
             </div>
             {step.command ? (
-              <CopyCommand class="col-start-2 sm:col-start-3" command={step.command} />
+              <CopyCommand
+                class="col-start-2 sm:col-start-3 sm:self-center"
+                command={step.command}
+              />
             ) : i === 0 ? (
               <a
                 href={`${REPO}/generate`}
-                class={`${button("outline", "square")} col-start-2 justify-self-start sm:col-start-3 sm:justify-self-end`}
+                class={`${button("outline", "square")} col-start-2 justify-self-start sm:col-start-3 sm:self-center sm:justify-self-end`}
               >
                 Use this template
               </a>
@@ -243,6 +252,7 @@ export const Home = () => (
         },
       ]}
     />
+    <Rule />
     <CtaBand
       title="Start your site"
       lead="Copy the template, write the brief, push."

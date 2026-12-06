@@ -45,7 +45,7 @@ export const Register: FC<RegisterProps> = (props) => {
     <div class="max-w-7xl px-4 mx-auto pt-14">
       <div class="container grow flex flex-col items-center justify-center py-12">
         <auth-register
-          class="mx-auto flex w-full flex-col justify-center gap-6 sm:w-[400px] p-8 border rounded-lg shadow-xl bg-card text-card-foreground"
+          class="mx-auto flex w-full flex-col justify-center gap-6 sm:w-[400px] p-8 border border-input rounded-lg bg-card text-card-foreground"
           default-tab={defaultTab}
           csrf-token={csrfToken || ""}
           min-password-length={minLength}
@@ -57,7 +57,10 @@ export const Register: FC<RegisterProps> = (props) => {
 
           {/* Tab triggers */}
           {multipleAuthMethods && (
-            <div class={`grid w-full ${gridColsFor(tabCount)} rounded-lg bg-muted p-1`} slot="tabs">
+            <div
+              class={`grid w-full ${gridColsFor(tabCount)} rounded-lg border border-input bg-card p-1`}
+              slot="tabs"
+            >
               {hasPassword && (
                 <button type="button" data-tab="password" class={AUTH_TAB}>
                   Password

@@ -25,7 +25,7 @@ export const FeatureList = ({
       <div class="divide-y border-b">
         {items.map((item, i) => (
           <details name="feature-list" open={i === 0} class="group">
-            <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 font-display text-lg [&::-webkit-details-marker]:hidden">
+            <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
               {item.title}
               <i
                 data-lucide="plus"

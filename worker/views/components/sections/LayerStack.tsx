@@ -1,9 +1,7 @@
 /**
- * Stacked bars, one per layer, each a step stronger than the one above: for
- * "use as much of it as you like". The last bar is filled with `--primary`.
- * The steps are mixes of `--primary` into the card, so they follow the theme.
- * Mixed in oklab, not oklch: a white card has hue 0, and oklch would swing
- * the tint through pink on its way to the primary.
+ * Stacked bars, one per layer, drawn as outlines on the card, down to the
+ * foundation filled with `--primary`. (The example's version tints each bar
+ * a step stronger; in this theme the tints read as pastel.)
  */
 export const LayerStack = ({
   title,
@@ -20,17 +18,11 @@ export const LayerStack = ({
     <ol class="mt-10 space-y-2">
       {layers.map((layer, i) => {
         const last = i === layers.length - 1;
-        const mix = Math.round(((i + 1) / layers.length) * 22);
         return (
           <li
             class={`grid gap-1 rounded-md px-5 py-4 sm:grid-cols-[12rem_1fr] sm:items-center ${
-              last ? "bg-primary text-primary-foreground" : "border"
+              last ? "bg-primary text-primary-foreground" : "border border-input bg-card"
             }`}
-            style={
-              last
-                ? undefined
-                : `background: color-mix(in oklab, var(--primary) ${mix}%, var(--card))`
-            }
           >
             <span class="font-display text-lg">{layer.name}</span>
             <span class="text-sm">{layer.body}</span>

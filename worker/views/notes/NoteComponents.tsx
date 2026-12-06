@@ -114,14 +114,11 @@ const EmptyState = ({
 }) => {
   const filtered = Boolean(query) || pinnedOnly;
 
-  // No fill on the frame: the icon's bg-muted circle has to read against it.
+  // The frame is drawn in --input, not --border, so it reads on the page.
   return (
-    <div class="col-span-full flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-6 py-16 text-center">
-      <div class="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-        <i
-          data-lucide={filtered ? "search-x" : "notebook-pen"}
-          class="h-5 w-5 text-muted-foreground"
-        ></i>
+    <div class="col-span-full flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-input px-6 py-16 text-center">
+      <div class="flex h-12 w-12 items-center justify-center rounded-full border border-input bg-card">
+        <i data-lucide={filtered ? "search-x" : "notebook-pen"} class="h-5 w-5 text-primary"></i>
       </div>
       <p class="font-medium">{filtered ? "Nothing matches that" : "No notes yet"}</p>
       <p class="max-w-sm text-sm text-muted-foreground">

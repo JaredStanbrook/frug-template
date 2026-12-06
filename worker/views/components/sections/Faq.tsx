@@ -1,6 +1,6 @@
 /** Questions as rows that open in place (`<details>`: no script, and it works for search). */
 export const Faq = ({ title, items }: { title: string; items: { q: string; a: string }[] }) => (
-  <section class="mx-auto grid max-w-6xl gap-8 px-4 py-16 md:grid-cols-[1fr_2fr] md:py-24">
+  <section class="mx-auto grid max-w-6xl gap-8 px-4 py-16 md:grid-cols-2 md:py-24">
     <h2 class="font-display text-3xl md:text-4xl">{title}</h2>
     <div class="divide-y border-y">
       {items.map((item) => (

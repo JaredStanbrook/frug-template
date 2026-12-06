@@ -49,7 +49,7 @@
   --muted: oklch(0.965 0.005 265);
   --muted-foreground: oklch(0.47 0.02 265); /* 6.2:1 on muted, 6.6:1 on paper */
 
-  --accent: oklch(0.95 0.025 266);
+  --accent: oklch(0.955 0.006 265); /* Hover is grey, so cobalt stays for the action */
   --accent-foreground: oklch(0.17 0.02 268);
 
   --destructive: oklch(0.55 0.22 27); /* Signal red, white on it 5.4:1 */

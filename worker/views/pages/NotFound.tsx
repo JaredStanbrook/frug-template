@@ -5,6 +5,8 @@ import type { AppEnv } from "@server/types";
 import { resolveMeta } from "@server/lib/seo";
 import { assetVersion } from "@server/lib/asset-version";
 import { Layout } from "@views/Layout";
+import { offeredCategories } from "@server/config/cookies.config";
+import { readConsent } from "@server/lib/consent";
 
 /**
  * The page a visitor sees for a URL that does not exist.
@@ -16,7 +18,7 @@ import { Layout } from "@views/Layout";
  */
 const NotFoundPage: FC = () => (
   <div class="mx-auto max-w-xl px-4 py-24 text-center">
-    <p class="text-sm font-semibold text-muted-foreground">404</p>
+    <p class="font-mono text-sm text-muted-foreground">404</p>
     <h1 class="mt-2 text-4xl">That page isn't here</h1>
     <p class="mt-4 text-muted-foreground">The link may be old, or the address mistyped.</p>
     <a
@@ -48,6 +50,7 @@ export const renderNotFound = (c: Context<AppEnv>) => {
       user={c.var.auth?.user ?? null}
       currentPath={c.req.path}
       assetVersion={assetVersion(c)}
+      cookies={{ offered: offeredCategories(c.env), consent: readConsent(c) }}
     >
       <NotFoundPage />
     </Layout>,

@@ -19,10 +19,7 @@ export const Terminal = ({
   lines: TerminalLine[];
   class?: string;
 }) => (
-  <pre
-    aria-hidden="true"
-    class={`overflow-x-auto p-4 font-mono text-[13px] leading-6 ${className}`}
-  >
+  <pre aria-hidden="true" class={`overflow-x-auto p-4 font-mono text-xs leading-6 ${className}`}>
     {lines.map((line) => (
       <div class={tone[line.kind]}>
         {line.kind === "cmd" ? <span class="text-muted-foreground">$ </span> : null}

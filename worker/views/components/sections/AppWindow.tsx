@@ -15,7 +15,7 @@ export const AppWindow = ({
 }) => (
   <div
     aria-hidden="true"
-    class={`overflow-hidden rounded-lg border bg-card text-card-foreground shadow-lg ${className}`}
+    class={`overflow-hidden rounded-lg border border-input bg-card text-card-foreground ${className}`}
   >
     <div class="relative flex h-9 items-center border-b px-3">
       <span class="flex gap-1.5">

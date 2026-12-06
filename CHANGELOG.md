@@ -42,9 +42,23 @@ Every page changes, through the theme tokens wherever possible.
   route, the stack as layers, four numbered steps with copy buttons, an FAQ
   and a closing band. It all sits in one framed column that runs down into
   the footer's ruler.
-- **`LayerStack`** (in `examples/` and `sections/`) mixes its steps in
-  oklab. In oklch, a white card's hue of 0 swung the tint through pink on
-  its way to the primary.
+- **No pastel:** hovers (`--accent`) are a neutral grey, so cobalt is kept
+  for the action. The avatar is solid cobalt. Soft drop shadows are off the
+  auth cards and product windows; they have a crisp `--input` edge instead.
+- **Sign-in and sign-up:** the method tabs sit in an outlined track, and the
+  chosen one is filled with ink. The nav hides "Sign in" on `/login`, as it
+  already hid "Create account" on `/register`.
+- **Nav:** the current page is underlined in cobalt. The user menu's items,
+  the mobile menu's close button and its Profile and Log out buttons are
+  44px targets.
+- **Notes:** the empty state's dashed frame is drawn in `--input`, so it
+  reads on the page, and its icon is cobalt.
+- **404:** the "404" label is mono, and the footer shows "Cookie
+  preferences" like every other page (`renderNotFound` now passes the
+  cookie settings to `Layout`).
+- **`LayerStack`** in `examples/` mixes its steps in oklab. In oklch, a white
+  card's hue of 0 swung the tint through pink on its way to the primary.
+  The copy in `sections/` draws its bars as outlines instead.
 
 **By hand:**
 
