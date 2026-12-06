@@ -15,6 +15,7 @@ extend it without breaking a mode.
 - [Adding a theme](#adding-a-theme)
 - [Bringing in a design-tool export](#bringing-in-a-design-tool-export)
 - [Component patterns](#component-patterns)
+- [daisyUI components](#daisyui-components)
 - [Pitfalls](#pitfalls)
 
 ## How it fits together
@@ -66,8 +67,14 @@ matched pair guarantees contrast in both modes.
 | `destructive` / `destructive-foreground` | Delete, error, irreversible actions                 |
 | `sidebar*`                               | A parallel set for sidebar chrome, if you build one |
 
-Standalone tokens: `border` (dividers, outlines), `input` (form control
-borders), `ring` (focus rings), `chart-1` … `chart-5` (categorical series).
+Standalone tokens: `line` (dividers, outlines; it is what the `border`
+utility draws in, as `border-border`), `input` (form control borders), `ring`
+(focus rings), `chart-1` … `chart-5` (categorical series).
+
+The divider token is `--line`, not `--border`, because daisyUI (see "daisyUI
+components" below) uses `--border` for the border _width_. The utilities
+are unchanged: `border` and `border-border` still draw in the theme's line
+colour, through `--color-border: var(--line)`.
 
 ## Choosing a token
 
@@ -114,12 +121,12 @@ Opacity modifiers stay theme-correct and are the idiomatic way to get a tint:
   keeps the edge.
 - **The theme, "Ink and cobalt"** — near-black ink on white, and one saturated
   cobalt (`--primary`) for the action, links, focus and the parts of a
-  diagram that matter. Everything else is ink, `--border` lines and
+  diagram that matter. Everything else is ink, `--line` lines and
   `--muted` fills, so the cobalt is never competing. `chart-2` (signal
   orange) marks things inside graphics only, such as the guarded lines in
   the home page's code; it is never text.
   - `ruler` is the theme's one ornament: a rule with tick marks every 0.5rem
-    and a longer one every 4rem, drawn in `--border` and `--input`. It sits
+    and a longer one every 4rem, drawn in `--line` and `--input`. It sits
     under the header, above the footer and between the home page's bands.
     Give it a height (`h-2`); it is page chrome, not something to put on
     every card.
@@ -206,6 +213,11 @@ drops straight in:
    `--background: var(--ground);`, `--primary: var(--lagoon);`. Use
    `color-mix()` where the design has no exact match. The views keep using
    `bg-background`, `text-primary` and the rest, so nothing else changes.
+   **If the export defines `--border`** (shadcn-style exports do), it
+   overrides daisyUI's border width, and every `d-` component's border
+   breaks. Point `--line` at the colour underneath it, its primitive
+   (`--line: var(--gray-200);`) or its value. Then restate daisyUI's width
+   straight after the import: `:root { --border: 1px; }`.
 3. If its dark theme switches on an attribute (`[data-theme="dark"]`) rather
    than `.dark`, set that attribute alongside the class in the theme script
    (`ThemeSwitch.ts` and the early theme script in `Layout.tsx`).
@@ -296,6 +308,48 @@ them with `h-*`/`w-*`; they inherit `currentColor`, so colour the parent.
 Only icons registered in `worker/components/lib/icons.ts` render — the bundle
 ships ~30 rather than Lucide's full set. Add the import there when you use a
 new one; `npm run test` fails with the name and the import if you forget.
+
+## daisyUI components
+
+daisyUI 5 is installed as a Tailwind plugin (`@plugin "daisyui"` in
+`worker/index.css`) for components adapted from its docs. Its classes carry
+a `d-` prefix: `d-btn d-btn-primary`, `d-card`, `d-badge`, `d-alert`,
+`d-modal`, `d-tabs`. Without the prefix, every `input`, `menu` or `table` in
+the source would build that component into the stylesheet whether a page
+used it or not.
+
+One daisyUI theme, `frugal`, maps daisyUI's colour names onto the tokens,
+so its components take the brand and flip with `.dark`:
+
+| daisyUI | Token |
+| --- | --- |
+| `base-100` / `base-200` / `base-300` | `card` / `muted` / `line` |
+| `base-content` | `foreground` |
+| `primary`, `secondary`, `accent` (and `-content`) | the same names (`-foreground`) |
+| `neutral` / `neutral-content` | `foreground` / `background` (an ink button) |
+| `info` | `primary` |
+| `success`, `warning`, `error` | `success`, `warning`, `destructive` |
+
+Radii all follow `--radius`. A field (`d-btn`, `d-input`, `d-select`) is
+44px tall by default. `--depth: 0` keeps daisyUI's raised look off.
+
+- **When to use it.** For a component adapted from daisyUI, or one the
+  template has no pattern for (`d-toggle`, `d-steps`, `d-timeline`,
+  `d-rating`, `d-range`). The patterns above stay the default for the
+  template's own UI. Both read the same tokens, so they sit together fine.
+- **Colour utilities.** daisyUI adds unprefixed colour names (`bg-base-100`,
+  `text-base-content`, `text-primary-content`). They work, but write the
+  template's names (`bg-card`, `text-foreground`,
+  `text-primary-foreground`) so a page reads one vocabulary.
+- **Sizes.** `d-btn-sm`, `d-btn-xs`, `d-input-sm` and the like are below the
+  44px target. Keep them off anything a thumb has to hit.
+- **Inactive tabs.** daisyUI draws an inactive `d-tab` in half-strength text,
+  which fails AA in light mode. Add `text-muted-foreground` to the inactive
+  ones.
+- **One theme system.** Never add daisyUI's built-in themes, `data-theme` or
+  a `theme-controller`. Light and dark come from `.dark` and the tokens, and
+  the conventions test fails on either attribute and on an unprefixed daisyUI
+  class.
 
 ## Pitfalls
 

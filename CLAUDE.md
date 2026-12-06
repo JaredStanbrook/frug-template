@@ -91,8 +91,8 @@ A feature that renders but cannot be reached has usually missed one of these:
 
 ## What the build does not catch
 
-- `tests/conventions.test.ts` fails on extreme palette tints such as
-  `bg-emerald-100` without a `dark:` variant, and on hover-only controls
+- `tests/conventions.test.ts` fails on any palette colour (`bg-emerald-100`,
+  `bg-white`), even with a `dark:` twin, and on hover-only controls
   (`opacity-0` with `group-hover:opacity-100`). Use theme tokens (`bg-card`,
   `text-muted-foreground`, `success`, `warning`). A genuine exception gets
   `theme-exempt` at the end of the line.
@@ -102,11 +102,14 @@ A feature that renders but cannot be reached has usually missed one of these:
   with `npm run dev` running, run `npm run shots -- /path --a11y` (add `--auth`
   for signed-in pages) and read the PNGs in `design/shots/`. The
   `design-reviewer` agent does the same and reports findings.
-- The conventions test also fails on palette colours even with a `dark:` twin,
-  on library script hooks (`x-data`, `data-accordion`, `hs-*`), and on an
-  `// Adapted from` credit naming a library missing from
-  `THIRD-PARTY-NOTICES.md`. These catch a pasted component that was never
-  adapted.
+- The conventions test also fails on library script hooks (`x-data`,
+  `data-accordion`, `hs-*`), on an `// Adapted from` credit naming a library
+  missing from `THIRD-PARTY-NOTICES.md`, on unprefixed daisyUI classes and on
+  `data-theme`. These catch a pasted component that was never adapted.
+- daisyUI is installed with a `d-` prefix (`d-btn`, `d-card`). An unprefixed
+  class renders unstyled without an error. Its colours come from the theme
+  tokens through the `frugal` daisyUI theme in `worker/index.css`. The divider
+  token is `--line`, because daisyUI owns `--border` (a width).
 
 ## Other folders
 

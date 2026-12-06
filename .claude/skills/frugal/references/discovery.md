@@ -6,9 +6,11 @@ template's own sections in `examples/` are the fallback. The best candidate
 is fetched, adapted into this template's conventions (theme tokens, Hono JSX,
 HTMX) and credited.
 
-The libraries are where we look, not something we install. Nothing is
-imported from them at runtime and nothing is kept as a catalogue. Each fetch
-is for the task in hand, and the code that ships is the adapted version.
+The libraries are where we look. The one thing installed is daisyUI's
+class names, as a Tailwind plugin with a `d-` prefix (`styling.md`, "daisyUI
+components"). Nothing else is imported from them, and nothing is kept as a
+catalogue. Each fetch is for the task in hand, and the code that ships is
+the adapted version.
 
 ## Contents
 
@@ -28,7 +30,7 @@ that library uses for it (`TAG_SLUGS` in `scripts/lib/discovery/index.ts`).
 | Library | Best for | Reached through | Licence |
 | --- | --- | --- | --- |
 | [HyperUI](https://hyperui.dev) | Marketing sections (hero, features, pricing, FAQ, CTA, footer), app components, whole page templates | Its MCP server (`.mcp.json` connects it), or `npm run find` | MIT |
-| [daisyUI](https://daisyui.com) | Common components: buttons, cards, alerts, badges, modals, tabs, tables | `npm run find`, from its `llms.txt` | MIT |
+| [daisyUI](https://daisyui.com) | Common components: buttons, cards, alerts, badges, modals, tabs, tables, toggles, steps. Installed, so its examples need the least adapting | `npm run find`, from its `llms.txt` | MIT |
 | [Flowbite](https://flowbite.com) | Application UI: navbars, sidebars, tables, dropdowns, forms | `npm run find`, from its docs pages | MIT |
 | [Preline UI](https://preline.co) | App components, and marketing sections (hero, features, pricing, FAQ, blog, team, footers) | `npm run find`, from its docs and example pages | MIT + Preline UI Fair Use License |
 
@@ -104,6 +106,12 @@ both). Close void elements (`<img />`, `<input />`). HTML comments become
 as they are. Turn repeated blocks into a `.map()` over props, and give the
 component typed props for its copy and links. Hono JSX is not React: no
 hooks, no context, no `className`.
+
+**daisyUI examples** are the exception to most of what follows. daisyUI is
+installed and themed to the tokens, so its markup needs only a `d-` in front
+of each daisyUI class (`btn btn-primary` becomes `d-btn d-btn-primary`), and
+its colour names (`bg-base-100`) swapped for the template's (`bg-card`). Its
+interactions are already native (`<dialog>`, radio inputs, `<details>`).
 
 **Colours to tokens.** Libraries publish colours from the palette with a
 `dark:` twin. Here the tokens flip with the theme, so map the light value

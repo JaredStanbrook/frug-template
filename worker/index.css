@@ -1,6 +1,81 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Tailwind builds a class for every word in the repo that names one. Docs,
+   scripts and tests name plenty (the discovery docs list palette classes to
+   map away), none of it is markup, and each match ships to every page. */
+@source not "../**/*.md";
+@source not "../scripts";
+@source not "../tests";
+@source not "../.claude";
+
+/* daisyUI: component classes for examples adapted from its docs (frugal
+   skill, references/discovery.md), prefixed `d-`: `d-btn d-btn-primary`,
+   `d-card`, `d-badge`, `d-alert`, `d-modal`, `d-tab`. Unprefixed, every
+   `input`, `select`, `label`, `menu` or `table` in the source (tag names
+   included) generated that component whether a page used it or not, which
+   nearly doubled the stylesheet. Prefixed, only classes in use are built.
+
+   It brings no colours of its own: the one theme below points every daisyUI
+   colour at this file's tokens, so its components take the brand and flip
+   with `.dark` like everything else. Never add daisyUI's built-in themes or
+   `data-theme`: there is one theme system here.
+
+   Excluded base modules: `rootcolor` and `scrollbar` would restyle the page
+   background and scrollbars, and `rootscrollgutter` shifts the page when a
+   modal opens. */
+@plugin "daisyui" {
+  themes: false;
+  prefix: "d-";
+  exclude: rootcolor, scrollbar, rootscrollgutter;
+  logs: false;
+}
+
+/* daisyUI's names for this file's tokens. `--border` here is daisyUI's border
+   *width*; the template's divider colour is `--line` for that reason. Fields
+   are sized so a `d-btn` or `d-input` is 44px tall (10 × 0.275rem), the template's
+   touch target. `--depth: 0` keeps daisyUI's raised 3D look off, as the theme
+   draws edges with hairlines rather than shadows. */
+@plugin "daisyui/theme" {
+  name: "frugal";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: var(--card);
+  --color-base-200: var(--muted);
+  --color-base-300: var(--line);
+  --color-base-content: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-content: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-content: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-content: var(--accent-foreground);
+  --color-neutral: var(--foreground);
+  --color-neutral-content: var(--background);
+  --color-info: var(--primary);
+  --color-info-content: var(--primary-foreground);
+  --color-success: var(--success);
+  --color-success-content: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-content: var(--warning-foreground);
+  --color-error: var(--destructive);
+  --color-error-content: var(--destructive-foreground);
+
+  --radius-selector: var(--radius);
+  --radius-field: var(--radius);
+  --radius-box: var(--radius);
+
+  --size-selector: 0.25rem;
+  --size-field: 0.275rem;
+
+  --border: 1px;
+
+  --depth: 0;
+  --noise: 0;
+}
+
 /* `dark:` follows the theme toggle (.dark on <html>), not only the OS. With
    Tailwind's default, a `dark:` class stayed light for someone who chose dark
    on a light-mode machine, and dark for someone who chose light. */
@@ -65,7 +140,7 @@
   --warning: oklch(0.82 0.16 80);
   --warning-foreground: oklch(0.3 0.06 70);
 
-  --border: oklch(0.9 0.006 265);
+  --line: oklch(0.9 0.006 265);
   --input: oklch(0.6 0.02 265); /* 3.8:1 on paper, as a field edge needs */
   --ring: oklch(0.48 0.25 266);
 
@@ -144,7 +219,7 @@
   --warning: oklch(0.84 0.15 82);
   --warning-foreground: oklch(0.15 0.015 268);
 
-  --border: oklch(0.29 0.02 268);
+  --line: oklch(0.29 0.02 268);
   --input: oklch(0.52 0.02 265);
   --ring: oklch(0.64 0.19 266);
 
@@ -187,7 +262,7 @@
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
-  --color-border: var(--border);
+  --color-border: var(--line);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
@@ -265,9 +340,9 @@
    under the header and over the footer. Give it a height: `h-2`. */
 @utility ruler {
   background-image:
-    linear-gradient(var(--border), var(--border)),
+    linear-gradient(var(--line), var(--line)),
     repeating-linear-gradient(to right, var(--input) 0 1px, transparent 1px 4rem),
-    repeating-linear-gradient(to right, var(--border) 0 1px, transparent 1px 0.5rem);
+    repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 0.5rem);
   background-size:
     100% 1px,
     100% 100%,

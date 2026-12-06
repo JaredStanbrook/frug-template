@@ -10,6 +10,54 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [1.0.0] - 2026-12-06
+
+### daisyUI is installed, and the divider token is now `--line`
+
+daisyUI 5 is installed as a Tailwind plugin, so components adapted from its
+docs work with no rebuilding. Its classes carry a `d-` prefix (`d-btn
+d-btn-primary`, `d-card`, `d-modal`), which keeps the stylesheet the size it
+was: unprefixed, every `input`, `menu` or `table` in the source would build
+that component whether a page used it or not.
+
+- **One daisyUI theme, `frugal`**, in `worker/index.css`, points daisyUI's
+  colours at the theme tokens (`base-100` is `card`, `primary` is `primary`,
+  `error` is `destructive`, and so on), so its components take the brand and
+  follow `.dark`. daisyUI's own themes are off. Radii follow `--radius`, and
+  fields are 44px tall.
+- **`--border` is renamed `--line`.** daisyUI uses `--border` for its border
+  width, and our colour of the same name broke every daisyUI border. The
+  utilities are unchanged: `border` and `border-border` still draw in the
+  line colour, through `--color-border: var(--line)`. The example sites'
+  themes use `line` too.
+- **The conventions test** fails on a common daisyUI class written without
+  its prefix (`btn`, `card-body`, `modal-box`, `badge-primary`), on
+  `data-theme` and on `theme-controller`. A new check fails if the `frugal`
+  daisyUI theme points at a token missing from `:root` or `.dark`.
+- **`worker/index.css`** tells Tailwind to skip Markdown, `scripts/`,
+  `tests/` and `.claude/` when it looks for class names, so words in docs no
+  longer add CSS.
+- **Docs:** `references/styling.md` has a "daisyUI components" section (the
+  token mapping, when to use it, sizes, and an inactive-tab contrast fix),
+  and `references/discovery.md` says a daisyUI example needs only the prefix.
+
+**By hand.** This is a major release because your CSS has to change.
+
+1. Run `npm install` for `daisyui`.
+2. Rename the `--border` token to `--line` everywhere your site defines or
+   reads it: `:root` and `.dark` in `worker/index.css` (the upgrade's merge
+   may already have done this), any `var(--border)`, and the `border:` key in
+   your own `examples/sites/*/theme.ts`. Find them with
+   `grep -rn -- "--border\b\|var(--border)" worker examples`. Keep
+   `--color-border: var(--line);` in `@theme inline`.
+3. If your theme imports a design-tool export that defines `--border` (shadcn
+   exports do), point `--line` at that colour and add
+   `:root { --border: 1px; }` after the import, or daisyUI's borders break.
+   See "Bringing in a design-tool export" in `references/styling.md`.
+4. Write any daisyUI classes with the `d-` prefix. If you have classes of
+   your own named like daisyUI's prefixed ones, nothing clashes: only `d-`
+   names are daisyUI's.
+
 ## [0.14.0] - 2026-12-06
 
 ### Find components before building them

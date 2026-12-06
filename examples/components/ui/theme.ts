@@ -33,7 +33,7 @@ export const themeCss = (
   // them so they follow its own tokens. Shadows are tinted with the site's
   // foreground unless its theme sets `shadow-ink`.
   const resolved = [
-    "--color-border: var(--border); --color-ring: var(--ring);",
+    "--color-border: var(--line); --color-ring: var(--ring);",
     ...Object.entries(shadows).map(([key, size]) => `--${key}: ${size} var(--shadow-ink);`),
   ].join(" ");
   const ink = {

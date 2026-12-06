@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { themeTokens } from "../scripts/lib/design";
 
 /**
  * Static checks for mistakes that type-check, lint clean, and render without
@@ -139,5 +140,62 @@ describe("adapted components", () => {
       .map(({ file, credit }) => `${file}  Adapted from ${credit}`);
 
     expect(unlisted, "Add the library and its licence to THIRD-PARTY-NOTICES.md").toEqual([]);
+  });
+});
+
+describe("daisyUI", () => {
+  /**
+   * daisyUI is installed with a `d-` prefix (`worker/index.css`), so only the
+   * components a page uses are built. A class copied from its docs without
+   * the prefix renders unstyled, with no error anywhere. These names are
+   * daisyUI's own: none of them is a Tailwind utility or one of ours. Bare
+   * `badge`, `card` or `menu` are left out because plain words like those are
+   * fair names for a site's own classes.
+   */
+  it("uses daisyUI classes with their d- prefix", () => {
+    const daisy =
+      /^(?:[\w-]+:)*(?:btn(?:-[a-z]+)?|card-(?:body|title|actions|border)|modal-(?:box|action|backdrop|toggle)|alert-(?:info|success|warning|error|soft|outline|dash)|badge-(?:neutral|primary|secondary|accent|info|success|warning|error|ghost|outline|soft|dash)|collapse-(?:title|content|arrow|plus)|input-bordered|select-bordered|tab-active|tabs-(?:box|border|lift|boxed|bordered|lifted)|stat-(?:title|value|desc|figure|actions)|join-item|dropdown-(?:content|end|top|left|right|hover)|drawer-(?:toggle|content|side|overlay|end)|loading-(?:spinner|dots|ring|ball|bars|infinity)|menu-title|navbar-(?:start|center|end)|toggle-(?:primary|secondary|accent|success|warning|error)|floating-label)$/;
+
+    const hits = codeLines().filter(({ text }) =>
+      [...text.matchAll(/\bclass="([^"]*)"/g)].some((m) =>
+        m[1].split(/\s+/).some((name) => daisy.test(name)),
+      ),
+    );
+
+    expect(report(hits), "Write daisyUI classes as d-btn, d-card-body and so on").toEqual([]);
+  });
+
+  /**
+   * Light and dark come from `.dark` and the theme tokens. daisyUI's own
+   * themes, switched with `data-theme` or a `theme-controller` input, would
+   * set its colours outside the tokens and fight the theme switch.
+   */
+  it("uses no daisyUI themes", () => {
+    const hits = codeLines().filter(({ text }) => /\bdata-theme=|\btheme-controller\b/.test(text));
+
+    expect(report(hits), "The tokens and .dark are the only theme").toEqual([]);
+  });
+
+  /**
+   * The `frugal` daisyUI theme points each daisyUI colour at a token. A token
+   * that is renamed or missing from one mode leaves that colour unset, and
+   * daisyUI's components lose it without any error.
+   */
+  it("points its theme only at tokens both modes define", () => {
+    const css = readFileSync("worker/index.css", "utf8");
+    const block = css.match(/@plugin "daisyui\/theme" \{([^}]*)\}/)?.[1] ?? "";
+    const { light, dark } = themeTokens(css);
+    const uses = [...block.matchAll(/(--[\w-]+):\s*var\(--([\w-]+)\)/g)].map((m) => ({
+      prop: m[1],
+      token: m[2],
+    }));
+
+    expect(uses.length, "the daisyui/theme block in worker/index.css").toBeGreaterThan(10);
+    const missing = uses
+      .filter(
+        ({ prop, token }) => !(token in light) || (prop.startsWith("--color-") && !(token in dark)),
+      )
+      .map(({ prop, token }) => `${prop}: var(--${token})`);
+    expect(missing, "Define these tokens in :root and .dark").toEqual([]);
   });
 });

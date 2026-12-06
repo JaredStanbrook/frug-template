@@ -33,7 +33,7 @@ describe("design script helpers", () => {
     const file = "worker/index.css";
     const css = inlineImports(read(file), file, (path) => (existsSync(path) ? read(path) : null));
     const { light, dark } = themeTokens(css);
-    for (const name of ["background", "foreground", "primary", "border", "radius"]) {
+    for (const name of ["background", "foreground", "primary", "line", "radius"]) {
       expect(light[name], `--${name} for light`).toBeTruthy();
     }
     const darkScope = { ...light, ...dark };

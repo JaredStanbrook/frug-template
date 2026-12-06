@@ -82,7 +82,7 @@ export const StorageMock = () => (
 export const RealtimeMock = () => (
   <div
     aria-hidden="true"
-    class="relative h-40 rounded-md bg-[linear-gradient(var(--border)_1px,transparent_1px),linear-gradient(90deg,var(--border)_1px,transparent_1px)] bg-[size:20px_20px]"
+    class="relative h-40 rounded-md bg-[linear-gradient(var(--line)_1px,transparent_1px),linear-gradient(90deg,var(--line)_1px,transparent_1px)] bg-[size:20px_20px]"
   >
     <span class="absolute top-8 left-1/2 rounded-full border bg-background px-3 py-1 text-xs">
       •••
