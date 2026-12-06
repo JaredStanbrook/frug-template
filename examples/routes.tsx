@@ -33,7 +33,7 @@ const ExamplesIndex = () => (
         <li class="grid gap-2 py-6 md:grid-cols-[11rem_1fr]">
           <a
             href={`/examples/${site.slug}`}
-            class="font-display text-2xl underline-offset-4 hover:underline"
+            class="font-display inline-flex min-h-11 items-center self-start text-2xl underline-offset-4 hover:underline"
           >
             {site.name}
           </a>

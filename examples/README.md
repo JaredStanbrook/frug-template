@@ -10,11 +10,11 @@ build leaves them out of the worker. A site that does not want them deletes
 this folder and that one route. Tailwind still scans these files, so their
 classes are in the stylesheet until then.
 
-| Site                        | What it is                      | Layout after | Look                                                              |
-| --------------------------- | ------------------------------- | ------------ | ----------------------------------------------------------------- |
-| [Kestrel](sites/kestrel/)   | An AI code editor               | cursor.com   | Warm paper, ink pill buttons, product windows on painted fields   |
-| [Halyard](sites/halyard/)   | Hosting for agents and apps     | vercel.com   | Black and white, one huge claim, product beside a customer result |
-| [Millrace](sites/millrace/) | Coding agents run as a pipeline | warp.dev     | Framed and ruled, monospace headings, figures and diagrams        |
+| Site                        | What it is                      | Layout after | Look                                                                             |
+| --------------------------- | ------------------------------- | ------------ | -------------------------------------------------------------------------------- |
+| [Kestrel](sites/kestrel/)   | An AI code editor               | cursor.com   | Warm paper, ink pill buttons, product windows on painted fields                  |
+| [Halyard](sites/halyard/)   | Hosting for agents and apps     | vercel.com   | Black and white, wide headings, square buttons, product beside a customer result |
+| [Millrace](sites/millrace/) | Coding agents run as a pipeline | warp.dev     | Framed and ruled, monospace headings, figures and diagrams                       |
 
 ## What was taken, and what was not
 

@@ -15,8 +15,11 @@ export const themeCss = (
       .map(([key, value]) => `--${key}: ${value};`)
       .join(" ");
   const root = `[data-example="${name}"]`;
+  // `--color-border` and `--color-ring` are resolved on :root (the base layer's
+  // border colour reads them), so each scope points them at its own tokens.
+  const resolved = "--color-border: var(--border); --color-ring: var(--ring);";
   return [
-    `${root} { ${block(light)} }`,
+    `${root} { ${block(light)} ${resolved} }`,
     `.dark ${root} { ${block(dark)} }`,
     `${root} :is(h1, .font-display) { ${display} }`,
   ].join("\n");

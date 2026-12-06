@@ -1,6 +1,6 @@
 import { themeCss } from "../../components/ui/theme";
 
-/** Black on white and white on black, nothing else; tight, heavy-ish headings. */
+/** Black on white and white on black, nothing else; wide, tight headings and square buttons. */
 export const css = themeCss("halyard", {
   light: {
     background: "oklch(0.985 0 0)",
@@ -38,5 +38,5 @@ export const css = themeCss("halyard", {
     ring: "oklch(0.65 0.17 255)",
   },
   display:
-    "font-family: var(--font-sans); font-stretch: 100%; font-weight: 520; letter-spacing: -0.045em;",
+    "font-family: var(--font-sans); font-stretch: 112%; font-weight: 600; letter-spacing: -0.05em;",
 });

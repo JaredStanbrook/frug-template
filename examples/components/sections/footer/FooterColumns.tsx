@@ -37,9 +37,11 @@ export const FooterColumns = ({
         ))}
       </div>
     </div>
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t px-4 py-4 text-sm text-muted-foreground">
-      <p>{legal}</p>
-      {ThemeSwitch()}
+    <div class="mx-auto max-w-6xl px-4">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-t py-4 text-sm text-muted-foreground">
+        <p>{legal}</p>
+        {ThemeSwitch()}
+      </div>
     </div>
   </footer>
 );

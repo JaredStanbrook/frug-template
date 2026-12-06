@@ -32,7 +32,7 @@ const Pill = ({
   tone?: "muted" | "done" | "live";
 }) => (
   <span
-    class={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+    class={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ${
       tone === "live"
         ? "bg-primary text-primary-foreground"
         : tone === "done"
@@ -47,7 +47,7 @@ const Pill = ({
 /** The hero: threads on the left, the agent's plan in the middle, its diff on the right. */
 export const EditorMock = () => (
   <AppWindow title="checkout-service">
-    <div class="grid text-[13px] md:grid-cols-[13rem_1fr_1.1fr]">
+    <div class="grid grid-cols-[minmax(0,1fr)] text-[13px] md:grid-cols-[13rem_1fr_1.1fr]">
       <div class="hidden space-y-1 border-r bg-muted/60 p-3 md:block">
         <p class="px-2 pb-1 text-[11px] text-muted-foreground">Agents</p>
         {[
@@ -92,7 +92,7 @@ export const EditorMock = () => (
           <span class="rounded-full bg-secondary px-3 py-1 text-[12px]">Ask a follow-up</span>
         </div>
       </div>
-      <div class="border-t font-mono text-[12px] leading-6 md:border-t-0 md:border-l">
+      <div class="overflow-hidden border-t font-mono text-[12px] leading-6 md:border-t-0 md:border-l">
         <p class="border-b px-4 py-2 font-sans text-[11px] text-muted-foreground">
           routes/orders.ts · +14 −2
         </p>

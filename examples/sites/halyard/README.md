@@ -17,4 +17,4 @@ A made-up hosting platform for agents and apps. `/examples/halyard` under `npm r
 
 **Own parts (`mocks.tsx`):** `Sail` (the mark), and the chat, browser and deployments pictures.
 
-**Theme:** neutral greys with no hue. Archivo at weight 520 with tight tracking (−0.045em). Pill buttons.
+**Theme:** neutral greys with no hue. Archivo a little wide (112%) at weight 600, with tight tracking (−0.05em). Square buttons, unlike Kestrel's pills.

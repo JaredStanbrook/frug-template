@@ -10,7 +10,7 @@ export interface FeatureCard {
 /** Three cards: a line of text and a link above a picture of the thing. */
 export const FeatureCards = ({ title, cards }: { title: string; cards: FeatureCard[] }) => (
   <section class="mx-auto max-w-6xl px-4 py-16 md:py-24">
-    <h2 class="font-display mb-8 text-2xl">{title}</h2>
+    <h2 class="font-display mb-8 text-3xl md:text-4xl">{title}</h2>
     <ul class="grid gap-4 md:grid-cols-3">
       {cards.map((card) => (
         <li class="flex flex-col overflow-hidden rounded-xl border bg-card">

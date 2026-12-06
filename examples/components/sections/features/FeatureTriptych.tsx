@@ -18,11 +18,7 @@ export const FeatureTriptych = ({
   flip?: boolean;
 }) => (
   <section class="mx-auto max-w-6xl px-4 py-16 md:py-28">
-    <h2
-      class={`font-display max-w-3xl text-4xl leading-none md:text-5xl ${flip ? "md:ml-auto" : ""}`}
-    >
-      {title}
-    </h2>
+    <h2 class="font-display max-w-3xl text-4xl leading-none md:text-5xl">{title}</h2>
     <div class="mt-12 grid items-center gap-10 lg:grid-cols-[2fr_1fr]">
       <div class={`min-w-0 ${flip ? "lg:order-last" : ""}`}>{visual}</div>
       <div class="space-y-8">

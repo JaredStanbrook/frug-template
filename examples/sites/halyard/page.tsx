@@ -34,10 +34,10 @@ export const HalyardPage = () => (
       ]}
       actions={
         <>
-          <a href="#" class={button("ghost")}>
+          <a href="#" class={button("ghost", "square")}>
             Log in
           </a>
-          <a href="#" class={button("outline")}>
+          <a href="#" class={button("outline", "square")}>
             Sign up
           </a>
         </>
@@ -49,10 +49,10 @@ export const HalyardPage = () => (
         title="Infrastructure for agents"
         actions={
           <>
-            <a href="#" class={button("primary")}>
+            <a href="#" class={button("primary", "square")}>
               Deploy now
             </a>
-            <a href="#" class={button("secondary")}>
+            <a href="#" class={button("secondary", "square")}>
               Read the docs
             </a>
           </>
@@ -145,10 +145,10 @@ export const HalyardPage = () => (
         lead="Start free. Pay only when it runs."
         actions={
           <>
-            <a href="#" class={button("primary")}>
+            <a href="#" class={button("primary", "square")}>
               Start deploying
             </a>
-            <a href="#" class={button("outline")}>
+            <a href="#" class={button("outline", "square")}>
               Talk to sales
             </a>
           </>

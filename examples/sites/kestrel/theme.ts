@@ -45,5 +45,5 @@ export const css = themeCss("kestrel", {
     "paint-c": "oklch(0.37 0.035 70)",
   },
   display:
-    "font-family: var(--font-sans); font-stretch: 100%; font-weight: 440; letter-spacing: -0.015em;",
+    "font-family: var(--font-sans); font-stretch: 100%; font-weight: 400; letter-spacing: -0.01em;",
 });

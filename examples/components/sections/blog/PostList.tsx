@@ -19,7 +19,7 @@ export const PostList = ({
   more?: { label: string; href: string };
 }) => (
   <section class="mx-auto max-w-6xl px-4 py-12">
-    <h2 class="font-display text-2xl">{title}</h2>
+    <h2 class="font-display text-3xl md:text-4xl">{title}</h2>
     <ul class="mt-6 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-4">
       {posts.map((post) => (
         <li class="border-t">

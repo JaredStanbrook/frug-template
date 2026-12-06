@@ -31,7 +31,7 @@ export const LayerStack = ({
             }
           >
             <span class="font-display text-lg">{layer.name}</span>
-            <span class={`text-sm ${last ? "" : "text-muted-foreground"}`}>{layer.body}</span>
+            <span class="text-sm">{layer.body}</span>
           </li>
         );
       })}

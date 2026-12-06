@@ -12,7 +12,7 @@ export const Announcement = ({
 }) => (
   <div class="relative bg-foreground px-12 py-2.5 text-center text-sm text-background">
     {text}{" "}
-    <a href={link.href} class="underline underline-offset-4">
+    <a href={link.href} class="-my-3 inline-block py-3 underline underline-offset-4">
       {link.label}
     </a>
     <button
