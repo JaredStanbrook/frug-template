@@ -66,7 +66,7 @@ export class NavUserMenu extends LitElement {
       <div class="relative">
         <button
           @click=${this.toggle}
-          class="flex h-8 items-center gap-2 rounded-full border border-border bg-background/50 pl-2 pr-4 hover:bg-accent transition-colors"
+          class="flex h-8 items-center gap-2 rounded-full border border-base-content/12 bg-base-200/50 pl-2 pr-4 hover:bg-base-300 transition-colors"
         >
           <div class="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10">
             <i data-lucide="circle-user" class="h-4 w-4 text-primary"></i>
@@ -78,32 +78,32 @@ export class NavUserMenu extends LitElement {
           this.isOpen
             ? html`
                 <div
-                  class="absolute right-0 top-full mt-2 w-56 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md animate-in fade-in zoom-in-95 z-50"
+                  class="absolute right-0 top-full mt-2 w-56 rounded-lg border border-base-content/12 bg-base-100 p-1 text-base-content shadow-md animate-in fade-in zoom-in-95 z-50"
                 >
                   <div class="px-2 py-1.5 text-sm font-semibold">
                     <div class="flex flex-col space-y-1">
                       <p class="leading-none">${this.user.displayName || this.user.firstName}</p>
-                      <p class="text-xs leading-none text-muted-foreground font-normal">
+                      <p class="text-xs leading-none text-base-content/70 font-normal">
                         ${this.user.email}
                       </p>
                     </div>
                   </div>
-                  <div class="h-px bg-muted my-1"></div>
+                  <div class="h-px bg-base-300 my-1"></div>
 
                   <button
                     @click=${() => (window.location.href = "/profile")}
-                    class="relative flex w-full cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground transition-colors"
+                    class="relative flex w-full cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-base-300 hover:text-base-content transition-colors"
                   >
                     <i data-lucide="user" class="mr-2 h-4 w-4"></i>
                     Profile
                   </button>
 
-                  <div class="h-px bg-muted my-1"></div>
+                  <div class="h-px bg-base-300 my-1"></div>
 
                   <button
                     @click=${this.handleLogout}
                     ?disabled=${this.isLoggingOut}
-                    class="relative flex w-full cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="relative flex w-full cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none text-error hover:bg-error/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     ${
                       this.isLoggingOut

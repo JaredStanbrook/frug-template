@@ -17,4 +17,4 @@ A made-up AI code editor. `/examples/kestrel` under `npm run dev`.
 
 **Own parts (`mocks.tsx`):** `PaintField` (three radial gradients from the `--paint-*` tokens), and the editor, hand-off, runs, chat-plus-terminal, model, SDK and review pictures.
 
-**Theme:** warm paper and ink. Archivo at normal width, weight 400. `--radius` 0.75rem, pill buttons.
+**Theme:** warm paper and ink. Archivo at normal width, weight 400. `--radius-field` 0.75rem, pill buttons.

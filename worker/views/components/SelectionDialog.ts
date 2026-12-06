@@ -40,15 +40,19 @@ export const SelectionDialog = (props: SelectionDialogProps) => {
         aria-labelledby="selection-modal-title"
       >
         <div
-          class="bg-background rounded-xl shadow-2xl max-w-lg w-full border border-border overflow-hidden"
+          class="bg-base-200 rounded-xl shadow-2xl max-w-lg w-full border border-base-content/12 overflow-hidden"
         >
-          <div class="bg-muted/40 px-6 py-4 border-b border-border flex items-start gap-4">
+          <div
+            class="bg-base-300/40 px-6 py-4 border-b border-base-content/12 flex items-start gap-4"
+          >
             <div class="p-2 bg-primary/10 rounded-full text-primary shrink-0">
               <i data-lucide="layers" class="h-6 w-6"></i>
             </div>
             <div>
-              <h3 id="selection-modal-title" class="font-bold text-lg text-foreground">${title}</h3>
-              <p class="text-sm text-muted-foreground mt-1">${raw(message)}</p>
+              <h3 id="selection-modal-title" class="font-bold text-lg text-base-content">
+                ${title}
+              </h3>
+              <p class="text-sm text-base-content/70 mt-1">${raw(message)}</p>
             </div>
           </div>
 
@@ -71,9 +75,9 @@ export const SelectionDialog = (props: SelectionDialogProps) => {
                   hx-target="${finalTarget}"
                   hx-swap="${finalSwap}"
                   hx-on::after-request="document.getElementById('modal-container').innerHTML = ''"
-                  class="w-full text-left group flex items-start gap-4 p-4 rounded-lg border border-border hover:border-primary/40 hover:bg-primary/5 transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                  class="w-full text-left group flex items-start gap-4 p-4 rounded-lg border border-base-content/12 hover:border-primary/40 hover:bg-primary/5 transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                 >
-                  <div class="mt-0.5 shrink-0 text-muted-foreground group-hover:text-primary">
+                  <div class="mt-0.5 shrink-0 text-base-content/70 group-hover:text-primary">
                     ${
                       choice.icon
                         ? html`<i data-lucide="${choice.icon}" class="w-5 h-5"></i>`
@@ -83,14 +87,14 @@ export const SelectionDialog = (props: SelectionDialogProps) => {
                     }
                   </div>
                   <div>
-                    <span class="block font-semibold text-foreground group-hover:text-primary">
+                    <span class="block font-semibold text-base-content group-hover:text-primary">
                       ${choice.label}
                     </span>
                     ${
                       choice.description &&
                       html`
                         <span
-                          class="block text-sm text-muted-foreground mt-0.5 group-hover:text-primary/80"
+                          class="block text-sm text-base-content/70 mt-0.5 group-hover:text-primary/80"
                         >
                           ${choice.description}
                         </span>

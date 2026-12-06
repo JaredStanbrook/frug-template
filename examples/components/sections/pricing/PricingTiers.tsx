@@ -38,12 +38,12 @@ export const PricingTiers = ({
   <section class="group/pricing mx-auto max-w-6xl px-4 py-16 md:py-24">
     <div class="mx-auto max-w-xl space-y-4 text-center">
       <h2 class="font-display text-3xl text-balance md:text-4xl">{title}</h2>
-      {lead ? <p class="text-muted-foreground">{lead}</p> : null}
+      {lead ? <p class="text-base-content/70">{lead}</p> : null}
     </div>
-    <fieldset class="mx-auto mt-8 flex w-fit rounded-full border bg-muted p-1 text-sm">
+    <fieldset class="mx-auto mt-8 flex w-fit rounded-full border bg-base-300 p-1 text-sm">
       <legend class="sr-only">Billing period</legend>
       {(["monthly", "yearly"] as const).map((period) => (
-        <label class="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-transparent px-5 text-muted-foreground has-[:checked]:border-input has-[:checked]:bg-card has-[:checked]:text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
+        <label class="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-transparent px-5 text-base-content/70 has-[:checked]:border-base-content/50 has-[:checked]:bg-base-100 has-[:checked]:text-base-content has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary">
           <input
             type="radio"
             name="billing-period"
@@ -53,7 +53,7 @@ export const PricingTiers = ({
           />
           {period === "monthly" ? "Monthly" : "Yearly"}
           {period === "yearly" && yearlyNote ? (
-            <span class="rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
+            <span class="rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-content">
               {yearlyNote}
             </span>
           ) : null}
@@ -62,11 +62,11 @@ export const PricingTiers = ({
     </fieldset>
     <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {tiers.map((tier) => (
-        <li class="flex flex-col rounded-2xl bg-muted">
-          <div class="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-sm">
+        <li class="flex flex-col rounded-2xl bg-base-300">
+          <div class="flex flex-col gap-4 rounded-2xl border bg-base-100 p-5 shadow-sm">
             <div class="space-y-1">
               <h3 class="text-lg font-semibold">{tier.name}</h3>
-              <p class="min-h-10 text-sm text-muted-foreground">{tier.blurb}</p>
+              <p class="min-h-10 text-sm text-base-content/70">{tier.blurb}</p>
             </div>
             <p class="flex min-h-12 items-baseline gap-1.5">
               <span class="font-display text-4xl group-has-[[value=yearly]:checked]/pricing:hidden">
@@ -76,7 +76,7 @@ export const PricingTiers = ({
                 {tier.price.yearly}
               </span>
               {tier.unit ? (
-                <span class="text-sm text-muted-foreground">
+                <span class="text-sm text-base-content/70">
                   {tier.unit}
                   <span class="hidden group-has-[[value=yearly]:checked]/pricing:inline">
                     , billed yearly
@@ -88,7 +88,7 @@ export const PricingTiers = ({
               <div class="relative">
                 <select
                   aria-label={`${tier.name} plan size`}
-                  class="h-11 w-full appearance-none rounded-full border border-input bg-background pr-10 pl-4 text-sm"
+                  class="h-11 w-full appearance-none rounded-full border border-base-content/50 bg-base-200 pr-10 pl-4 text-sm"
                 >
                   {tier.options.map((o) => (
                     <option>{o}</option>
@@ -96,7 +96,7 @@ export const PricingTiers = ({
                 </select>
                 <svg
                   viewBox="0 0 24 24"
-                  class="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted-foreground"
+                  class="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-base-content/70"
                   fill="none"
                   stroke="currentColor"
                   stroke-width="2"
@@ -116,7 +116,7 @@ export const PricingTiers = ({
             {tier.intro ? <li class="font-medium">{tier.intro}</li> : null}
             {tier.features.map((f) => (
               <li class="flex gap-2.5">
-                <Check class="mt-0.5 text-muted-foreground" />
+                <Check class="mt-0.5 text-base-content/70" />
                 {f}
               </li>
             ))}

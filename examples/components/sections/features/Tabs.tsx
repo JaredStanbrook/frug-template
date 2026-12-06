@@ -44,11 +44,11 @@ export const Tabs = ({
     <div>
       <h2 class="font-display text-3xl text-balance md:text-4xl">
         {title}
-        {muted ? <span class="block text-muted-foreground">{muted}</span> : null}
+        {muted ? <span class="block text-base-content/70">{muted}</span> : null}
       </h2>
       <div role="radiogroup" aria-label={title} class="mt-8 flex flex-wrap gap-2">
         {tabs.map((tab, i) => (
-          <label class="inline-flex h-11 cursor-pointer items-center rounded-full border px-5 text-sm text-muted-foreground has-[:checked]:border-foreground has-[:checked]:text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
+          <label class="inline-flex h-11 cursor-pointer items-center rounded-full border px-5 text-sm text-base-content/70 has-[:checked]:border-base-content has-[:checked]:text-base-content has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary">
             <input type="radio" name={name} data-tab={`t${i}`} checked={i === 0} class="sr-only" />
             {tab.label}
           </label>

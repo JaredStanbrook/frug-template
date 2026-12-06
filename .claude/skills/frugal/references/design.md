@@ -156,8 +156,8 @@ All of them but `find` use Playwright, which is not a dependency (see
 
 **An old site the owner is rebuilding.** Run
 `npm run brand -- --from <its url>`, then map the Imported values onto the
-semantic tokens in `worker/index.css`: page background to `--background`,
-button to `--primary`, and so on. Write `.dark` yourself if the site has no
+theme variables in `worker/index.css`: page background to `--color-base-200`,
+button to `--color-primary`, and so on. Write `.dark` yourself if the site has no
 dark mode. Dark values are not the light ones inverted (`styling.md`). Only
 import a brand the owner owns. Someone else's site goes in
 `design/references/` as a reference, where its colours are on the Leave

@@ -457,7 +457,7 @@ export const BasaltPage = () => (
               name="email"
               autocomplete="email"
               placeholder="you@example.com"
-              class="h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
+              class="h-11 w-full rounded-md border border-base-content/50 bg-base-200 px-3 text-sm"
             />
             <button type="submit" class={`${button("outline", "square")} w-full`}>
               Subscribe

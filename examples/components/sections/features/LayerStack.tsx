@@ -14,7 +14,7 @@ export const LayerStack = ({
 }) => (
   <section class="mx-auto max-w-6xl px-4 py-16 md:py-24">
     <h2 class="font-display text-3xl md:text-4xl">{title}</h2>
-    {lead ? <p class="mt-3 max-w-2xl text-muted-foreground">{lead}</p> : null}
+    {lead ? <p class="mt-3 max-w-2xl text-base-content/70">{lead}</p> : null}
     <ol class="mt-10 space-y-2">
       {layers.map((layer, i) => {
         const last = i === layers.length - 1;
@@ -22,12 +22,12 @@ export const LayerStack = ({
         return (
           <li
             class={`grid gap-1 rounded-md px-5 py-4 sm:grid-cols-[12rem_1fr] sm:items-center ${
-              last ? "bg-primary text-primary-foreground" : "border"
+              last ? "bg-primary text-primary-content" : "border"
             }`}
             style={
               last
                 ? undefined
-                : `background: color-mix(in oklab, var(--primary) ${mix}%, var(--card))`
+                : `background: color-mix(in oklab, var(--color-primary) ${mix}%, var(--color-base-100))`
             }
           >
             <span class="font-display text-lg">{layer.name}</span>

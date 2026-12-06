@@ -29,7 +29,7 @@ export const Header = ({
         {links.map((link) => (
           <a
             href={link.href}
-            class="inline-flex h-11 items-center px-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            class="inline-flex h-11 items-center px-3 text-sm text-base-content/70 transition-colors hover:text-base-content"
           >
             {link.label}
           </a>
@@ -43,7 +43,7 @@ export const Header = ({
           <i data-lucide="x" class="hidden size-5 group-open:block" aria-hidden="true"></i>
           <span class="sr-only">Menu</span>
         </summary>
-        <div class="absolute inset-x-0 top-16 space-y-1 border-y bg-background px-4 pt-2 pb-4 shadow-lg">
+        <div class="absolute inset-x-0 top-16 space-y-1 border-y bg-base-200 px-4 pt-2 pb-4 shadow-lg">
           {links.map((link) => (
             <a href={link.href} class="flex h-11 items-center text-base">
               {link.label}

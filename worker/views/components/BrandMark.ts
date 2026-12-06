@@ -9,6 +9,6 @@ import { html } from "hono/html";
 export const BrandMark = ({ class: className = "h-7 w-7" }: { class?: string } = {}) => html`
   <svg viewBox="0 0 32 32" class="shrink-0 text-primary ${className}" aria-hidden="true">
     <rect width="32" height="32" rx="4" fill="currentColor" />
-    <path d="M9 7h15v4.5H13.5V14H21v4.5h-7.5V25H9z" class="fill-background" />
+    <path d="M9 7h15v4.5H13.5V14H21v4.5h-7.5V25H9z" class="fill-base-200" />
   </svg>
 `;

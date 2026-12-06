@@ -3,7 +3,7 @@ import type { FC } from "hono/jsx";
 import type { GateMode } from "@server/services/access-gate.service";
 
 const BUTTON_CLASS =
-  "mt-8 inline-flex h-11 cursor-pointer items-center justify-center rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/90";
+  "mt-8 inline-flex h-11 cursor-pointer items-center justify-center rounded-lg bg-primary px-5 text-sm font-medium text-primary-content hover:bg-primary/90";
 
 /**
  * Where the access gate sends anyone without a live invitation link. Says
@@ -12,7 +12,7 @@ const BUTTON_CLASS =
 export const GonePage: FC = () => (
   <div class="mx-auto max-w-xl px-4 py-24 text-center">
     <h1 class="text-4xl">Nothing to see here</h1>
-    <p class="mt-4 text-muted-foreground text-pretty">
+    <p class="mt-4 text-base-content/70 text-pretty">
       This site isn't open to the public yet. If someone sent you a link, it may have expired — ask
       them for a new one.
     </p>
@@ -27,7 +27,7 @@ export const GonePage: FC = () => (
 export const EnterPage: FC<{ token: string; mode: GateMode }> = ({ token, mode }) => (
   <div class="mx-auto max-w-xl px-4 py-24 text-center">
     <h1 class="text-4xl">You're invited</h1>
-    <p class="mt-4 text-muted-foreground text-pretty">
+    <p class="mt-4 text-base-content/70 text-pretty">
       {mode === "session"
         ? "This link works once and then belongs to this browser. Continue to open the site."
         : "This link opens the site until it expires. Continue to go in."}

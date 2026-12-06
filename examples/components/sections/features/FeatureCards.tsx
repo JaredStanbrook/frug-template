@@ -13,10 +13,10 @@ export const FeatureCards = ({ title, cards }: { title: string; cards: FeatureCa
     <h2 class="font-display mb-8 text-3xl text-balance md:text-4xl">{title}</h2>
     <ul class="grid gap-4 md:grid-cols-3">
       {cards.map((card) => (
-        <li class="flex flex-col overflow-hidden rounded-xl border bg-card">
+        <li class="flex flex-col overflow-hidden rounded-xl border bg-base-100">
           <div class="space-y-1 p-5">
             <h3 class="font-medium">{card.title}</h3>
-            <p class="text-sm leading-relaxed text-muted-foreground">{card.body}</p>
+            <p class="text-sm leading-relaxed text-base-content/70">{card.body}</p>
             {card.link ? (
               <a
                 href={card.link.href}

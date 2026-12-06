@@ -15,7 +15,7 @@ const shapes = {
 export type MarkShape = keyof typeof shapes;
 
 export const Wordmark = ({ name, shape }: { name: string; shape: MarkShape }) => (
-  <span class="inline-flex items-center gap-2 text-lg font-semibold tracking-tight text-muted-foreground">
+  <span class="inline-flex items-center gap-2 text-lg font-semibold tracking-tight text-base-content/70">
     <svg viewBox="0 0 16 16" class="size-4 fill-current" aria-hidden="true">
       {shapes[shape]}
     </svg>

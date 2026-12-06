@@ -80,7 +80,7 @@ export const HalyardPage = () => (
         outcome={
           <>
             Northgate{" "}
-            <span class="text-muted-foreground">
+            <span class="text-base-content/70">
               runs four million agent conversations a day on Halyard.
             </span>
           </>
@@ -100,7 +100,7 @@ export const HalyardPage = () => (
         outcome={
           <>
             Brightline{" "}
-            <span class="text-muted-foreground">
+            <span class="text-base-content/70">
               serves 90 million visits a month from Halyard's network.
             </span>
           </>
@@ -127,7 +127,7 @@ export const HalyardPage = () => (
         outcome={
           <>
             Ferro{" "}
-            <span class="text-muted-foreground">
+            <span class="text-base-content/70">
               reviews every change on a live link before it reaches a customer.
             </span>
           </>

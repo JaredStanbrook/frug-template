@@ -34,10 +34,10 @@ const Pill = ({
   <span
     class={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ${
       tone === "live"
-        ? "bg-primary text-primary-foreground"
+        ? "bg-primary text-primary-content"
         : tone === "done"
-          ? "bg-success/15 text-foreground"
-          : "bg-secondary text-secondary-foreground"
+          ? "bg-success/15 text-base-content"
+          : "bg-secondary text-secondary-content"
     }`}
   >
     {children}
@@ -48,8 +48,8 @@ const Pill = ({
 export const EditorMock = () => (
   <AppWindow title="checkout-service">
     <div class="grid grid-cols-[minmax(0,1fr)] text-[13px] md:grid-cols-[13rem_1fr_1.1fr]">
-      <div class="hidden space-y-1 border-r bg-muted/60 p-3 md:block">
-        <p class="px-2 pb-1 text-[11px] text-muted-foreground">Agents</p>
+      <div class="hidden space-y-1 border-r bg-base-300/60 p-3 md:block">
+        <p class="px-2 pb-1 text-[11px] text-base-content/70">Agents</p>
         {[
           ["Add rate limits to orders", "Ready", "done"],
           ["Fix flaky checkout test", "Running", "live"],
@@ -57,7 +57,7 @@ export const EditorMock = () => (
           ["Upgrade the date library", "Merged", "muted"],
         ].map(([name, state, tone], i) => (
           <div
-            class={`flex items-center justify-between gap-2 rounded-md px-2 py-1.5 ${i === 0 ? "bg-card shadow-sm" : ""}`}
+            class={`flex items-center justify-between gap-2 rounded-md px-2 py-1.5 ${i === 0 ? "bg-base-100 shadow-sm" : ""}`}
           >
             <span class="truncate">{name}</span>
             <Pill tone={tone as "muted" | "done" | "live"}>{state}</Pill>
@@ -66,10 +66,10 @@ export const EditorMock = () => (
       </div>
       <div class="space-y-3 p-4">
         <p class="font-medium">Add rate limits to orders</p>
-        <p class="rounded-md bg-muted p-2.5 text-muted-foreground">
+        <p class="rounded-md bg-base-300 p-2.5 text-base-content/70">
           Limit POST /api/orders to 20 a minute per account, and tell the client when to retry.
         </p>
-        <p class="text-[11px] text-muted-foreground">Plan</p>
+        <p class="text-[11px] text-base-content/70">Plan</p>
         <ul class="space-y-1.5">
           {[
             "Read the order routes and middleware",
@@ -78,7 +78,7 @@ export const EditorMock = () => (
             "Write tests for the limit",
           ].map((step) => (
             <li class="flex items-center gap-2">
-              <span class="inline-flex size-4 items-center justify-center rounded-full bg-primary text-[9px] text-primary-foreground">
+              <span class="inline-flex size-4 items-center justify-center rounded-full bg-primary text-[9px] text-primary-content">
                 ✓
               </span>
               {step}
@@ -86,14 +86,14 @@ export const EditorMock = () => (
           ))}
         </ul>
         <div class="flex gap-2 pt-1">
-          <span class="rounded-full bg-primary px-3 py-1 text-[12px] text-primary-foreground">
+          <span class="rounded-full bg-primary px-3 py-1 text-[12px] text-primary-content">
             Review changes
           </span>
           <span class="rounded-full bg-secondary px-3 py-1 text-[12px]">Ask a follow-up</span>
         </div>
       </div>
       <div class="overflow-hidden border-t font-mono text-[12px] leading-6 md:border-t-0 md:border-l">
-        <p class="border-b px-4 py-2 font-sans text-[11px] text-muted-foreground">
+        <p class="border-b px-4 py-2 font-sans text-[11px] text-base-content/70">
           routes/orders.ts · +14 −2
         </p>
         <div class="py-2">
@@ -109,9 +109,9 @@ export const EditorMock = () => (
             ["+", "  Math.ceil(ms / 1000);"],
           ].map(([sign, code]) => (
             <div
-              class={`px-4 whitespace-pre ${sign === "+" ? "bg-success/15" : sign === "-" ? "bg-destructive/10 text-muted-foreground" : ""}`}
+              class={`px-4 whitespace-pre ${sign === "+" ? "bg-success/15" : sign === "-" ? "bg-error/10 text-base-content/70" : ""}`}
             >
-              <span class="mr-3 text-muted-foreground">{sign}</span>
+              <span class="mr-3 text-base-content/70">{sign}</span>
               {code}
             </div>
           ))}
@@ -125,18 +125,16 @@ export const EditorMock = () => (
 export const HandoffMock = () => (
   <AppWindow title="New agent" class="mx-auto max-w-xl">
     <div class="space-y-3 p-4 text-[13px]">
-      <p class="ml-auto max-w-[80%] rounded-lg bg-primary p-3 text-primary-foreground">
+      <p class="ml-auto max-w-[80%] rounded-lg bg-primary p-3 text-primary-content">
         The invoice PDF cuts off long addresses. Fix it and add a test.
       </p>
-      <div class="max-w-[85%] space-y-2 rounded-lg bg-muted p-3">
+      <div class="max-w-[85%] space-y-2 rounded-lg bg-base-300 p-3">
         <p>Found it: the address block has a fixed height. Two options:</p>
-        <p class="text-muted-foreground">1. Let the block grow, and push the totals down.</p>
-        <p class="text-muted-foreground">2. Keep the height and shrink the font to fit.</p>
+        <p class="text-base-content/70">1. Let the block grow, and push the totals down.</p>
+        <p class="text-base-content/70">2. Keep the height and shrink the font to fit.</p>
       </div>
-      <p class="ml-auto w-fit rounded-lg bg-primary px-3 py-2 text-primary-foreground">
-        1, please.
-      </p>
-      <p class="flex items-center gap-2 text-muted-foreground">
+      <p class="ml-auto w-fit rounded-lg bg-primary px-3 py-2 text-primary-content">1, please.</p>
+      <p class="flex items-center gap-2 text-base-content/70">
         <span class="size-2 motion-safe:animate-pulse rounded-full bg-primary"></span> Writing the
         change and a test…
       </p>
@@ -159,7 +157,7 @@ export const RunsMock = () => (
             <span class="font-medium">{title}</span>
             <Pill tone={tone as "muted" | "done" | "live"}>{state}</Pill>
           </div>
-          <div class="flex items-center gap-3 text-[12px] text-muted-foreground">
+          <div class="flex items-center gap-3 text-[12px] text-base-content/70">
             <span class="font-mono">{branch}</span>
             <span class="h-1 flex-1 overflow-hidden rounded-full bg-secondary">
               <span class="block h-full bg-primary" style={`width: ${done}%`}></span>
@@ -177,12 +175,12 @@ export const ToolsMock = () => (
     <AppWindow title="#checkout" class="md:absolute md:top-0 md:left-0 md:w-[62%]">
       <div class="space-y-3 p-4 text-[13px]">
         <p>
-          <span class="font-medium">Priya</span> <span class="text-muted-foreground">2m</span>
+          <span class="font-medium">Priya</span> <span class="text-base-content/70">2m</span>
           <br />
           Can someone make the retry banner say how long to wait?
         </p>
         <p>
-          <span class="font-medium">Kestrel</span> <span class="text-muted-foreground">now</span>
+          <span class="font-medium">Kestrel</span> <span class="text-base-content/70">now</span>
           <br />I opened a pull request: the banner now counts down from Retry-After.
         </p>
       </div>
@@ -203,11 +201,11 @@ export const ToolsMock = () => (
 
 /** Card pictures: a model list, a code snippet, a review queue. */
 export const ModelsMock = () => (
-  <ul aria-hidden="true" class="divide-y rounded-lg border bg-background text-[13px]">
+  <ul aria-hidden="true" class="divide-y rounded-lg border bg-base-200 text-[13px]">
     {["Fast · for edits", "Balanced · default", "Deep · for plans", "Your own endpoint"].map(
       (m, i) => (
         <li
-          class={`flex items-center justify-between px-3 py-2 ${i === 1 ? "font-medium" : "text-muted-foreground"}`}
+          class={`flex items-center justify-between px-3 py-2 ${i === 1 ? "font-medium" : "text-base-content/70"}`}
         >
           {m}
           {i === 1 ? <span>✓</span> : null}
@@ -220,7 +218,7 @@ export const ModelsMock = () => (
 export const SdkMock = () => (
   <pre
     aria-hidden="true"
-    class="overflow-x-auto rounded-lg border bg-background p-3 font-mono text-[12px] leading-5"
+    class="overflow-x-auto rounded-lg border bg-base-200 p-3 font-mono text-[12px] leading-5"
   >
     {`const agent = kestrel.agent({
   repo: "acme/checkout",
@@ -237,8 +235,8 @@ export const ReviewMock = () => (
       ["#479", "Accents in search"],
       ["#475", "Nightly export"],
     ].map(([n, t]) => (
-      <li class="flex items-center gap-3 rounded-lg border bg-background px-3 py-2">
-        <span class="font-mono text-muted-foreground">{n}</span>
+      <li class="flex items-center gap-3 rounded-lg border bg-base-200 px-3 py-2">
+        <span class="font-mono text-base-content/70">{n}</span>
         <span class="truncate">{t}</span>
       </li>
     ))}

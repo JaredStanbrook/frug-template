@@ -12,29 +12,29 @@ import { formatDateShort } from "@views/lib/utils";
 const BADGE = "inline-flex items-center rounded-md px-2 py-1 text-xs font-medium";
 
 const STATE: Record<AccessLinkState, { class: string; label: string }> = {
-  unused: { class: "bg-warning text-warning-foreground", label: "Not opened yet" },
-  active: { class: "bg-success text-success-foreground", label: "Active" },
-  expired: { class: "bg-muted text-muted-foreground", label: "Expired" },
-  revoked: { class: "bg-muted text-muted-foreground", label: "Revoked" },
+  unused: { class: "bg-warning text-warning-content", label: "Not opened yet" },
+  active: { class: "bg-success text-success-content", label: "Active" },
+  expired: { class: "bg-base-300 text-base-content/70", label: "Expired" },
+  revoked: { class: "bg-base-300 text-base-content/70", label: "Revoked" },
 };
 
 const MODE_NOTE: Record<GateMode, { class: string; label: string }> = {
   off: {
-    class: "bg-warning text-warning-foreground",
+    class: "bg-warning text-warning-content",
     label: 'Gate off: the site is open to everyone. Set ACCESS_GATE to "session" or "link".',
   },
   session: {
-    class: "bg-success text-success-foreground",
+    class: "bg-success text-success-content",
     label: "Gate on, single-use links: each link opens the site in one browser only.",
   },
   link: {
-    class: "bg-success text-success-foreground",
+    class: "bg-success text-success-content",
     label: "Gate on, reusable links: anyone holding a link gets in until it expires.",
   },
 };
 
 const FIELD_CLASS =
-  "flex h-11 w-full rounded-lg border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring";
+  "flex h-11 w-full rounded-lg border border-base-content/50 bg-base-200 px-3 text-sm placeholder:text-base-content/70 focus:outline-none focus:ring-2 focus:ring-primary";
 
 const BUTTON_CLASS =
   "inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors";
@@ -61,7 +61,7 @@ export const AccessLinkRow: FC<{ link: SelectAccessLink; app: AppConfig }> = ({ 
         <span class={`${BADGE} ${STATE[state].class}`}>{STATE[state].label}</span>
       </div>
 
-      <p class="mt-1 text-sm text-muted-foreground">
+      <p class="mt-1 text-sm text-base-content/70">
         {durationLabel(link.durationHours)} from first visit · created{" "}
         {formatDateShort(link.createdAt, app.locale)}
         {link.firstVisitedAt ? ` · opened ${dateTime(link.firstVisitedAt, app)}` : ""}
@@ -89,7 +89,7 @@ export const AccessLinkRow: FC<{ link: SelectAccessLink; app: AppConfig }> = ({ 
             data-url={url}
             aria-label={`Copy link for ${link.label}`}
             onclick="navigator.clipboard.writeText(this.dataset.url).then(() => { const l = this.querySelector('[data-label]'); l.textContent = 'Copied'; setTimeout(() => { l.textContent = 'Copy'; }, 2000); })"
-            class={`${BUTTON_CLASS} border border-input hover:bg-accent hover:text-accent-foreground`}
+            class={`${BUTTON_CLASS} border border-base-content/50 hover:bg-base-300 hover:text-base-content`}
           >
             <i data-lucide="copy" class="h-4 w-4" aria-hidden="true"></i>
             <span data-label aria-live="polite">
@@ -102,7 +102,7 @@ export const AccessLinkRow: FC<{ link: SelectAccessLink; app: AppConfig }> = ({ 
             hx-target={`#access-${link.id}`}
             hx-swap="outerHTML"
             hx-confirm="Revoke this link? Whoever holds it loses access straight away."
-            class={`${BUTTON_CLASS} text-destructive hover:bg-destructive/10`}
+            class={`${BUTTON_CLASS} text-error hover:bg-error/10`}
           >
             <i data-lucide="trash-2" class="h-4 w-4" aria-hidden="true"></i>
             Revoke
@@ -123,7 +123,7 @@ export const AccessPage: FC<AccessProps> = ({ links, app, mode }) => (
   <div class="mx-auto max-w-6xl space-y-8 p-4 py-8">
     <div class="space-y-2">
       <h1 class="text-4xl">Access links</h1>
-      <p class="max-w-2xl text-muted-foreground text-pretty">
+      <p class="max-w-2xl text-base-content/70 text-pretty">
         Send one to each person you want to see the site. Its clock starts the first time it is
         opened, not when you create it. After that, the visitor is sent to a "nothing to see here"
         page.
@@ -136,7 +136,7 @@ export const AccessPage: FC<AccessProps> = ({ links, app, mode }) => (
     <form
       method="post"
       action="/admin/access"
-      class="grid gap-4 rounded-lg border bg-card p-5 shadow-sm sm:grid-cols-[1fr_12rem_auto]"
+      class="grid gap-4 rounded-lg border bg-base-100 p-5 shadow-sm sm:grid-cols-[1fr_12rem_auto]"
     >
       <div>
         <label for="label" class="block text-sm font-medium">
@@ -167,7 +167,7 @@ export const AccessPage: FC<AccessProps> = ({ links, app, mode }) => (
       <div class="flex items-end">
         <button
           type="submit"
-          class={`${BUTTON_CLASS} w-full justify-center bg-primary px-4 text-primary-foreground hover:bg-primary/90`}
+          class={`${BUTTON_CLASS} w-full justify-center bg-primary px-4 text-primary-content hover:bg-primary/90`}
         >
           <i data-lucide="link" class="h-4 w-4" aria-hidden="true"></i>
           Create link
@@ -175,11 +175,11 @@ export const AccessPage: FC<AccessProps> = ({ links, app, mode }) => (
       </div>
     </form>
 
-    <div class="overflow-hidden rounded-lg border bg-card shadow-sm">
+    <div class="overflow-hidden rounded-lg border bg-base-100 shadow-sm">
       {links.length === 0 ? (
         <div class="px-5 py-16 text-center">
           <p class="font-medium">No links yet</p>
-          <p class="mt-1 text-sm text-muted-foreground">Create one above to invite someone.</p>
+          <p class="mt-1 text-sm text-base-content/70">Create one above to invite someone.</p>
         </div>
       ) : (
         links.map((link) => <AccessLinkRow link={link} app={app} />)

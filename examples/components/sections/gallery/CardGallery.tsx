@@ -34,7 +34,7 @@ export const CardGallery = ({
     <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
       <h2 class="font-display text-3xl text-balance md:text-4xl">
         {title}
-        {muted ? <span class="block text-muted-foreground">{muted}</span> : null}
+        {muted ? <span class="block text-base-content/70">{muted}</span> : null}
       </h2>
       {more ? (
         <a
@@ -50,13 +50,13 @@ export const CardGallery = ({
         <li class={item.wide ? "lg:col-span-2" : ""}>
           <a
             href={item.href ?? "#"}
-            class="flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-colors hover:border-input"
+            class="flex h-full flex-col overflow-hidden rounded-xl border bg-base-100 transition-colors hover:border-base-content/50"
           >
-            {item.visual ? <div class="min-w-0 border-b bg-muted">{item.visual}</div> : null}
+            {item.visual ? <div class="min-w-0 border-b bg-base-300">{item.visual}</div> : null}
             <div class="space-y-1 p-5">
-              {item.meta ? <p class="text-xs text-muted-foreground">{item.meta}</p> : null}
+              {item.meta ? <p class="text-xs text-base-content/70">{item.meta}</p> : null}
               <h3 class="font-medium">{item.title}</h3>
-              <p class="text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+              <p class="text-sm leading-relaxed text-base-content/70">{item.body}</p>
             </div>
           </a>
         </li>

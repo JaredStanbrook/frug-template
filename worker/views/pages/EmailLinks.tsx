@@ -17,7 +17,7 @@ import {
 
 const CARD =
   "mx-auto flex w-full flex-col justify-center gap-6 sm:w-[400px] p-8 border rounded-lg " +
-  "shadow-xl bg-card text-card-foreground";
+  "shadow-xl bg-base-100 text-base-content";
 
 const LINK = "font-medium underline underline-offset-4 hover:text-primary";
 
@@ -33,7 +33,7 @@ const FormAlert = ({ message }: { message?: string }) =>
   message ? (
     <div
       role="alert"
-      class="flex items-center gap-2 rounded-lg bg-destructive/15 px-4 py-3 text-sm font-medium text-destructive"
+      class="flex items-center gap-2 rounded-lg bg-error/15 px-4 py-3 text-sm font-medium text-error"
     >
       <i data-lucide="circle-x" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
       <span>{message}</span>
@@ -90,7 +90,7 @@ export const ForgotPasswordCard = (props: ForgotPasswordState) => (
     {props.step === "sent" && (
       <>
         <AuthHeading title="Check your email" sub={props.email} />
-        <p class="text-sm text-muted-foreground">
+        <p class="text-sm text-base-content/70">
           If an account uses this address, a link to reset its password is on its way. It works
           once, within an hour. Nothing after a few minutes? Check your spam folder, or ask again.
         </p>
@@ -107,7 +107,7 @@ export const ForgotPasswordCard = (props: ForgotPasswordState) => (
       </>
     )}
 
-    <p class="text-center text-sm text-muted-foreground">
+    <p class="text-center text-sm text-base-content/70">
       <a href="/login" class={LINK}>
         Back to sign in
       </a>
@@ -127,7 +127,7 @@ export const ResetPasswordCard = (props: ResetPasswordState) => {
     return (
       <div id="reset-card" class={CARD}>
         <AuthHeading title="Password changed" sub="Sign in with your new password." />
-        <p class="text-sm text-muted-foreground">
+        <p class="text-sm text-base-content/70">
           Every device that was signed in to your account has been signed out.
         </p>
         <a href="/login" class={AUTH_BUTTON}>
@@ -158,7 +158,7 @@ export const ResetPasswordCard = (props: ResetPasswordState) => {
             placeholder="••••••••"
           />
           {hint ? (
-            <p id="reset-policy" class="text-xs text-muted-foreground">
+            <p id="reset-policy" class="text-xs text-base-content/70">
               {hint}
             </p>
           ) : null}
@@ -179,7 +179,7 @@ export const ResetPasswordCard = (props: ResetPasswordState) => {
           Change password
         </button>
       </form>
-      <p class="text-center text-sm text-muted-foreground">
+      <p class="text-center text-sm text-base-content/70">
         Link expired?{" "}
         <a href="/forgot-password" class={LINK}>
           Ask for a new one
@@ -213,7 +213,7 @@ const SignOut = () => (
   <form hx-post="/web/auth/logout" class="text-center">
     <button
       type="submit"
-      class={`inline-flex h-11 items-center text-sm text-muted-foreground ${LINK}`}
+      class={`inline-flex h-11 items-center text-sm text-base-content/70 ${LINK}`}
     >
       Sign out
     </button>
@@ -238,7 +238,7 @@ export const VerifyEmailCard = (props: VerifyEmailState) => (
       <>
         <AuthHeading title="Confirm your email" sub={props.email} />
         {props.canSend ? (
-          <p class="text-sm text-muted-foreground">
+          <p class="text-sm text-base-content/70">
             We sent a link to this address. Open it to confirm the address is yours
             {props.required ? ", then carry on where you left off." : "."} Nothing after a few
             minutes? Check your spam folder, or send it again.
@@ -250,7 +250,7 @@ export const VerifyEmailCard = (props: VerifyEmailState) => (
           </AuthNote>
         )}
         {props.notice ? (
-          <p role="status" class="rounded-lg bg-muted p-4 text-sm">
+          <p role="status" class="rounded-lg bg-base-300 p-4 text-sm">
             {props.notice}
           </p>
         ) : null}
@@ -275,7 +275,7 @@ export const VerifyEmailCard = (props: VerifyEmailState) => (
         {props.canResend ? (
           <ResendForm />
         ) : (
-          <p class="text-center text-sm text-muted-foreground">
+          <p class="text-center text-sm text-base-content/70">
             {props.signedIn ? (
               <a href="/" class={LINK}>
                 Continue

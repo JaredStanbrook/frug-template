@@ -15,15 +15,15 @@ export const AppWindow = ({
 }) => (
   <div
     aria-hidden="true"
-    class={`overflow-hidden rounded-lg border bg-card text-card-foreground shadow-lg ${className}`}
+    class={`overflow-hidden rounded-lg border bg-base-100 text-base-content shadow-lg ${className}`}
   >
     <div class="relative flex h-9 items-center border-b px-3">
       <span class="flex gap-1.5">
-        <span class="size-2.5 rounded-full bg-border"></span>
-        <span class="size-2.5 rounded-full bg-border"></span>
-        <span class="size-2.5 rounded-full bg-border"></span>
+        <span class="size-2.5 rounded-full bg-base-content/12"></span>
+        <span class="size-2.5 rounded-full bg-base-content/12"></span>
+        <span class="size-2.5 rounded-full bg-base-content/12"></span>
       </span>
-      <span class="absolute inset-x-0 text-center text-xs text-muted-foreground">{title}</span>
+      <span class="absolute inset-x-0 text-center text-xs text-base-content/70">{title}</span>
     </div>
     {children}
   </div>

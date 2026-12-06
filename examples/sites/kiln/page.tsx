@@ -245,7 +245,7 @@ export const KilnPage = () => (
     {/* The footer is always a dark band: `.dark` around a second scope of the
         same site picks up the theme's dark tokens, whatever mode the page is in. */}
     <div class="dark">
-      <div data-example="kiln" class="bg-muted text-foreground">
+      <div data-example="kiln" class="bg-base-300 text-base-content">
         <FooterColumns
           brand={
             <p class="flex items-center gap-2 text-lg font-semibold">

@@ -60,12 +60,12 @@ in `overflow-auto`, or switch to stacked rows below `sm`.
 <div class="mx-auto max-w-5xl space-y-6 px-4 pt-8 pb-12">
   <div class="flex items-center justify-between gap-4">
     <h1 class="text-2xl font-bold tracking-tight">Orders</h1>
-    <a href="/orders/new" class="inline-flex h-11 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">New order</a>
+    <a href="/orders/new" class="inline-flex h-11 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-content hover:bg-primary/90">New order</a>
   </div>
-  <ul class="divide-y rounded-2xl border bg-card">
-    <li><a href="/orders/1" class="flex min-h-11 items-center justify-between gap-4 px-4 py-3 hover:bg-accent">
+  <ul class="divide-y rounded-2xl border bg-base-100">
+    <li><a href="/orders/1" class="flex min-h-11 items-center justify-between gap-4 px-4 py-3 hover:bg-base-300">
       <span class="min-w-0 truncate font-medium">#1042 · Ada</span>
-      <span class="text-sm text-muted-foreground">Due Fri</span>
+      <span class="text-sm text-base-content/70">Due Fri</span>
     </a></li>
   </ul>
 </div>
@@ -81,10 +81,10 @@ Save.
 
 ```html
 <div class="mx-auto max-w-3xl space-y-6 px-4 pt-8 pb-12">
-  <a href="/orders" class="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-foreground">← Orders</a>
+  <a href="/orders" class="inline-flex min-h-11 items-center text-sm text-base-content/70 hover:text-base-content">← Orders</a>
   <div class="flex flex-wrap items-center gap-3"><h1 class="text-2xl font-bold tracking-tight">#1042</h1><!-- StatusBadge --></div>
-  <dl class="grid gap-x-6 gap-y-3 rounded-2xl border bg-card p-6 sm:grid-cols-[10rem_1fr]">
-    <dt class="text-sm text-muted-foreground">Customer</dt><dd>Ada Lovelace</dd>
+  <dl class="grid gap-x-6 gap-y-3 rounded-2xl border bg-base-100 p-6 sm:grid-cols-[10rem_1fr]">
+    <dt class="text-sm text-base-content/70">Customer</dt><dd>Ada Lovelace</dd>
   </dl>
 </div>
 ```
@@ -93,7 +93,7 @@ Save.
 
 **Job:** collect a few answers without mistakes. **Structure:** one column
 (`max-w-xl`), a label above each field, the hint under it, the error under
-that in `text-destructive`, one primary button at the end. Group long forms
+that in `text-error`, one primary button at the end. Group long forms
 under small headings. **Pitfall:** fields side by side in a grid row without
 `min-w-0`, so they overflow on a phone; placeholder text used as the label.
 
@@ -101,10 +101,10 @@ under small headings. **Pitfall:** fields side by side in a grid row without
 <form class="mx-auto grid max-w-xl gap-5 px-4 pt-8 pb-12">
   <h1 class="text-2xl font-bold tracking-tight">New order</h1>
   <label class="grid gap-1.5 text-sm font-medium">Customer
-    <input name="customer" class="h-11 w-full rounded-lg border border-input bg-background px-3 text-base focus:outline-none focus:ring-2 focus:ring-ring" />
-    <span class="text-xs font-normal text-muted-foreground">As it appears on the invoice.</span>
+    <input name="customer" class="h-11 w-full rounded-lg border border-base-content/50 bg-base-200 px-3 text-base focus:outline-none focus:ring-2 focus:ring-primary" />
+    <span class="text-xs font-normal text-base-content/70">As it appears on the invoice.</span>
   </label>
-  <button class="h-11 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">Save order</button>
+  <button class="h-11 rounded-lg bg-primary px-4 text-sm font-medium text-primary-content hover:bg-primary/90">Save order</button>
 </form>
 ```
 
@@ -112,7 +112,7 @@ under small headings. **Pitfall:** fields side by side in a grid row without
 
 **Job:** change how the account or site behaves. **Structure:** sections as
 cards, each with a heading, one sentence on what it controls, its fields, and
-its own save button. The danger zone goes last, bordered in `destructive/30`.
+its own save button. The danger zone goes last, bordered in `error/30`.
 **Pitfall:** one giant form with a single save at the bottom.
 
 ### auth
@@ -126,22 +126,22 @@ copy beside the form.
 ### empty
 
 **Job:** say what will appear here and how to add the first one.
-**Structure:** inside the list's frame, an icon in a `bg-muted` circle, one
+**Structure:** inside the list's frame, an icon in a `bg-base-300` circle, one
 line naming what is missing, one line on what to do, the primary action.
 **Pitfall:** "No data", a blank card, or a joke.
 
 ```html
 <div class="grid place-items-center gap-3 rounded-2xl border border-dashed p-10 text-center">
-  <span class="grid h-12 w-12 place-items-center rounded-full bg-muted"><i data-lucide="inbox" class="h-5 w-5"></i></span>
+  <span class="grid h-12 w-12 place-items-center rounded-full bg-base-300"><i data-lucide="inbox" class="h-5 w-5"></i></span>
   <p class="font-medium">No orders yet</p>
-  <p class="text-sm text-muted-foreground">New orders show up here.</p>
+  <p class="text-sm text-base-content/70">New orders show up here.</p>
 </div>
 ```
 
 ### dashboard
 
 **Job:** what needs attention now. **Structure:** at most four stat tiles
-(label small, number large, change in `text-success` or `text-destructive`),
+(label small, number large, change in `text-success` or `text-error`),
 then the one list that needs action. Charts only when the trend is the point,
 coloured `chart-1` to `chart-5`. **Pitfall:** a wall of equal tiles with no
 order of importance.

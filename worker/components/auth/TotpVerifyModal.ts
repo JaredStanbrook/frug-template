@@ -86,16 +86,16 @@ export class TotpVerifyModal extends LitElement {
 
     return html`
       <div
-        class="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in"
+        class="fixed inset-0 z-50 bg-base-200/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in"
         @click=${this.closeModal}
       >
         <div
-          class="grid w-full max-w-md gap-4 border bg-background p-6 shadow-lg sm:rounded-lg animate-in zoom-in-95 slide-in-from-bottom-5"
+          class="grid w-full max-w-md gap-4 border bg-base-200 p-6 shadow-lg sm:rounded-lg animate-in zoom-in-95 slide-in-from-bottom-5"
           @click=${(e: Event) => e.stopPropagation()}
         >
           <div class="flex flex-col space-y-1.5 text-center sm:text-left">
             <h2 class="text-lg font-semibold leading-none tracking-tight">Verify Your Identity</h2>
-            <p class="text-sm text-muted-foreground">
+            <p class="text-sm text-base-content/70">
               Enter the 6-digit code from your authenticator app
             </p>
           </div>
@@ -111,11 +111,11 @@ export class TotpVerifyModal extends LitElement {
                 inputmode="numeric"
                 placeholder="000 000"
                 ?disabled=${this.isVerifying}
-                class="flex h-12 w-full rounded-lg border border-input bg-background px-3 py-2 text-center text-xl tracking-[0.5em] font-mono shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"
+                class="flex h-12 w-full rounded-lg border border-base-content/50 bg-base-200 px-3 py-2 text-center text-xl tracking-[0.5em] font-mono shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary disabled:opacity-50"
               />
               ${
                 this.error
-                  ? html`<p class="text-sm text-destructive text-center">${this.error}</p>`
+                  ? html`<p class="text-sm text-error text-center">${this.error}</p>`
                   : nothing
               }
             </div>
@@ -125,14 +125,14 @@ export class TotpVerifyModal extends LitElement {
             <button
               @click=${this.closeModal}
               ?disabled=${this.isVerifying}
-              class="inline-flex items-center justify-center rounded-lg text-sm font-medium border border-input bg-background hover:bg-accent h-11 px-4 disabled:opacity-50"
+              class="inline-flex items-center justify-center rounded-lg text-sm font-medium border border-base-content/50 bg-base-200 hover:bg-base-300 h-11 px-4 disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               @click=${this.handleVerify}
               ?disabled=${this.isVerifying || this.code.length !== 6}
-              class="inline-flex items-center justify-center rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-11 px-4 disabled:opacity-50"
+              class="inline-flex items-center justify-center rounded-lg text-sm font-medium bg-primary text-primary-content hover:bg-primary/90 h-11 px-4 disabled:opacity-50"
             >
               ${this.isVerifying ? "Verifying..." : "Verify"}
             </button>

@@ -40,17 +40,17 @@ const EXIT_MS = 200;
 // palette — see the note there.
 const IconMap = {
   success: html`<i data-lucide="circle-check" class="h-5 w-5 text-success"></i>`,
-  error: html`<i data-lucide="circle-x" class="h-5 w-5 text-destructive"></i>`,
+  error: html`<i data-lucide="circle-x" class="h-5 w-5 text-error"></i>`,
   warning: html`<i data-lucide="triangle-alert" class="h-5 w-5 text-warning"></i>`,
   info: html`<i data-lucide="info" class="h-5 w-5 text-primary"></i>`,
-  loader: html`<i data-lucide="loader-2" class="h-5 w-5 text-muted-foreground animate-spin"></i>`,
+  loader: html`<i data-lucide="loader-2" class="h-5 w-5 text-base-content/70 animate-spin"></i>`,
   close: html`<i data-lucide="x" class="h-4 w-4"></i>`,
 };
 
 /** The stripe down the leading edge. Whole class names: Tailwind cannot see built ones. */
 const AccentMap: Record<ToastType, string> = {
   success: "bg-success",
-  error: "bg-destructive",
+  error: "bg-error",
   warning: "bg-warning",
   info: "bg-primary",
 };
@@ -206,7 +206,7 @@ export class AppToaster extends LitElement {
           ${this.toasts.map(
             (toast) => html`
               <div
-                class="pointer-events-auto relative flex w-full items-start gap-3 overflow-hidden rounded-lg border border-border bg-popover py-3 pl-4 pr-1 text-popover-foreground shadow-lg duration-200 motion-reduce:animate-none ${
+                class="pointer-events-auto relative flex w-full items-start gap-3 overflow-hidden rounded-lg border border-base-content/12 bg-base-100 py-3 pl-4 pr-1 text-base-content shadow-lg duration-200 motion-reduce:animate-none ${
                   toast.leaving
                     ? "animate-out fade-out slide-out-to-right fill-mode-forwards"
                     : "animate-in fade-in slide-in-from-top-2"
@@ -231,7 +231,7 @@ export class AppToaster extends LitElement {
                   }
                   ${
                     toast.description
-                      ? html`<p class="text-sm leading-snug text-muted-foreground">
+                      ? html`<p class="text-sm leading-snug text-base-content/70">
                           ${toast.description}
                         </p>`
                       : null
@@ -244,7 +244,7 @@ export class AppToaster extends LitElement {
                      it, so a toast could only ever time out. -->
                 <button
                   @click=${() => this.removeToast(toast.id)}
-                  class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-base-content/70 transition-colors hover:bg-base-300 hover:text-base-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   aria-label="Dismiss notification"
                 >
                   ${IconMap.close}

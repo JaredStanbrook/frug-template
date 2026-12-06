@@ -27,17 +27,14 @@ export const themeCss = (
       .map(([key, value]) => `--${key}: ${value};`)
       .join(" ");
   const root = `[data-example="${name}"]`;
-  // Some tokens are built from others on :root, which fixes the value there:
-  // `--color-border` and `--color-ring` (the base layer's border colour reads
-  // them) and the shadow scale (it reads `--shadow-ink`). Each scope restates
-  // them so they follow its own tokens. Shadows are tinted with the site's
-  // foreground unless its theme sets `shadow-ink`.
-  const resolved = [
-    "--color-border: var(--line); --color-ring: var(--ring);",
-    ...Object.entries(shadows).map(([key, size]) => `--${key}: ${size} var(--shadow-ink);`),
-  ].join(" ");
+  // The shadow scale is built from `--shadow-ink` on :root, which fixes its
+  // value there, so each scope restates it to follow its own ink. Shadows are
+  // tinted with the site's text colour unless its theme sets `shadow-ink`.
+  const resolved = Object.entries(shadows)
+    .map(([key, size]) => `--${key}: ${size} var(--shadow-ink);`)
+    .join(" ");
   const ink = {
-    light: "--shadow-ink: color-mix(in oklch, var(--foreground) 12%, transparent);",
+    light: "--shadow-ink: color-mix(in oklch, var(--color-base-content) 12%, transparent);",
     dark: "--shadow-ink: oklch(0 0 0 / 0.5);",
   };
   return [

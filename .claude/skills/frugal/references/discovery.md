@@ -6,9 +6,9 @@ template's own sections in `examples/` are the fallback. The best candidate
 is fetched, adapted into this template's conventions (theme tokens, Hono JSX,
 HTMX) and credited.
 
-The libraries are where we look. The one thing installed is daisyUI's
-class names, as a Tailwind plugin with a `d-` prefix (`styling.md`, "daisyUI
-components"). Nothing else is imported from them, and nothing is kept as a
+The libraries are where we look. The one thing installed is daisyUI, as a
+Tailwind plugin: its colour names are the theme's, and its component classes
+carry a `d-` prefix (`styling.md`). Nothing else is imported from them, and nothing is kept as a
 catalogue. Each fetch is for the task in hand, and the code that ships is
 the adapted version.
 
@@ -108,10 +108,11 @@ component typed props for its copy and links. Hono JSX is not React: no
 hooks, no context, no `className`.
 
 **daisyUI examples** are the exception to most of what follows. daisyUI is
-installed and themed to the tokens, so its markup needs only a `d-` in front
-of each daisyUI class (`btn btn-primary` becomes `d-btn d-btn-primary`), and
-its colour names (`bg-base-100`) swapped for the template's (`bg-card`). Its
-interactions are already native (`<dialog>`, radio inputs, `<details>`).
+installed, and its colour names are the template's, so its markup needs only
+a `d-` in front of each component class (`btn btn-primary` becomes
+`d-btn d-btn-primary`). Colour classes such as `bg-base-100` stay as they
+are. Its interactions are already native (`<dialog>`, radio inputs,
+`<details>`).
 
 **Colours to tokens.** Libraries publish colours from the palette with a
 `dark:` twin. Here the tokens flip with the theme, so map the light value
@@ -119,26 +120,28 @@ to its token and **delete the `dark:` colour classes**:
 
 | In the example | Becomes |
 | --- | --- |
-| `bg-white`, `bg-gray-50` (page) | `bg-background` |
-| `bg-white` (a raised panel), `bg-gray-50` (a card) | `bg-card` |
-| `bg-gray-100`, `bg-gray-50` (a quiet fill) | `bg-muted` |
-| `text-gray-900`, `text-black` | `text-foreground` |
-| `text-gray-500`, `text-gray-600`, `text-gray-700` | `text-muted-foreground` |
-| `border-gray-100/200/300` | `border` (it is `border-border`) |
-| `bg-indigo-600`, `bg-blue-600`, `bg-teal-600` (the action) | `bg-primary text-primary-foreground` |
+| `bg-white`, `bg-gray-50` (page) | `bg-base-200` |
+| `bg-white` (a raised panel), `bg-gray-50` (a card) | `bg-base-100` |
+| `bg-gray-100`, `bg-gray-50` (a quiet fill) | `bg-base-300` |
+| `text-gray-900`, `text-black` | `text-base-content` |
+| `text-gray-500`, `text-gray-600`, `text-gray-700` | `text-base-content/70` |
+| `border-gray-100/200/300` | `border` (its default is the hairline) |
+| `bg-indigo-600`, `bg-blue-600`, `bg-teal-600` (the action) | `bg-primary text-primary-content` |
 | `text-indigo-600` (a link, an accent word) | `text-primary` |
-| `hover:bg-gray-50`, `hover:bg-gray-100` | `hover:bg-accent` |
-| `focus:ring-indigo-500`, `focus:outline-blue-600` | `focus-visible:ring-ring`, `outline-ring` |
-| `bg-red-600`, `text-red-600` | `bg-destructive`, `text-destructive` |
-| `bg-green-*`, `bg-amber-*` (status) | `bg-success`, `bg-warning` and their `-foreground` |
+| `hover:bg-gray-50`, `hover:bg-gray-100` | `hover:bg-base-300` |
+| `focus:ring-indigo-500`, `focus:outline-blue-600` | `focus-visible:ring-primary`, `outline-primary` |
+| `bg-red-600`, `text-red-600` | `bg-error`, `text-error` |
+| `bg-green-*`, `bg-amber-*` (status) | `bg-success`, `bg-warning` and their `-content` |
 
 Flowbite and Preline now publish their own semantic names, and an unknown
 class generates no CSS without any error, so check each one. Some match
-ours (`text-foreground`, `bg-primary`). Others do not exist here and need
-mapping: Flowbite's `text-body` and `text-heading` (to `text-muted-foreground`
-and `text-foreground`), `border-default`, `rounded-base`, `text-fg-brand` (to
+ours (`text-base-content`, `bg-primary`). Others do not exist here and need
+mapping: Flowbite's `text-body` and `text-heading` (to `text-base-content/70`
+and `text-base-content`), `border-default`, `rounded-base`, `text-fg-brand` (to
 `text-primary`) and `bg-neutral-*`; Preline's `text-muted-foreground-1` and
-`bg-primary-active`.
+`bg-primary-active`. Code written for shadcn/ui (`bg-card`,
+`text-muted-foreground`) goes through `npx tsx scripts/migrate/daisyui-names.ts`
+first.
 
 **Shape and type.** Radii, shadows and fonts come from the theme, so remove
 `rounded-*` values that fight the brand's corner size, and any font classes

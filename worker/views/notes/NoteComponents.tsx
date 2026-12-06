@@ -18,7 +18,7 @@ import { formatDateShort } from "@views/lib/utils";
  * generated, and the colour silently goes missing.
  */
 const ACCENTS: Record<NoteAccent, { bar: string; swatch: string; label: string }> = {
-  neutral: { bar: "bg-border", swatch: "bg-muted-foreground/40", label: "Neutral" },
+  neutral: { bar: "bg-base-content/12", swatch: "bg-base-content/28", label: "Neutral" },
   "1": { bar: "bg-chart-1", swatch: "bg-chart-1", label: "Accent one" },
   "2": { bar: "bg-chart-2", swatch: "bg-chart-2", label: "Accent two" },
   "3": { bar: "bg-chart-3", swatch: "bg-chart-3", label: "Accent three" },
@@ -47,7 +47,7 @@ export const NoteCard = ({ note, locale }: { note: SelectNote; locale: string })
   return (
     <article
       id={`note-${note.id}`}
-      class="group relative flex flex-col overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5"
+      class="group relative flex flex-col overflow-hidden rounded-lg border bg-base-100 text-base-content shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5"
     >
       <div class={`h-1 w-full ${accent.bar}`}></div>
 
@@ -63,13 +63,13 @@ export const NoteCard = ({ note, locale }: { note: SelectNote; locale: string })
         </div>
 
         {note.body ? (
-          <p class="text-sm text-muted-foreground line-clamp-4 whitespace-pre-line">{note.body}</p>
+          <p class="text-sm text-base-content/70 line-clamp-4 whitespace-pre-line">{note.body}</p>
         ) : (
-          <p class="text-sm italic text-muted-foreground">No details</p>
+          <p class="text-sm italic text-base-content/70">No details</p>
         )}
 
         <div class="mt-auto flex items-center justify-between gap-2 pt-4">
-          <span class="text-sm text-muted-foreground">
+          <span class="text-sm text-base-content/70">
             {formatDateShort(note.updatedAt, locale)}
           </span>
 
@@ -78,7 +78,7 @@ export const NoteCard = ({ note, locale }: { note: SelectNote; locale: string })
             <a
               href={`/notes/${note.id}/edit`}
               aria-label={`Edit ${note.title}`}
-              class="inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+              class="inline-flex h-11 w-11 items-center justify-center rounded-md text-base-content/70 hover:bg-base-300 hover:text-base-content transition-colors"
             >
               <i data-lucide="pencil" class="h-4 w-4"></i>
             </a>
@@ -88,7 +88,7 @@ export const NoteCard = ({ note, locale }: { note: SelectNote; locale: string })
               hx-swap="outerHTML swap:200ms"
               hx-confirm={`Delete "${note.title}"?`}
               aria-label={`Delete ${note.title}`}
-              class="inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+              class="inline-flex h-11 w-11 items-center justify-center rounded-md text-base-content/70 hover:bg-error/10 hover:text-error transition-colors"
             >
               <i data-lucide="trash-2" class="h-4 w-4"></i>
             </button>
@@ -114,14 +114,14 @@ const EmptyState = ({
 }) => {
   const filtered = Boolean(query) || pinnedOnly;
 
-  // The frame is drawn in --input, not --line, so it reads on the page.
+  // The frame is drawn at the field-edge strength, not the hairline, so it reads on the page.
   return (
-    <div class="col-span-full flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-input px-6 py-16 text-center">
-      <div class="flex h-12 w-12 items-center justify-center rounded-full border border-input bg-card">
+    <div class="col-span-full flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-base-content/50 px-6 py-16 text-center">
+      <div class="flex h-12 w-12 items-center justify-center rounded-full border border-base-content/50 bg-base-100">
         <i data-lucide={filtered ? "search-x" : "notebook-pen"} class="h-5 w-5 text-primary"></i>
       </div>
       <p class="font-medium">{filtered ? "Nothing matches that" : "No notes yet"}</p>
-      <p class="max-w-sm text-sm text-muted-foreground">
+      <p class="max-w-sm text-sm text-base-content/70">
         {filtered
           ? "Try a different search, or clear the filters to see everything."
           : "Create your first note and it will show up here."}
@@ -131,14 +131,14 @@ const EmptyState = ({
       {filtered ? (
         <a
           href="/notes"
-          class="mt-1 inline-flex items-center gap-2 rounded-lg border border-input px-4 h-11 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors"
+          class="mt-1 inline-flex items-center gap-2 rounded-lg border border-base-content/50 px-4 h-11 text-sm font-medium hover:bg-base-300 hover:text-base-content transition-colors"
         >
           <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i> Clear filters
         </a>
       ) : canCreate ? (
         <a
           href="/notes/new"
-          class="mt-1 inline-flex items-center gap-2 rounded-lg bg-primary px-4 h-11 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+          class="mt-1 inline-flex items-center gap-2 rounded-lg bg-primary px-4 h-11 text-sm font-medium text-primary-content hover:bg-primary/90 transition-colors"
         >
           <i data-lucide="plus" class="h-3.5 w-3.5"></i> New note
         </a>
@@ -186,7 +186,7 @@ const Toolbar = ({
     <div class="relative flex-1">
       <i
         data-lucide="search"
-        class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+        class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-base-content/70"
       ></i>
       <input
         type="search"
@@ -201,7 +201,7 @@ const Toolbar = ({
         hx-swap="outerHTML"
         hx-include="closest form"
         hx-push-url="true"
-        class="flex h-11 w-full rounded-lg border border-input bg-background pl-9 pr-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+        class="flex h-11 w-full rounded-lg border border-base-content/50 bg-base-200 pl-9 pr-3 py-2 text-sm placeholder:text-base-content/70 focus:outline-none focus:ring-2 focus:ring-primary"
       />
     </div>
 
@@ -209,7 +209,7 @@ const Toolbar = ({
       class={`inline-flex h-11 shrink-0 cursor-pointer self-start sm:self-auto items-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors ${
         pinnedOnly
           ? "border-primary/30 bg-primary/10 text-primary"
-          : "border-input hover:bg-accent hover:text-accent-foreground"
+          : "border-base-content/50 hover:bg-base-300 hover:text-base-content"
       }`}
     >
       <input
@@ -228,7 +228,7 @@ const Toolbar = ({
       />
       <i data-lucide="pin" class="h-4 w-4"></i>
       Pinned
-      <span class="text-xs tabular-nums text-muted-foreground">{pinnedCount}</span>
+      <span class="text-xs tabular-nums text-base-content/70">{pinnedCount}</span>
     </label>
   </form>
 );
@@ -249,7 +249,7 @@ export const NoteListPage = ({
       <div class="space-y-1">
         <h1 class="text-4xl">Notes</h1>
         {total > 0 ? (
-          <p class="text-sm text-muted-foreground">
+          <p class="text-sm text-base-content/70">
             {`${total} note${total === 1 ? "" : "s"}${pinnedCount > 0 ? ` · ${pinnedCount} pinned` : ""}`}
           </p>
         ) : null}
@@ -258,7 +258,7 @@ export const NoteListPage = ({
       {canCreate && total > 0 ? (
         <a
           href="/notes/new"
-          class="inline-flex shrink-0 items-center gap-2 rounded-lg bg-primary px-4 h-11 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+          class="inline-flex shrink-0 items-center gap-2 rounded-lg bg-primary px-4 h-11 text-sm font-medium text-primary-content hover:bg-primary/90 transition-colors"
         >
           <i data-lucide="plus" class="h-4 w-4"></i> New note
         </a>
@@ -298,7 +298,7 @@ export const NoteFormPage = ({ note, errors }: NoteFormProps) => {
         <a
           href="/notes"
           aria-label="Back to notes"
-          class="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-input hover:bg-accent hover:text-accent-foreground transition-colors"
+          class="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-base-content/50 hover:bg-base-300 hover:text-base-content transition-colors"
         >
           <i data-lucide="arrow-left" class="h-4 w-4"></i>
         </a>
@@ -309,7 +309,7 @@ export const NoteFormPage = ({ note, errors }: NoteFormProps) => {
         hx-post={action}
         hx-target="body"
         hx-swap="outerHTML"
-        class="space-y-6 rounded-lg border bg-card text-card-foreground p-6 shadow-sm"
+        class="space-y-6 rounded-lg border bg-base-100 text-base-content p-6 shadow-sm"
       >
         <div class="space-y-2">
           <label for="title" class="text-sm font-medium">
@@ -322,9 +322,9 @@ export const NoteFormPage = ({ note, errors }: NoteFormProps) => {
             maxlength={120}
             value={note?.title ?? ""}
             placeholder="What is this about?"
-            class="flex h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            class="flex h-11 w-full rounded-lg border border-base-content/50 bg-base-200 px-3 py-2 text-sm placeholder:text-base-content/70 focus:outline-none focus:ring-2 focus:ring-primary"
           />
-          {errors?.title ? <p class="text-sm text-destructive">{errors.title}</p> : null}
+          {errors?.title ? <p class="text-sm text-error">{errors.title}</p> : null}
         </div>
 
         <div class="space-y-2">
@@ -336,16 +336,16 @@ export const NoteFormPage = ({ note, errors }: NoteFormProps) => {
             name="body"
             rows={8}
             placeholder="Anything you want to remember…"
-            class="flex w-full rounded-lg border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            class="flex w-full rounded-lg border border-base-content/50 bg-base-200 px-3 py-2 text-sm placeholder:text-base-content/70 focus:outline-none focus:ring-2 focus:ring-primary"
           >
             {note?.body ?? ""}
           </textarea>
-          {errors?.body ? <p class="text-sm text-destructive">{errors.body}</p> : null}
+          {errors?.body ? <p class="text-sm text-error">{errors.body}</p> : null}
         </div>
 
         <fieldset class="space-y-2">
           <legend class="text-sm font-medium">Accent</legend>
-          <p class="text-sm text-muted-foreground">
+          <p class="text-sm text-base-content/70">
             Follows the theme, so it stays readable in light and dark.
           </p>
           {/* The swatch stays 32px because that is the design; the label
@@ -366,7 +366,7 @@ export const NoteFormPage = ({ note, errors }: NoteFormProps) => {
                 />
                 <span
                   aria-hidden="true"
-                  class={`block h-8 w-8 rounded-full ring-2 ring-transparent ring-offset-2 ring-offset-card transition-all peer-checked:ring-ring peer-focus-visible:ring-ring ${ACCENTS[key].swatch}`}
+                  class={`block h-8 w-8 rounded-full ring-2 ring-transparent ring-offset-2 ring-offset-base-100 transition-all peer-checked:ring-primary peer-focus-visible:ring-primary ${ACCENTS[key].swatch}`}
                 ></span>
                 <span class="sr-only">{ACCENTS[key].label}</span>
               </label>
@@ -381,7 +381,7 @@ export const NoteFormPage = ({ note, errors }: NoteFormProps) => {
             type="checkbox"
             name="pinned"
             checked={note?.pinned ?? false}
-            class="h-4 w-4 rounded border-input accent-primary"
+            class="h-4 w-4 rounded border-base-content/50 accent-primary"
           />
           Pin to the top of the list
         </label>
@@ -389,13 +389,13 @@ export const NoteFormPage = ({ note, errors }: NoteFormProps) => {
         <div class="flex items-center gap-3 pt-2">
           <button
             type="submit"
-            class="inline-flex items-center justify-center rounded-lg bg-primary px-5 h-11 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+            class="inline-flex items-center justify-center rounded-lg bg-primary px-5 h-11 text-sm font-medium text-primary-content hover:bg-primary/90 transition-colors"
           >
             {isEdit ? "Save changes" : "Create note"}
           </button>
           <a
             href="/notes"
-            class="inline-flex items-center justify-center rounded-lg border border-input px-5 h-11 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors"
+            class="inline-flex items-center justify-center rounded-lg border border-base-content/50 px-5 h-11 text-sm font-medium hover:bg-base-300 hover:text-base-content transition-colors"
           >
             Cancel
           </a>

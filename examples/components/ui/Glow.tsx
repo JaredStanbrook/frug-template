@@ -10,8 +10,8 @@ export const Glow = ({ class: className = "" }: { class?: string }) => (
     aria-hidden="true"
     class={`pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black_55%,transparent)] ${className}`}
     style="background:
-      radial-gradient(60% 55% at 50% 80%, var(--glow-a, var(--primary)), transparent 70%),
-      radial-gradient(40% 45% at 20% 78%, var(--glow-b, var(--primary)), transparent 70%),
-      radial-gradient(40% 45% at 80% 78%, var(--glow-c, var(--primary)), transparent 70%);"
+      radial-gradient(60% 55% at 50% 80%, var(--glow-a, var(--color-primary)), transparent 70%),
+      radial-gradient(40% 45% at 20% 78%, var(--glow-b, var(--color-primary)), transparent 70%),
+      radial-gradient(40% 45% at 80% 78%, var(--glow-c, var(--color-primary)), transparent 70%);"
   ></div>
 );

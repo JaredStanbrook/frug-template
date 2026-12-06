@@ -23,6 +23,6 @@ export const HeroColumns = ({
       </h1>
       <div class="flex flex-wrap gap-3">{actions}</div>
     </div>
-    <p class="max-w-md text-lg leading-relaxed text-muted-foreground">{lead}</p>
+    <p class="max-w-md text-lg leading-relaxed text-base-content/70">{lead}</p>
   </section>
 );

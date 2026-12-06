@@ -19,4 +19,4 @@ A made-up backend platform built on a SQL database. `/examples/basalt` under
 
 **Own parts (`mocks.tsx`):** `Mark` (three stepped columns), the seven bento drawings, the tables, SQL and access-rules views in an `AppWindow`, `CodePanel` and `TemplateMock`.
 
-**Theme:** cool white and graphite with one teal accent (`--primary`), used for the hero's second line, the main button and the drawings. Archivo at normal width, weight 500. `--radius` 0.5rem, square buttons.
+**Theme:** cool white and graphite with one teal accent (`--color-primary`), used for the hero's second line, the main button and the drawings. Archivo at normal width, weight 500. `--radius` 0.5rem, square buttons.

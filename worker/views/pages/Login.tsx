@@ -43,7 +43,7 @@ export const Login: FC<LoginProps> = (props) => {
     <div class="max-w-7xl px-4 mx-auto pt-14">
       <div class="container grow flex flex-col items-center justify-center py-12">
         <auth-login
-          class="mx-auto flex w-full flex-col justify-center gap-6 sm:w-[400px] p-8 border border-input rounded-lg bg-card text-card-foreground"
+          class="mx-auto flex w-full flex-col justify-center gap-6 sm:w-[400px] p-8 border border-base-content/50 rounded-lg bg-base-100 text-base-content"
           default-tab={defaultTab}
           csrf-token={csrfToken || ""}
           hx-disable="true"
@@ -55,7 +55,7 @@ export const Login: FC<LoginProps> = (props) => {
           {/* Tab triggers */}
           {multipleAuthMethods && (
             <div
-              class={`grid w-full ${gridColsFor(tabCount)} rounded-lg border border-input bg-card p-1`}
+              class={`grid w-full ${gridColsFor(tabCount)} rounded-lg border border-base-content/50 bg-base-100 p-1`}
               slot="tabs"
             >
               {hasPassword && (
@@ -100,7 +100,7 @@ export const Login: FC<LoginProps> = (props) => {
                     passwordReset && (
                       <a
                         href="/forgot-password"
-                        class="-my-3 inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+                        class="-my-3 inline-flex min-h-11 items-center text-sm text-base-content/70 underline-offset-4 hover:text-primary hover:underline"
                       >
                         Forgot password?
                       </a>
@@ -190,7 +190,7 @@ export const Login: FC<LoginProps> = (props) => {
         </auth-login>
 
         {registrationOpen ? (
-          <p class="px-8 mt-6 text-center text-sm text-muted-foreground">
+          <p class="px-8 mt-6 text-center text-sm text-base-content/70">
             Don't have an account?{" "}
             <a
               href={withNext("/register", next)}

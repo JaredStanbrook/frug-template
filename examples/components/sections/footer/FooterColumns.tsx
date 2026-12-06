@@ -27,7 +27,7 @@ export const FooterColumns = ({
                 <li>
                   <a
                     href="#"
-                    class="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-foreground"
+                    class="inline-flex min-h-11 items-center text-sm text-base-content/70 hover:text-base-content"
                   >
                     {link}
                   </a>
@@ -39,7 +39,7 @@ export const FooterColumns = ({
       </div>
     </div>
     <div class="mx-auto max-w-6xl px-4">
-      <div class="flex flex-wrap items-center justify-between gap-4 border-t py-4 text-sm text-muted-foreground">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-t py-4 text-sm text-base-content/70">
         <p>{legal}</p>
         {ThemeSwitch()}
       </div>

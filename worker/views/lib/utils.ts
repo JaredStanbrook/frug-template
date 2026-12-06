@@ -76,7 +76,8 @@ export const dollarsToCents = (value: string | number | undefined | null): numbe
 export const StatusBadge = (status: string, styles: Record<string, string>, iconName?: string) => {
   // Format label: "pending_review" -> "Pending Review"
   const label = status.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
-  const style = styles[status] || styles.default || "bg-muted text-muted-foreground border-border";
+  const style =
+    styles[status] || styles.default || "bg-base-300 text-base-content/70 border-base-content/12";
 
   return html`
     <span

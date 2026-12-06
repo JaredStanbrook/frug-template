@@ -22,7 +22,7 @@ export const HeroStack = ({
   <section class={`mx-auto max-w-6xl px-4 pt-12 pb-16 md:pt-20 ${className}`}>
     <div class={`space-y-5 ${align === "center" ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}`}>
       <h1 class="font-display text-5xl leading-[0.95] md:text-7xl">{title}</h1>
-      {lead ? <p class="text-lg leading-relaxed text-muted-foreground">{lead}</p> : null}
+      {lead ? <p class="text-lg leading-relaxed text-base-content/70">{lead}</p> : null}
       {actions ? (
         <div class={`flex flex-wrap gap-3 pt-1 ${align === "center" ? "justify-center" : ""}`}>
           {actions}

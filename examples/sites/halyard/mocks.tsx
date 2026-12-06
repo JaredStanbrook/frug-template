@@ -5,7 +5,7 @@ import { AppWindow } from "../../components/ui/AppWindow";
  * a mast. Decorative throughout; the text beside each says what it shows.
  */
 export const Sail = ({ class: className = "" }: { class?: string }) => (
-  <svg viewBox="0 0 100 100" class={`fill-foreground ${className}`} aria-hidden="true">
+  <svg viewBox="0 0 100 100" class={`fill-base-content ${className}`} aria-hidden="true">
     <path d="M44 6v78H6C6 42 22 14 44 6Z" />
     <rect x="50" y="6" width="5" height="88" />
     <path d="M61 30c18 8 31 26 33 54H61Z" opacity="0.35" />
@@ -26,14 +26,12 @@ export const ChatMock = () => (
       </div>
       <div class="space-y-4 p-5 text-sm">
         <p class="text-lg font-semibold">What should we do today?</p>
-        <ul class="space-y-2.5 text-muted-foreground">
+        <ul class="space-y-2.5 text-base-content/70">
           <li>↳ Summarise this week's support tickets</li>
           <li>↳ Draft the release notes</li>
           <li>↳ Find slow queries in production</li>
         </ul>
-        <div class="rounded-lg border p-3 text-muted-foreground">
-          Ask anything, or @ a document…
-        </div>
+        <div class="rounded-lg border p-3 text-base-content/70">Ask anything, or @ a document…</div>
       </div>
     </div>
   </AppWindow>
@@ -43,15 +41,15 @@ export const ChatMock = () => (
 export const BrowserMock = () => (
   <AppWindow title="brightline.example">
     <div class="space-y-4 px-6 py-10 text-center">
-      <p class="text-[11px] text-muted-foreground">Brightline Travel</p>
+      <p class="text-[11px] text-base-content/70">Brightline Travel</p>
       <p class="text-2xl font-semibold tracking-tight md:text-3xl">
         Every train in Europe, one ticket.
       </p>
-      <p class="mx-auto max-w-sm text-sm text-muted-foreground">
+      <p class="mx-auto max-w-sm text-sm text-base-content/70">
         Search 40 operators at once and change your plans up to an hour before you leave.
       </p>
       <div class="flex justify-center gap-2 text-sm">
-        <span class="rounded-full bg-primary px-4 py-1.5 text-primary-foreground">Plan a trip</span>
+        <span class="rounded-full bg-primary px-4 py-1.5 text-primary-content">Plan a trip</span>
         <span class="rounded-full border px-4 py-1.5">See routes</span>
       </div>
       <div class="mx-auto grid max-w-md grid-cols-3 gap-2 pt-4 text-left text-xs">
@@ -62,7 +60,7 @@ export const BrowserMock = () => (
         ].map(([n, l]) => (
           <div class="rounded-md border p-2">
             <p class="font-semibold">{n}</p>
-            <p class="text-muted-foreground">{l}</p>
+            <p class="text-base-content/70">{l}</p>
           </div>
         ))}
       </div>
@@ -81,13 +79,13 @@ export const DeployMock = () => (
       ].map(([branch, msg, state, time]) => (
         <li class="flex items-center gap-4 px-4 py-3">
           <span
-            class={`size-2 shrink-0 rounded-full ${state === "Ready" ? "bg-foreground" : "bg-muted-foreground"}`}
+            class={`size-2 shrink-0 rounded-full ${state === "Ready" ? "bg-base-content" : "bg-base-content/70"}`}
           ></span>
           <span class="min-w-0 flex-1">
             <span class="block truncate font-medium">{msg}</span>
-            <span class="block font-mono text-xs text-muted-foreground">{branch}</span>
+            <span class="block font-mono text-xs text-base-content/70">{branch}</span>
           </span>
-          <span class="text-muted-foreground">
+          <span class="text-base-content/70">
             {state} · {time}
           </span>
         </li>

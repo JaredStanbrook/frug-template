@@ -23,4 +23,4 @@ A made-up platform that runs coding agents as a pipeline. `/examples/millrace` u
 - `DotField`: a fixed pattern, so every render matches.
 - The connect, board and terminal pictures.
 
-**Theme:** cool paper and ink, with signal orange in `--chart-1`. Headings use the system mono stack. `--radius` 0.25rem, square buttons.
+**Theme:** cool paper and ink, with signal orange in `--color-chart-1`. Headings use the system mono stack. `--radius-field` 0.25rem, square buttons.

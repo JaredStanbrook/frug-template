@@ -23,7 +23,7 @@ export const HeroPrompt = ({
     <div class="mx-auto max-w-2xl space-y-5 text-center">
       <h1 class="font-display text-4xl leading-tight md:text-6xl">{title}</h1>
       {lead ? (
-        <p class="mx-auto max-w-xl text-lg leading-relaxed text-muted-foreground">{lead}</p>
+        <p class="mx-auto max-w-xl text-lg leading-relaxed text-base-content/70">{lead}</p>
       ) : null}
     </div>
     <PromptBox class="mx-auto mt-10 max-w-2xl" {...prompt} />
@@ -33,7 +33,7 @@ export const HeroPrompt = ({
           <li>
             <a
               href="#"
-              class="inline-flex h-11 items-center rounded-full border bg-background/80 px-4 text-sm hover:bg-accent"
+              class="inline-flex h-11 items-center rounded-full border bg-base-200/80 px-4 text-sm hover:bg-base-300"
             >
               {s}
             </a>

@@ -45,7 +45,7 @@ export const Register: FC<RegisterProps> = (props) => {
     <div class="max-w-7xl px-4 mx-auto pt-14">
       <div class="container grow flex flex-col items-center justify-center py-12">
         <auth-register
-          class="mx-auto flex w-full flex-col justify-center gap-6 sm:w-[400px] p-8 border border-input rounded-lg bg-card text-card-foreground"
+          class="mx-auto flex w-full flex-col justify-center gap-6 sm:w-[400px] p-8 border border-base-content/50 rounded-lg bg-base-100 text-base-content"
           default-tab={defaultTab}
           csrf-token={csrfToken || ""}
           min-password-length={minLength}
@@ -58,7 +58,7 @@ export const Register: FC<RegisterProps> = (props) => {
           {/* Tab triggers */}
           {multipleAuthMethods && (
             <div
-              class={`grid w-full ${gridColsFor(tabCount)} rounded-lg border border-input bg-card p-1`}
+              class={`grid w-full ${gridColsFor(tabCount)} rounded-lg border border-base-content/50 bg-base-100 p-1`}
               slot="tabs"
             >
               {hasPassword && (
@@ -137,7 +137,7 @@ export const Register: FC<RegisterProps> = (props) => {
                     placeholder="••••••••"
                   />
                   {policyHint ? (
-                    <p id="password-policy" class="text-xs text-muted-foreground">
+                    <p id="password-policy" class="text-xs text-base-content/70">
                       {policyHint}
                     </p>
                   ) : null}
@@ -265,7 +265,7 @@ export const Register: FC<RegisterProps> = (props) => {
           )}
         </auth-register>
 
-        <p class="px-8 mt-6 text-center text-sm text-muted-foreground">
+        <p class="px-8 mt-6 text-center text-sm text-base-content/70">
           Already have an account?{" "}
           <a
             href={withNext("/login", next)}

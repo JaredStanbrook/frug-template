@@ -24,7 +24,7 @@ export const PostList = ({
       {posts.map((post) => (
         <li class="border-t">
           <a href={post.href} class="group block space-y-2 py-4">
-            <p class="text-sm text-muted-foreground">
+            <p class="text-sm text-base-content/70">
               <time datetime={post.date}>{post.date}</time> · {post.tag}
             </p>
             <p class="font-medium group-hover:underline">{post.title}</p>

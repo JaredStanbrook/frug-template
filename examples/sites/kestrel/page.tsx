@@ -29,7 +29,7 @@ const Mark = () => (
     <rect width="24" height="24" rx="6" class="fill-primary" />
     <path
       d="M5 15c4-1 7-4 9-9 1 4 0 8-3 10 3 0 5-1 8-3-2 4-6 6-11 6-1 0-2-2-3-4Z"
-      class="fill-primary-foreground"
+      class="fill-primary-content"
     />
   </svg>
 );

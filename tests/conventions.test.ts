@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { themeTokens } from "../scripts/lib/design";
+import { renameTokens } from "../scripts/migrate/daisyui-names";
 
 /**
  * Static checks for mistakes that type-check, lint clean, and render without
@@ -166,9 +167,9 @@ describe("daisyUI", () => {
   });
 
   /**
-   * Light and dark come from `.dark` and the theme tokens. daisyUI's own
-   * themes, switched with `data-theme` or a `theme-controller` input, would
-   * set its colours outside the tokens and fight the theme switch.
+   * Light and dark come from `.dark` and the variables in worker/index.css.
+   * daisyUI's own themes, switched with `data-theme` or a `theme-controller`
+   * input, would replace those colours and fight the theme switch.
    */
   it("uses no daisyUI themes", () => {
     const hits = codeLines().filter(({ text }) => /\bdata-theme=|\btheme-controller\b/.test(text));
@@ -177,25 +178,40 @@ describe("daisyUI", () => {
   });
 
   /**
-   * The `frugal` daisyUI theme points each daisyUI colour at a token. A token
-   * that is renamed or missing from one mode leaves that colour unset, and
-   * daisyUI's components lose it without any error.
+   * daisyUI's theme variables are the theme. One left out of a mode leaves
+   * every daisyUI component and colour class that reads it unset there,
+   * without an error: a missing `--color-base-300` in `.dark` takes every
+   * hairline with it.
    */
-  it("points its theme only at tokens both modes define", () => {
-    const css = readFileSync("worker/index.css", "utf8");
-    const block = css.match(/@plugin "daisyui\/theme" \{([^}]*)\}/)?.[1] ?? "";
-    const { light, dark } = themeTokens(css);
-    const uses = [...block.matchAll(/(--[\w-]+):\s*var\(--([\w-]+)\)/g)].map((m) => ({
-      prop: m[1],
-      token: m[2],
-    }));
+  it("defines every daisyUI colour in both modes", () => {
+    const { light, dark } = themeTokens(readFileSync("worker/index.css", "utf8"));
+    const names = ["base-100", "base-200", "base-300", "base-content"].concat(
+      ["primary", "secondary", "accent", "neutral", "info", "success", "warning", "error"].flatMap(
+        (n) => [n, `${n}-content`],
+      ),
+    );
+    const missing = names.flatMap((n) =>
+      [
+        [`color-${n}`, light, ":root"],
+        [`color-${n}`, dark, ".dark"],
+      ]
+        .filter(([key, tokens]) => !((key as string) in (tokens as object)))
+        .map(([key, , scope]) => `--${key} in ${scope}`),
+    );
+    expect(missing).toEqual([]);
+    expect(light.border, "--border is daisyUI's border width").toBe("1px");
+  });
 
-    expect(uses.length, "the daisyui/theme block in worker/index.css").toBeGreaterThan(10);
-    const missing = uses
-      .filter(
-        ({ prop, token }) => !(token in light) || (prop.startsWith("--color-") && !(token in dark)),
-      )
-      .map(({ prop, token }) => `${prop}: var(--${token})`);
-    expect(missing, "Define these tokens in :root and .dark").toEqual([]);
+  /**
+   * The colour names before 1.0 (`bg-card`, `text-muted-foreground`,
+   * `border-input`) build no CSS now, so an element using one silently loses
+   * its colour. They also arrive in code written for shadcn/ui.
+   * `scripts/migrate/daisyui-names.ts` rewrites them, and this fails on any
+   * line it would still change.
+   */
+  it("uses daisyUI's colour names", () => {
+    const hits = codeLines().filter(({ text }) => renameTokens(text) !== text);
+
+    expect(report(hits), "Run npx tsx scripts/migrate/daisyui-names.ts").toEqual([]);
   });
 });

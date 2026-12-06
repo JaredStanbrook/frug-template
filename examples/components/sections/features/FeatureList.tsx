@@ -19,7 +19,7 @@ export const FeatureList = ({
   <section class="mx-auto max-w-6xl px-4 py-16 md:py-24">
     <div class="grid gap-6 md:grid-cols-2">
       <h2 class="font-display text-3xl leading-tight md:text-4xl">{title}</h2>
-      {lead ? <p class="text-muted-foreground md:pt-2">{lead}</p> : null}
+      {lead ? <p class="text-base-content/70 md:pt-2">{lead}</p> : null}
     </div>
     <div class="mt-10 grid gap-8 md:grid-cols-2">
       <div class="divide-y border-b">
@@ -29,11 +29,11 @@ export const FeatureList = ({
               {item.title}
               <i
                 data-lucide="plus"
-                class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-45"
+                class="size-4 shrink-0 text-base-content/70 transition-transform group-open:rotate-45"
                 aria-hidden="true"
               ></i>
             </summary>
-            <p class="pb-5 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+            <p class="pb-5 text-sm leading-relaxed text-base-content/70">{item.body}</p>
           </details>
         ))}
       </div>

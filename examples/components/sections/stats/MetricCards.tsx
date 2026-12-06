@@ -34,13 +34,13 @@ export const MetricCards = ({
 }) => (
   <section class="mx-auto max-w-6xl px-4 py-16 md:py-24">
     <h2 class="font-display text-3xl md:text-4xl">{title}</h2>
-    {lead ? <p class="mt-3 max-w-2xl text-muted-foreground">{lead}</p> : null}
+    {lead ? <p class="mt-3 max-w-2xl text-base-content/70">{lead}</p> : null}
     <ul class="mt-10 grid gap-4 md:grid-cols-3">
       {metrics.map((m) => (
-        <li class="rounded-lg border bg-card p-5">
-          <p class="text-sm text-muted-foreground">{m.label}</p>
+        <li class="rounded-lg border bg-base-100 p-5">
+          <p class="text-sm text-base-content/70">{m.label}</p>
           <p class="font-display mt-2 text-4xl">{m.value}</p>
-          <p class="mt-1 text-sm text-muted-foreground">{m.change}</p>
+          <p class="mt-1 text-sm text-base-content/70">{m.change}</p>
           <svg
             viewBox="0 0 100 32"
             preserveAspectRatio="none"

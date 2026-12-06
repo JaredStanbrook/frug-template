@@ -9,17 +9,18 @@
 @source not "../tests";
 @source not "../.claude";
 
-/* daisyUI: component classes for examples adapted from its docs (frugal
-   skill, references/discovery.md), prefixed `d-`: `d-btn d-btn-primary`,
-   `d-card`, `d-badge`, `d-alert`, `d-modal`, `d-tab`. Unprefixed, every
-   `input`, `select`, `label`, `menu` or `table` in the source (tag names
-   included) generated that component whether a page used it or not, which
-   nearly doubled the stylesheet. Prefixed, only classes in use are built.
+/* daisyUI supplies the theme's names and its components. The colours, radii
+   and sizes in `:root` and `.dark` below are daisyUI's own theme variables, so
+   one set of values feeds both its components and the colour classes it adds
+   to Tailwind (`bg-base-100`, `text-base-content`, `bg-primary`). Its built-in
+   themes stay off: light and dark come from `.dark` and the blocks below.
+   Never add `data-theme`: there is one theme system here.
 
-   It brings no colours of its own: the one theme below points every daisyUI
-   colour at this file's tokens, so its components take the brand and flip
-   with `.dark` like everything else. Never add daisyUI's built-in themes or
-   `data-theme`: there is one theme system here.
+   Its component classes are prefixed `d-`: `d-btn d-btn-primary`, `d-card`,
+   `d-badge`, `d-alert`, `d-modal`, `d-tab`. Unprefixed, every `input`,
+   `select`, `label`, `menu` or `table` in the source (tag names included)
+   generated that component whether a page used it or not, which nearly
+   doubled the stylesheet. The colour classes take no prefix.
 
    Excluded base modules: `rootcolor` and `scrollbar` would restyle the page
    background and scrollbars, and `rootscrollgutter` shifts the page when a
@@ -29,51 +30,6 @@
   prefix: "d-";
   exclude: rootcolor, scrollbar, rootscrollgutter;
   logs: false;
-}
-
-/* daisyUI's names for this file's tokens. `--border` here is daisyUI's border
-   *width*; the template's divider colour is `--line` for that reason. Fields
-   are sized so a `d-btn` or `d-input` is 44px tall (10 × 0.275rem), the template's
-   touch target. `--depth: 0` keeps daisyUI's raised 3D look off, as the theme
-   draws edges with hairlines rather than shadows. */
-@plugin "daisyui/theme" {
-  name: "frugal";
-  default: true;
-  prefersdark: false;
-  color-scheme: light;
-
-  --color-base-100: var(--card);
-  --color-base-200: var(--muted);
-  --color-base-300: var(--line);
-  --color-base-content: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-content: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-content: var(--secondary-foreground);
-  --color-accent: var(--accent);
-  --color-accent-content: var(--accent-foreground);
-  --color-neutral: var(--foreground);
-  --color-neutral-content: var(--background);
-  --color-info: var(--primary);
-  --color-info-content: var(--primary-foreground);
-  --color-success: var(--success);
-  --color-success-content: var(--success-foreground);
-  --color-warning: var(--warning);
-  --color-warning-content: var(--warning-foreground);
-  --color-error: var(--destructive);
-  --color-error-content: var(--destructive-foreground);
-
-  --radius-selector: var(--radius);
-  --radius-field: var(--radius);
-  --radius-box: var(--radius);
-
-  --size-selector: 0.25rem;
-  --size-field: 0.275rem;
-
-  --border: 1px;
-
-  --depth: 0;
-  --noise: 0;
 }
 
 /* `dark:` follows the theme toggle (.dark on <html>), not only the OS. With
@@ -108,61 +64,66 @@
      checkbox stays light-on-dark and looks pasted on. */
   color-scheme: light;
 
-  --background: oklch(0.99 0.002 265); /* Drawing paper #FBFCFD */
-  --foreground: oklch(0.17 0.02 268); /* Ink #0C0F18, 18.6:1 */
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.17 0.02 268);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.17 0.02 268);
+  /* Surfaces, as daisyUI orders them, and the text on them. base-100 is a
+     raised surface (a card, a menu, a dialog), base-200 the page and the
+     fields on it, base-300 a quiet fill and the hover. The rest is the ink
+     at a strength: secondary text at 70% (`text-base-content/70`, 7.1:1 on
+     paper), a field's edge at 50% (`border-base-content/50`, 3.6:1, over the
+     3:1 an edge needs) and hairlines at 12% (the `border` default). */
+  --color-base-100: oklch(1 0 0);
+  --color-base-200: oklch(0.99 0.002 265); /* Drawing paper #FBFCFD */
+  --color-base-300: oklch(0.965 0.005 265);
+  --color-base-content: oklch(0.17 0.02 268); /* Ink #0C0F18, 18.6:1 */
 
-  --primary: oklch(0.48 0.25 266); /* Cobalt #1D40E7, white on it 7.1:1 */
-  --primary-foreground: oklch(1 0 0);
-
-  --secondary: oklch(0.95 0.025 266); /* Cobalt wash */
-  --secondary-foreground: oklch(0.42 0.2 266);
-
-  --muted: oklch(0.965 0.005 265);
-  --muted-foreground: oklch(0.47 0.02 265); /* 6.2:1 on muted, 6.6:1 on paper */
-
-  --accent: oklch(0.955 0.006 265); /* Hover is grey, so cobalt stays for the action */
-  --accent-foreground: oklch(0.17 0.02 268);
-
-  --destructive: oklch(0.55 0.22 27); /* Signal red, white on it 5.4:1 */
-  --destructive-foreground: oklch(1 0 0);
+  --color-primary: oklch(0.48 0.25 266); /* Cobalt #1D40E7, white on it 7.1:1 */
+  --color-primary-content: oklch(1 0 0);
+  --color-secondary: oklch(0.95 0.025 266); /* Cobalt wash: a quiet button, a chip */
+  --color-secondary-content: oklch(0.42 0.2 266);
+  --color-accent: oklch(0.68 0.2 42); /* Signal orange: a mark, never text (3:1) */
+  --color-accent-content: oklch(0.17 0.02 268);
+  --color-neutral: oklch(0.17 0.02 268); /* Ink: a dark button */
+  --color-neutral-content: oklch(0.99 0.002 265);
 
   /* Status roles, so a feature never has to reach for a raw palette colour.
      `bg-emerald-100 text-emerald-800` and friends have no dark counterpart —
      they render dark-on-dark the moment the theme flips — and that is exactly
      what happens when the theme offers no semantic token for "this went well"
      or "this needs attention". */
-  --success: oklch(0.52 0.14 155);
-  --success-foreground: oklch(1 0 0);
-  --warning: oklch(0.82 0.16 80);
-  --warning-foreground: oklch(0.3 0.06 70);
+  --color-info: oklch(0.48 0.25 266);
+  --color-info-content: oklch(1 0 0);
+  --color-success: oklch(0.52 0.14 155);
+  --color-success-content: oklch(1 0 0);
+  --color-warning: oklch(0.82 0.16 80);
+  --color-warning-content: oklch(0.3 0.06 70);
+  --color-error: oklch(0.55 0.22 27); /* Signal red, white on it 5.4:1 */
+  --color-error-content: oklch(1 0 0);
 
-  --line: oklch(0.9 0.006 265);
-  --input: oklch(0.6 0.02 265); /* 3.8:1 on paper, as a field edge needs */
-  --ring: oklch(0.48 0.25 266);
+  /* Charts and drawings, the one set daisyUI has no names for. chart-2 is the
+     signal orange: lines and marks in a diagram, never text (3:1 on paper). */
+  --color-chart-1: oklch(0.48 0.25 266); /* Cobalt */
+  --color-chart-2: oklch(0.68 0.2 42); /* Signal orange */
+  --color-chart-3: oklch(0.62 0.13 200); /* Cyan */
+  --color-chart-4: oklch(0.58 0.22 340); /* Magenta */
+  --color-chart-5: oklch(0.8 0.16 85); /* Amber */
 
-  /* Charts and drawings. chart-2 is the signal orange: lines and marks in a
-     diagram, never text (3:1 on paper). */
-  --chart-1: oklch(0.48 0.25 266); /* Cobalt */
-  --chart-2: oklch(0.68 0.2 42); /* Signal orange */
-  --chart-3: oklch(0.62 0.13 200); /* Cyan */
-  --chart-4: oklch(0.58 0.22 340); /* Magenta */
-  --chart-5: oklch(0.8 0.16 85); /* Amber */
+  /* Drawn corners: square, just softened. `field` is a button or input (and
+     Tailwind's `rounded-lg`, the scale below), `box` a card or dialog,
+     `selector` a checkbox or badge. */
+  --radius-field: 0.25rem;
+  --radius-box: 0.25rem;
+  --radius-selector: 0.25rem;
+
+  /* A field is 44px tall (10 × 0.275rem), the template's touch target.
+     `--border` is daisyUI's border width. `--depth: 0` keeps daisyUI's raised
+     look off, as the theme draws edges with hairlines rather than shadows. */
+  --size-field: 0.275rem;
+  --size-selector: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
 
   /* Shadows only lift a floating layer (a menu, a dialog) off the page. */
   --shadow-ink: oklch(0.17 0.02 268 / 0.12);
-
-  --sidebar: oklch(0.965 0.005 265);
-  --sidebar-foreground: oklch(0.17 0.02 268);
-  --sidebar-primary: oklch(0.48 0.25 266);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.95 0.025 266);
-  --sidebar-accent-foreground: oklch(0.17 0.02 268);
-  --sidebar-border: oklch(0.9 0.006 265);
-  --sidebar-ring: oklch(0.48 0.25 266);
 
   /* Named face first, then the system stack it falls back to while the
      woff2 loads (`font-display: swap`) or if it never does. The display
@@ -175,7 +136,6 @@
   --font-mono:
     ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
-  --radius: 0.25rem; /* Drawn corners: square, just softened */
   --shadow-2xs: 0 1px 0 0 var(--shadow-ink);
   --shadow-xs: 0 1px 1px 0 var(--shadow-ink);
   --shadow-sm: 0 1px 2px 0 var(--shadow-ink);
@@ -191,94 +151,51 @@
 .dark {
   color-scheme: dark;
 
-  --background: oklch(0.15 0.015 268); /* #080B12 */
-  --foreground: oklch(0.96 0.005 265); /* 17.5:1 */
-  --card: oklch(0.19 0.018 268);
-  --card-foreground: oklch(0.96 0.005 265);
-  --popover: oklch(0.19 0.018 268);
-  --popover-foreground: oklch(0.96 0.005 265);
+  --color-base-100: oklch(0.19 0.018 268);
+  --color-base-200: oklch(0.15 0.015 268); /* #080B12 */
+  --color-base-300: oklch(0.21 0.015 268);
+  --color-base-content: oklch(0.96 0.005 265); /* 17.5:1 */
 
-  --primary: oklch(0.64 0.19 266); /* #5583FE, 5.7:1 with the ground as its text */
-  --primary-foreground: oklch(0.15 0.015 268);
+  --color-primary: oklch(0.64 0.19 266); /* #5583FE, 5.7:1 with the ground as its text */
+  --color-primary-content: oklch(0.15 0.015 268);
+  --color-secondary: oklch(0.26 0.06 268);
+  --color-secondary-content: oklch(0.85 0.08 268);
+  --color-accent: oklch(0.74 0.17 48);
+  --color-accent-content: oklch(0.15 0.015 268);
+  --color-neutral: oklch(0.96 0.005 265);
+  --color-neutral-content: oklch(0.15 0.015 268);
 
-  --secondary: oklch(0.26 0.06 268);
-  --secondary-foreground: oklch(0.85 0.08 268);
+  /* Brighter, so each still clears 4.5:1 against a dark field. */
+  --color-info: oklch(0.64 0.19 266);
+  --color-info-content: oklch(0.15 0.015 268);
+  --color-success: oklch(0.7 0.15 155);
+  --color-success-content: oklch(0.15 0.015 268);
+  --color-warning: oklch(0.84 0.15 82);
+  --color-warning-content: oklch(0.15 0.015 268);
+  --color-error: oklch(0.65 0.2 27);
+  --color-error-content: oklch(0.15 0.015 268);
 
-  --muted: oklch(0.21 0.015 268);
-  --muted-foreground: oklch(0.72 0.015 265); /* 7.1:1 on muted */
-
-  --accent: oklch(0.26 0.06 268);
-  --accent-foreground: oklch(0.96 0.005 265);
-
-  --destructive: oklch(0.65 0.2 27);
-  --destructive-foreground: oklch(0.15 0.015 268);
-
-  /* Brighter, so both still clear 4.5:1 against a dark field. */
-  --success: oklch(0.7 0.15 155);
-  --success-foreground: oklch(0.15 0.015 268);
-  --warning: oklch(0.84 0.15 82);
-  --warning-foreground: oklch(0.15 0.015 268);
-
-  --line: oklch(0.29 0.02 268);
-  --input: oklch(0.52 0.02 265);
-  --ring: oklch(0.64 0.19 266);
-
-  --chart-1: oklch(0.64 0.19 266);
-  --chart-2: oklch(0.74 0.17 48);
-  --chart-3: oklch(0.75 0.12 200);
-  --chart-4: oklch(0.7 0.18 340);
-  --chart-5: oklch(0.85 0.15 85);
+  --color-chart-1: oklch(0.64 0.19 266);
+  --color-chart-2: oklch(0.74 0.17 48);
+  --color-chart-3: oklch(0.75 0.12 200);
+  --color-chart-4: oklch(0.7 0.18 340);
+  --color-chart-5: oklch(0.85 0.15 85);
 
   --shadow-ink: oklch(0.05 0.01 268 / 0.6);
+}
 
-  --sidebar: oklch(0.13 0.015 268);
-  --sidebar-foreground: oklch(0.96 0.005 265);
-  --sidebar-primary: oklch(0.64 0.19 266);
-  --sidebar-primary-foreground: oklch(0.15 0.015 268);
-  --sidebar-accent: oklch(0.26 0.06 268);
-  --sidebar-accent-foreground: oklch(0.96 0.005 265);
-  --sidebar-border: oklch(0.29 0.02 268);
-  --sidebar-ring: oklch(0.64 0.19 266);
+/* daisyUI adds its colour classes itself. The chart colours are registered
+   here, pointing at the variables above rather than holding a value, so they
+   follow `.dark` like daisyUI's do. */
+@theme inline reference {
+  --color-chart-1: var(--color-chart-1);
+  --color-chart-2: var(--color-chart-2);
+  --color-chart-3: var(--color-chart-3);
+  --color-chart-4: var(--color-chart-4);
+  --color-chart-5: var(--color-chart-5);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-border: var(--line);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-
   --font-sans: var(--font-sans);
   --font-display: var(--font-display);
   --font-mono: var(--font-mono);
@@ -286,14 +203,14 @@
 
   --text-tiny: 0.625rem;
 
-  /* Derived from --radius (0.25rem) as 0/2/4/8/12px. The multiplier form these
-     replace produced NEGATIVE lengths for sm and md, which CSS rejects, so
-     `rounded-sm` and `rounded-md` silently rendered square. */
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
+  /* Derived from --radius-field (0.25rem) as 0/2/4/8/12px. The multiplier
+     form these replace produced NEGATIVE lengths for sm and md, which CSS
+     rejects, so `rounded-sm` and `rounded-md` silently rendered square. */
+  --radius-sm: calc(var(--radius-field) - 4px);
+  --radius-md: calc(var(--radius-field) - 2px);
+  --radius-lg: var(--radius-field);
+  --radius-xl: calc(var(--radius-field) + 4px);
+  --radius-2xl: calc(var(--radius-field) + 8px);
 
   --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
@@ -307,15 +224,16 @@
 
 /* Tailwind v4 made a bare `border` default to currentColor, so every card,
    divider and the header rule rendered in the text colour — near-black in
-   light mode — unless it also named `border-border`. The theme owns the
-   border colour, so set it once here rather than on every element. */
+   light mode — unless it also named a colour. The theme owns the border
+   colour, a hairline of the ink at 12%, so set it once here rather than on
+   every element. */
 @layer base {
   *,
   ::after,
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-border, currentColor);
+    border-color: color-mix(in oklab, var(--color-base-content) 12%, transparent);
   }
 
   /* Page titles take the display face everywhere, so a new page gets it
@@ -340,9 +258,20 @@
    under the header and over the footer. Give it a height: `h-2`. */
 @utility ruler {
   background-image:
-    linear-gradient(var(--line), var(--line)),
-    repeating-linear-gradient(to right, var(--input) 0 1px, transparent 1px 4rem),
-    repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 0.5rem);
+    linear-gradient(
+      color-mix(in oklab, var(--color-base-content) 12%, transparent),
+      color-mix(in oklab, var(--color-base-content) 12%, transparent)
+    ),
+    repeating-linear-gradient(
+      to right,
+      color-mix(in oklab, var(--color-base-content) 50%, transparent) 0 1px,
+      transparent 1px 4rem
+    ),
+    repeating-linear-gradient(
+      to right,
+      color-mix(in oklab, var(--color-base-content) 12%, transparent) 0 1px,
+      transparent 1px 0.5rem
+    );
   background-size:
     100% 1px,
     100% 100%,

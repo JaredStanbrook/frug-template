@@ -40,7 +40,7 @@ The row is exported separately so a route can re-render just that row.
 
 ```tsx
 export const ThingRow = ({ thing, locale }: { thing: SelectThing; locale: string }) => (
-  <tr class="border-b transition-colors hover:bg-muted/40" id={`thing-${thing.id}`}>
+  <tr class="border-b transition-colors hover:bg-base-300/40" id={`thing-${thing.id}`}>
     …
   </tr>
 );
@@ -163,7 +163,7 @@ export class ThingPicker extends LitElement {
   }
 
   render() {
-    return html`<div class="rounded-lg border bg-card p-4">…</div>`;
+    return html`<div class="rounded-lg border bg-base-100 p-4">…</div>`;
   }
 }
 ```

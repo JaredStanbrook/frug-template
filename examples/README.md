@@ -53,7 +53,7 @@ pricing section, look in `sections/pricing/`, the pricing recipe and
 
 ## How one set of components makes five sites
 
-Every component reads theme tokens only (`bg-background`, `text-primary`,
+Every component reads theme tokens only (`bg-base-200`, `text-primary`,
 `border`), never colours. A site's `theme.ts` sets those tokens on its
 `[data-example]` root (`ui/ExampleRoot.tsx`), for light and dark, and resets
 the heading face (`h1` and `.font-display`). The same `FeatureCards` is

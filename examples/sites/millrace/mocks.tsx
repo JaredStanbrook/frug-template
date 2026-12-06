@@ -38,15 +38,15 @@ export const DotField = () => {
           cx={x * 10 + 5}
           cy={y * 10 + 5}
           r={r.toFixed(2)}
-          class={lit ? "fill-chart-1" : "fill-foreground"}
+          class={lit ? "fill-chart-1" : "fill-base-content"}
           opacity={lit ? 1 : (0.25 + Math.max(0, wave) * 0.3).toFixed(2)}
         />,
       );
     }
   }
   return (
-    <div aria-hidden="true" class="rounded-md border bg-card">
-      <div class="flex justify-between border-b px-4 py-2 font-mono text-xs text-muted-foreground">
+    <div aria-hidden="true" class="rounded-md border bg-base-100">
+      <div class="flex justify-between border-b px-4 py-2 font-mono text-xs text-base-content/70">
         <span>line 04 · checkout</span>
         <span>1,284 tasks today</span>
       </div>
@@ -61,14 +61,14 @@ export const DotField = () => {
 export const ConnectMock = () => (
   <div
     aria-hidden="true"
-    class="flex h-full min-h-72 items-center justify-center rounded-md bg-muted p-6"
+    class="flex h-full min-h-72 items-center justify-center rounded-md bg-base-300 p-6"
   >
-    <div class="w-full max-w-sm space-y-4 rounded-md border bg-card p-5">
+    <div class="w-full max-w-sm space-y-4 rounded-md border bg-base-100 p-5">
       <div class="flex gap-3">
         {["Chat", "Issues", "Repo"].map((tool) => (
           <span class="relative rounded-md border px-3 py-2 text-xs">
             {tool}
-            <span class="absolute -right-1.5 -bottom-1.5 inline-flex size-4 items-center justify-center rounded-sm bg-chart-1 text-[10px] text-background">
+            <span class="absolute -right-1.5 -bottom-1.5 inline-flex size-4 items-center justify-center rounded-sm bg-chart-1 text-[10px] text-base-200">
               ✓
             </span>
           </span>
@@ -76,7 +76,7 @@ export const ConnectMock = () => (
       </div>
       <div>
         <p class="text-sm font-medium">Let the line learn how you work</p>
-        <p class="text-sm text-muted-foreground">
+        <p class="text-sm text-base-content/70">
           It reads how your tools are set up, then picks its defaults.
         </p>
       </div>
@@ -89,7 +89,7 @@ export const ConnectMock = () => (
 
 /** Small terminal pictures for the "everywhere" cards. */
 export const LineTerminal = () => (
-  <div class="rounded-md border bg-background">
+  <div class="rounded-md border bg-base-200">
     <Terminal
       lines={[
         { kind: "cmd", text: "millrace line run checkout" },
@@ -101,7 +101,7 @@ export const LineTerminal = () => (
 );
 
 export const CliTerminal = () => (
-  <div class="rounded-md border bg-background">
+  <div class="rounded-md border bg-base-200">
     <Terminal
       lines={[
         { kind: "cmd", text: 'millrace ask "why did deploy 812 fail?"' },
@@ -115,7 +115,7 @@ export const CliTerminal = () => (
 export const BoardMock = () => (
   <div
     aria-hidden="true"
-    class="grid grid-cols-3 gap-2 rounded-md border bg-background p-3 text-[11px]"
+    class="grid grid-cols-3 gap-2 rounded-md border bg-base-200 p-3 text-[11px]"
   >
     {[
       ["Queued", 4],
@@ -123,7 +123,7 @@ export const BoardMock = () => (
       ["Review", 2],
     ].map(([name, n]) => (
       <div class="space-y-1.5">
-        <p class="text-muted-foreground">{name}</p>
+        <p class="text-base-content/70">{name}</p>
         {Array.from({ length: n as number }, () => (
           <div class="h-5 rounded-sm bg-secondary"></div>
         ))}

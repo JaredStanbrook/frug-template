@@ -23,7 +23,7 @@ export const renderExample = (c: Context<AppEnv>) => {
 const ExamplesIndex = () => (
   <div class="mx-auto max-w-6xl px-4 py-10">
     <h1 class="text-4xl">Examples</h1>
-    <p class="mt-2 max-w-[65ch] text-muted-foreground">
+    <p class="mt-2 max-w-[65ch] text-base-content/70">
       Whole sites rebuilt from the components in <code class="font-mono text-sm">examples/</code>,
       each following a real company's layout with a made-up brand. Only here under{" "}
       <code class="font-mono text-sm">npm run dev</code>. See examples/README.md.
@@ -45,7 +45,7 @@ const ExamplesIndex = () => (
               </a>
               .
             </p>
-            <p class="text-sm text-muted-foreground">{site.sections.join(" · ")}</p>
+            <p class="text-sm text-base-content/70">{site.sections.join(" · ")}</p>
           </div>
         </li>
       ))}

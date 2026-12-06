@@ -19,7 +19,7 @@ export const TrustRow = ({
       <div class="flex flex-wrap items-center gap-3">
         <ul class="flex gap-3">
           {seals.map((seal) => (
-            <li class="inline-flex size-16 items-center justify-center rounded-full border px-1.5 text-center text-xs leading-tight font-semibold text-muted-foreground uppercase">
+            <li class="inline-flex size-16 items-center justify-center rounded-full border px-1.5 text-center text-xs leading-tight font-semibold text-base-content/70 uppercase">
               {seal}
             </li>
           ))}

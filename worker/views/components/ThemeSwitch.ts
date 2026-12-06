@@ -22,11 +22,11 @@ export const ThemeSwitch = () => html`
           data-theme-choice="${choice.theme}"
           aria-pressed="false"
           title="${choice.label}"
-          class="group inline-flex h-11 w-11 flex-col items-center justify-center gap-1 rounded-full text-muted-foreground transition-colors hover:text-foreground aria-pressed:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          class="group inline-flex h-11 w-11 flex-col items-center justify-center gap-1 rounded-full text-base-content/70 transition-colors hover:text-base-content aria-pressed:text-base-content focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <i data-lucide="${choice.icon}" class="h-4 w-4" aria-hidden="true"></i>
           <span
-            class="h-1 w-1 rounded-full bg-transparent transition-colors group-aria-pressed:bg-foreground"
+            class="h-1 w-1 rounded-full bg-transparent transition-colors group-aria-pressed:bg-base-content"
             aria-hidden="true"
           ></span>
           <span class="sr-only">${choice.label}</span>

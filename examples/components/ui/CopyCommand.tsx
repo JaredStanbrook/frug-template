@@ -10,14 +10,14 @@ export const CopyCommand = ({
   command: string;
   class?: string;
 }) => (
-  <div class={`flex min-w-0 items-center rounded-md border bg-card ${className}`}>
+  <div class={`flex min-w-0 items-center rounded-md border bg-base-100 ${className}`}>
     <code class="min-w-0 flex-1 overflow-x-auto py-3 pr-4 pl-3 font-mono text-sm whitespace-nowrap">
       {command}
     </code>
     <button
       type="button"
       data-copy={command}
-      class="inline-flex h-11 shrink-0 items-center border-l px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+      class="inline-flex h-11 shrink-0 items-center border-l px-3 text-sm font-medium text-base-content/70 transition-colors hover:text-base-content"
     >
       Copy
     </button>

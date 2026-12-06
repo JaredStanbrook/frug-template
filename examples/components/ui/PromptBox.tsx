@@ -19,7 +19,7 @@ export const PromptBox = ({
   return (
     <form
       action="#"
-      class={`rounded-2xl border bg-card p-3 text-left text-card-foreground shadow-lg focus-within:ring-2 focus-within:ring-ring ${className}`}
+      class={`rounded-2xl border bg-base-100 p-3 text-left text-base-content shadow-lg focus-within:ring-2 focus-within:ring-primary ${className}`}
     >
       <label class="sr-only" for={id}>
         {label}
@@ -29,20 +29,20 @@ export const PromptBox = ({
         name="prompt"
         rows={2}
         placeholder={placeholder}
-        class="block w-full resize-none bg-transparent px-2 py-1 text-base placeholder:text-muted-foreground focus:outline-none"
+        class="block w-full resize-none bg-transparent px-2 py-1 text-base placeholder:text-base-content/70 focus:outline-none"
       ></textarea>
       <div class="mt-2 flex items-center justify-between">
         <button
           type="button"
           aria-label="Attach a file"
-          class="inline-flex size-11 items-center justify-center rounded-full border text-muted-foreground hover:text-foreground"
+          class="inline-flex size-11 items-center justify-center rounded-full border text-base-content/70 hover:text-base-content"
         >
           <i data-lucide="plus" class="size-4" aria-hidden="true"></i>
         </button>
         <button
           type="submit"
           aria-label="Send"
-          class="inline-flex size-11 items-center justify-center rounded-full bg-secondary text-secondary-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          class="inline-flex size-11 items-center justify-center rounded-full bg-secondary text-secondary-content hover:bg-base-300 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
         >
           <svg
             viewBox="0 0 24 24"

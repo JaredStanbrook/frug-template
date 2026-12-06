@@ -27,7 +27,7 @@ export const HeroSplit = ({
         <li>
           <a
             href={entry.href}
-            class="inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground"
+            class="inline-flex min-h-11 items-center text-base-content/70 transition-colors hover:text-base-content"
           >
             {entry.label}
           </a>

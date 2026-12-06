@@ -46,18 +46,18 @@ export class ProfileEditableName extends LitElement {
             type="text"
             .value=${this.draftValue}
             @input=${(e: Event) => (this.draftValue = (e.target as HTMLInputElement).value)}
-            class="flex h-11 w-full rounded-lg border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            class="flex h-11 w-full rounded-lg border border-base-content/50 bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
           />
           <button
             @click=${this.save}
             ?disabled=${this.isLoading}
-            class="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground shadow hover:bg-primary/90 disabled:opacity-50"
+            class="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-3 text-xs font-medium text-primary-content shadow hover:bg-primary/90 disabled:opacity-50"
           >
             ${this.isLoading ? "..." : "Save"}
           </button>
           <button
             @click=${() => (this.isEditing = false)}
-            class="inline-flex h-11 items-center justify-center rounded-lg border border-input bg-background px-3 text-xs font-medium shadow-sm hover:bg-accent hover:text-accent-foreground"
+            class="inline-flex h-11 items-center justify-center rounded-lg border border-base-content/50 bg-base-200 px-3 text-xs font-medium shadow-sm hover:bg-base-300 hover:text-base-content"
           >
             Cancel
           </button>
@@ -70,7 +70,7 @@ export class ProfileEditableName extends LitElement {
         <span class="font-medium">${this.value || "Not set"}</span>
         <button
           @click=${this.startEdit}
-          class="inline-flex h-11 shrink-0 items-center rounded-lg border border-input bg-background -my-2 px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
+          class="inline-flex h-11 shrink-0 items-center rounded-lg border border-base-content/50 bg-base-200 -my-2 px-3 text-sm font-medium hover:bg-base-300 hover:text-base-content"
         >
           Edit
         </button>
@@ -116,7 +116,7 @@ export class ProfilePasswordModal extends LitElement {
     return html`
       <button
         @click=${() => (this.isOpen = true)}
-        class="inline-flex items-center justify-center rounded-lg text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground h-11 px-4"
+        class="inline-flex items-center justify-center rounded-lg text-sm font-medium border border-base-content/50 bg-base-200 hover:bg-base-300 hover:text-base-content h-11 px-4"
       >
         Change password
       </button>
@@ -125,16 +125,16 @@ export class ProfilePasswordModal extends LitElement {
         this.isOpen
           ? html`
               <div
-                class="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in"
+                class="fixed inset-0 z-50 bg-base-200/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in"
               >
                 <div
-                  class="grid w-full max-w-lg gap-4 border bg-background p-6 shadow-lg sm:rounded-lg animate-in zoom-in-95 slide-in-from-bottom-5 relative"
+                  class="grid w-full max-w-lg gap-4 border bg-base-200 p-6 shadow-lg sm:rounded-lg animate-in zoom-in-95 slide-in-from-bottom-5 relative"
                 >
                   <div class="flex flex-col space-y-1.5 text-center sm:text-left">
                     <h2 class="text-lg font-semibold leading-none tracking-tight">
                       Change password
                     </h2>
-                    <p class="text-sm text-muted-foreground">
+                    <p class="text-sm text-base-content/70">
                       Enter your current password to set a new one.
                     </p>
                   </div>
@@ -146,7 +146,7 @@ export class ProfilePasswordModal extends LitElement {
                         name="currentPassword"
                         type="password"
                         required
-                        class="flex h-11 w-full rounded-lg border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                        class="flex h-11 w-full rounded-lg border border-base-content/50 bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                       />
                     </div>
                     <div class="grid gap-2">
@@ -156,7 +156,7 @@ export class ProfilePasswordModal extends LitElement {
                         type="password"
                         required
                         minlength="8"
-                        class="flex h-11 w-full rounded-lg border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                        class="flex h-11 w-full rounded-lg border border-base-content/50 bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                       />
                     </div>
 
@@ -166,14 +166,14 @@ export class ProfilePasswordModal extends LitElement {
                       <button
                         type="button"
                         @click=${() => (this.isOpen = false)}
-                        class="inline-flex items-center justify-center rounded-lg text-sm font-medium border border-input bg-background hover:bg-accent h-11 px-4"
+                        class="inline-flex items-center justify-center rounded-lg text-sm font-medium border border-base-content/50 bg-base-200 hover:bg-base-300 h-11 px-4"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
                         ?disabled=${this.isLoading}
-                        class="inline-flex items-center justify-center rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-11 px-4 disabled:opacity-50"
+                        class="inline-flex items-center justify-center rounded-lg text-sm font-medium bg-primary text-primary-content hover:bg-primary/90 h-11 px-4 disabled:opacity-50"
                       >
                         ${this.isLoading ? "Updating..." : "Update Password"}
                       </button>
@@ -216,7 +216,7 @@ export class ProfileDeleteModal extends LitElement {
     return html`
       <button
         @click=${() => (this.isOpen = true)}
-        class="inline-flex items-center justify-center rounded-lg text-sm font-medium bg-destructive text-destructive-foreground hover:bg-destructive/90 h-11 px-4"
+        class="inline-flex items-center justify-center rounded-lg text-sm font-medium bg-error text-error-content hover:bg-error/90 h-11 px-4"
       >
         Delete account
       </button>
@@ -225,14 +225,14 @@ export class ProfileDeleteModal extends LitElement {
         this.isOpen
           ? html`
               <div
-                class="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in"
+                class="fixed inset-0 z-50 bg-base-200/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in"
               >
                 <div
-                  class="grid w-full max-w-lg gap-4 border bg-background p-6 shadow-lg sm:rounded-lg animate-in zoom-in-95 relative"
+                  class="grid w-full max-w-lg gap-4 border bg-base-200 p-6 shadow-lg sm:rounded-lg animate-in zoom-in-95 relative"
                 >
                   <div class="flex flex-col space-y-1.5">
-                    <h2 class="text-lg font-semibold text-destructive">Are you absolutely sure?</h2>
-                    <p class="text-sm text-muted-foreground">
+                    <h2 class="text-lg font-semibold text-error">Are you absolutely sure?</h2>
+                    <p class="text-sm text-base-content/70">
                       This action cannot be undone. This will permanently delete your account.
                     </p>
                   </div>
@@ -244,7 +244,7 @@ export class ProfileDeleteModal extends LitElement {
                     <input
                       @input=${(e: Event) =>
                         (this.confirmText = (e.target as HTMLInputElement).value)}
-                      class="flex h-11 w-full rounded-lg border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                      class="flex h-11 w-full rounded-lg border border-base-content/50 bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
                       placeholder="DELETE"
                     />
                   </div>
@@ -252,14 +252,14 @@ export class ProfileDeleteModal extends LitElement {
                   <div class="flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 gap-2">
                     <button
                       @click=${() => (this.isOpen = false)}
-                      class="inline-flex items-center justify-center rounded-lg text-sm font-medium border border-input bg-background hover:bg-accent h-11 px-4"
+                      class="inline-flex items-center justify-center rounded-lg text-sm font-medium border border-base-content/50 bg-base-200 hover:bg-base-300 h-11 px-4"
                     >
                       Cancel
                     </button>
                     <button
                       @click=${this.handleDelete}
                       ?disabled=${this.confirmText !== "DELETE" || this.isLoading}
-                      class="inline-flex items-center justify-center rounded-lg text-sm font-medium bg-destructive text-destructive-foreground hover:bg-destructive/90 h-11 px-4 disabled:opacity-50"
+                      class="inline-flex items-center justify-center rounded-lg text-sm font-medium bg-error text-error-content hover:bg-error/90 h-11 px-4 disabled:opacity-50"
                     >
                       ${this.isLoading ? "Deleting..." : "Confirm Deletion"}
                     </button>

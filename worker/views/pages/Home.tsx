@@ -87,7 +87,7 @@ const SetupWindow = () => (
           { kind: "ok", text: "Live at my-site.example.com" },
         ]}
       />
-      <pre class="hidden border-l p-6 font-mono text-xs leading-6 text-muted-foreground md:block">
+      <pre class="hidden border-l p-6 font-mono text-xs leading-6 text-base-content/70 md:block">
         {tree.map(([name, marked]) => (
           <div class={marked ? "font-semibold text-primary" : ""}>{name}</div>
         ))}
@@ -100,7 +100,7 @@ const SetupWindow = () => (
 const RouteWindow = () => (
   <AppWindow title="worker/routes/notes.tsx">
     <pre class="overflow-x-auto p-5 font-mono text-xs leading-6">
-      <span class="text-muted-foreground">
+      <span class="text-base-content/70">
         {"// Signed-in users only, and only their own rows.\n"}
       </span>
       <span class="border-l-2 border-chart-2 pl-2">notes.use("*", requireUser);</span>
@@ -207,7 +207,7 @@ export const Home = () => (
             </span>
             <div class="space-y-1">
               <h3 class="font-semibold">{step.title}</h3>
-              <p class="leading-relaxed text-muted-foreground">{step.body}</p>
+              <p class="leading-relaxed text-base-content/70">{step.body}</p>
             </div>
             {step.command ? (
               <CopyCommand

@@ -93,8 +93,8 @@ A feature that renders but cannot be reached has usually missed one of these:
 
 - `tests/conventions.test.ts` fails on any palette colour (`bg-emerald-100`,
   `bg-white`), even with a `dark:` twin, and on hover-only controls
-  (`opacity-0` with `group-hover:opacity-100`). Use theme tokens (`bg-card`,
-  `text-muted-foreground`, `success`, `warning`). A genuine exception gets
+  (`opacity-0` with `group-hover:opacity-100`). Use theme tokens (`bg-base-100`,
+  `text-base-content/70`, `success`, `warning`). A genuine exception gets
   `theme-exempt` at the end of the line.
 - Interpolated Tailwind classes (`grid-cols-${n}`) are never generated. Map
   each value to a whole class name.
@@ -106,10 +106,13 @@ A feature that renders but cannot be reached has usually missed one of these:
   `data-accordion`, `hs-*`), on an `// Adapted from` credit naming a library
   missing from `THIRD-PARTY-NOTICES.md`, on unprefixed daisyUI classes and on
   `data-theme`. These catch a pasted component that was never adapted.
-- daisyUI is installed with a `d-` prefix (`d-btn`, `d-card`). An unprefixed
-  class renders unstyled without an error. Its colours come from the theme
-  tokens through the `frugal` daisyUI theme in `worker/index.css`. The divider
-  token is `--line`, because daisyUI owns `--border` (a width).
+- The theme is daisyUI's variables (`--color-base-100`, `--color-primary`) in
+  `:root` and `.dark` in `worker/index.css`, and its colour classes
+  (`bg-base-100`, `text-base-content/70`) are the template's. Names from
+  shadcn/ui (`bg-card`, `text-muted-foreground`) build no CSS; the
+  conventions test catches them, and `scripts/migrate/daisyui-names.ts`
+  rewrites them. daisyUI components take a `d-` prefix (`d-btn`); an
+  unprefixed one renders unstyled without an error.
 
 ## Other folders
 

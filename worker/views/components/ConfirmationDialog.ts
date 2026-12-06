@@ -20,21 +20,20 @@ interface ConfirmationDialogProps {
 const styles = {
   destructive: {
     icon: "skull",
-    btnBg:
-      "bg-destructive text-destructive-foreground hover:bg-destructive/90 focus:ring-destructive",
-    titleColor: "text-foreground",
-    iconBg: "bg-destructive/10 text-destructive",
+    btnBg: "bg-error text-error-content hover:bg-error/90 focus:ring-error",
+    titleColor: "text-base-content",
+    iconBg: "bg-error/10 text-error",
   },
   warning: {
     icon: "alert-triangle",
-    btnBg: "bg-warning text-warning-foreground hover:bg-warning/90 focus:ring-warning",
-    titleColor: "text-foreground",
-    iconBg: "bg-warning text-warning-foreground",
+    btnBg: "bg-warning text-warning-content hover:bg-warning/90 focus:ring-warning",
+    titleColor: "text-base-content",
+    iconBg: "bg-warning text-warning-content",
   },
   info: {
     icon: "info",
-    btnBg: "bg-primary text-primary-foreground hover:bg-primary/90 focus:ring-primary",
-    titleColor: "text-foreground",
+    btnBg: "bg-primary text-primary-content hover:bg-primary/90 focus:ring-primary",
+    titleColor: "text-base-content",
     iconBg: "bg-primary/10 text-primary",
   },
 };
@@ -61,9 +60,9 @@ export const ConfirmationDialog = (props: ConfirmationDialogProps) => {
             class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0"
           >
             <div
-              class="relative transform overflow-hidden rounded-lg bg-background text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg"
+              class="relative transform overflow-hidden rounded-lg bg-base-200 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg"
             >
-              <div class="bg-background px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
+              <div class="bg-base-200 px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
                 <div class="sm:flex sm:items-start">
                   <div
                     class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full ${style.iconBg} sm:mx-0 sm:h-10 sm:w-10"
@@ -78,13 +77,13 @@ export const ConfirmationDialog = (props: ConfirmationDialogProps) => {
                       ${title}
                     </h3>
                     <div class="mt-2">
-                      <p class="text-sm text-muted-foreground">${message}</p>
+                      <p class="text-sm text-base-content/70">${message}</p>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div class="bg-muted/40 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
+              <div class="bg-base-300/40 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
                 <button
                   type="button"
                   ${methodAttribute}="${retryConfig.url}"
@@ -99,7 +98,7 @@ export const ConfirmationDialog = (props: ConfirmationDialogProps) => {
                 <button
                   type="button"
                   onclick="document.getElementById('modal-container').innerHTML = ''"
-                  class="mt-3 inline-flex w-full justify-center rounded-md bg-background px-3 py-2 text-sm font-semibold text-foreground shadow-sm ring-1 ring-inset ring-border hover:bg-muted sm:mt-0 sm:w-auto"
+                  class="mt-3 inline-flex w-full justify-center rounded-md bg-base-200 px-3 py-2 text-sm font-semibold text-base-content shadow-sm ring-1 ring-inset ring-base-content/12 hover:bg-base-300 sm:mt-0 sm:w-auto"
                 >
                   Cancel
                 </button>

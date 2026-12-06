@@ -24,7 +24,7 @@ export const FeatureTriptych = ({
       <div class="space-y-8">
         <p class="text-2xl leading-snug">{outcome}</p>
         <div>
-          <h3 class="text-sm text-muted-foreground">Features</h3>
+          <h3 class="text-sm text-base-content/70">Features</h3>
           <ul class="mt-2">
             {features.map((f) => (
               <li>

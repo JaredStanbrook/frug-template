@@ -47,7 +47,7 @@ mistake; say so rather than building on it.
 
 These are the mistakes that cost the most time, in order:
 
-1. **Style with theme tokens, never raw colours.** `bg-card`, not
+1. **Style with theme tokens, never raw colours.** `bg-base-100`, not
    `bg-white`. A raw colour looks fine in whichever mode you happened to
    test and is unreadable in the other. See "Styling" below — this is
    non-negotiable in a way the other rules are not, because it silently
@@ -88,7 +88,7 @@ not just the route.
 **A pale palette tint has no dark-mode counterpart.** `bg-emerald-100
 text-emerald-800` reads perfectly in light mode and is dark-on-dark the moment
 the theme flips. Reach for a semantic token: `success` and `warning` exist
-alongside `primary` and `destructive` so status UI never needs the palette.
+alongside `primary` and `error` so status UI never needs the palette.
 Caught by `tests/conventions.test.ts`.
 
 **A hover-only control does not exist on a phone.** `opacity-0
@@ -231,21 +231,21 @@ does not, and nothing will warn you.
 
 | Need               | Use                                            | Never                                    |
 | ------------------ | ---------------------------------------------- | ---------------------------------------- |
-| Page background    | `bg-background`                                | `bg-white`, `bg-gray-50`, `bg-slate-900` |
-| Body text          | `text-foreground`                              | `text-black`, `text-gray-900`            |
-| Panel / card       | `bg-card text-card-foreground`                 | `bg-white shadow`                        |
-| Secondary text     | `text-muted-foreground`                        | `text-gray-500`                          |
-| Subtle fill        | `bg-muted`                                     | `bg-gray-100`                            |
-| Main action        | `bg-primary text-primary-foreground`           | `bg-blue-600 text-white`                 |
-| Hover / highlight  | `hover:bg-accent hover:text-accent-foreground` | `hover:bg-gray-100`                      |
-| Delete / error     | `text-destructive`, `hover:bg-destructive/10`  | `text-red-600`                           |
-| Borders            | `border-border`, `border-input`                | `border-gray-200`                        |
-| Focus ring         | `focus:ring-2 focus:ring-ring`                 | `focus:ring-blue-500`                    |
-| Popover / dropdown | `bg-popover text-popover-foreground`           | `bg-white`                               |
+| Page background    | `bg-base-200`                                | `bg-white`, `bg-gray-50`, `bg-slate-900` |
+| Body text          | `text-base-content`                              | `text-black`, `text-gray-900`            |
+| Panel / card       | `bg-base-100 text-base-content`                 | `bg-white shadow`                        |
+| Secondary text     | `text-base-content/70`                        | `text-gray-500`                          |
+| Subtle fill        | `bg-base-300`                                     | `bg-gray-100`                            |
+| Main action        | `bg-primary text-primary-content`           | `bg-blue-600 text-white`                 |
+| Hover / highlight  | `hover:bg-base-300 hover:text-base-content` | `hover:bg-gray-100`                      |
+| Delete / error     | `text-error`, `hover:bg-error/10`  | `text-red-600`                           |
+| Borders            | `border-base-content/12`, `border-base-content/50`                | `border-gray-200`                        |
+| Focus ring         | `focus:ring-2 focus:ring-primary`                 | `focus:ring-blue-500`                    |
+| Popover / dropdown | `bg-base-100 text-base-content`           | `bg-white`                               |
 | Chart series       | `text-chart-1` … `chart-5`                     | arbitrary hexes                          |
 
-Opacity modifiers on tokens are encouraged — `bg-primary/10`, `bg-accent/50`,
-`border-destructive/20` — they stay theme-correct.
+Opacity modifiers on tokens are encouraged — `bg-primary/10`, `bg-base-300/50`,
+`border-error/20` — they stay theme-correct.
 
 `rounded-lg` is the house default; `radius`, fonts and shadows are tokens too
 (`shadow-sm`, `font-sans`). Only add a new token if a genuinely new semantic

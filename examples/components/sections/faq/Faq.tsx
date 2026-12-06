@@ -9,11 +9,11 @@ export const Faq = ({ title, items }: { title: string; items: { q: string; a: st
             {item.q}
             <i
               data-lucide="plus"
-              class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-45"
+              class="size-4 shrink-0 text-base-content/70 transition-transform group-open:rotate-45"
               aria-hidden="true"
             ></i>
           </summary>
-          <p class="max-w-2xl pb-5 leading-relaxed text-muted-foreground">{item.a}</p>
+          <p class="max-w-2xl pb-5 leading-relaxed text-base-content/70">{item.a}</p>
         </details>
       ))}
     </div>

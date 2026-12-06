@@ -22,7 +22,7 @@ export const BentoGrid = ({ cards, after }: { cards: BentoCard[]; after?: Child 
     <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {cards.map((card, i) => (
         <li
-          class={`flex min-h-72 flex-col overflow-hidden rounded-xl border bg-card ${i === 0 ? "sm:col-span-2" : ""}`}
+          class={`flex min-h-72 flex-col overflow-hidden rounded-xl border bg-base-100 ${i === 0 ? "sm:col-span-2" : ""}`}
         >
           <div class={i === 0 ? "grid flex-1 sm:grid-cols-2" : "flex flex-1 flex-col"}>
             <div class="space-y-3 p-6">
@@ -32,7 +32,7 @@ export const BentoGrid = ({ cards, after }: { cards: BentoCard[]; after?: Child 
                 ) : null}
                 {card.title}
               </h3>
-              <p class="text-muted-foreground [&_strong]:font-normal [&_strong]:text-foreground">
+              <p class="text-base-content/70 [&_strong]:font-normal [&_strong]:text-base-content">
                 {card.body}
               </p>
               {card.points ? (
@@ -52,7 +52,7 @@ export const BentoGrid = ({ cards, after }: { cards: BentoCard[]; after?: Child 
       ))}
     </ul>
     {after ? (
-      <p class="mt-8 text-xl md:text-2xl [&_strong]:font-normal [&_strong]:text-foreground text-muted-foreground">
+      <p class="mt-8 text-xl md:text-2xl [&_strong]:font-normal [&_strong]:text-base-content text-base-content/70">
         {after}
       </p>
     ) : null}

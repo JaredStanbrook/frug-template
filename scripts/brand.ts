@@ -79,7 +79,7 @@ function fromCode(): string {
   );
   const tokens = themeTokens(css);
   // In dark mode the light tokens still apply where dark does not override
-  // them, so `--background: var(--ground)` picks up the dark --ground.
+  // them, so `--color-base-200: var(--ground)` picks up the dark --ground.
   const darkScope = { ...tokens.light, ...tokens.dark };
   const light = (k: string) => resolveVar(tokens.light[k], tokens.light);
   const dark = (k: string) => resolveVar(darkScope[k], darkScope);
@@ -234,7 +234,7 @@ async function fromSite(url: string): Promise<string> {
     sameScheme
       ? "The site looks the same in both schemes: write the dark tokens yourself (not an inversion)."
       : null,
-    "Map these onto the semantic tokens in worker/index.css (`:root` and `.dark`), then run",
+    "Map these onto the theme variables in worker/index.css (`:root` and `.dark`), then run",
     '`npm run brand` again to refresh the "From the code" block.',
     "",
     sameScheme ? "| Role | Value |\n| --- | --- |" : "| Role | Light | Dark |\n| --- | --- | --- |",

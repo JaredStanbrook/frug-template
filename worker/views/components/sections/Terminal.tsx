@@ -5,10 +5,10 @@ export interface TerminalLine {
 }
 
 const tone = {
-  cmd: "text-foreground",
-  out: "text-foreground/80",
+  cmd: "text-base-content",
+  out: "text-base-content/80",
   ok: "text-primary",
-  dim: "text-muted-foreground",
+  dim: "text-base-content/70",
 };
 
 /** Lines of a terminal session in the mono face. Decorative, like AppWindow. */
@@ -22,7 +22,7 @@ export const Terminal = ({
   <pre aria-hidden="true" class={`overflow-x-auto p-4 font-mono text-xs leading-6 ${className}`}>
     {lines.map((line) => (
       <div class={tone[line.kind]}>
-        {line.kind === "cmd" ? <span class="text-muted-foreground">$ </span> : null}
+        {line.kind === "cmd" ? <span class="text-base-content/70">$ </span> : null}
         {line.text}
       </div>
     ))}

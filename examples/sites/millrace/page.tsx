@@ -17,7 +17,7 @@ import { BoardMock, CliTerminal, ConnectMock, DotField, Frame, LineTerminal, Tic
 
 /** The mark: three steps of a weir. */
 const Mark = () => (
-  <svg viewBox="0 0 24 24" class="size-6 fill-foreground" aria-hidden="true">
+  <svg viewBox="0 0 24 24" class="size-6 fill-base-content" aria-hidden="true">
     <path d="M2 4h6v16H2zM9 9h6v11H9zM16 14h6v6h-6z" />
   </svg>
 );

@@ -112,7 +112,7 @@ export const Layout: FC<LayoutProps> = (props) => {
         </script>
         ${props.headExtra}
       </head>
-      <body class="bg-background text-foreground antialiased min-h-screen font-sans flex flex-col">
+      <body class="bg-base-200 text-base-content antialiased min-h-screen font-sans flex flex-col">
         <theme-provider defaultTheme="system"></theme-provider>
 
         ${
@@ -159,7 +159,7 @@ export const Layout: FC<LayoutProps> = (props) => {
                     <p class="flex items-center gap-2.5 font-display text-xl leading-none">
                       ${BrandMark({ class: "h-6 w-6" })} ${props.app.name}
                     </p>
-                    <p class="text-sm text-muted-foreground">
+                    <p class="text-sm text-base-content/70">
                       ${props.app.tagline || props.app.name}
                     </p>
                   </div>
@@ -167,7 +167,7 @@ export const Layout: FC<LayoutProps> = (props) => {
                     <a
                       href="/cookies"
                       ${props.cookies?.offered.length ? raw("data-cookie-preferences") : ""}
-                      class="inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                      class="inline-flex min-h-11 items-center text-sm text-base-content/70 underline-offset-4 hover:text-base-content hover:underline"
                       >${props.cookies?.offered.length ? "Cookie preferences" : "Cookies"}</a
                     >
                     ${ThemeSwitch()}

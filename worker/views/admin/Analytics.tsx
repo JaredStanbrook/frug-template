@@ -32,13 +32,13 @@ const Panel: FC<{ title: string; class?: string; children?: unknown }> = ({
   children,
   class: cls = "",
 }) => (
-  <section class={`rounded-lg border bg-card p-5 shadow-sm ${cls}`}>
+  <section class={`rounded-lg border bg-base-100 p-5 shadow-sm ${cls}`}>
     <h2 class="mb-3 text-base font-semibold">{title}</h2>
     {children}
   </section>
 );
 
-const Empty = () => <p class="text-sm text-muted-foreground">Nothing yet.</p>;
+const Empty = () => <p class="text-sm text-base-content/70">Nothing yet.</p>;
 
 /** A ranked list with a bar for each row's share of the top one. */
 const Bars: FC<{ rows: { label: string; value: number }[] }> = ({ rows }) => {
@@ -50,9 +50,9 @@ const Bars: FC<{ rows: { label: string; value: number }[] }> = ({ rows }) => {
         <li>
           <div class="flex justify-between gap-3">
             <span class="truncate">{r.label}</span>
-            <span class="tabular-nums text-muted-foreground">{r.value}</span>
+            <span class="tabular-nums text-base-content/70">{r.value}</span>
           </div>
-          <div class="mt-1 h-1.5 rounded-full bg-muted">
+          <div class="mt-1 h-1.5 rounded-full bg-base-300">
             <div
               class="h-1.5 rounded-full bg-primary"
               style={`width: ${Math.max(2, (r.value / top) * 100)}%`}
@@ -65,8 +65,8 @@ const Bars: FC<{ rows: { label: string; value: number }[] }> = ({ rows }) => {
 };
 
 const Stat: FC<{ label: string; value: string | number }> = ({ label, value }) => (
-  <div class="rounded-lg border bg-card p-4 shadow-sm">
-    <p class="text-sm text-muted-foreground">{label}</p>
+  <div class="rounded-lg border bg-base-100 p-4 shadow-sm">
+    <p class="text-sm text-base-content/70">{label}</p>
     <p class="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
   </div>
 );
@@ -80,7 +80,7 @@ export const AnalyticsPage: FC<{ report: Report; app: AppConfig; consentOn: bool
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 class="text-4xl">Analytics</h1>
-        <p class="mt-1 text-muted-foreground">
+        <p class="mt-1 text-base-content/70">
           Only visitors who allowed performance cookies are counted.
         </p>
       </div>
@@ -91,8 +91,8 @@ export const AnalyticsPage: FC<{ report: Report; app: AppConfig; consentOn: bool
             aria-current={d === r.days ? "page" : undefined}
             class={`inline-flex h-11 items-center rounded-lg px-3 text-sm font-medium ${
               d === r.days
-                ? "bg-primary text-primary-foreground"
-                : "border border-input hover:bg-accent hover:text-accent-foreground"
+                ? "bg-primary text-primary-content"
+                : "border border-base-content/50 hover:bg-base-300 hover:text-base-content"
             }`}
           >
             {d} days
@@ -102,7 +102,7 @@ export const AnalyticsPage: FC<{ report: Report; app: AppConfig; consentOn: bool
     </div>
 
     {consentOn ? null : (
-      <p class="rounded-lg bg-warning px-4 py-3 text-sm text-warning-foreground">
+      <p class="rounded-lg bg-warning px-4 py-3 text-sm text-warning-content">
         Performance cookies are not offered (COOKIE_CATEGORIES), so nothing new is being recorded.
       </p>
     )}
@@ -126,7 +126,7 @@ export const AnalyticsPage: FC<{ report: Report; app: AppConfig; consentOn: bool
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead>
-              <tr class="border-b text-left text-muted-foreground">
+              <tr class="border-b text-left text-base-content/70">
                 <th class="py-2 pr-4 font-medium">Page</th>
                 <th class="py-2 pr-4 text-right font-medium">Views</th>
                 <th class="py-2 pr-4 text-right font-medium">Time on page</th>
@@ -183,7 +183,7 @@ export const AnalyticsPage: FC<{ report: Report; app: AppConfig; consentOn: bool
         <ol class="space-y-3 text-sm">
           {r.journeys.map((j) => (
             <li class="border-b pb-3 last:border-0">
-              <p class="text-muted-foreground">
+              <p class="text-base-content/70">
                 {when(j.at, app)}
                 {j.user ? ` · ${j.user}` : ""}
               </p>
@@ -191,7 +191,7 @@ export const AnalyticsPage: FC<{ report: Report; app: AppConfig; consentOn: bool
                 {j.steps.map((s) => (
                   <>
                     <code>{s}</code>
-                    <span aria-hidden="true" class="text-muted-foreground">
+                    <span aria-hidden="true" class="text-base-content/70">
                       ›
                     </span>
                   </>
@@ -214,7 +214,7 @@ export const AnalyticsPage: FC<{ report: Report; app: AppConfig; consentOn: bool
               <a href={`/admin/analytics/users/${p.userId}`} class="font-medium hover:underline">
                 {p.name}
               </a>
-              <span class="text-muted-foreground">
+              <span class="text-base-content/70">
                 {p.views} views · last {when(p.lastAt, app)}
               </span>
             </li>
@@ -242,18 +242,18 @@ export const UserJourneyPage: FC<{
   return (
     <div class="mx-auto max-w-6xl space-y-6 p-4 py-8">
       <div>
-        <a href="/admin/analytics" class="text-sm text-muted-foreground hover:underline">
+        <a href="/admin/analytics" class="text-sm text-base-content/70 hover:underline">
           Analytics
         </a>
         <h1 class="mt-1 text-4xl">{name}</h1>
-        <p class="mt-1 text-muted-foreground">
+        <p class="mt-1 text-base-content/70">
           Their last {events.length} page views and forms, newest first, one block per visit.
         </p>
       </div>
       {visits.length === 0 ? <Empty /> : null}
       {visits.map((visit) => (
-        <section class="rounded-lg border bg-card p-5 shadow-sm">
-          <p class="text-sm text-muted-foreground">
+        <section class="rounded-lg border bg-base-100 p-5 shadow-sm">
+          <p class="text-sm text-base-content/70">
             {when(visit[visit.length - 1].createdAt, app)} · {visit[0].device ?? "?"},{" "}
             {visit[0].browser ?? "?"} on {visit[0].os ?? "?"}
             {visit[0].country ? ` · ${visit[0].country}` : ""}
@@ -270,7 +270,7 @@ export const UserJourneyPage: FC<{
                     <code>{e.path}</code>
                   )}
                 </span>
-                <span class="shrink-0 tabular-nums text-muted-foreground">
+                <span class="shrink-0 tabular-nums text-base-content/70">
                   {e.kind === "view" ? duration(e.timeOnPageMs) : ""}
                 </span>
               </li>

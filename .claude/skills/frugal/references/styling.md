@@ -1,8 +1,9 @@
 # Styling: the theme system
 
-Everything visual comes from semantic tokens in `worker/index.css`. This file
-explains what each token means, how the light/dark mechanism works, and how to
-extend it without breaking a mode.
+Everything visual comes from theme variables in `worker/index.css`, named
+the way daisyUI names them (`--color-base-100`, `--color-primary`,
+`--radius-field`). This file explains what each one means, how the light/dark
+mechanism works, and how to extend it without breaking a mode.
 
 ## Contents
 
@@ -20,22 +21,20 @@ extend it without breaking a mode.
 
 ## How it fits together
 
-Three layers in `worker/index.css`:
+One block of variables per mode in `worker/index.css`:
 
 ```css
-:root { --primary: oklch(0.55 0.16 250); ... }   /* light values  */
-.dark { --primary: oklch(0.70 0.14 250); ... }   /* dark values   */
-
-@theme inline {
-  --color-primary: var(--primary);               /* → bg-primary, text-primary */
-}
+:root { --color-primary: oklch(0.48 0.25 266); ... }   /* light values */
+.dark { --color-primary: oklch(0.64 0.19 266); ... }   /* dark values  */
 ```
 
-`@theme inline` is what turns a variable into a Tailwind utility. A token
-defined in `:root` and `.dark` but missing from `@theme inline` generates no
-class; one in `@theme inline` but missing from `.dark` keeps its light value in
-dark mode. Both failures are silent, which is why the three blocks must be
-edited together.
+These are daisyUI's theme variables, and daisyUI (installed as a Tailwind
+plugin) turns each colour into Tailwind classes: `bg-primary`,
+`text-primary-content`, `border-base-300`, `bg-base-100/80`. Its components
+(`d-btn`, `d-card`, `d-modal`) read the same variables. There is no mapping
+layer: change a value once and both follow it. A variable left out of
+`.dark` keeps its light value in dark mode, silently, so
+`tests/conventions.test.ts` checks every daisyUI colour is in both blocks.
 
 `<theme-provider>` (in `worker/components/ui/ThemeProvider.ts`, rendered at the
 top of `Layout.tsx`) reads `localStorage["vite-ui-theme"]` and applies `.dark`
@@ -44,51 +43,61 @@ footer (`ThemeSwitch.ts`, rendered by `Layout.tsx`) offers light, dark and
 system as three buttons; the pressed one carries `aria-pressed`.
 
 Tailwind's `dark:` variant follows that class (`@custom-variant dark` in
-`index.css`), not only the operating system's setting. Tokens are still the
-first choice; reach for `dark:` only where a token cannot say it.
+`index.css`), not only the operating system's setting. Theme colours are still
+the first choice; reach for `dark:` only where a colour cannot say it.
 
-Colours are `oklch()` — perceptually uniform, so a lightness change reads as
+Colours are `oklch()`, perceptually uniform, so a lightness change reads as
 the same visual step across hues. Keep new values in `oklch` for consistency.
 
 ## The tokens
 
-Each is a pair: a surface and the foreground meant to sit on it. Using a
-matched pair guarantees contrast in both modes.
+Each colour is a pair: a surface and the `-content` colour meant to sit on it.
+Using a matched pair guarantees contrast in both modes.
 
-| Token pair                               | Meaning                                             |
-| ---------------------------------------- | --------------------------------------------------- |
-| `background` / `foreground`              | The page itself and its default text                |
-| `card` / `card-foreground`               | Raised surfaces: panels, list containers, tiles     |
-| `popover` / `popover-foreground`         | Floating surfaces: dropdowns, menus, tooltips       |
-| `primary` / `primary-foreground`         | The main action. One per view, ideally              |
-| `secondary` / `secondary-foreground`     | A less prominent action                             |
-| `muted` / `muted-foreground`             | Subtle fills, and de-emphasised or helper text      |
-| `accent` / `accent-foreground`           | Hover and active states on interactive rows         |
-| `destructive` / `destructive-foreground` | Delete, error, irreversible actions                 |
-| `sidebar*`                               | A parallel set for sidebar chrome, if you build one |
+| Pair | Meaning |
+| --- | --- |
+| `base-100` | Raised surfaces: cards, panels, menus, dialogs |
+| `base-200` | The page itself, and fields on it |
+| `base-300` | Quiet fills, and the hover on interactive rows |
+| `base-content` | Text on any base surface |
+| `primary` / `primary-content` | The main action, links and focus. One action per view, ideally |
+| `secondary` / `secondary-content` | A quieter action or a chip (here a cobalt wash) |
+| `accent` / `accent-content` | A mark that is neither the action nor ink (here signal orange) |
+| `neutral` / `neutral-content` | An ink-coloured surface: a dark button, a banner |
+| `info`, `success`, `warning`, `error` (and `-content`) | Status. `error` is delete and irreversible actions too |
 
-Standalone tokens: `line` (dividers, outlines; it is what the `border`
-utility draws in, as `border-border`), `input` (form control borders), `ring`
-(focus rings), `chart-1` … `chart-5` (categorical series).
+daisyUI's base surfaces run from 100 to 300 as they recede. Here that is
+card, page, fill: white, paper and a quiet grey in light; in dark the card
+is lifted above the blue-black page.
 
-The divider token is `--line`, not `--border`, because daisyUI (see "daisyUI
-components" below) uses `--border` for the border _width_. The utilities
-are unchanged: `border` and `border-border` still draw in the theme's line
-colour, through `--color-border: var(--line)`.
+Three strengths of the text colour stand in for colours daisyUI has no name
+for, so they follow whatever surface they sit on:
+
+- `text-base-content/70`: secondary and helper text (7.1:1 on paper);
+- `border-base-content/50`: a form field's edge (3.6:1, over the 3:1 an
+  edge needs);
+- the ink at 12%: hairlines and dividers. It is the default colour of
+  `border` (a base rule in `index.css`), so a border needs no colour class.
+
+`chart-1` … `chart-5` are the one set outside daisyUI: categorical colours
+for charts and drawings, registered with `@theme inline reference` so they
+follow `.dark` too.
+
+`--border` is daisyUI's border _width_ (1px), not a colour.
 
 ## Choosing a token
 
 Ask what the element _is_, not what colour it should be:
 
-- Sits directly on the page → `bg-background`
-- A raised panel holding content → `bg-card`
-- Floats above everything → `bg-popover`
-- A quiet fill inside a card → `bg-muted`
-- Only appears on hover → `hover:bg-accent`
+- Sits directly on the page → `bg-base-200`
+- A raised panel holding content → `bg-base-100`
+- Floats above everything → `bg-base-100`
+- A quiet fill inside a card → `bg-base-300`
+- Only appears on hover → `hover:bg-base-300`
 
-For text, the default is `text-foreground`; drop to `text-muted-foreground` for
-anything secondary. On a coloured surface, always use its paired foreground —
-`bg-primary text-primary-foreground`, never `bg-primary text-white`, because
+For text, the default is `text-base-content`; drop to `text-base-content/70` for
+anything secondary. On a coloured surface, always use its paired `-content` colour:
+`bg-primary text-primary-content`, never `bg-primary text-white`, because
 in a light theme the primary may itself be light.
 
 Opacity modifiers stay theme-correct and are the idiomatic way to get a tint:
@@ -99,12 +108,13 @@ Opacity modifiers stay theme-correct and are the idiomatic way to get a tint:
 
 ## Non-colour tokens
 
-- **Radius** — `--radius: 0.25rem` drives `rounded-sm` (0), `rounded-md`
-  (2px), `rounded-lg` (4px), `rounded-xl` (8px), `rounded-2xl` (12px): drawn
-  corners, square and just softened. `rounded-md` is the house default for
-  buttons and inputs; `rounded-lg`/`rounded-xl` for cards and panels;
-  `rounded-full` for avatars and pills. Change `--radius` alone to make the
-  whole app rounder or sharper.
+- **Radius** — `--radius-field: 0.25rem` drives `rounded-sm` (0),
+  `rounded-md` (2px), `rounded-lg` (4px), `rounded-xl` (8px), `rounded-2xl`
+  (12px): drawn corners, square and just softened. `rounded-md` is the house
+  default for buttons and inputs; `rounded-lg`/`rounded-xl` for cards and
+  panels; `rounded-full` for avatars and pills. Change `--radius-field` to
+  make the whole app rounder or sharper, and daisyUI's `--radius-box` (its
+  cards and dialogs) and `--radius-selector` (checkboxes, badges) with it.
 - **Fonts** — one variable face, Archivo (weights 100–900, widths 62–125%),
   for both `font-sans` (body) and `font-display`. Every `h1` and anything with
   `font-display` gets the display cut from a base rule: `font-stretch: 72%`
@@ -120,18 +130,18 @@ Opacity modifiers stay theme-correct and are the idiomatic way to get a tint:
   `border`: in dark mode the ink is close to the page and the border is what
   keeps the edge.
 - **The theme, "Ink and cobalt"** — near-black ink on white, and one saturated
-  cobalt (`--primary`) for the action, links, focus and the parts of a
-  diagram that matter. Everything else is ink, `--line` lines and
-  `--muted` fills, so the cobalt is never competing. `chart-2` (signal
-  orange) marks things inside graphics only, such as the guarded lines in
-  the home page's code; it is never text.
+  cobalt (`primary`) for the action, links, focus and the parts of a
+  diagram that matter. Everything else is ink, ink hairlines and `base-300`
+  fills, so the cobalt is never competing. `chart-2` and `accent` (signal
+  orange) mark things inside graphics only, such as the guarded lines in
+  the home page's code; they are never text.
   - `ruler` is the theme's one ornament: a rule with tick marks every 0.5rem
-    and a longer one every 4rem, drawn in `--line` and `--input`. It sits
+    and a longer one every 4rem, drawn at hairline and field-edge strength. It sits
     under the header, above the footer and between the home page's bands.
     Give it a height (`h-2`); it is page chrome, not something to put on
     every card.
   - `BrandMark()` (`worker/views/components/BrandMark.ts`) is the mark in the
-    header and footer: an F cut out of a `--primary` square, in
+    header and footer: an F cut out of a `primary` square, in
     `currentColor`. `public/favicon.svg` is the same drawing with fixed
     colours. A site replaces both with its own logo.
   - Section components for marketing pages live in
@@ -141,51 +151,57 @@ Opacity modifiers stay theme-correct and are the idiomatic way to get a tint:
 
 ## Restyling the app
 
-Change the values in `worker/index.css`. Because every component reads tokens,
-editing `--primary` in both `:root` and `.dark` restyles every button, link,
-badge and focus ring at once.
+Change the values in `worker/index.css`. Because every component reads the
+theme variables, editing `--color-primary` in both `:root` and `.dark`
+restyles every button, link, badge and focus ring at once, daisyUI's included.
 
 A brand-colour change is usually just:
 
 ```css
 :root {
-  --primary: oklch(0.55 0.16 250);
-  --primary-foreground: oklch(0.98 0 0);
+  --color-primary: oklch(0.55 0.16 250);
+  --color-primary-content: oklch(0.98 0 0);
 }
 .dark {
-  --primary: oklch(0.7 0.14 250);
-  --primary-foreground: oklch(0.2 0 0);
+  --color-primary: oklch(0.7 0.14 250);
+  --color-primary-content: oklch(0.2 0 0);
 }
 ```
 
+A whole new palette can start in daisyUI's theme generator
+(daisyui.com/theme-generator): make a light theme and a dark one, and copy
+each one's `--color-*`, `--radius-*` and `--size-*` values into `:root` and
+`.dark`. Leave out its `name`, `default` and `prefersdark` lines, and keep
+`--border: 1px` and `--depth: 0` unless the brand wants daisyUI's raised look.
+
 Dark-mode values are not the light ones inverted. A saturated colour that reads
 well on white is usually too dark on a dark background — raise lightness and
-lower chroma a little. Check that the paired foreground still contrasts.
+lower chroma a little. Check that the paired `-content` colour still contrasts.
 
 Resist per-component overrides. The moment a component hardcodes a colour, the
 next theme change silently skips it.
 
 ## Adding a token
 
-Only when a genuinely new semantic role appears — a `warning` state, say, that
-`destructive` and `muted` do not cover. Add it in all three places:
+Rarely needed: daisyUI's set covers actions, surfaces and status. When a
+genuinely new role appears (a `highlight` for search matches, say), add it to
+both blocks, then register it as `chart-*` is registered:
 
 ```css
 :root {
-  --warning: oklch(0.75 0.15 85);
-  --warning-foreground: oklch(0.25 0.02 85);
+  --color-highlight: oklch(0.92 0.12 95);
 }
 .dark {
-  --warning: oklch(0.7 0.14 85);
-  --warning-foreground: oklch(0.15 0.01 85);
+  --color-highlight: oklch(0.45 0.1 95);
 }
-@theme inline {
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
+@theme inline reference {
+  --color-highlight: var(--color-highlight);
 }
 ```
 
-Then `bg-warning text-warning-foreground` works in both modes.
+Then `bg-highlight` works in both modes. `reference` keeps Tailwind from
+writing its own value for the variable, so the blocks above stay the only
+source.
 
 ## Adding a theme
 
@@ -193,8 +209,8 @@ Themes beyond light/dark are class-based. Three files must agree or the toggle
 desynchronises:
 
 1. `worker/index.css` — a class block alongside `.dark`, e.g. `.dusk { … }`,
-   redefining **every** token `:root` defines. A missing one falls back to the
-   light value.
+   redefining **every** colour `:root` defines. A missing one falls back to
+   the light value.
 2. `worker/views/components/ThemeSwitch.ts` — add an entry to `CHOICES` (its
    button) and the name to the `THEMES` array in the inline script.
 3. `worker/components/ui/ThemeProvider.ts` — add it to the `Theme` union and to
@@ -209,15 +225,14 @@ drops straight in:
 
 1. Import its tokens unchanged at the top of `worker/index.css`:
    `@import "../design/<bundle>/tokens.css" layer(base);`.
-2. Point the semantic tokens at its variables, in `:root` and `.dark`:
-   `--background: var(--ground);`, `--primary: var(--lagoon);`. Use
-   `color-mix()` where the design has no exact match. The views keep using
-   `bg-background`, `text-primary` and the rest, so nothing else changes.
-   **If the export defines `--border`** (shadcn-style exports do), it
-   overrides daisyUI's border width, and every `d-` component's border
-   breaks. Point `--line` at the colour underneath it, its primitive
-   (`--line: var(--gray-200);`) or its value. Then restate daisyUI's width
-   straight after the import: `:root { --border: 1px; }`.
+2. Point the theme variables at its variables, in `:root` and `.dark`:
+   `--color-base-200: var(--ground);`, `--color-primary: var(--lagoon);`.
+   Use `color-mix()` where the design has no exact match. The views keep
+   using `bg-base-200`, `text-primary` and the rest, so nothing else changes.
+   **If the export defines `--border`** (shadcn-style exports do, as a
+   colour), it overrides daisyUI's border width, and every `d-` component's
+   border breaks. Restate the width straight after the import:
+   `:root { --border: 1px; }`.
 3. If its dark theme switches on an attribute (`[data-theme="dark"]`) rather
    than `.dark`, set that attribute alongside the class in the theme script
    (`ThemeSwitch.ts` and the early theme script in `Layout.tsx`).
@@ -230,7 +245,7 @@ drops straight in:
 
 Then `npm run brand` picks the result up in the generated block: it reads
 the imported `tokens.css` too and follows each `var()` to its value, so
-`--background` shows as the export's colour in light and dark. Never edit the
+`--color-base-200` shows as the export's colour in light and dark. Never edit the
 imported files by hand: change them in the tool and export again.
 
 ## Component patterns
@@ -240,7 +255,7 @@ Copy these rather than inventing variants — they are what the existing UI uses
 **Card**
 
 ```html
-<div class="rounded-2xl border bg-card text-card-foreground shadow-sm p-6">…</div>
+<div class="rounded-2xl border bg-base-100 text-base-content shadow-sm p-6">…</div>
 ```
 
 **Primary / secondary / destructive buttons**
@@ -248,19 +263,19 @@ Copy these rather than inventing variants — they are what the existing UI uses
 ```html
 <!-- primary -->
 <button
-  class="inline-flex items-center justify-center rounded-lg bg-primary px-4 h-11 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
+  class="inline-flex items-center justify-center rounded-lg bg-primary px-4 h-11 text-sm font-medium text-primary-content hover:bg-primary/90 transition-colors">
   Save
 </button>
 
 <!-- secondary / outline -->
 <button
-  class="inline-flex items-center justify-center rounded-lg border border-input px-4 h-11 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors">
+  class="inline-flex items-center justify-center rounded-lg border border-base-content/50 px-4 h-11 text-sm font-medium hover:bg-base-300 hover:text-base-content transition-colors">
   Cancel
 </button>
 
 <!-- destructive -->
 <button
-  class="inline-flex h-11 items-center gap-2 rounded-md px-3 text-sm text-destructive hover:bg-destructive/10 transition-colors">
+  class="inline-flex h-11 items-center gap-2 rounded-md px-3 text-sm text-error hover:bg-error/10 transition-colors">
   Delete
 </button>
 ```
@@ -269,7 +284,7 @@ Copy these rather than inventing variants — they are what the existing UI uses
 
 ```html
 <input
-  class="flex h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+  class="flex h-11 w-full rounded-lg border border-base-content/50 bg-base-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
 />
 ```
 
@@ -277,13 +292,13 @@ Copy these rather than inventing variants — they are what the existing UI uses
 instead of breaking the page:
 
 ```html
-<div class="rounded-2xl border bg-card shadow-sm overflow-hidden">
+<div class="rounded-2xl border bg-base-100 shadow-sm overflow-hidden">
   <div class="relative w-full overflow-auto">
     <table class="w-full caption-bottom text-sm">
-      <thead class="[&_tr]:border-b bg-muted/40">
+      <thead class="[&_tr]:border-b bg-base-300/40">
         …
       </thead>
-      <tbody class="[&_tr:last-child]:border-0 bg-card">
+      <tbody class="[&_tr:last-child]:border-0 bg-base-100">
         …
       </tbody>
     </table>
@@ -311,45 +326,29 @@ new one; `npm run test` fails with the name and the import if you forget.
 
 ## daisyUI components
 
-daisyUI 5 is installed as a Tailwind plugin (`@plugin "daisyui"` in
-`worker/index.css`) for components adapted from its docs. Its classes carry
-a `d-` prefix: `d-btn d-btn-primary`, `d-card`, `d-badge`, `d-alert`,
+daisyUI's components are available alongside the patterns above, with a
+`d-` prefix: `d-btn d-btn-primary`, `d-card`, `d-badge`, `d-alert`,
 `d-modal`, `d-tabs`. Without the prefix, every `input`, `menu` or `table` in
 the source would build that component into the stylesheet whether a page
-used it or not.
+used it or not. Its colour classes (`bg-base-100`) take no prefix.
 
-One daisyUI theme, `frugal`, maps daisyUI's colour names onto the tokens,
-so its components take the brand and flip with `.dark`:
-
-| daisyUI | Token |
-| --- | --- |
-| `base-100` / `base-200` / `base-300` | `card` / `muted` / `line` |
-| `base-content` | `foreground` |
-| `primary`, `secondary`, `accent` (and `-content`) | the same names (`-foreground`) |
-| `neutral` / `neutral-content` | `foreground` / `background` (an ink button) |
-| `info` | `primary` |
-| `success`, `warning`, `error` | `success`, `warning`, `destructive` |
-
-Radii all follow `--radius`. A field (`d-btn`, `d-input`, `d-select`) is
-44px tall by default. `--depth: 0` keeps daisyUI's raised look off.
+They read the theme variables above, so they take the brand and flip with
+`.dark`. A field (`d-btn`, `d-input`, `d-select`) is 44px tall by default
+(`--size-field`), and `--depth: 0` keeps daisyUI's raised look off.
 
 - **When to use it.** For a component adapted from daisyUI, or one the
   template has no pattern for (`d-toggle`, `d-steps`, `d-timeline`,
   `d-rating`, `d-range`). The patterns above stay the default for the
-  template's own UI. Both read the same tokens, so they sit together fine.
-- **Colour utilities.** daisyUI adds unprefixed colour names (`bg-base-100`,
-  `text-base-content`, `text-primary-content`). They work, but write the
-  template's names (`bg-card`, `text-foreground`,
-  `text-primary-foreground`) so a page reads one vocabulary.
+  template's own UI. Both read the same variables, so they sit together fine.
 - **Sizes.** `d-btn-sm`, `d-btn-xs`, `d-input-sm` and the like are below the
   44px target. Keep them off anything a thumb has to hit.
 - **Inactive tabs.** daisyUI draws an inactive `d-tab` in half-strength text,
-  which fails AA in light mode. Add `text-muted-foreground` to the inactive
+  which fails AA in light mode. Add `text-base-content/70` to the inactive
   ones.
 - **One theme system.** Never add daisyUI's built-in themes, `data-theme` or
-  a `theme-controller`. Light and dark come from `.dark` and the tokens, and
-  the conventions test fails on either attribute and on an unprefixed daisyUI
-  class.
+  a `theme-controller`. Light and dark come from `.dark` and the variables in
+  `index.css`, and the conventions test fails on either attribute and on an
+  unprefixed daisyUI class.
 
 ## Pitfalls
 
@@ -370,11 +369,15 @@ Radii all follow `--radius`. A field (`d-btn`, `d-input`, `d-select`) is
 
 - **Testing one mode only.** Toggle the theme before calling it done; this is
   where hardcoded colours surface.
-- **`text-white` on a coloured surface.** Use the paired `*-foreground`.
+- **`text-white` on a coloured surface.** Use the paired `*-content`.
 - **Shadow-only separation.** Add `border` too, or the edge vanishes in dark.
-- **A new token in `:root` but not `.dark`.** Silently keeps its light value.
+- **A new colour in `:root` but not `.dark`.** Silently keeps its light value.
 - **Arbitrary values** like `bg-[#f5f5f5]` — they defeat the whole system.
-  `bg-muted` almost always covers it.
+  `bg-base-300` almost always covers it.
+- **Class names from shadcn/ui** (`bg-card`, `text-muted-foreground`,
+  `border-input`) build no CSS here, so the element loses its colour without
+  an error. `npx tsx scripts/migrate/daisyui-names.ts` rewrites them, and the
+  conventions test fails on any it would still change.
 - **Long content without `truncate` or `line-clamp-*`.** Emails and titles in
   flex rows will blow out the layout; the existing components use `truncate`
   plus `min-w-0` on the flex child.
@@ -384,5 +387,5 @@ Radii all follow `--radius`. A field (`d-btn`, `d-input`, `d-select`) is
   `<fieldset>` (fieldsets default to `min-inline-size: min-content`).
 - **Dense forms under the frosted header.** The fixed header in `NavBar.tsx`
   is translucent with `backdrop-blur`, so inputs scrolling under it show
-  through. On a page that is mostly form, a solid `bg-background` header
+  through. On a page that is mostly form, a solid `bg-base-200` header
   reads better.

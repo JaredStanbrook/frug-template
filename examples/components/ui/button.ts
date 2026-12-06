@@ -5,14 +5,14 @@
  */
 const base =
   "inline-flex h-11 items-center justify-center gap-2 px-5 text-sm font-medium whitespace-nowrap " +
-  "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
-  "focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary " +
+  "focus-visible:ring-offset-2 focus-visible:ring-offset-base-200";
 
 const variants = {
-  primary: "bg-primary text-primary-foreground hover:bg-primary/85",
-  secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/70",
-  outline: "border border-input hover:bg-accent hover:text-accent-foreground",
-  ghost: "text-muted-foreground hover:text-foreground",
+  primary: "bg-primary text-primary-content hover:bg-primary/85",
+  secondary: "bg-secondary text-secondary-content hover:bg-secondary/70",
+  outline: "border border-base-content/50 hover:bg-base-300 hover:text-base-content",
+  ghost: "text-base-content/70 hover:text-base-content",
 };
 
 export type ButtonVariant = keyof typeof variants;

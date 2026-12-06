@@ -14,11 +14,11 @@ import { StatusBadge } from "../lib/utils";
  * `default`.
  */
 const styles: Record<string, string> = {
-  verified: "bg-success text-success-foreground border-transparent",
-  unverified: "bg-warning text-warning-foreground border-transparent",
-  admin: "bg-primary text-primary-foreground border-transparent",
-  user: "bg-secondary text-secondary-foreground border-transparent",
-  default: "bg-muted text-muted-foreground border-border",
+  verified: "bg-success text-success-content border-transparent",
+  unverified: "bg-warning text-warning-content border-transparent",
+  admin: "bg-primary text-primary-content border-transparent",
+  user: "bg-secondary text-secondary-content border-transparent",
+  default: "bg-base-300 text-base-content/70 border-base-content/12",
 };
 export interface ProfileProps {
   user: SafeUser;
@@ -42,7 +42,7 @@ export const ProfilePage: FC<ProfileProps> = (props) => {
   // One account fact: its name above, its value below.
   const Fact = ({ label, children }: { label: string; children: any }) => (
     <div class="min-w-0 space-y-1">
-      <dt class="text-sm text-muted-foreground">{label}</dt>
+      <dt class="text-sm text-base-content/70">{label}</dt>
       <dd class="min-w-0">{children}</dd>
     </div>
   );
@@ -62,7 +62,7 @@ export const ProfilePage: FC<ProfileProps> = (props) => {
     <div class="mx-auto max-w-6xl px-4 py-10">
       <header class="space-y-2 pb-8">
         <h1 class="text-4xl">Profile</h1>
-        <p class="text-muted-foreground">Your details, how you sign in, and leaving.</p>
+        <p class="text-base-content/70">Your details, how you sign in, and leaving.</p>
       </header>
 
       <Row title="Details">
@@ -83,7 +83,7 @@ export const ProfilePage: FC<ProfileProps> = (props) => {
             {!props.user.emailVerified && (
               <a
                 href="/verify-email"
-                class="inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4 hover:text-primary"
+                class="inline-flex min-h-11 items-center text-sm text-base-content/70 underline underline-offset-4 hover:text-primary"
               >
                 Confirm your email
               </a>
@@ -124,7 +124,7 @@ export const ProfilePage: FC<ProfileProps> = (props) => {
                     Authenticator app
                     {props.user.totpEnabled && StatusBadge("on", { on: styles.verified })}
                   </h3>
-                  <p class="text-muted-foreground">
+                  <p class="text-base-content/70">
                     A six-digit code from an app like Google Authenticator or Authy, after your
                     password.
                   </p>
@@ -138,7 +138,7 @@ export const ProfilePage: FC<ProfileProps> = (props) => {
               <div class="flex flex-col gap-4 py-6 last:pb-0 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
                 <div class="space-y-1">
                   <h3 class="font-semibold">Password</h3>
-                  <p class="text-muted-foreground">Change the password you sign in with.</p>
+                  <p class="text-base-content/70">Change the password you sign in with.</p>
                 </div>
                 {/* Interactive Lit Component */}
                 <profile-password-modal></profile-password-modal>
@@ -150,7 +150,7 @@ export const ProfilePage: FC<ProfileProps> = (props) => {
 
       <Row title="Delete account">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p class="max-w-[60ch] text-muted-foreground">
+          <p class="max-w-[60ch] text-base-content/70">
             Removes your account and everything in it. This cannot be undone.
           </p>
           {/* Interactive Lit Component */}

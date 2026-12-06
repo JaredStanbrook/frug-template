@@ -19,7 +19,7 @@ export const QuoteGrid = ({ title, quotes }: { title?: string; quotes: Quote[] }
             <figcaption class="flex items-center gap-3 text-sm">
               <span
                 aria-hidden="true"
-                class="inline-flex size-9 items-center justify-center rounded-full bg-secondary font-medium text-secondary-foreground"
+                class="inline-flex size-9 items-center justify-center rounded-full bg-secondary font-medium text-secondary-content"
               >
                 {q.name
                   .split(" ")
@@ -28,7 +28,7 @@ export const QuoteGrid = ({ title, quotes }: { title?: string; quotes: Quote[] }
               </span>
               <span>
                 <span class="block font-medium">{q.name}</span>
-                <span class="block text-muted-foreground">{q.role}</span>
+                <span class="block text-base-content/70">{q.role}</span>
               </span>
             </figcaption>
           </figure>

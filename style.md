@@ -42,13 +42,14 @@ name to the `THEMES` array in `NavBar.tsx` and the `Theme` union in
 
 `oklch` is used for perceptually uniform colors across themes:
 
-- `--primary` — main action color.
-- `--background` / `--foreground` — canvas and text.
-- `--muted` / `--muted-foreground` — secondary text and subtle fills.
-- `--accent` — interactive highlights.
-- `--destructive` — deletes and errors.
+They are daisyUI's theme variables (see the frugal skill's `styling.md`):
 
-Use the Tailwind classes these map to (`bg-background`, `text-muted-foreground`)
+- `--color-primary` — main action color.
+- `--color-base-200` / `--color-base-content` — the page and its text;
+  `--color-base-100` raised surfaces, `--color-base-300` quiet fills.
+- `--color-error` — deletes and errors.
+
+Use the Tailwind classes these make (`bg-base-200`, `text-base-content/70`)
 rather than raw colors, so every theme stays consistent automatically.
 
 ## 4. Typography
@@ -75,9 +76,9 @@ Set in the `--font-*` variables in `index.css`.
 - **Buttons**:
   - **Primary**: solid `bg-primary`, high contrast.
   - **Ghost / outline**: transparent, border or hover accent.
-  - **Destructive**: `text-destructive` with a `hover:bg-destructive/10` fill.
-- **Navigation**: `currentPath` drives active state — `text-foreground` when
-  active, `text-muted-foreground` otherwise.
+  - **Destructive**: `text-error` with a `hover:bg-error/10` fill.
+- **Navigation**: `currentPath` drives active state — `text-base-content` when
+  active, `text-base-content/70` otherwise.
 - **Tables**: wrapped in `overflow-auto` inside a rounded bordered card, so
   wide content scrolls instead of breaking the page.
 
@@ -104,7 +105,7 @@ added to `worker/components/lib/icons.ts`** or it renders as nothing;
 ### Layout skeleton
 
 ```tsx
-<body class="bg-background text-foreground antialiased min-h-screen font-sans flex flex-col">
+<body class="bg-base-200 text-base-content antialiased min-h-screen font-sans flex flex-col">
   <theme-provider defaultTheme="system"></theme-provider>
   {NavBar({ appName, user, currentPath })}
   <main hx-boost="true" id="main-content" class="relative flex-grow w-full">

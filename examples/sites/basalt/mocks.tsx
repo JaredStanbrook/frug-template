@@ -18,8 +18,8 @@ export const ColumnsMock = () => (
       [120, 45],
       [165, 75],
     ].map(([x, y]) => (
-      <g class="stroke-input" stroke-width="1.5">
-        <path d={`M${x - 18} ${y + 8}l18-10 18 10-18 10z`} class="fill-card" />
+      <g class="stroke-base-content/50" stroke-width="1.5">
+        <path d={`M${x - 18} ${y + 8}l18-10 18 10-18 10z`} class="fill-base-100" />
         <path d={`M${x - 18} ${y + 8}V140M${x + 18} ${y + 8}V140M${x} ${y + 18}V140`} />
       </g>
     ))}
@@ -28,9 +28,9 @@ export const ColumnsMock = () => (
 );
 
 export const AuthMock = () => (
-  <div aria-hidden="true" class="grid grid-cols-2 gap-2 font-mono text-xs text-muted-foreground">
+  <div aria-hidden="true" class="grid grid-cols-2 gap-2 font-mono text-xs text-base-content/70">
     {["ana.r@…", "jo.k@…", "••••••", "sam@…", "lee.v@…", "••••••"].map((v) => (
-      <span class="truncate rounded-md border bg-background px-2 py-2.5">{v}</span>
+      <span class="truncate rounded-md border bg-base-200 px-2 py-2.5">{v}</span>
     ))}
   </div>
 );
@@ -38,7 +38,7 @@ export const AuthMock = () => (
 export const FunctionsMock = () => (
   <div aria-hidden="true" class="relative h-40">
     <svg viewBox="0 0 200 120" class="absolute inset-0 size-full" fill="none">
-      <g class="stroke-border" stroke-width="1">
+      <g class="stroke-base-content/12" stroke-width="1">
         <path d="M0 120a100 100 0 0 1 200 0M30 120a70 70 0 0 1 140 0M60 120a40 40 0 0 1 80 0" />
         <path d="M100 20v100M30 50l70 70M170 50l-70 70" />
       </g>
@@ -48,7 +48,7 @@ export const FunctionsMock = () => (
         <circle cx="160" cy="88" r="3" />
       </g>
     </svg>
-    <span class="relative mx-auto block w-fit rounded-full border bg-background px-3 py-1.5 font-mono text-xs">
+    <span class="relative mx-auto block w-fit rounded-full border bg-base-200 px-3 py-1.5 font-mono text-xs">
       $ basalt fn deploy
     </span>
   </div>
@@ -64,10 +64,10 @@ const file = (kind: "image" | "doc" | "video") =>
 export const StorageMock = () => (
   <div aria-hidden="true" class="grid grid-cols-4 gap-2">
     {(["image", "image", "doc", "video", "doc", "image", "video", "doc"] as const).map((k) => (
-      <span class="flex aspect-square items-center justify-center rounded-md border bg-background">
+      <span class="flex aspect-square items-center justify-center rounded-md border bg-base-200">
         <svg
           viewBox="0 0 24 24"
-          class="size-5 stroke-muted-foreground"
+          class="size-5 stroke-base-content/70"
           fill="none"
           stroke-width="1.5"
           stroke-linejoin="round"
@@ -82,12 +82,15 @@ export const StorageMock = () => (
 export const RealtimeMock = () => (
   <div
     aria-hidden="true"
-    class="relative h-40 rounded-md bg-[linear-gradient(var(--line)_1px,transparent_1px),linear-gradient(90deg,var(--line)_1px,transparent_1px)] bg-[size:20px_20px]"
+    class="relative h-40 rounded-md bg-[linear-gradient(color-mix(in oklab, var(--color-base-content) 12%, transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in oklab, var(--color-base-content) 12%, transparent)_1px,transparent_1px)] bg-[size:20px_20px]"
   >
-    <span class="absolute top-8 left-1/2 rounded-full border bg-background px-3 py-1 text-xs">
+    <span class="absolute top-8 left-1/2 rounded-full border bg-base-200 px-3 py-1 text-xs">
       •••
     </span>
-    <svg viewBox="0 0 24 24" class="absolute top-14 left-1/3 size-6 fill-card stroke-foreground">
+    <svg
+      viewBox="0 0 24 24"
+      class="absolute top-14 left-1/3 size-6 fill-base-100 stroke-base-content"
+    >
       <path d="M4 3l16 7-7 2-2 7z" stroke-width="1.2" stroke-linejoin="round" />
     </svg>
     <svg
@@ -101,7 +104,7 @@ export const RealtimeMock = () => (
 
 export const VectorMock = () => (
   <svg viewBox="0 0 200 140" class="mx-auto h-40 w-full max-w-56" fill="none" aria-hidden="true">
-    <g class="stroke-input" stroke-width="1.2">
+    <g class="stroke-base-content/50" stroke-width="1.2">
       <path d="M100 20l50 25v50l-50 25-50-25V45z" />
       <path d="M50 45l50 25 50-25M100 70v50" />
     </g>
@@ -125,7 +128,7 @@ export const ApiMock = () => (
   <ul aria-hidden="true" class="space-y-2 font-mono text-xs">
     {["rooms", "guests", "bookings", "payments"].map((t) => (
       <li class="flex items-center justify-between gap-2 border-b border-dashed pb-2">
-        <span class="rounded border bg-background px-2 py-1 text-muted-foreground">{t}</span>
+        <span class="rounded border bg-base-200 px-2 py-1 text-base-content/70">{t}</span>
         <span class="truncate rounded-full bg-secondary px-2.5 py-1">/v1/{t}</span>
       </li>
     ))}
@@ -138,7 +141,7 @@ const Sidebar = ({ items, active }: { items: string[]; active: number }) => (
   <div class="hidden w-44 shrink-0 space-y-1 border-r p-3 text-xs sm:block">
     {items.map((item, i) => (
       <div
-        class={`rounded-md px-2 py-1.5 ${i === active ? "bg-secondary" : "text-muted-foreground"}`}
+        class={`rounded-md px-2 py-1.5 ${i === active ? "bg-secondary" : "text-base-content/70"}`}
       >
         {item}
       </div>
@@ -149,7 +152,7 @@ const Sidebar = ({ items, active }: { items: string[]; active: number }) => (
 const Table = ({ head, rows }: { head: string[]; rows: string[][] }) => (
   <div class="overflow-hidden">
     <table class="w-full text-left text-xs">
-      <thead class="bg-muted text-muted-foreground">
+      <thead class="bg-base-300 text-base-content/70">
         <tr>
           {head.map((h) => (
             <th class="border-r px-3 py-2 font-normal last:border-r-0">{h}</th>
@@ -232,12 +235,12 @@ export const RulesMock = () => (
           <li class="flex items-center justify-between gap-3 px-4 py-3">
             <span class="min-w-0">
               <span class="block truncate">{name}</span>
-              <span class="font-mono text-muted-foreground">{op}</span>
+              <span class="font-mono text-base-content/70">{op}</span>
             </span>
             <span
               class={`flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 ${on ? "justify-end bg-primary" : "bg-secondary"}`}
             >
-              <span class="size-4 rounded-full bg-background"></span>
+              <span class="size-4 rounded-full bg-base-200"></span>
             </span>
           </li>
         ))}
@@ -250,7 +253,7 @@ export const RulesMock = () => (
 export const CodePanel = ({ lines }: { lines: string[] }) => (
   <pre
     tabindex={0}
-    class="overflow-x-auto rounded-xl border bg-card p-5 font-mono text-xs leading-relaxed md:text-sm"
+    class="overflow-x-auto rounded-xl border bg-base-100 p-5 font-mono text-xs leading-relaxed md:text-sm"
   >
     {lines.join("\n")}
   </pre>
@@ -262,9 +265,11 @@ export const TemplateMock = ({ variant }: { variant: "plans" | "inbox" }) => (
     {variant === "plans" ? (
       <div class="grid grid-cols-3 gap-3">
         {[0, 1, 2].map((i) => (
-          <div class={`space-y-2 rounded-md border bg-card p-3 ${i === 1 ? "border-primary" : ""}`}>
-            <div class="h-2 w-1/2 rounded-full bg-foreground/20"></div>
-            <div class="h-4 w-2/3 rounded bg-foreground/30"></div>
+          <div
+            class={`space-y-2 rounded-md border bg-base-100 p-3 ${i === 1 ? "border-primary" : ""}`}
+          >
+            <div class="h-2 w-1/2 rounded-full bg-base-content/20"></div>
+            <div class="h-4 w-2/3 rounded bg-base-content/30"></div>
             <div class={`h-5 rounded ${i === 1 ? "bg-primary" : "bg-secondary"}`}></div>
           </div>
         ))}
@@ -273,15 +278,17 @@ export const TemplateMock = ({ variant }: { variant: "plans" | "inbox" }) => (
       <div class="flex gap-3">
         <div class="w-1/3 space-y-2">
           {[1, 0, 0].map((on) => (
-            <div class={`h-8 rounded-md border ${on ? "border-primary bg-card" : "bg-card"}`}></div>
+            <div
+              class={`h-8 rounded-md border ${on ? "border-primary bg-base-100" : "bg-base-100"}`}
+            ></div>
           ))}
         </div>
-        <div class="flex-1 space-y-2 rounded-md border bg-card p-3">
-          <div class="h-2 w-3/4 rounded-full bg-foreground/20"></div>
-          <div class="h-2 w-1/2 rounded-full bg-foreground/20"></div>
+        <div class="flex-1 space-y-2 rounded-md border bg-base-100 p-3">
+          <div class="h-2 w-3/4 rounded-full bg-base-content/20"></div>
+          <div class="h-2 w-1/2 rounded-full bg-base-content/20"></div>
           <div class="mt-4 flex -space-x-1.5">
-            <span class="size-5 rounded-full border-2 border-card bg-primary"></span>
-            <span class="size-5 rounded-full border-2 border-card bg-secondary"></span>
+            <span class="size-5 rounded-full border-2 border-base-100 bg-primary"></span>
+            <span class="size-5 rounded-full border-2 border-base-100 bg-secondary"></span>
           </div>
         </div>
       </div>

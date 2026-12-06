@@ -30,19 +30,19 @@ export const gridColsFor = (count: number) => (count >= 3 ? "grid-cols-3" : "gri
 export const AUTH_TAB =
   "tab-btn inline-flex h-11 items-center justify-center whitespace-nowrap rounded-lg px-3 " +
   "text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 " +
-  "focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 " +
-  "text-muted-foreground hover:text-foreground " +
-  "data-[state=active]:bg-foreground data-[state=active]:font-semibold data-[state=active]:text-background";
+  "focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50 " +
+  "text-base-content/70 hover:text-base-content " +
+  "data-[state=active]:bg-base-content data-[state=active]:font-semibold data-[state=active]:text-base-200";
 
 export const AUTH_INPUT =
-  "flex h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm " +
-  "ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none " +
-  "focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+  "flex h-11 w-full rounded-lg border border-base-content/50 bg-base-200 px-3 py-2 text-sm " +
+  "ring-offset-base-200 placeholder:text-base-content/70 focus-visible:outline-none " +
+  "focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50";
 
 export const AUTH_BUTTON =
   "inline-flex h-11 w-full items-center justify-center whitespace-nowrap rounded-lg px-4 " +
-  "text-sm font-medium bg-primary text-primary-foreground transition-colors hover:bg-primary/90 " +
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
+  "text-sm font-medium bg-primary text-primary-content transition-colors hover:bg-primary/90 " +
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary " +
   "disabled:pointer-events-none disabled:opacity-50";
 
 export const AuthField = ({
@@ -78,7 +78,7 @@ export const AuthError = ({ id }: { id: string }) => (
   <div
     id={id}
     role="alert"
-    class="hidden flex items-center gap-2 rounded-lg bg-destructive/15 px-4 py-3 text-sm font-medium text-destructive"
+    class="hidden flex items-center gap-2 rounded-lg bg-error/15 px-4 py-3 text-sm font-medium text-error"
   >
     <i data-lucide="circle-x" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
     <span id={`${id}-msg`}></span>
@@ -86,7 +86,7 @@ export const AuthError = ({ id }: { id: string }) => (
 );
 
 export const AuthNote = ({ icon, children }: { icon: string; children?: unknown }) => (
-  <p class="mb-2 flex items-center gap-2 rounded-lg bg-muted p-4 text-sm text-muted-foreground">
+  <p class="mb-2 flex items-center gap-2 rounded-lg bg-base-300 p-4 text-sm text-base-content/70">
     <i data-lucide={icon} class="h-4 w-4 shrink-0" aria-hidden="true"></i>
     {children}
   </p>
@@ -95,7 +95,7 @@ export const AuthNote = ({ icon, children }: { icon: string; children?: unknown 
 export const AuthHeading = ({ title, sub }: { title: string; sub: string }) => (
   <div class="flex flex-col space-y-2 text-center">
     <h1 class="text-4xl">{title}</h1>
-    <p class="text-sm text-muted-foreground">{sub}</p>
+    <p class="text-sm text-base-content/70">{sub}</p>
   </div>
 );
 
