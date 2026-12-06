@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "hyperui": {
+      "type": "http",
+      "url": "https://hyperui.dev/mcp"
+    }
+  }
+}

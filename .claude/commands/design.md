@@ -13,12 +13,17 @@ from "The loop", in order:
 3. `npm run ref -- --list <tag>` and study the matching references.
 4. For a new page or a big restyle, offer two or three directions and wait
    for a pick, unless I said to just build it.
-5. Build it in theme tokens.
-6. Make sure `npm run dev` is running, then `npm run shots -- <paths>`. Read
-   the PNGs, check them against the checklist, fix, and repeat, at most
-   three rounds.
+5. Find before you build: for each section or component, run
+   `npm run find -- <tag>`, fetch the strongest candidates, and adapt the
+   best fit into theme tokens, Hono JSX and HTMX, crediting it on the file's
+   first line (`references/discovery.md`). Use the template's own
+   `examples/` section only when no library has a better fit.
+6. Make sure `npm run dev` is running, then `npm run shots -- <paths> --a11y`.
+   Read the PNGs and any `a11y` lines, check them against the checklist, fix,
+   and repeat, at most three rounds.
 7. Hand the paths to the `design-reviewer` agent and fix what it ranks as
    broken or a checklist failure.
 
 Finish with `npm run build && npm run test`, and tell me what changed, which
-references and recipe it came from, and anything still open.
+references, recipe and library components it came from (and the candidates
+you passed over), and anything still open.

@@ -3,6 +3,8 @@ import { customElement, property, state } from "lit/decorators.js";
 import QRCode from "qrcode";
 import { api, toast } from "../lib/utils";
 
+const QR_BACKING = "bg-white p-2 rounded-lg shadow-sm"; // theme-exempt: scanners need a white quiet zone
+
 interface TotpSetupResponse {
   secret: string;
   otpauthUrl: string;
@@ -257,7 +259,7 @@ export class TotpSetupButton extends LitElement {
     return html`
       <div class="space-y-4">
         <div class="flex flex-col items-center justify-center p-6 border rounded-lg bg-muted/50">
-          <div class="bg-white p-2 rounded-lg shadow-sm">
+          <div class="${QR_BACKING}">
             <img src="${this.qrCodeUrl}" alt="QR Code" class="w-[150px] h-[150px]" />
           </div>
           <p class="text-xs text-center text-muted-foreground mt-4">

@@ -65,6 +65,17 @@ lifecycle.
 - **Typed API.** `app.tsx` exports `AppType`, and
   `worker/components/lib/utils.ts` builds a Hono RPC client from it.
 
+## Building a section or component
+
+Find before you build. `npm run find -- <tag>` searches HyperUI, daisyUI,
+Flowbite and Preline live and lists the template's own `examples/` sections
+last as the fallback. `npm run find -- get <library>:<id>` saves a candidate
+to the git-ignored `design/found/`. Adapt the chosen one into theme tokens,
+Hono JSX and HTMX, and credit it on the file's first line.
+`.claude/skills/frugal/references/discovery.md` has the colour mapping and
+how to rebuild each kind of interaction. The HyperUI MCP server is in
+`.mcp.json`.
+
 ## Making a new feature reachable
 
 A feature that renders but cannot be reached has usually missed one of these:
@@ -88,9 +99,14 @@ A feature that renders but cannot be reached has usually missed one of these:
 - Interpolated Tailwind classes (`grid-cols-${n}`) are never generated. Map
   each value to a whole class name.
 - Tests check that HTML comes back, not that it is legible. After a UI change,
-  with `npm run dev` running, run `npm run shots -- /path` (add `--auth` for
-  signed-in pages) and read the PNGs in `design/shots/`. The `design-reviewer`
-  agent does the same and reports findings.
+  with `npm run dev` running, run `npm run shots -- /path --a11y` (add `--auth`
+  for signed-in pages) and read the PNGs in `design/shots/`. The
+  `design-reviewer` agent does the same and reports findings.
+- The conventions test also fails on palette colours even with a `dark:` twin,
+  on library script hooks (`x-data`, `data-accordion`, `hs-*`), and on an
+  `// Adapted from` credit naming a library missing from
+  `THIRD-PARTY-NOTICES.md`. These catch a pasted component that was never
+  adapted.
 
 ## Other folders
 

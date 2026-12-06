@@ -3,17 +3,19 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 /**
- * Static checks for two styling mistakes that type-check, lint clean, and
- * render without throwing — so nothing else in this suite can catch them. Both
- * shipped in the site this template was extracted from, and both were only
- * noticed by a human looking at the wrong mode or the wrong device.
+ * Static checks for mistakes that type-check, lint clean, and render without
+ * throwing — so nothing else in this suite can catch them. The styling ones
+ * shipped in the site this template was extracted from, and were only noticed
+ * by a human looking at the wrong mode or the wrong device. The others catch
+ * a component pasted from an external library before it was adapted (frugal
+ * skill, references/discovery.md).
  *
  * Add a `theme-exempt` marker at the end of a line to opt out, for the case
  * that is genuinely right — a QR code that must sit on white whatever the
  * theme does, say.
  */
 
-const ROOTS = ["worker/views", "worker/components", "worker/routes"];
+const ROOTS = ["worker/views", "worker/components", "worker/routes", "examples"];
 
 const sourceFiles = (dir: string): string[] => {
   let out: string[] = [];
@@ -56,26 +58,29 @@ describe("styling conventions", () => {
    * light mode and renders dark-on-dark the moment the theme flips. That is
    * exactly how the profile page shipped its status badges.
    *
-   * So this bans the extreme tints (50–200 and 700–950), which only work in
-   * one mode, unless the line also carries a `dark:` variant. Mid tints
-   * (300–600) are legible either way and are left alone.
+   * A `dark:` override does not fix it either: `bg-white dark:bg-gray-900`
+   * works in both modes and ignores the brand in both. That pair is how
+   * component libraries publish dark mode, so it is also how a pasted HyperUI
+   * or Flowbite example arrives. So no palette colour passes, whatever the
+   * shade and whatever variant sits beside it.
    *
-   * The fix is almost never a `dark:` override — it is a semantic token.
-   * `success` and `warning` exist alongside `primary`, `destructive` and the
-   * rest so that status UI never has to reach for the palette at all.
+   * The fix is a semantic token. `success` and `warning` exist alongside
+   * `primary`, `destructive` and the rest so that status UI never has to
+   * reach for the palette at all. A translucent black scrim behind a dialog
+   * (`bg-black/50`) reads the same in both modes, so it is allowed.
    */
-  it("uses theme tokens rather than mode-specific palette tints", () => {
+  it("uses theme tokens rather than palette colours", () => {
     const families =
       "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose";
-    const extremeTint = new RegExp(
-      `\\b(?:bg|text|border|ring|fill|stroke|from|via|to)-(?:${families})-(?:50|100|200|700|800|900|950)\\b`,
+    const palette = new RegExp(
+      `\\b(?:bg|text|border|ring|fill|stroke|from|via|to|divide|outline|placeholder|shadow|decoration|accent|caret)-(?:(?:${families})-\\d{2,3}|white|black)\\b`,
     );
 
-    const hits = codeLines().filter(
-      ({ text }) => extremeTint.test(text) && !text.includes("dark:"),
+    const hits = codeLines().filter(({ text }) =>
+      palette.test(text.replace(/\bbg-black\/\d+/g, "")),
     );
 
-    expect(report(hits), "Mode-specific palette tints break dark mode").toEqual([]);
+    expect(report(hits), "Palette colours ignore the theme").toEqual([]);
   });
 
   /**
@@ -93,5 +98,46 @@ describe("styling conventions", () => {
     );
 
     expect(report(hits), "Hover-only controls are unreachable on touch").toEqual([]);
+  });
+
+  /**
+   * Libraries wire their interactions with their own scripts: Alpine
+   * (`x-data`, `@click="…"`), Flowbite (`data-accordion`,
+   * `data-dropdown-toggle`) and Preline (`hs-accordion`, `data-hs-overlay`).
+   * None of those scripts ships here, so a pasted example renders and does
+   * nothing when clicked. Rebuild the behaviour with native elements, HTMX or
+   * a Lit island. Lit's own `@click=${…}` is a binding, not a string, and passes.
+   */
+  it("has no interaction hooks from external libraries", () => {
+    const hooks =
+      /\bx-(?:data|show|on|bind|model|init|if|for|transition|cloak|ref)\b|@click="|\bdata-(?:dropdown|collapse|modal|drawer|accordion|popover|tooltip|tabs|carousel|dial|dismiss)(?:-[a-z]+)*=|\bdata-hs-|(?<![\w-])hs-[a-z]/;
+
+    const hits = codeLines().filter(({ text }) => hooks.test(text));
+
+    expect(report(hits), "Library scripts are not loaded here").toEqual([]);
+  });
+});
+
+describe("adapted components", () => {
+  /**
+   * The libraries' licences ask for their notice to travel with the code.
+   * An adapted file names its source on its first line, and the library it
+   * names has to be in THIRD-PARTY-NOTICES.md.
+   */
+  it("credit a library listed in THIRD-PARTY-NOTICES.md", () => {
+    const notices = readFileSync("THIRD-PARTY-NOTICES.md", "utf8");
+    const listed = [...notices.matchAll(/^## (.+)$/gm)].map((m) => m[1].trim());
+
+    const unlisted = ROOTS.flatMap((root) => sourceFiles(root))
+      .flatMap((file) =>
+        [...readFileSync(file, "utf8").matchAll(/Adapted from (.+)$/gm)].map((m) => ({
+          file,
+          credit: m[1],
+        })),
+      )
+      .filter(({ credit }) => !listed.some((name) => credit.startsWith(`${name} `)))
+      .map(({ file, credit }) => `${file}  Adapted from ${credit}`);
+
+    expect(unlisted, "Add the library and its licence to THIRD-PARTY-NOTICES.md").toEqual([]);
   });
 });

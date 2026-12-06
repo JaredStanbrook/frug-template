@@ -186,3 +186,6 @@ worker-configuration.d.ts
 
 # `npm run shots` output: regenerated on demand, attached to PRs, not kept.
 design/shots/
+
+# `npm run find -- get` output: external sources fetched for the task in hand.
+design/found/

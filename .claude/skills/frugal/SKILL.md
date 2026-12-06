@@ -181,10 +181,14 @@ real site replaces it.
 A new page, a restyle or "make it look better" follows the loop in
 `references/design.md`. It reads the brand from `design/brand.md`, picks the
 page's recipe from `references/patterns.md`, studies references the owner
-chose from `design/references/`, builds in tokens, then screenshots and checks
-against a checklist. `/design <change>` runs that loop, and the
-`design-reviewer` agent gives a read-only second look. The commands behind it
-are `npm run brand`, `npm run ref` and `npm run shots`.
+chose from `design/references/`, then finds before it builds: it searches
+component libraries (HyperUI, daisyUI, Flowbite, Preline) with
+`npm run find`, adapts the best fit into tokens, and falls back to the
+template's own sections in `examples/` (`references/discovery.md`). Then it
+screenshots and checks against a checklist. `/design <change>` runs that loop,
+and the `design-reviewer` agent gives a read-only second look. The commands
+behind it are `npm run brand`, `npm run ref`, `npm run find` and
+`npm run shots`.
 
 ## The split
 
@@ -572,6 +576,9 @@ the visitor in. Turning it on for a site with a privacy notice means adding the
   screenshots, the checklist, and the commands behind them.
 - `references/patterns.md` — recipes for each kind of page and section, and
   the tag vocabulary references share.
+- `references/discovery.md` — finding components in external libraries with
+  `npm run find`, choosing between candidates, adapting them into tokens,
+  rebuilding their interactions, and crediting them.
 - `examples/README.md` (repo root, not this skill) — five example sites and
   the section components they share, by tag; `/examples` under `npm run dev`.
 - `references/styling.md` — the theme system in depth: every token and its

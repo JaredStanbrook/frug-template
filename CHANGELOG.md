@@ -10,6 +10,56 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [0.14.0] - 2026-12-06
+
+### Find components before building them
+
+The design loop now searches four open component libraries before building a
+section or component from scratch, and keeps the template's own sections as
+the fallback. See the frugal skill's new `references/discovery.md`.
+
+- **`npm run find -- <tag or words>`** searches HyperUI, daisyUI, Flowbite and
+  Preline live and lists the best candidates, a round from each library, then
+  the template's own sections for that tag.
+  `npm run find -- get <library>:<id> [--variant n]` saves one to
+  `design/found/` (git-ignored) with its source, licence, the credit line to use, and the interaction hooks
+  and palette colours that need adapting. No dependency: it is Node's `fetch`
+  against each library's public pages, and nothing fetched is run.
+- **`.mcp.json`** connects HyperUI's MCP server for Claude Code.
+- **The design loop** (`references/design.md`, `/design`): step 5 is now
+  "find before you build". The skill explains how to choose between
+  candidates, map library colours onto theme tokens (dropping their `dark:`
+  twins), and rebuild library-scripted interactions with `<details>`,
+  `<dialog>`, HTMX or a Lit island.
+- **`THIRD-PARTY-NOTICES.md`** holds the four libraries' licences, including
+  Preline's Fair Use License. An adapted file credits its source on its first
+  line: `// Adapted from HyperUI marketing/pricing #2 (MIT) <url>`.
+- **`npm run shots -- --a11y`** runs axe-core's WCAG A and AA checks on every
+  page, in both themes and both sizes, and reports each violation on a `!`
+  line like a console error. The design-reviewer agent uses it. `axe-core` is
+  a new dev dependency.
+
+### Stricter conventions test
+
+`tests/conventions.test.ts` now also covers `examples/`, and:
+
+- fails on **any** palette colour class, even one with a `dark:` twin
+  (`bg-white dark:bg-gray-900`), because that pair ignores the brand in both
+  modes and is how library examples arrive. A translucent black scrim
+  (`bg-black/50`) is still allowed;
+- fails on library script hooks (`x-data`, `@click="…"`, `data-accordion`,
+  `data-dropdown-toggle`, `hs-*`, `data-hs-*`), since none of those scripts
+  ship here. Lit's `@click=${…}` binding passes;
+- fails when an `// Adapted from` credit names a library missing from
+  `THIRD-PARTY-NOTICES.md`.
+
+The TOTP QR code's white backing is now marked `theme-exempt`.
+
+**By hand:** run `npm install` for `axe-core`. If the stricter test fails on
+your own views, move each palette colour to a token (`references/styling.md`),
+or mark a line that really must keep its colour with `theme-exempt`. Keep
+`THIRD-PARTY-NOTICES.md` if you adapt from any of the libraries.
+
 ## [0.13.1] - 2026-12-06
 
 ### Notes for Claude Code

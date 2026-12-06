@@ -11,6 +11,7 @@
  *   npm run shots -- /notes /profile --auth
  *   npm run shots -- / --only dark --size phone
  *   npm run shots -- --url https://staging.example.com
+ *   npm run shots -- /pricing --a11y      # also run axe-core's WCAG A/AA checks
  *
  * --auth signs in through /login with SHOTS_EMAIL and SHOTS_PASSWORD from
  * .dev.vars (make the account with `npm run create-admin:local`) for the
@@ -19,11 +20,16 @@
  * show their forms in the same run. An account with a second factor cannot
  * sign in this way.
  *
+ * --a11y runs axe-core (a dev dependency) on each page in each theme and size,
+ * so contrast is checked in dark mode too. Each violation is reported like a
+ * console error: on a `!` line and in the contact sheet.
+ *
  * Writes design/shots/<page>.<theme>.<size>.png and design/shots/index.html.
  * design/shots/ is git-ignored. Playwright is not a dependency: see
  * scripts/lib/browser.ts.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { launchChromium, SIZES, skipConsentBanner, type SizeName } from "./lib/browser";
@@ -40,6 +46,7 @@ const { values, positionals } = parseArgs({
     only: { type: "string" },
     size: { type: "string" },
     auth: { type: "boolean", default: false },
+    a11y: { type: "boolean", default: false },
   },
 });
 
@@ -159,6 +166,30 @@ async function openPage(theme: Theme, size: SizeName, state?: unknown) {
   return page;
 }
 
+const axeSource: string | undefined = values.a11y
+  ? createRequire(import.meta.url)("axe-core").source
+  : undefined;
+
+/** axe-core's WCAG 2.1 A and AA violations on the loaded page, one line each. */
+async function a11yViolations(page: any): Promise<string[]> {
+  await page.addScriptTag({ content: axeSource });
+  // A string, not a function: tsx would wrap a function in helpers the page lacks.
+  const violations: any[] = await page.evaluate(`
+    axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] }).then((r) =>
+      r.violations.map((v) => ({
+        id: v.id,
+        impact: v.impact,
+        help: v.help,
+        count: v.nodes.length,
+        target: v.nodes[0]?.target.join(" "),
+      })),
+    )
+  `);
+  return violations.map(
+    (v) => `a11y ${v.id} (${v.impact}, ${v.count}×): ${v.help}. First at ${v.target}`,
+  );
+}
+
 /** Load a path; the status it answered with, and where it ended up. */
 async function visit(page: any, path: string) {
   errors = [];
@@ -184,6 +215,7 @@ for (const theme of themes) {
         page = member;
         result = await visit(member, path);
       }
+      if (axeSource && result.status) errors.push(...(await a11yViolations(page)));
       const file = `${slug(path)}.${theme}.${size}.png`;
       await page.screenshot({ path: join(OUT, file), fullPage: true });
       shots.push({ path, theme, size, file, ...result, errors });

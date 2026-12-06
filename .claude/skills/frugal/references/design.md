@@ -21,7 +21,8 @@ hold: theme tokens only, 44px targets, both modes, 390px.
 | The brand | `design/brand.md` | `npm run brand`, then Voice, Rules, Density and Default theme by hand |
 | References | `design/references/<name>/` | `npm run ref -- <url> --tags …`, then Take and Leave by hand |
 | Recipes | `references/patterns.md` | This skill: the shape of each kind of page and section |
-| Built sections | `examples/` | The template: whole example sites and their section components, by tag (`examples/README.md`) |
+| Component libraries | HyperUI, daisyUI, Flowbite, Preline, searched live | `npm run find` and the HyperUI MCP server (`discovery.md`) |
+| Built sections | `examples/` | The template: whole example sites and their section components, by tag (`examples/README.md`). The fallback when no library has a better fit |
 | The brief | `design/brief.md` or the conversation | The owner (`docs/brief-prompt.md`) |
 
 `design/brand.md`'s hand-written sections outrank everything else here. If
@@ -39,18 +40,24 @@ Rules says a colour never carries text, no reference or recipe changes that.
    `npm run ref -- --list <tag>`. Read their `sections/*.jpg` and `notes.md`.
    No reference for that tag yet? Ask the owner for a site they like for it,
    or go on from the recipe alone. Do not browse for one yourself.
+   (Component libraries are different. Step 5 searches them.)
 4. **Offer directions** for a new page or a big restyle (see below), and
    build the one the owner picks. Skip this for small changes, or when told
    to just build.
-5. **Build it** in theme tokens, from the recipe's skeleton and the
-   components that exist (`worker/views/components/`, the patterns in
-   `styling.md`). For a marketing page, start from `examples/`: its
-   `components/sections/<tag>/` are built and token-only, and
-   `/examples` (under `npm run dev`) shows five whole sites made from them.
-   Copy what fits into `worker/views/components/sections/`.
-6. **Look at it.** Run `npm run shots -- <paths>` (`--auth` for a page behind
-   sign-in), read every PNG it wrote, and go through the checklist below. Fix
-   what fails and shoot again. After three rounds, stop and report what is
+5. **Find before you build.** For each section or component the recipe
+   needs, search the component libraries first: `npm run find -- <tag>`.
+   Fetch the three to five strongest candidates, choose the one that best
+   fits the recipe and reference, and adapt it into theme tokens, Hono JSX
+   and HTMX, crediting it on the file's first line. `discovery.md` covers
+   the whole step. If no library has a better fit, use the template's own
+   section: `examples/components/sections/<tag>/` is built and token-only,
+   and `/examples` (under `npm run dev`) shows five whole sites made from
+   it. Either way the result goes in `worker/views/components/sections/`,
+   alongside the components that exist (`worker/views/components/`, the
+   patterns in `styling.md`).
+6. **Look at it.** Run `npm run shots -- <paths> --a11y` (`--auth` for a page
+   behind sign-in), read every PNG it wrote, and go through the checklist
+   below. Fix what fails and shoot again. After three rounds, stop and report what is
    still open, rather than going round again. A page that lists records
    needs two looks: empty, and with a few real-looking rows. Add those
    through the app's own form (or `npx wrangler d1 execute DB --local`,
@@ -78,7 +85,10 @@ solution, never the surface.
   with the colours swapped is a copy, not a design.
 - **Translate, do not measure.** "Generous space above each section, small
   label over a large heading" becomes the template's spacing scale and type
-  sizes. Never copy pixel values or class names from a reference.
+  sizes. Never copy pixel values or class names from a reference. (A
+  reference is someone's site. A component library publishes its code to be
+  reused under its licence, which is why `discovery.md` adapts library code
+  and this section never copies a reference's.)
 - **One reference per decision.** Borrow the footer from one site and the
   pricing table from another if each is best at its part, but say which part
   came from where.
@@ -122,19 +132,24 @@ Go through it with the PNGs open, in both modes and at both widths.
   page keeps `design/brand.md`'s Rules.
 - **Words.** They name things; they do not sell them. No hero, no slogan as
   a heading, no paragraph explaining the page.
-- **Console.** `npm run shots` printed no errors for the page.
+- **Console.** `npm run shots -- --a11y` printed no errors and no `a11y`
+  violations for the page.
+- **Credit.** A section adapted from a component library names its source on
+  its first line, and no library script hook (`x-data`, `data-accordion`,
+  `hs-*`) is left in the markup (`discovery.md`).
 
 ## Commands
 
 | Command | Does |
 | --- | --- |
-| `npm run shots` | Screenshots every page in `STATIC_ROUTES`, light and dark, desktop and phone, into `design/shots/` with a contact sheet (`index.html`). Pass paths to shoot only those; `--auth` signs in with `SHOTS_EMAIL`/`SHOTS_PASSWORD` from `.dev.vars`; `--only dark`, `--size phone`. Needs `npm run dev` running. |
+| `npm run shots` | Screenshots every page in `STATIC_ROUTES`, light and dark, desktop and phone, into `design/shots/` with a contact sheet (`index.html`). Pass paths to shoot only those; `--auth` signs in with `SHOTS_EMAIL`/`SHOTS_PASSWORD` from `.dev.vars`; `--only dark`, `--size phone`; `--a11y` also runs axe-core's WCAG A/AA checks in every theme and size. Needs `npm run dev` running. |
+| `npm run find -- <tag or words>` | Searches HyperUI, daisyUI, Flowbite and Preline live and lists candidates, then the template's own sections. `npm run find -- get <library>:<id> [--variant n]` saves one to `design/found/`. See `discovery.md`. |
 | `npm run brand` | Writes the generated block of `design/brand.md` from `worker/index.css` (and the local files it imports, `var()`s resolved), `wrangler.jsonc` and `public/`. Hand-written sections are kept. |
 | `npm run brand -- --from <url>` | Also reads a live site's colours, fonts and radius, in OKLCH, into an Imported block, with screenshots in `design/brand/`. |
 | `npm run ref -- <url> --tags a,b` | Captures a reference into `design/references/<name>/`: full page at both widths, one crop per section, and `notes.md`. `--name` sets the folder. |
 | `npm run ref -- --list [tag]` | Lists references, by tag, with the first thing each says to take. |
 
-All of them use Playwright, which is not a dependency (see
+All of them but `find` use Playwright, which is not a dependency (see
 `scripts/lib/browser.ts`). In a web session Chromium is already on disk.
 
 ## Bringing in a brand or a design-tool export
