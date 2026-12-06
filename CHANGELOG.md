@@ -10,6 +10,19 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [1.0.2] - 2026-12-06
+
+### Fixes
+
+- **`npm run dev` serves on port 3000**, as the docs, `.dev.vars.example`,
+  `ORIGIN` and `npm run shots` all assume. It was running on Vite's default,
+  5173, so passkeys and emailed links built on `ORIGIN` pointed at a port
+  nothing served. If something else holds port 3000, the dev server now stops
+  with an error rather than moving to another port.
+- **`CopyCommand`** (in `examples/`): a long command scrolls sideways, and a
+  keyboard can now reach it to scroll it (`tabindex="0"`, with a focus
+  outline). axe flagged it on the kestrel example.
+
 ## [1.0.1] - 2026-12-06
 
 ### The template is MIT licensed

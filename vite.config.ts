@@ -52,6 +52,10 @@ export default defineConfig(({ mode }) => {
       outDir: "dist/server",
       emptyOutDir: true,
     },
+    // :3000, which ORIGIN, RP_ID, .dev.vars.example and `npm run shots`
+    // assume. Vite's own default (5173) left passkeys and emailed links
+    // pointing at a port nothing served.
+    server: { port: 3000, strictPort: true },
     plugins: [
       build({
         entry: "worker/index.ts",

@@ -11,7 +11,11 @@ export const CopyCommand = ({
   class?: string;
 }) => (
   <div class={`flex min-w-0 items-center rounded-md border bg-base-100 ${className}`}>
-    <code class="min-w-0 flex-1 overflow-x-auto py-3 pr-4 pl-3 font-mono text-sm whitespace-nowrap">
+    {/* tabindex: a long command scrolls, and a keyboard can only scroll what it can focus. */}
+    <code
+      tabindex={0}
+      class="min-w-0 flex-1 overflow-x-auto py-3 pr-4 pl-3 font-mono text-sm whitespace-nowrap focus-visible:outline-2 focus-visible:outline-primary"
+    >
       {command}
     </code>
     <button

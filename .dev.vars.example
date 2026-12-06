@@ -13,7 +13,7 @@ JWT_SECRET="replace-with-a-long-random-string"
 
 # --- Local-only auth overrides ---------------------------------------
 # WebAuthn requires RP_ID to match the hostname exactly, and ORIGIN to
-# match the full origin including port. `bun dev` serves on :3000.
+# match the full origin including port. `npm run dev` serves on :3000.
 RP_ID="localhost"
 ORIGIN="http://localhost:3000"
 
