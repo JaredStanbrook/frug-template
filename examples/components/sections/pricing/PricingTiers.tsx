@@ -37,13 +37,13 @@ export const PricingTiers = ({
 }) => (
   <section class="group/pricing mx-auto max-w-6xl px-4 py-16 md:py-24">
     <div class="mx-auto max-w-xl space-y-4 text-center">
-      <h2 class="font-display text-4xl md:text-5xl">{title}</h2>
+      <h2 class="font-display text-3xl text-balance md:text-4xl">{title}</h2>
       {lead ? <p class="text-muted-foreground">{lead}</p> : null}
     </div>
     <fieldset class="mx-auto mt-8 flex w-fit rounded-full border bg-muted p-1 text-sm">
       <legend class="sr-only">Billing period</legend>
       {(["monthly", "yearly"] as const).map((period) => (
-        <label class="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full px-5 text-muted-foreground has-[:checked]:bg-background has-[:checked]:text-foreground has-[:checked]:shadow-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
+        <label class="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-transparent px-5 text-muted-foreground has-[:checked]:border-input has-[:checked]:bg-card has-[:checked]:text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
           <input
             type="radio"
             name="billing-period"
@@ -53,7 +53,9 @@ export const PricingTiers = ({
           />
           {period === "monthly" ? "Monthly" : "Yearly"}
           {period === "yearly" && yearlyNote ? (
-            <span class="text-primary">{yearlyNote}</span>
+            <span class="rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
+              {yearlyNote}
+            </span>
           ) : null}
         </label>
       ))}
@@ -73,17 +75,38 @@ export const PricingTiers = ({
               <span class="font-display hidden text-4xl group-has-[[value=yearly]:checked]/pricing:inline">
                 {tier.price.yearly}
               </span>
-              {tier.unit ? <span class="text-sm text-muted-foreground">{tier.unit}</span> : null}
+              {tier.unit ? (
+                <span class="text-sm text-muted-foreground">
+                  {tier.unit}
+                  <span class="hidden group-has-[[value=yearly]:checked]/pricing:inline">
+                    , billed yearly
+                  </span>
+                </span>
+              ) : null}
             </p>
             {tier.options ? (
-              <select
-                aria-label={`${tier.name} plan size`}
-                class="h-11 w-full rounded-full border border-input bg-background px-4 text-sm"
-              >
-                {tier.options.map((o) => (
-                  <option>{o}</option>
-                ))}
-              </select>
+              <div class="relative">
+                <select
+                  aria-label={`${tier.name} plan size`}
+                  class="h-11 w-full appearance-none rounded-full border border-input bg-background pr-10 pl-4 text-sm"
+                >
+                  {tier.options.map((o) => (
+                    <option>{o}</option>
+                  ))}
+                </select>
+                <svg
+                  viewBox="0 0 24 24"
+                  class="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted-foreground"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </div>
             ) : (
               <div class="hidden h-11 lg:block"></div>
             )}

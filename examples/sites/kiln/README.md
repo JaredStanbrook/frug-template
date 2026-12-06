@@ -17,6 +17,6 @@ reuses that page's closing idea: the prompt box on a glow.
 
 **Sections:** `nav/Header`, `hero/HeroPrompt`, `gallery/CardGallery`, `pricing/PricingTiers`, `features/FeatureCards`, `testimonials/TrustRow`, `faq/Faq`, `cta/CtaPrompt`, `footer/FooterColumns`.
 
-**Own parts (`mocks.tsx`):** `Mark` (an arch with a flame) and `AppThumb`, six small app screens drawn in blocks on a tint of one `--chart-*` token.
+**Own parts (`mocks.tsx`):** `Mark` (an arch with a flame) and `AppThumb`, small app screens drawn in blocks on a tint of one `--chart-*` token.
 
 **Theme:** bright warm white and ink, `--radius` 1rem, pill buttons, and an ember glow from the `--glow-a/b/c` tokens (amber, vermilion, plum). Archivo at 92% width, weight 650. The footer is always dark: a `.dark` box around a second `data-example="kiln"` scope picks up the theme's dark tokens in either mode.

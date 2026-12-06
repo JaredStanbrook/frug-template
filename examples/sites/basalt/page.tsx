@@ -258,7 +258,7 @@ export const BasaltPage = () => (
               <CodePanel
                 lines={read(
                   ["import Basalt", "", "let db = BasaltClient(url: url, key: key)"],
-                  ['let rooms: [Room] = try await db.from("rooms").select().execute().value'],
+                  ["let rooms: [Room] = try await db", '  .from("rooms").select().execute().value'],
                 )}
               />
             ),
@@ -376,7 +376,6 @@ export const BasaltPage = () => (
             text: "Access rules in the database instead of in five places in my API. Why didn't we always do this?",
           },
           { handle: "@lumen_ops", text: "Our bill went down and the pager went quiet." },
-          { handle: "@sami_codes", text: "Basalt is good." },
           {
             handle: "@priya_dev",
             text: "Vector search next to the rest of my data means one less service to look after.",
@@ -386,7 +385,6 @@ export const BasaltPage = () => (
             handle: "@hollowtree",
             text: "The docs are short, the examples run, and the errors tell you what to do. Rare.",
           },
-          { handle: "@jun_makes", text: "Still waiting for the catch." },
           {
             handle: "@ri_dev",
             text: "Ran the whole thing on a client's own servers for their data rules. Same tools.",
@@ -399,6 +397,8 @@ export const BasaltPage = () => (
             handle: "@anouk_ui",
             text: "Built the first version in a weekend, as it says on the box.",
           },
+          { handle: "@sami_codes", text: "Basalt is good." },
+          { handle: "@jun_makes", text: "Still waiting for the catch." },
         ]}
       />
 
@@ -415,15 +415,15 @@ export const BasaltPage = () => (
       <CtaCenter
         title={
           <>
-            Start on a Saturday. <span class="text-primary">Still standing at scale.</span>
+            Your first table is a minute away. <span class="text-primary">Free to start.</span>
           </>
         }
         action={
           <>
-            <a href="#" class={button("secondary", "square")}>
+            <a href="#" class={button("outline", "square")}>
               Start a project
             </a>
-            <a href="#" class={button("outline", "square")}>
+            <a href="#" class={button("ghost", "square")}>
               Book a demo
             </a>
           </>

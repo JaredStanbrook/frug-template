@@ -29,8 +29,6 @@ export const css = themeCss("kiln", {
     "chart-1": "oklch(0.78 0.13 70)",
     "chart-2": "oklch(0.66 0.18 35)",
     "chart-3": "oklch(0.55 0.14 345)",
-    "chart-4": "oklch(0.66 0.08 150)",
-    "chart-5": "oklch(0.64 0.09 240)",
   },
   dark: {
     background: "oklch(0.16 0.008 50)",
@@ -54,8 +52,6 @@ export const css = themeCss("kiln", {
     "chart-1": "oklch(0.72 0.12 70)",
     "chart-2": "oklch(0.64 0.16 35)",
     "chart-3": "oklch(0.6 0.13 345)",
-    "chart-4": "oklch(0.64 0.08 150)",
-    "chart-5": "oklch(0.64 0.09 240)",
   },
   display:
     "font-family: var(--font-sans); font-stretch: 92%; font-weight: 650; letter-spacing: -0.035em;",

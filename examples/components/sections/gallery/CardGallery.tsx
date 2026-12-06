@@ -32,7 +32,7 @@ export const CardGallery = ({
 }) => (
   <section class="mx-auto max-w-6xl px-4 py-16 md:py-24">
     <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
-      <h2 class="font-display text-3xl md:text-4xl">
+      <h2 class="font-display text-3xl text-balance md:text-4xl">
         {title}
         {muted ? <span class="block text-muted-foreground">{muted}</span> : null}
       </h2>

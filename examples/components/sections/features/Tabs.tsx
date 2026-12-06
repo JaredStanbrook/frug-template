@@ -1,18 +1,21 @@
 import type { Child } from "hono/jsx";
 
 /**
- * Panel visibility, one class per tab. Written out in full because Tailwind
+ * Panel visibility, one class per tab. The panels share one grid cell and
+ * the hidden ones are `invisible` (out of the tab order and the accessibility
+ * tree), so the section keeps the tallest panel's height and nothing below
+ * jumps when the tab changes. Written out in full because Tailwind
  * only builds classes it finds whole in the source: a class put together
  * from `${i}` would never reach the stylesheet. Six is the most a row of
  * tabs should hold.
  */
 const shown = [
-  "group-has-[[data-tab=t0]:checked]/tabs:block",
-  "group-has-[[data-tab=t1]:checked]/tabs:block",
-  "group-has-[[data-tab=t2]:checked]/tabs:block",
-  "group-has-[[data-tab=t3]:checked]/tabs:block",
-  "group-has-[[data-tab=t4]:checked]/tabs:block",
-  "group-has-[[data-tab=t5]:checked]/tabs:block",
+  "group-has-[[data-tab=t0]:checked]/tabs:visible",
+  "group-has-[[data-tab=t1]:checked]/tabs:visible",
+  "group-has-[[data-tab=t2]:checked]/tabs:visible",
+  "group-has-[[data-tab=t3]:checked]/tabs:visible",
+  "group-has-[[data-tab=t4]:checked]/tabs:visible",
+  "group-has-[[data-tab=t5]:checked]/tabs:visible",
 ];
 
 /**
@@ -39,7 +42,7 @@ export const Tabs = ({
     class={`group/tabs mx-auto max-w-6xl px-4 py-16 md:py-24 ${layout === "side" ? "grid gap-10 lg:grid-cols-[1fr_1.4fr]" : ""}`}
   >
     <div>
-      <h2 class="font-display text-3xl md:text-4xl">
+      <h2 class="font-display text-3xl text-balance md:text-4xl">
         {title}
         {muted ? <span class="block text-muted-foreground">{muted}</span> : null}
       </h2>
@@ -52,9 +55,9 @@ export const Tabs = ({
         ))}
       </div>
     </div>
-    <div class={`min-w-0 ${layout === "side" ? "" : "mt-10"}`}>
+    <div class={`grid min-w-0 ${layout === "side" ? "" : "mt-10"}`}>
       {tabs.slice(0, shown.length).map((tab, i) => (
-        <div class={`hidden ${shown[i]}`}>{tab.panel}</div>
+        <div class={`invisible min-w-0 [grid-area:1/1] ${shown[i]}`}>{tab.panel}</div>
       ))}
     </div>
   </section>

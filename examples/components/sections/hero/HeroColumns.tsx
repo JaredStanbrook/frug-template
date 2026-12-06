@@ -19,8 +19,7 @@ export const HeroColumns = ({
   <section class="mx-auto grid max-w-6xl gap-8 px-4 pt-16 pb-12 md:grid-cols-2 md:items-center md:pt-28 md:pb-20">
     <div class="space-y-8">
       <h1 class="font-display text-4xl leading-[1.05] md:text-5xl">
-        {title}
-        <span class="block text-primary">{accent}</span>
+        {title} <span class="block text-primary">{accent}</span>
       </h1>
       <div class="flex flex-wrap gap-3">{actions}</div>
     </div>

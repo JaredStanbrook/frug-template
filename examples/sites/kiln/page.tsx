@@ -74,34 +74,16 @@ export const KilnPage = () => (
             visual: <AppThumb layout="list" tone={1} />,
           },
           {
-            title: "Corner Shelf",
-            meta: "By a bookshop owner",
-            body: "Stock, holds and a weekly letter for a two-person shop.",
-            visual: <AppThumb layout="grid" tone={2} />,
-          },
-          {
             title: "Shift Swap",
             meta: "By a ward nurse",
             body: "Trade shifts with colleagues without a group chat.",
             visual: <AppThumb layout="calendar" tone={3} />,
           },
           {
-            title: "Plot 14",
-            meta: "By a community garden",
-            body: "Who waters what, and when the hose is free.",
-            visual: <AppThumb layout="board" tone={4} />,
-          },
-          {
             title: "Tally",
             meta: "By a running club",
             body: "Weekly distance, a leaderboard and nothing else.",
-            visual: <AppThumb layout="chart" tone={5} />,
-          },
-          {
-            title: "Intake",
-            meta: "By a physio clinic",
-            body: "A first-visit form that books the appointment too.",
-            visual: <AppThumb layout="form" tone={1} />,
+            visual: <AppThumb layout="chart" tone={2} />,
           },
         ]}
       />
@@ -263,7 +245,7 @@ export const KilnPage = () => (
     {/* The footer is always a dark band: `.dark` around a second scope of the
         same site picks up the theme's dark tokens, whatever mode the page is in. */}
     <div class="dark">
-      <div data-example="kiln" class="bg-background text-foreground">
+      <div data-example="kiln" class="bg-muted text-foreground">
         <FooterColumns
           brand={
             <p class="flex items-center gap-2 text-lg font-semibold">

@@ -20,7 +20,7 @@ export const StorySpotlight = ({
 }) => (
   <section class="mx-auto max-w-6xl px-4 py-16 md:py-24">
     <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
-      <h2 class="font-display text-3xl md:text-4xl">
+      <h2 class="font-display text-3xl text-balance md:text-4xl">
         {muted ? <span class="block text-muted-foreground">{muted}</span> : null}
         {title}
       </h2>
@@ -37,11 +37,11 @@ export const StorySpotlight = ({
       <figure class="flex flex-col justify-between gap-12 rounded-xl bg-primary p-6 text-primary-foreground md:p-10">
         <div class="space-y-2">
           {story.mark}
-          <p class="text-sm opacity-80">{story.summary}</p>
+          <p class="text-sm opacity-90">{story.summary}</p>
         </div>
         <div class="space-y-6">
           <blockquote class="text-xl leading-snug md:text-2xl">"{story.quote}"</blockquote>
-          <figcaption class="text-sm opacity-80">{story.person}</figcaption>
+          <figcaption class="text-sm opacity-90">{story.person}</figcaption>
           <a
             href={story.href}
             class="inline-flex min-h-11 items-center text-sm underline underline-offset-4"

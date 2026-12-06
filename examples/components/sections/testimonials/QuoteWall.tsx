@@ -36,7 +36,7 @@ export const QuoteWall = ({
                 aria-hidden="true"
                 class="inline-flex size-8 items-center justify-center rounded-full bg-secondary text-xs text-secondary-foreground uppercase"
               >
-                {post.handle.slice(1, 3)}
+                {post.handle.replace(/[^a-z]/gi, "").slice(0, 2)}
               </span>
               {post.handle}
             </p>

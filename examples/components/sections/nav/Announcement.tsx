@@ -10,7 +10,7 @@ export const Announcement = ({
   text: string;
   link: { label: string; href: string };
 }) => (
-  <div class="relative bg-foreground px-12 py-2.5 text-center text-sm text-background">
+  <div class="relative bg-foreground px-12 py-2.5 text-center text-sm text-background dark:bg-secondary dark:text-secondary-foreground">
     {text}{" "}
     <a href={link.href} class="-my-3 inline-block py-3 underline underline-offset-4">
       {link.label}

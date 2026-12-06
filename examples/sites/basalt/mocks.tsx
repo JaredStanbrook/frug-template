@@ -184,7 +184,7 @@ export const TablesMock = () => (
       <div class="min-w-0 flex-1">
         <div class="flex items-center justify-between border-b px-3 py-2 text-xs">
           <span>bookings · 1,284 rows</span>
-          <span class="rounded-md bg-primary px-2 py-1 text-primary-foreground">Insert row</span>
+          <span class="rounded-md border border-primary px-2 py-1 text-primary">Insert row</span>
         </div>
         <Table head={["id", "guest", "room", "nights"]} rows={bookings} />
       </div>
@@ -227,7 +227,7 @@ export const RulesMock = () => (
           ["Guests read their own bookings", "select", true],
           ["Guests make bookings for themselves", "insert", true],
           ["Staff read every booking", "select", true],
-          ["Nobody deletes a paid booking", "delete", false],
+          ["Guests cancel their own bookings", "delete", false],
         ].map(([name, op, on]) => (
           <li class="flex items-center justify-between gap-3 px-4 py-3">
             <span class="min-w-0">
