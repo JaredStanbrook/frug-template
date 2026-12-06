@@ -1,6 +1,8 @@
 import { KestrelPage } from "./kestrel/page";
 import { HalyardPage } from "./halyard/page";
 import { MillracePage } from "./millrace/page";
+import { KilnPage } from "./kiln/page";
+import { BasaltPage } from "./basalt/page";
 
 export interface ExampleSite {
   /** Its folder under examples/sites/ and its URL: /examples/<slug>. */
@@ -70,5 +72,45 @@ export const sites: ExampleSite[] = [
       "footer/FooterColumns",
     ],
     page: MillracePage,
+  },
+  {
+    slug: "kiln",
+    name: "Kiln",
+    kind: "An app builder you talk to",
+    reference: "https://lovable.dev/pricing",
+    sections: [
+      "nav/Header",
+      "hero/HeroPrompt",
+      "gallery/CardGallery",
+      "pricing/PricingTiers",
+      "features/FeatureCards",
+      "testimonials/TrustRow",
+      "faq/Faq",
+      "cta/CtaPrompt",
+      "footer/FooterColumns",
+    ],
+    page: KilnPage,
+  },
+  {
+    slug: "basalt",
+    name: "Basalt",
+    kind: "A backend platform built on a SQL database",
+    reference: "https://supabase.com",
+    sections: [
+      "nav/Announcement",
+      "nav/Header",
+      "hero/HeroColumns",
+      "features/BentoGrid",
+      "testimonials/LogoRow",
+      "features/Tabs",
+      "gallery/CardGallery",
+      "testimonials/StorySpotlight",
+      "testimonials/QuoteWall",
+      "cta/CtaBand",
+      "cta/CtaCenter",
+      "testimonials/TrustRow",
+      "footer/FooterColumns",
+    ],
+    page: BasaltPage,
   },
 ];

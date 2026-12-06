@@ -3,7 +3,8 @@ import { ThemeSwitch } from "@views/components/ThemeSwitch";
 
 /**
  * Brand, then columns of links, then a legal line with the template's theme
- * switch. Link columns wrap to two across on a phone.
+ * switch. The columns fit as many across as there is room for (four to six
+ * on a wide screen), two on a phone.
  */
 export const FooterColumns = ({
   brand,
@@ -15,9 +16,9 @@ export const FooterColumns = ({
   legal: string;
 }) => (
   <footer class="mt-16 border-t">
-    <div class="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-[1.2fr_repeat(4,1fr)]">
-      <div class="col-span-full md:col-span-1">{brand}</div>
-      <div class="col-span-full grid grid-cols-2 gap-8 sm:grid-cols-4 md:col-span-4">
+    <div class="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-[1fr_4fr]">
+      <div>{brand}</div>
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-8">
         {columns.map((col) => (
           <div>
             <h2 class="text-sm font-medium">{col.title}</h2>

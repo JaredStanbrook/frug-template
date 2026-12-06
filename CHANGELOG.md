@@ -14,26 +14,30 @@ See `docs/template-versions.md`.
 
 ### Example sites to build from
 
-`examples/` has three whole marketing sites, built from one set of section
+`examples/` has five whole marketing sites, built from one set of section
 components, for Claude (and you) to start new sites from. Open `/examples`
 under `npm run dev`.
 
 - **Kestrel**, an AI code editor, follows cursor.com's layout.
 - **Halyard**, hosting for agents, follows vercel.com's.
 - **Millrace**, coding agents as a pipeline, follows warp.dev's.
+- **Kiln**, an app builder you talk to, follows lovable.dev's pricing page.
+- **Basalt**, a backend on a SQL database, follows supabase.com's.
 
 Each has a made-up brand and original copy. The layouts and rhythm come from
 the reference; the names, logos, screenshots, colours and words do not.
 
-- **`examples/components/sections/<tag>/`:** 18 section components (header,
-  announcement, two heroes, logo row, quotes, five feature layouts, stat row,
-  metric cards, post list, FAQ, two CTAs, footer). They are filed under the
-  tags the design references use. All are server-rendered and use theme
-  tokens only, so each takes a site's brand unchanged. They have 44px
-  targets and use `<details>` instead of scripts.
+- **`examples/components/sections/<tag>/`:** 28 section components (header,
+  announcement, four heroes, logo row, quotes, a wall of posts, a customer
+  story, a security line, seven feature layouts including a bento and tabs,
+  pricing tiers, a card gallery, stat row, metric cards, post list, FAQ,
+  three CTAs, footer). They are filed under the tags the design references
+  use. All are server-rendered and use theme tokens only, so each takes a
+  site's brand unchanged. They have 44px targets and use `<details>` and
+  radio buttons instead of scripts.
 - **`examples/components/ui/`:** button classes, a window frame and terminal
-  for product pictures, a copyable command, made-up customer marks, and the
-  scoped theme root.
+  for product pictures, a copyable command, a chat input, a glow, a tick,
+  made-up customer marks, and the scoped theme root.
 - **`examples/sites/<site>/`:** each site's page, product pictures (drawn in
   tokens), theme and a README saying what was taken from the reference.
 - **Only under the dev server:** `worker/app.tsx` mounts `/examples` when

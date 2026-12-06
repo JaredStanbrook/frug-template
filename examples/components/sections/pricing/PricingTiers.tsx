@@ -1,0 +1,105 @@
+import type { Child } from "hono/jsx";
+import { Check } from "../../ui/Check";
+
+export interface Tier {
+  name: string;
+  blurb: string;
+  /** Whole currency units, or words for a tier with no list price. */
+  price: { monthly: string; yearly: string };
+  /** Shown after a number price, e.g. "/ month". */
+  unit?: string;
+  /** Sizes of the plan, for a picker under the price. */
+  options?: string[];
+  /** The tier's button. Give one tier the primary and the rest outline. */
+  action: Child;
+  /** "Everything in Free, plus": so each list says only what is new. */
+  intro?: string;
+  features: string[];
+}
+
+/**
+ * Plans side by side, with a Monthly/Yearly switch. Each plan is a raised
+ * card (name, price, size picker, button) on a flat panel with its feature
+ * list. The switch is two radio buttons and the prices answer to them with
+ * `group-has-*`, so it needs no script.
+ */
+export const PricingTiers = ({
+  title,
+  lead,
+  yearlyNote,
+  tiers,
+}: {
+  title: string;
+  lead?: string;
+  /** Beside "Yearly", e.g. "two months off". */
+  yearlyNote?: string;
+  tiers: Tier[];
+}) => (
+  <section class="group/pricing mx-auto max-w-6xl px-4 py-16 md:py-24">
+    <div class="mx-auto max-w-xl space-y-4 text-center">
+      <h2 class="font-display text-4xl md:text-5xl">{title}</h2>
+      {lead ? <p class="text-muted-foreground">{lead}</p> : null}
+    </div>
+    <fieldset class="mx-auto mt-8 flex w-fit rounded-full border bg-muted p-1 text-sm">
+      <legend class="sr-only">Billing period</legend>
+      {(["monthly", "yearly"] as const).map((period) => (
+        <label class="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full px-5 text-muted-foreground has-[:checked]:bg-background has-[:checked]:text-foreground has-[:checked]:shadow-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
+          <input
+            type="radio"
+            name="billing-period"
+            value={period}
+            checked={period === "monthly"}
+            class="sr-only"
+          />
+          {period === "monthly" ? "Monthly" : "Yearly"}
+          {period === "yearly" && yearlyNote ? (
+            <span class="text-primary">{yearlyNote}</span>
+          ) : null}
+        </label>
+      ))}
+    </fieldset>
+    <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {tiers.map((tier) => (
+        <li class="flex flex-col rounded-2xl bg-muted">
+          <div class="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-sm">
+            <div class="space-y-1">
+              <h3 class="text-lg font-semibold">{tier.name}</h3>
+              <p class="min-h-10 text-sm text-muted-foreground">{tier.blurb}</p>
+            </div>
+            <p class="flex min-h-12 items-baseline gap-1.5">
+              <span class="font-display text-4xl group-has-[[value=yearly]:checked]/pricing:hidden">
+                {tier.price.monthly}
+              </span>
+              <span class="font-display hidden text-4xl group-has-[[value=yearly]:checked]/pricing:inline">
+                {tier.price.yearly}
+              </span>
+              {tier.unit ? <span class="text-sm text-muted-foreground">{tier.unit}</span> : null}
+            </p>
+            {tier.options ? (
+              <select
+                aria-label={`${tier.name} plan size`}
+                class="h-11 w-full rounded-full border border-input bg-background px-4 text-sm"
+              >
+                {tier.options.map((o) => (
+                  <option>{o}</option>
+                ))}
+              </select>
+            ) : (
+              <div class="hidden h-11 lg:block"></div>
+            )}
+            {tier.action}
+          </div>
+          <ul class="space-y-2.5 p-5 text-sm">
+            {tier.intro ? <li class="font-medium">{tier.intro}</li> : null}
+            {tier.features.map((f) => (
+              <li class="flex gap-2.5">
+                <Check class="mt-0.5 text-muted-foreground" />
+                {f}
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  </section>
+);

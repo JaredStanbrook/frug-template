@@ -4,10 +4,10 @@ export interface FeatureCard {
   title: string;
   body: string;
   link?: { label: string; href: string };
-  visual: Child;
+  visual?: Child;
 }
 
-/** Three cards: a line of text and a link above a picture of the thing. */
+/** Three cards: a line of text and a link, above a picture of the thing when there is one. */
 export const FeatureCards = ({ title, cards }: { title: string; cards: FeatureCard[] }) => (
   <section class="mx-auto max-w-6xl px-4 py-16 md:py-24">
     <h2 class="font-display mb-8 text-3xl md:text-4xl">{title}</h2>
@@ -26,7 +26,7 @@ export const FeatureCards = ({ title, cards }: { title: string; cards: FeatureCa
               </a>
             ) : null}
           </div>
-          <div class="mt-auto min-w-0 px-5 pb-5">{card.visual}</div>
+          {card.visual ? <div class="mt-auto min-w-0 px-5 pb-5">{card.visual}</div> : null}
         </li>
       ))}
     </ul>

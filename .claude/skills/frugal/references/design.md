@@ -46,7 +46,7 @@ Rules says a colour never carries text, no reference or recipe changes that.
    components that exist (`worker/views/components/`, the patterns in
    `styling.md`). For a marketing page, start from `examples/`: its
    `components/sections/<tag>/` are built and token-only, and
-   `/examples` (under `npm run dev`) shows three whole sites made from them.
+   `/examples` (under `npm run dev`) shows five whole sites made from them.
    Copy what fits into `worker/views/components/sections/`.
 6. **Look at it.** Run `npm run shots -- <paths>` (`--auth` for a page behind
    sign-in), read every PNG it wrote, and go through the checklist below. Fix
