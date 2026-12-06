@@ -1,0 +1,101 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+@AGENTS.md
+
+The rest of this file covers what AGENTS.md leaves out. Load the `frugal` skill
+before building or styling anything; `architecture.md` has the full request
+lifecycle.
+
+## Template repo, not a site
+
+- Do not run `npm run configure` here or put real ids in `wrangler.jsonc`. CI
+  checks that the placeholders are intact (`frug-app`, `frugal-template-db`,
+  `change-me-files`, and the demo's D1 and KV ids, which are real on purpose).
+  Real ids belong in a repo made _from_ the template.
+- Release size: patch for fixes and docs, minor for features, major when a site
+  must change something to keep working. The changelog section names anything a
+  site owner must do by hand (a new var, a data backfill).
+- Sites take changes with `npm run template -- upgrade`, a three-way merge of
+  the diff between release tags. `drizzle/`, `CHANGELOG.md` and `frugal.json`
+  are not applied: sites run `npm run gen` to write their own migration. A
+  hand-written data step in a template migration has to be described in the
+  changelog, or sites never get it.
+
+## Commands
+
+- One test file: `npx vitest run tests/auth.test.ts`. One test: add `-t "<name>"`.
+- CI runs `npm run lint`, `npm run format` (check only), `npm run build`, then
+  `npm run test`. Run all four before pushing.
+- In a web session, `.claude/hooks/session-start.sh` has already run
+  `npm install` and `wrangler types`.
+- Running locally: `npm run migrate:local` once, then `npm run dev`. `.dev.vars`
+  needs `JWT_SECRET`; passkeys also need `RP_ID=localhost` and
+  `ORIGIN=http://localhost:3000`.
+
+## Architecture
+
+- **One Worker, two Vite builds** (`vite.config.ts`). Default mode bundles
+  `worker/index.ts` for the server with `hono/jsx`. `--mode client` bundles
+  `worker/components/main.ts` for the browser with `hono/jsx/dom` and Lit.
+  `worker/views/` runs on the server and never queries the database.
+  `worker/components/` runs in the browser and loads only if registered in
+  `main.ts`: a top-level import, or an `ISLANDS` entry for a lazily loaded tag.
+- **Request pipeline.** `worker/index.ts` runs the global middleware, which
+  fills `c.var.app`, `c.var.authConfig`, `c.var.db` and `c.var.auth`.
+  `worker/app.tsx` mounts the routers, and order matters there. `seoRoute` and
+  `/dev` come before `globalRenderer`. Everything after `accessGate` sits behind
+  the optional invitation gate. Admin routers mount on the `admin` sub-app,
+  which already applies `requireRole("admin")`. Unmatched paths fall through to
+  `ASSETS` (the client build plus `public/`), then the 404 page.
+- **Config is per request.** `worker/config/` parses the string env vars on
+  every request. Roles and permissions are data in `wrangler.jsonc` vars
+  (`ROLES_AVAILABLE`, `PERMISSIONS_AVAILABLE`, `ROLES_INHERENT`), not code.
+- **One handler, two responses.** `htmxResponse()` (`worker/lib/htmx-helpers.ts`)
+  returns the fragment for an `HX-Request` and the full page otherwise. Guards
+  answer HTMX with `HX-Redirect` and plain requests with a 302. Toasts:
+  `htmxToast()` on the current response, `flashToast()` across a redirect.
+- **Two authorization layers.** Route guards (`requireUser`, `requireRole`,
+  `requirePermission`) decide whether a page is reachable.
+  `AccessControl.authorize(user, resource, action, ownerId?)` decides per row:
+  admin bypasses, and a `.any` permission crosses owners.
+- **Sessions** are an HS256 JWT in an httpOnly cookie. Roles and permissions
+  are re-read from D1 on each request, so revoking one takes effect at once.
+- **Typed API.** `app.tsx` exports `AppType`, and
+  `worker/components/lib/utils.ts` builds a Hono RPC client from it.
+
+## Making a new feature reachable
+
+A feature that renders but cannot be reached has usually missed one of these:
+
+- mount the router in `worker/app.tsx`
+- add it to `menuConfig` in `worker/views/components/NavBar.tsx`
+- add permissions to `wrangler.jsonc`, then `npm run gen`
+- add the resource to the `Resource` union in `worker/services/access.service.ts`
+- add the table to `worker/routes/dev.tsx`
+- add the paths to `tests/ui-pages.test.ts`
+- for a public page, set `title` and `description` in `c.render` and add it to
+  `STATIC_ROUTES` in `worker/routes/seo.ts`
+
+## What the build does not catch
+
+- `tests/conventions.test.ts` fails on extreme palette tints such as
+  `bg-emerald-100` without a `dark:` variant, and on hover-only controls
+  (`opacity-0` with `group-hover:opacity-100`). Use theme tokens (`bg-card`,
+  `text-muted-foreground`, `success`, `warning`). A genuine exception gets
+  `theme-exempt` at the end of the line.
+- Interpolated Tailwind classes (`grid-cols-${n}`) are never generated. Map
+  each value to a whole class name.
+- Tests check that HTML comes back, not that it is legible. After a UI change,
+  with `npm run dev` running, run `npm run shots -- /path` (add `--auth` for
+  signed-in pages) and read the PNGs in `design/shots/`. The `design-reviewer`
+  agent does the same and reports findings.
+
+## Other folders
+
+- `examples/`: five example sites built from shared section components. They
+  are served at `/examples` under the dev server only, and left out of the
+  built worker.
+- `design/`: brand, reference sites and screenshots, used by `/design` and
+  `npm run brand`, `ref` and `shots`.

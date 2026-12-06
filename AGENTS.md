@@ -74,8 +74,9 @@ Path aliases: `@server/*` → `worker/*`, `@views/*` → `worker/views/*`,
   redirect. Add a path there whenever you add a page — it is the cheapest way
   to catch a view importing something a route no longer provides.
 - `tests/utils/fakeDb.ts` is a deliberately dumb Drizzle stand-in: it replays
-  fixtures based on which table was selected `from`. For real query behaviour,
-  test against local D1 with `npx wrangler d1 execute DB --local`.
+  fixtures based on which table was selected `from` and ignores `where`. For
+  real query behaviour (auth, ownership), use `tests/utils/realDb.ts`: an
+  in-memory SQLite built from `drizzle/*.sql` through `node:sqlite`.
 
 ## Configuration & Security
 

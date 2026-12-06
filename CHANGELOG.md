@@ -10,6 +10,22 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [0.13.1] - 2026-12-06
+
+### Notes for Claude Code
+
+- New `CLAUDE.md` at the root. It imports `AGENTS.md` and adds what that file
+  leaves out: how to run one test, the order CI runs its checks, the
+  request pipeline and build split, the steps that make a new feature
+  reachable, and the mistakes the build does not catch.
+- `AGENTS.md` pointed at local D1 for testing real query behaviour. It now
+  points at `tests/utils/realDb.ts`, the in-memory SQLite helper the tests
+  already use.
+
+**By hand:** if your site already has a `CLAUDE.md`, the upgrade stops on a
+conflict there. Keep your own notes and add the `@AGENTS.md` line plus any
+sections you want from this one.
+
 ## [0.13.0] - 2026-12-06
 
 ### A new look: Ink and cobalt
