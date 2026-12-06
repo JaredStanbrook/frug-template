@@ -10,6 +10,70 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [2.0.0] - 2026-12-06
+
+Major only because sections were removed from
+`worker/views/components/sections/`: if a page of yours imports one, the
+upgrade deletes it and the build fails. Nothing else needs changing on a site.
+
+### The template's home page, rebuilt from component libraries
+
+The home page (`worker/views/pages/Home.tsx`) was rebuilt with the design
+loop, and with its sections taken from component libraries through
+`npm run find` rather than from `examples/`. It now walks through the four
+steps from a copy of the template to a live site, each beside what it
+produces, then lists what is already built and answers the usual questions.
+
+The new sections in `worker/views/components/sections/`, each crediting its
+source on its first line:
+
+- `Walkthrough`: numbered steps on a line, from daisyUI's timeline.
+- `CodeWindow` and `FileWindow` (`Mockups.tsx`): a terminal, diff or file
+  drawn as a window, from daisyUI's mockup-code and mockup-window and
+  HyperUI's code block with a file name.
+- `PartsList`: a heading beside a two-column list with icons, from HyperUI's
+  feature grid.
+- `CopyCommand`, rebuilt from HyperUI's terminal command block: a `$`
+  prompt, a copy icon, and a live region that tells screen readers the
+  command was copied. Same props as before.
+- `Faq`, rebuilt from HyperUI's divided FAQ with chevrons. Same props.
+
+The home page's icons are rendered on the server with `Icon` and lucide,
+rather than by the client script, so they show before it runs.
+
+`button(variant, "square")` now has the brand's 4px corners (`rounded-lg`,
+which is `--radius-field`); it had 2px.
+
+### Removed
+
+`HeroStack`, `StatRow`, `FeatureList`, `LayerStack`, `CtaBand`, `AppWindow`
+and `Terminal` are gone from `worker/views/components/sections/`; the new
+home page does not use them.
+
+### By hand
+
+- **If one of your pages imports a removed section,** copy it back from
+  `examples/` and change its imports to the files beside it:
+  `examples/components/sections/hero/HeroStack.tsx`,
+  `stats/StatRow.tsx`, `features/FeatureList.tsx`, `features/LayerStack.tsx`,
+  `cta/CtaBand.tsx`, and `examples/components/ui/AppWindow.tsx` and
+  `Terminal.tsx`. To check first:
+  `grep -rnE "sections/(HeroStack|StatRow|FeatureList|LayerStack|CtaBand|AppWindow|Terminal)" worker/`
+- **If you replaced the home page,** the upgrade leaves conflict markers in
+  `worker/views/pages/Home.tsx`. Keep your version.
+
+### Docs
+
+- The frugal skill's "Styling" section describes the daisyUI variables as
+  they are since 1.0.0 (it still described the old mapping layer), with
+  separate rows for hairlines and form-field edges.
+
+### Fixes
+
+- `prettier --check` (CI's `npm run format`) no longer fails after
+  `npm run brand`: `design/brand.md` is in `.prettierignore`, since the
+  script rewrites its tables on every run.
+
 ## [1.0.2] - 2026-12-06
 
 ### Fixes

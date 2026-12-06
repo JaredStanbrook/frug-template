@@ -7,3 +7,6 @@ drizzle/meta
 # Skill docs — prose and illustrative snippets; Prettier rewrites the
 # HTML examples into something misleading.
 .claude
+
+# Rewritten by `npm run brand`, whose tables Prettier would realign.
+design/brand.md

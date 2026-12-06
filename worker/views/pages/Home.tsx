@@ -1,231 +1,194 @@
-import { HeroStack } from "@views/components/sections/HeroStack";
-import { StatRow } from "@views/components/sections/StatRow";
-import { FeatureList } from "@views/components/sections/FeatureList";
-import { LayerStack } from "@views/components/sections/LayerStack";
-import { Faq } from "@views/components/sections/Faq";
-import { CtaBand } from "@views/components/sections/CtaBand";
-import { AppWindow } from "@views/components/sections/AppWindow";
-import { Terminal } from "@views/components/sections/Terminal";
+import { Blocks, Database, KeyRound, Layers, LayoutDashboard, ShieldCheck } from "lucide";
+import { Icon } from "@views/components/Icon";
+import { Walkthrough } from "@views/components/sections/Walkthrough";
+import { CodeWindow, FileWindow } from "@views/components/sections/Mockups";
 import { CopyCommand } from "@views/components/sections/CopyCommand";
+import { PartsList } from "@views/components/sections/PartsList";
+import { Faq } from "@views/components/sections/Faq";
 import { button } from "@views/components/sections/button";
 
 /** The template's own repository; GitHub's /generate makes a copy of it. */
 const REPO = "https://github.com/JaredStanbrook/frug-template";
 
+const icon = (data: unknown) => <Icon icon={data} class="size-5" />;
+
+/** A file name, command or identifier inside a sentence, set as it is typed. */
+const code = (text: string) => <code class="font-mono text-[0.9em]">{text}</code>;
+
 const parts = [
   {
+    icon: icon(KeyRound),
     title: "Sign-in, already built",
     body: "Password, PIN, one-time codes and passkeys, with lockout, session limits and an audit log. One setting picks which a site offers.",
   },
   {
+    icon: icon(ShieldCheck),
     title: "Roles and permissions",
-    body: "Roles that inherit, grants for one person that expire, and route guards: requireRole, requirePermission.",
+    body: (
+      <>
+        Roles that inherit, grants for one person that expire, and route guards:{" "}
+        {code("requireRole")}, {code("requirePermission")}.
+      </>
+    ),
   },
   {
+    icon: icon(Database),
     title: "A database with types",
-    body: "D1 and Drizzle. Tables live in worker/schema/, migrations are generated, and validation comes from the same tables.",
+    body: (
+      <>
+        D1 and Drizzle. Tables live in {code("worker/schema/")}, migrations are generated, and
+        validation comes from the same tables.
+      </>
+    ),
   },
   {
+    icon: icon(Layers),
     title: "Pages from the server",
     body: "Hono renders on the edge and HTMX swaps parts of a page. Client code only where a page needs its own state.",
   },
   {
+    icon: icon(LayoutDashboard),
     title: "An admin to start with",
     body: "Access links, system logs and analytics, behind the admin role.",
   },
   {
-    title: "Sections to build from",
-    body: "Five example sites in examples/, made from shared section components. This page is built from them.",
+    icon: icon(Blocks),
+    title: "Components to build from",
+    body: (
+      <>
+        {code("npm run find")} searches HyperUI, daisyUI, Flowbite and Preline for a section, and
+        the theme turns it into your brand. This page is built that way.
+      </>
+    ),
   },
 ];
 
+/** The four steps, each with the thing it produces. */
 const steps = [
   {
     title: "Copy the template",
-    body: "Use this template on GitHub to make a repository of your own.",
+    body: "Use this template on GitHub to make a repository of your own, with the whole app inside.",
+    picture: (
+      <FileWindow title="github.com/you/my-site">
+        <div>my-site/</div>
+        <div>├ worker/</div>
+        <div class="text-base-content/70">│ ├ routes/ views/ schema/</div>
+        <div>├ examples/</div>
+        <div>├ docs/brief-template.md</div>
+        <div>└ wrangler.jsonc</div>
+      </FileWindow>
+    ),
   },
   {
     title: "Write the brief",
-    body: "Fill in docs/brief-template.md, or let Claude ask you the questions. Claude builds the site from it with the frugal skill.",
+    body: (
+      <>
+        Fill in {code("docs/brief-template.md")}: what the site is for, who signs in, its one thing.
+        Claude builds the site from it with the frugal skill, or you build it yourself.
+      </>
+    ),
+    action: <CopyCommand command="claude" />,
+    picture: (
+      <FileWindow title="docs/brief.md">
+        <div class="font-semibold"># Tide times</div>
+        <div class="mt-2 font-semibold">## Purpose</div>
+        <div class="text-base-content/70">Tides for one bay, for the</div>
+        <div class="text-base-content/70">people who fish it.</div>
+        <div class="mt-2 font-semibold">## The one thing</div>
+        <div class="text-base-content/70">Today's tides, first.</div>
+      </FileWindow>
+    ),
   },
   {
     title: "Connect your Cloudflare account",
-    body: "Your D1 database, KV namespace and domain go into wrangler.jsonc.",
-    command: "npm run configure -- --help",
+    body: (
+      <>
+        One command writes your D1 database, KV namespace and domain into {code("wrangler.jsonc")}.
+        The help lists every option.
+      </>
+    ),
+    action: <CopyCommand command="npm run configure -- --help" />,
+    picture: (
+      // The template's own values, as they are in the file, and what configure writes over them.
+      <CodeWindow
+        title="wrangler.jsonc"
+        lines={[
+          { prefix: "-", tone: "remove", text: '"name": "frug-app",' },
+          { prefix: "+", tone: "add", text: '"name": "my-site",' },
+          { prefix: "", tone: "dim", text: "…" },
+          { prefix: "-", tone: "remove", text: '"pattern": "frugal.stanbrook.me",' },
+          { prefix: "+", tone: "add", text: '"pattern": "my-site.example.com",' },
+          { prefix: "", tone: "dim", text: "…" },
+          { prefix: "-", tone: "remove", text: '"database_name": "frugal-template-db",' },
+          { prefix: "+", tone: "add", text: '"database_name": "my-site-db",' },
+        ]}
+      />
+    ),
   },
   {
     title: "Push",
-    body: "Cloudflare builds, migrates and deploys every push to main.",
-    command: "git push",
-  },
-];
-
-/** The repository the template gives you; the configure step edits the marked file. */
-const tree: [string, boolean?][] = [
-  ["my-site/"],
-  ["├ worker/"],
-  ["│ ├ routes/"],
-  ["│ ├ views/"],
-  ["│ └ schema/"],
-  ["├ examples/"],
-  ["├ wrangler.jsonc", true],
-  ["└ frugal.json"],
-];
-
-/** The hero's picture: setting up a site, start to finish, beside its files. */
-const SetupWindow = () => (
-  <AppWindow title="~/my-site">
-    <div class="grid md:grid-cols-[minmax(0,1fr)_15rem]">
-      <Terminal
-        class="md:p-6 md:text-sm md:leading-7"
+    body: "Cloudflare builds, migrates the database and deploys on every push to main. There is no server to look after.",
+    action: <CopyCommand command="git push" />,
+    picture: (
+      <CodeWindow
+        title="Cloudflare build log"
         lines={[
-          { kind: "cmd", text: "npm run configure -- --name my-site …" },
-          { kind: "ok", text: "wrangler.jsonc: D1, KV and domain set" },
-          { kind: "cmd", text: "git push" },
-          { kind: "dim", text: "build: npm run build" },
-          { kind: "dim", text: "deploy: migrations applied, Worker up" },
-          { kind: "ok", text: "Live at my-site.example.com" },
+          { prefix: "$", text: "npm run build" },
+          { prefix: "$", text: "npm run deploy" },
+          { prefix: ">", tone: "dim", text: "migrations applied" },
+          { prefix: ">", tone: "dim", text: "Worker deployed" },
+          { prefix: "✓", tone: "ok", text: "Live at my-site.example.com" },
         ]}
       />
-      <pre class="hidden border-l p-6 font-mono text-xs leading-6 text-base-content/70 md:block">
-        {tree.map(([name, marked]) => (
-          <div class={marked ? "font-semibold text-primary" : ""}>{name}</div>
-        ))}
-      </pre>
-    </div>
-  </AppWindow>
-);
-
-/** What a guarded route looks like, beside the feature list. */
-const RouteWindow = () => (
-  <AppWindow title="worker/routes/notes.tsx">
-    <pre class="overflow-x-auto p-5 font-mono text-xs leading-6">
-      <span class="text-base-content/70">
-        {"// Signed-in users only, and only their own rows.\n"}
-      </span>
-      <span class="border-l-2 border-chart-2 pl-2">notes.use("*", requireUser);</span>
-      {'\n\nnotes.get("/", async (c) => {\n  const user = c.var.auth.user!;\n'}
-      <span class="border-l-2 border-chart-2 pl-2">
-        {'  access.authorize(user, "notes", "read");'}
-      </span>
-      {
-        '\n  const rows = await c.var.db.select().from(note)\n    .where(and(eq(note.userId, user.id), isNull(note.deletedAt)));\n  return htmxResponse(c, "Notes", <NoteList notes={rows} />);\n});'
-      }
-    </pre>
-  </AppWindow>
-);
+    ),
+  },
+];
 
 /** A ruled line between bands, like the one under the header. */
 const Rule = () => <div class="ruler h-2" aria-hidden="true"></div>;
 
 /**
- * The template's own home page: what it costs, what you get and how to
- * start. Built from the sections in worker/views/components/sections/,
- * copied from examples/ (Millrace's framed, ruled layout). A real site
- * replaces this with its own one thing (the brief names it; see "Pages open
- * on their content" in the frugal skill).
- *
- * The frame's side rules run down into the footer's ruler: -mb-20 cancels
- * the footer's mt-20 (Layout.tsx).
+ * The template's own home page: four steps from a copy of the template to a
+ * live site, each beside what it produces, then what is already built and
+ * the usual questions. The sections are adapted from component libraries
+ * (each file's first line credits its source) with `npm run find`. A real
+ * site replaces this with its own one thing (the brief names it; see "Pages
+ * open on their content" in the frugal skill).
  */
 export const Home = () => (
-  <div class="mx-auto -mb-20 max-w-6xl border-x">
-    <HeroStack
-      title={
-        <>
-          Start a website that <span class="text-primary">costs nothing</span> to host.
-        </>
-      }
-      lead="A Cloudflare Workers template with sign-in, roles, a database and an admin already built. Write a brief, and Claude turns it into your site."
-      actions={
-        <>
-          <a href={`${REPO}/generate`} class={button("primary", "square")}>
-            Use this template
-          </a>
-          <a href={REPO} class={button("outline", "square")}>
-            Read the code
-          </a>
-        </>
-      }
-      visual={<SetupWindow />}
-    />
+  <>
+    <section class="mx-auto max-w-6xl px-4 pt-16 pb-14 md:pt-24 md:pb-20">
+      <p class="font-mono text-sm text-base-content/70">
+        Cloudflare Workers template · MIT licence
+      </p>
+      <h1 class="mt-4 font-display text-4xl leading-tight text-balance md:text-6xl">
+        Start a site on Cloudflare for nothing.
+      </h1>
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-base-content/70">
+        Sign-in, roles, a database and an admin are already built. Four steps take your copy from
+        here to a live site on Cloudflare's free plans.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href={`${REPO}/generate`} class={button("primary", "square")}>
+          Use this template
+        </a>
+        <a href={REPO} class={button("outline", "square")}>
+          Read the code
+        </a>
+      </div>
+    </section>
+    <section aria-labelledby="steps" class="mx-auto max-w-6xl px-4 pb-16 md:pb-24">
+      <h2 id="steps" class="sr-only">
+        Four steps to a live site
+      </h2>
+      <Walkthrough steps={steps} />
+    </section>
     <Rule />
-    <StatRow
-      stats={[
-        { value: "$0", label: "a month to start, on Cloudflare's free plans" },
-        { value: "1", label: "Worker for the pages, the API and the admin" },
-        { value: "0", label: "servers to look after" },
-      ]}
-    />
-    <Rule />
-    <FeatureList
-      title="What you get"
+    <PartsList
+      title="What's already in it"
       lead="The parts every site needs and nobody wants to write again, wired together and tested."
       items={parts}
-      panel={
-        // Code does not fit a phone; the list beside it already says what it shows.
-        <div class="hidden md:block">
-          <RouteWindow />
-        </div>
-      }
     />
-    <Rule />
-    <LayerStack
-      title="One Worker, top to bottom"
-      lead="Every layer runs in the same Worker, so there is one thing to deploy and one bill, which starts at nothing."
-      layers={[
-        {
-          name: "Your pages",
-          body: "Hono renders JSX on the server, and HTMX swaps the parts that change.",
-        },
-        {
-          name: "Islands",
-          body: "Lit elements only where a page needs its own state: passkeys, the theme, dialogs.",
-        },
-        {
-          name: "Sign-in and roles",
-          body: "Sessions you can revoke, and roles read from the database on every request.",
-        },
-        {
-          name: "D1 and KV",
-          body: "SQL tables through Drizzle, migrated on every deploy. KV holds passkey challenges.",
-        },
-        {
-          name: "Cloudflare Workers",
-          body: "One Worker serves it all, on Cloudflare's network, on the free plan to start.",
-        },
-      ]}
-    />
-    <Rule />
-    <section class="mx-auto max-w-6xl px-4 py-16 md:py-24">
-      <h2 class="font-display text-3xl md:text-4xl">Start a site</h2>
-      <ol class="mt-10 divide-y border-y">
-        {steps.map((step, i) => (
-          <li class="grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-3 py-6 sm:grid-cols-[3rem_1fr_minmax(0,20rem)]">
-            <span class="font-mono text-sm leading-6 text-primary">
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            <div class="space-y-1">
-              <h3 class="font-semibold">{step.title}</h3>
-              <p class="leading-relaxed text-base-content/70">{step.body}</p>
-            </div>
-            {step.command ? (
-              <CopyCommand
-                class="col-start-2 sm:col-start-3 sm:self-center"
-                command={step.command}
-              />
-            ) : i === 0 ? (
-              <a
-                href={`${REPO}/generate`}
-                class={`${button("outline", "square")} col-start-2 justify-self-start sm:col-start-3 sm:self-center sm:justify-self-end`}
-              >
-                Use this template
-              </a>
-            ) : null}
-          </li>
-        ))}
-      </ol>
-    </section>
     <Rule />
     <Faq
       title="Questions"
@@ -236,36 +199,43 @@ export const Home = () => (
         },
         {
           q: "Do I need Claude to use it?",
-          a: "No. It is an ordinary repository: TypeScript, Hono, Drizzle and Tailwind. The frugal skill in .claude/ teaches Claude the steps, so with it a brief becomes a site.",
+          a: (
+            <>
+              No. It is an ordinary repository: TypeScript, Hono, Drizzle and Tailwind. The frugal
+              skill in {code(".claude/")} teaches Claude the steps, so with it a brief becomes a
+              site.
+            </>
+          ),
         },
         {
           q: "What do I change first?",
-          a: "This page, in worker/views/pages/Home.tsx: replace it with your site's one thing. The Notes example shows the whole stack. Copy its shape, then delete it.",
+          a: (
+            <>
+              This page, in {code("worker/views/pages/Home.tsx")}: replace it with your site's one
+              thing. The Notes example shows the whole stack. Copy its shape, then delete it.
+            </>
+          ),
         },
         {
-          q: "Where do marketing sections come from?",
-          a: "examples/ holds five whole sites made from shared section components. Open /examples under npm run dev, then copy what fits into worker/views/components/sections/.",
+          q: "Where do sections come from?",
+          a: (
+            <>
+              {code("npm run find -- <section>")} lists candidates from HyperUI, daisyUI, Flowbite
+              and Preline, with the template's own {code("examples/")} last. Pick one, and Claude
+              adapts it to your theme and credits it.
+            </>
+          ),
         },
         {
           q: "How do template updates reach my site?",
-          a: "npm run template lists the releases your site has not applied, and npm run template -- upgrade merges them in.",
+          a: (
+            <>
+              {code("npm run template")} lists the releases your site has not applied, and{" "}
+              {code("npm run template -- upgrade")} merges them in.
+            </>
+          ),
         },
       ]}
     />
-    <Rule />
-    <CtaBand
-      title="Start your site"
-      lead="Copy the template, write the brief, push."
-      actions={
-        <>
-          <a href={`${REPO}/generate`} class={button("primary", "square")}>
-            Use this template
-          </a>
-          <a href={REPO} class={button("outline", "square")}>
-            Read the code
-          </a>
-        </>
-      }
-    />
-  </div>
+  </>
 );

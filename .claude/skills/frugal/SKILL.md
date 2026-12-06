@@ -221,36 +221,41 @@ Aliases: `@server/*` → `worker/*`, `@views/*` → `worker/views/*`,
 
 ## Styling
 
-The theme is a set of semantic CSS variables defined in `worker/index.css`,
-mapped to Tailwind utilities via `@theme inline`. Light lives on `:root`, dark
-on `.dark`, and `<theme-provider>` toggles the class before first paint.
+The theme is daisyUI's colour variables (`--color-base-100`,
+`--color-primary`, …), defined directly in `worker/index.css`: light on
+`:root`, dark on `.dark`, and `<theme-provider>` toggles the class before
+first paint. Tailwind's colour classes (`bg-base-100`, `text-base-content/70`)
+and daisyUI's components (`d-btn`, prefixed `d-`) both read them.
 
 **Use the semantic token, not the colour you have in mind.** Every token has a
 light and a dark value, so token-styled UI adapts for free. A hardcoded colour
-does not, and nothing will warn you.
+does not, and only `tests/conventions.test.ts` will warn you.
 
-| Need               | Use                                            | Never                                    |
-| ------------------ | ---------------------------------------------- | ---------------------------------------- |
-| Page background    | `bg-base-200`                                | `bg-white`, `bg-gray-50`, `bg-slate-900` |
-| Body text          | `text-base-content`                              | `text-black`, `text-gray-900`            |
+| Need               | Use                                             | Never                                    |
+| ------------------ | ----------------------------------------------- | ---------------------------------------- |
+| Page background    | `bg-base-200`                                   | `bg-white`, `bg-gray-50`, `bg-slate-900` |
+| Body text          | `text-base-content`                             | `text-black`, `text-gray-900`            |
 | Panel / card       | `bg-base-100 text-base-content`                 | `bg-white shadow`                        |
-| Secondary text     | `text-base-content/70`                        | `text-gray-500`                          |
-| Subtle fill        | `bg-base-300`                                     | `bg-gray-100`                            |
-| Main action        | `bg-primary text-primary-content`           | `bg-blue-600 text-white`                 |
-| Hover / highlight  | `hover:bg-base-300 hover:text-base-content` | `hover:bg-gray-100`                      |
-| Delete / error     | `text-error`, `hover:bg-error/10`  | `text-red-600`                           |
-| Borders            | `border-base-content/12`, `border-base-content/50`                | `border-gray-200`                        |
-| Focus ring         | `focus:ring-2 focus:ring-primary`                 | `focus:ring-blue-500`                    |
-| Popover / dropdown | `bg-base-100 text-base-content`           | `bg-white`                               |
-| Chart series       | `text-chart-1` … `chart-5`                     | arbitrary hexes                          |
+| Secondary text     | `text-base-content/70`                          | `text-gray-500`                          |
+| Subtle fill        | `bg-base-300`                                   | `bg-gray-100`                            |
+| Main action        | `bg-primary text-primary-content`               | `bg-blue-600 text-white`                 |
+| Hover / highlight  | `hover:bg-base-300 hover:text-base-content`     | `hover:bg-gray-100`                      |
+| Delete / error     | `text-error`, `hover:bg-error/10`               | `text-red-600`                           |
+| Hairline / divider | `border` (its default colour is the ink at 12%) | `border-gray-200`                        |
+| Form field edge    | `border-base-content/50`                        | `border-gray-300`                        |
+| Focus ring         | `focus:ring-2 focus:ring-primary`               | `focus:ring-blue-500`                    |
+| Popover / dropdown | `bg-base-100 text-base-content`                 | `bg-white`                               |
+| Chart series       | `text-chart-1` … `chart-5`                      | arbitrary hexes                          |
 
 Opacity modifiers on tokens are encouraged — `bg-primary/10`, `bg-base-300/50`,
 `border-error/20` — they stay theme-correct.
 
-`rounded-lg` is the house default; `radius`, fonts and shadows are tokens too
-(`shadow-sm`, `font-sans`). Only add a new token if a genuinely new semantic
-role appears, and add it to `:root`, `.dark` **and** `@theme inline` together —
-a token missing from any one of the three breaks that mode.
+Corners come from `--radius-field` (`rounded-lg` equals it), and fonts and
+shadows are tokens too (`shadow-sm`, `font-sans`). A daisyUI colour needs a
+value in both `:root` and `.dark`; one missing from either keeps the other
+mode's value. Only add a colour outside daisyUI's set if a genuinely new role
+appears, and register it with `@theme inline reference` as `chart-*` is
+(`references/styling.md`, "Choosing a token").
 
 To restyle the whole app, change the values in `worker/index.css`. Do not
 sprinkle overrides through components. Full detail, including how to add a

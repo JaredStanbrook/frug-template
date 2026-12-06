@@ -189,10 +189,10 @@ than an illustration. Never on the home page of a site that has its content
 
 ### features
 
-Three or four, each an icon, a short title and one sentence, sharing one
-frame (as `FeatureList` in `worker/views/components/sections/` does) rather
-than floating as separate cards. Say what
-each does, not how good it is.
+Three to six, each an icon, a short title and one sentence, in one grid
+with no card around each (as `PartsList` in
+`worker/views/components/sections/` does). Say what each does, not how good
+it is.
 
 ### pricing
 

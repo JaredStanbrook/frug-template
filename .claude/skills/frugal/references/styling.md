@@ -145,8 +145,9 @@ Opacity modifiers stay theme-correct and are the idiomatic way to get a tint:
     `currentColor`. `public/favicon.svg` is the same drawing with fixed
     colours. A site replaces both with its own logo.
   - Section components for marketing pages live in
-    `worker/views/components/sections/`, copied from `examples/`. The home
-    page is built from them; see that folder's README.
+    `worker/views/components/sections/`, adapted from component libraries
+    with `npm run find` (`references/discovery.md`). The home page is built
+    from them; see that folder's README.
 - **`text-tiny`** — 0.625rem, for dense metadata.
 
 ## Restyling the app

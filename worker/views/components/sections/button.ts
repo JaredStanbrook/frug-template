@@ -18,4 +18,4 @@ const variants = {
 export type ButtonVariant = keyof typeof variants;
 
 export const button = (variant: ButtonVariant = "primary", shape: "pill" | "square" = "pill") =>
-  `${base} ${variants[variant]} ${shape === "pill" ? "rounded-full" : "rounded-md"}`;
+  `${base} ${variants[variant]} ${shape === "pill" ? "rounded-full" : "rounded-lg"}`;
