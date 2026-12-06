@@ -264,6 +264,19 @@ async function fromSite(url: string): Promise<string> {
 
 mkdirSync(join(ROOT, "design"), { recursive: true });
 let doc = existsSync(BRAND) ? readFileSync(BRAND, "utf8") : SEED;
+
+// A site made from the template starts with the template's own brand file
+// (`# Frug brand`). Keeping its hand-written sections would design this site
+// in Frug's voice, so stop until it is deleted (or renamed, after a rename).
+const owner = /^# (.+) brand$/m.exec(doc)?.[1];
+if (owner && owner !== name) {
+  console.error(
+    `design/brand.md is the brand of ${owner}, and APP_NAME is ${name}.\n` +
+      `If this site was made from the template, delete design/brand.md and run this again.\n` +
+      `If the site was renamed, change the file's heading to "# ${name} brand".`,
+  );
+  process.exit(1);
+}
 if (values.from) doc = replaceGenerated(doc, await fromSite(values.from), "brand:imported");
 doc = replaceGenerated(doc, fromCode());
 writeFileSync(BRAND, doc);

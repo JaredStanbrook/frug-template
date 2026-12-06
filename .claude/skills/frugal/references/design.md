@@ -30,9 +30,11 @@ Rules says a colour never carries text, no reference or recipe changes that.
 
 ## The loop
 
-1. **Read the brand.** Open `design/brand.md`. If it is missing, run
-   `npm run brand` and fill in Voice, Rules, Density and Default theme from
-   the brief. Ask the owner about anything the brief does not say.
+1. **Read the brand.** Open `design/brand.md`. If it is missing, or its
+   heading names another app (`# Frug brand` is the template's own site),
+   delete it, run `npm run brand` and fill in Voice, Rules, Density and
+   Default theme from the brief. Ask the owner about anything the brief does
+   not say.
 2. **Name the page's job** in a sentence: what someone came to this page to
    do or see. Pick its recipe from `patterns.md`. The page opens on its
    content (`SKILL.md`, "Pages open on their content").

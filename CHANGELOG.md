@@ -10,6 +10,28 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [2.1.0] - 2026-12-06
+
+### The template's own brand, kept out of sites
+
+`design/brand.md` is now committed in the template: the voice, rules,
+density and theme of the template's own site, which `/design` reads.
+
+- `npm run template -- upgrade` no longer applies `design/brand.md`. It is
+  the site's own, like `CHANGELOG.md`.
+- `npm run brand` stops if the file's heading names another app than
+  `APP_NAME` (a site made from the template starts with `# Frug brand`), and
+  says to delete it, or to fix the heading after a rename.
+- The frugal skill's new-site and design steps say to delete the template's
+  brand file before writing the site's own.
+
+### By hand
+
+- **This one upgrade brings `design/brand.md` across**, because it runs your
+  copy of the upgrade script, from before the change. If you have your own
+  brand file, keep your version where they conflict. If you had none,
+  delete the one it added (`# Frug brand`). Later upgrades leave it alone.
+
 ## [2.0.0] - 2026-12-06
 
 Major only because sections were removed from

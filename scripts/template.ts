@@ -27,6 +27,7 @@
  *     template's new migrations are listed for copying it over.
  *   - CHANGELOG.md and frugal.json: the site's own. The template's changelog
  *     is printed instead, and frugal.json is set to the new version.
+ *   - design/brand.md: the site's own brand. The template's is its own site's.
  *   - files this repo has deleted (the notes example, say): listed, skipped.
  * Everything else is a three-way merge. Conflicts are left as markers in the
  * files, exactly as `git merge` leaves them.
@@ -38,7 +39,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 const FILE = "frugal.json";
 const DEFAULT_TEMPLATE = "https://github.com/JaredStanbrook/frug-template";
 const TAG_PREFIX = "frugal/v";
-const NOT_PATCHED = ["drizzle", "CHANGELOG.md", FILE];
+const NOT_PATCHED = ["drizzle", "CHANGELOG.md", FILE, "design/brand.md"];
 
 type TemplateRecord = { "//"?: string; template: string; version: string };
 

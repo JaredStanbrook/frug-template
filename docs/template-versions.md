@@ -42,6 +42,8 @@ Not applied:
   in them (an `UPDATE` backfill, say) into the site's migration.
 - **`CHANGELOG.md` and `frugal.json`.** The site's own. The template's
   changelog for the releases applied is printed instead.
+- **`design/brand.md`.** The site's own brand; the template's file is the
+  brand of the template's own site.
 - **Files the site deleted**, such as the notes example. They are listed so
   you can port anything still wanted by hand.
 

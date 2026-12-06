@@ -151,7 +151,8 @@ npm run migrate:local
 Set the look before the first page, so every feature is built in it rather
 than restyled after (`references/design.md`):
 
-- `npm run brand`, or `npm run brand -- --from <old site>` if the owner has
+- Delete `design/brand.md` (it is the template's own site's brand), then
+  `npm run brand`, or `npm run brand -- --from <old site>` if the owner has
   one. Map the result onto the tokens in `worker/index.css`, then fill in
   Voice, Rules, Density and Default theme in `design/brand.md` from the
   brief.
