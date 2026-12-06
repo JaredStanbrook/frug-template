@@ -3,7 +3,9 @@
 The shape of each kind of page and section, in the template's tokens. Pick
 the recipe for the page's job, study the references with the same tag
 (`npm run ref -- --list <tag>`), then build. The skeletons are starting
-points: keep their structure and tokens, change the content.
+points: keep their structure and tokens, change the content. Built versions
+of the section recipes, used in three whole sites, are in `examples/` (see
+its README): look there before writing a section from scratch.
 
 Every recipe assumes the rules in `SKILL.md`: the page opens on its content,
 theme tokens only, `h-11` controls, both modes, 390px.

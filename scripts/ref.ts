@@ -122,7 +122,11 @@ async function capture(url: string) {
     });
     await allowPageEvaluate(context);
     const page = await context.newPage();
-    await page.goto(url, { waitUntil: "networkidle", timeout: 45_000 });
+    // Pages that stream video or poll analytics never go quiet, so waiting
+    // for "networkidle" alone timed out on them. Wait for load, then give
+    // the network a few seconds to settle if it will.
+    await page.goto(url, { waitUntil: "load", timeout: 45_000 });
+    await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
 
     // A cookie banner would sit on every crop: press its accept button if it has one.
     await page

@@ -26,6 +26,7 @@
   },
   "include": [
     "worker/**/*",
+    "examples/**/*",
     "tests/**/*",
     "scripts/**/*",
     "drizzle.config.ts",

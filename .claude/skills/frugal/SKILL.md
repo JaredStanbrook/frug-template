@@ -570,6 +570,8 @@ the visitor in. Turning it on for a site with a privacy notice means adding the
   screenshots, the checklist, and the commands behind them.
 - `references/patterns.md` — recipes for each kind of page and section, and
   the tag vocabulary references share.
+- `examples/README.md` (repo root, not this skill) — three example sites and
+  the section components they share, by tag; `/examples` under `npm run dev`.
 - `references/styling.md` — the theme system in depth: every token and its
   role, adding a theme, component patterns, dark-mode pitfalls.
 - `references/backend.md` — schema, validation, services, auth, RBAC, HTMX

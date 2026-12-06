@@ -116,20 +116,22 @@ export const Layout: FC<LayoutProps> = (props) => {
         <theme-provider defaultTheme="system"></theme-provider>
 
         ${
-          props.meta.bare
-            ? html`<header>
-                <div
-                  class="mx-auto flex h-14 max-w-6xl items-center gap-2.5 px-4 font-display text-xl leading-none"
-                >
-                  ${BrandMark()} ${props.app.name}
-                </div>
-                <div class="guilloche-edge h-2" aria-hidden="true"></div>
-              </header>`
-            : NavBar({
-                appName: props.app.name,
-                user: props.user,
-                currentPath: props.currentPath,
-              })
+          props.meta.standalone
+            ? ""
+            : props.meta.bare
+              ? html`<header>
+                  <div
+                    class="mx-auto flex h-14 max-w-6xl items-center gap-2.5 px-4 font-display text-xl leading-none"
+                  >
+                    ${BrandMark()} ${props.app.name}
+                  </div>
+                  <div class="guilloche-edge h-2" aria-hidden="true"></div>
+                </header>`
+              : NavBar({
+                  appName: props.app.name,
+                  user: props.user,
+                  currentPath: props.currentPath,
+                })
         }
 
         <!-- pt-16 clears the FIXED NavBar (4rem with its edge). Without it the top of every
@@ -138,7 +140,7 @@ export const Layout: FC<LayoutProps> = (props) => {
         <main
           hx-boost="true"
           id="main-content"
-          class="relative flex-grow w-full ${props.meta.bare ? "" : "pt-16"}"
+          class="relative flex-grow w-full ${props.meta.bare || props.meta.standalone ? "" : "pt-16"}"
         >
           ${props.children}
         </main>
@@ -146,7 +148,7 @@ export const Layout: FC<LayoutProps> = (props) => {
 
         <app-toaster></app-toaster>
         ${
-          props.meta.bare
+          props.meta.bare || props.meta.standalone
             ? ""
             : html`<footer class="mt-20 overflow-hidden">
                 <div class="guilloche-edge h-2" aria-hidden="true"></div>
@@ -179,7 +181,11 @@ export const Layout: FC<LayoutProps> = (props) => {
                 </p>
               </footer>`
         }
-        ${props.meta.bare || !props.cookies ? "" : CookieConsent(props.cookies)}
+        ${
+          props.meta.bare || props.meta.standalone || !props.cookies
+            ? ""
+            : CookieConsent(props.cookies)
+        }
       </body>
     </html>
   `;

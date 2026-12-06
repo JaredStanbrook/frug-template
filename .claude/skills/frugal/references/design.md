@@ -21,6 +21,7 @@ hold: theme tokens only, 44px targets, both modes, 390px.
 | The brand | `design/brand.md` | `npm run brand`, then Voice, Rules, Density and Default theme by hand |
 | References | `design/references/<name>/` | `npm run ref -- <url> --tags …`, then Take and Leave by hand |
 | Recipes | `references/patterns.md` | This skill: the shape of each kind of page and section |
+| Built sections | `examples/` | The template: whole example sites and their section components, by tag (`examples/README.md`) |
 | The brief | `design/brief.md` or the conversation | The owner (`docs/brief-prompt.md`) |
 
 `design/brand.md`'s hand-written sections outrank everything else here. If
@@ -43,7 +44,10 @@ Rules says a colour never carries text, no reference or recipe changes that.
    to just build.
 5. **Build it** in theme tokens, from the recipe's skeleton and the
    components that exist (`worker/views/components/`, the patterns in
-   `styling.md`).
+   `styling.md`). For a marketing page, start from `examples/`: its
+   `components/sections/<tag>/` are built and token-only, and
+   `/examples` (under `npm run dev`) shows three whole sites made from them.
+   Copy what fits into `worker/views/components/sections/`.
 6. **Look at it.** Run `npm run shots -- <paths>` (`--auth` for a page behind
    sign-in), read every PNG it wrote, and go through the checklist below. Fix
    what fails and shoot again. After three rounds, stop and report what is

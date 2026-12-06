@@ -78,6 +78,15 @@ const app = new Hono<AppEnv>()
     });
   })
 
+  // Example sites built from examples/components (examples/README.md), under
+  // `npm run dev` only. A build sets import.meta.env.DEV to false, so the
+  // import is never reached and the examples stay out of the worker.
+  .get("/examples/:site?", async (c) => {
+    if (!import.meta.env.DEV) return c.notFound();
+    const { renderExample } = await import("../examples/routes");
+    return renderExample(c);
+  })
+
   // ==========================================
   // 3. JSON API
   // ==========================================

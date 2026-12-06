@@ -50,6 +50,11 @@ export interface PageMeta {
    * noise at best; pair it with `noindex` when the URL itself is the secret.
    */
   bare?: boolean;
+  /**
+   * Render the page alone: no header, footer or cookie banner, for a page
+   * that brings its own (the example sites under /examples).
+   */
+  standalone?: boolean;
 }
 
 export interface ResolvedMeta {
@@ -63,6 +68,7 @@ export interface ResolvedMeta {
   locale: string;
   /** Layout rather than SEO, but it rides along so Layout has one props bag. */
   bare: boolean;
+  standalone: boolean;
   jsonLd: Record<string, unknown>[];
 }
 
@@ -119,6 +125,7 @@ export function resolveMeta(meta: PageMeta, app: AppConfig, url: URL): ResolvedM
     siteName: app.name,
     locale: app.locale,
     bare: meta.bare ?? false,
+    standalone: meta.standalone ?? false,
     jsonLd: meta.jsonLd ?? [],
   };
 }

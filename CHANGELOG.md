@@ -10,6 +10,51 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [0.12.0] - 2026-12-06
+
+### Example sites to build from
+
+`examples/` has three whole marketing sites, built from one set of section
+components, for Claude (and you) to start new sites from. Open `/examples`
+under `npm run dev`.
+
+- **Kestrel**, an AI code editor, follows cursor.com's layout.
+- **Halyard**, hosting for agents, follows vercel.com's.
+- **Millrace**, coding agents as a pipeline, follows warp.dev's.
+
+Each has a made-up brand and original copy. The layouts and rhythm come from
+the reference; the names, logos, screenshots, colours and words do not.
+
+- **`examples/components/sections/<tag>/`:** 18 section components (header,
+  announcement, two heroes, logo row, quotes, five feature layouts, stat row,
+  metric cards, post list, FAQ, two CTAs, footer). They are filed under the
+  tags the design references use. All are server-rendered and use theme
+  tokens only, so each takes a site's brand unchanged. They have 44px
+  targets and use `<details>` instead of scripts.
+- **`examples/components/ui/`:** button classes, a window frame and terminal
+  for product pictures, a copyable command, made-up customer marks, and the
+  scoped theme root.
+- **`examples/sites/<site>/`:** each site's page, product pictures (drawn in
+  tokens), theme and a README saying what was taken from the reference.
+- **Only under the dev server:** `worker/app.tsx` mounts `/examples` when
+  `import.meta.env.DEV` is true, so a build leaves the examples out of the
+  worker.
+- **New page option:** `standalone` renders a page with no template header,
+  footer or cookie banner, for a page that brings its own.
+- **Docs:** the design loop (`references/design.md`), `patterns.md` and
+  `SKILL.md` point at `examples/` for marketing pages. `examples/README.md`
+  lists every component, which sites use it, and how to copy one into a site.
+- **Tests:** every example renders standalone, and the README must list every
+  section component.
+- **`npm run ref`:** waits for the page to load, then up to 10s for the
+  network to settle. It used to time out on sites that stream video or keep
+  polling.
+
+**By hand:** nothing. To drop the examples, delete `examples/`, the
+`/examples` route in `worker/app.tsx`, `"examples/**/*"` in `tsconfig.json`,
+and their tests in `tests/ui-pages.test.ts`. Tailwind scans `examples/` for
+class names, so a few of its classes are in your stylesheet until you do.
+
 ## [0.11.0] - 2026-12-06
 
 ### A new look: Banknote
