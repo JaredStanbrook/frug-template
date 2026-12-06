@@ -1,5 +1,6 @@
 import { html } from "hono/html";
 import { PropsUser } from "@server/schema/auth.schema";
+import { BrandMark } from "./Guilloche";
 
 // --- CONFIGURATION ---
 /**
@@ -14,34 +15,12 @@ const menuConfig: Record<string, Array<{ to: string; name: string }>> = {
   admin: [
     { to: "/notes", name: "Notes" },
     { to: "/admin/access", name: "Access links" },
-    { to: "/admin/logs", name: "System Logs" },
+    { to: "/admin/logs", name: "System logs" },
     { to: "/admin/analytics", name: "Analytics" },
   ],
 };
 
 // --- COMPONENTS ---
-
-/**
- * OrbitMark
- * A planet with a tilted ring: the brand mark. Drawn in currentColor and
- * theme tokens so it follows light and dark without its own colours.
- */
-export const OrbitMark = () => html`
-  <svg viewBox="0 0 32 32" class="h-7 w-7 shrink-0" aria-hidden="true">
-    <circle cx="16" cy="16" r="7" class="fill-primary" />
-    <ellipse
-      cx="16"
-      cy="16"
-      rx="14"
-      ry="5"
-      transform="rotate(-20 16 16)"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-    />
-    <circle cx="28.5" cy="11.5" r="2" class="fill-chart-2" />
-  </svg>
-`;
 
 /**
  * UserMenu (Desktop)
@@ -127,14 +106,11 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
     <header
       class="fixed top-0 left-0 right-0 z-40 w-full bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/75"
     >
-      <!-- h-14 minus the 9px stripe band, so the header stays 3.5rem and main's pt-14 still clears it. -->
-      <div class="flex h-[calc(3.5rem-9px)] items-center justify-between px-4">
+      <!-- h-14 minus the 8px printed edge, so the header stays 3.5rem and main's pt-14 still clears it. -->
+      <div class="mx-auto flex h-[calc(3.5rem-8px)] max-w-6xl items-center justify-between px-4">
         <div class="flex items-center gap-6">
-          <a
-            href="/"
-            class="flex h-11 items-center gap-2.5 font-display text-base tracking-wide mr-4"
-          >
-            ${OrbitMark()} ${appName}
+          <a href="/" class="mr-4 flex h-11 items-center gap-2.5 font-display text-xl leading-none">
+            ${BrandMark()} ${appName}
           </a>
 
           <nav class="hidden lg:flex items-center gap-6">
@@ -161,13 +137,13 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
                     <div class="flex items-center gap-2">
                       <a
                         href="/login"
-                        class="text-sm font-medium text-muted-foreground hover:text-primary"
-                        >Login</a
+                        class="inline-flex h-11 items-center px-3 text-sm font-medium text-muted-foreground hover:text-foreground"
+                        >Sign in</a
                       >
                       <a
                         href="/register"
-                        class="inline-flex items-center justify-center rounded-full text-sm font-medium bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 h-11 px-5 transition-colors"
-                        >Get Started</a
+                        class="inline-flex h-11 items-center justify-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+                        >Create account</a
                       >
                     </div>
                   `
@@ -184,7 +160,7 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
           </button>
         </div>
       </div>
-      <div class="retro-stripes h-[9px]" aria-hidden="true"></div>
+      <div class="guilloche-edge h-2" aria-hidden="true"></div>
     </header>
 
     <div
@@ -192,8 +168,8 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
       class="hidden fixed inset-0 z-[100] bg-background text-foreground lg:hidden flex flex-col animate-in slide-in-from-right-10 duration-200"
     >
       <div class="flex items-center justify-between px-4 h-14 border-b">
-        <span class="font-display text-base tracking-wide flex items-center gap-2.5">
-          ${OrbitMark()} Menu
+        <span class="flex items-center gap-2.5 font-display text-xl leading-none">
+          ${BrandMark()} Menu
         </span>
         <button
           id="mobile-menu-close"
@@ -234,15 +210,15 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
                   <div class="grid grid-cols-2 gap-4">
                     <a
                       href="/login"
-                      class="inline-flex items-center justify-center rounded-lg h-12 border border-input bg-background px-4 py-2 text-base font-medium hover:bg-accent hover:text-accent-foreground"
+                      class="inline-flex items-center justify-center rounded-md h-12 border border-input bg-background px-4 py-2 text-base font-medium hover:bg-accent hover:text-accent-foreground"
                     >
-                      Login
+                      Sign in
                     </a>
                     <a
                       href="/register"
-                      class="inline-flex items-center justify-center rounded-full h-12 bg-primary px-4 py-2 text-base font-medium text-primary-foreground shadow-xs hover:bg-primary/90"
+                      class="inline-flex items-center justify-center rounded-md h-12 bg-primary px-4 py-2 text-base font-semibold text-primary-foreground hover:bg-primary/90"
                     >
-                      Get Started
+                      Create account
                     </a>
                   </div>
                 `

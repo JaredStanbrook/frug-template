@@ -118,7 +118,7 @@ export class ProfilePasswordModal extends LitElement {
         @click=${() => (this.isOpen = true)}
         class="inline-flex items-center justify-center rounded-lg text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground h-11 px-4"
       >
-        Change Password
+        Change password
       </button>
 
       ${
@@ -132,7 +132,7 @@ export class ProfilePasswordModal extends LitElement {
                 >
                   <div class="flex flex-col space-y-1.5 text-center sm:text-left">
                     <h2 class="text-lg font-semibold leading-none tracking-tight">
-                      Change Password
+                      Change password
                     </h2>
                     <p class="text-sm text-muted-foreground">
                       Enter your current password to set a new one.
@@ -141,7 +141,7 @@ export class ProfilePasswordModal extends LitElement {
 
                   <form @submit=${this.handleSubmit} class="grid gap-4 py-4">
                     <div class="grid gap-2">
-                      <label class="text-sm font-medium">Current Password</label>
+                      <label class="text-sm font-medium">Current password</label>
                       <input
                         name="currentPassword"
                         type="password"
@@ -150,7 +150,7 @@ export class ProfilePasswordModal extends LitElement {
                       />
                     </div>
                     <div class="grid gap-2">
-                      <label class="text-sm font-medium">New Password</label>
+                      <label class="text-sm font-medium">New password</label>
                       <input
                         name="newPassword"
                         type="password"
@@ -218,7 +218,7 @@ export class ProfileDeleteModal extends LitElement {
         @click=${() => (this.isOpen = true)}
         class="inline-flex items-center justify-center rounded-lg text-sm font-medium bg-destructive text-destructive-foreground hover:bg-destructive/90 h-11 px-4"
       >
-        Delete Account
+        Delete account
       </button>
 
       ${

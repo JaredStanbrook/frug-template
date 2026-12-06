@@ -17,7 +17,7 @@ import { Layout } from "@views/Layout";
 const NotFoundPage: FC = () => (
   <div class="mx-auto max-w-xl px-4 py-24 text-center">
     <p class="text-sm font-semibold text-muted-foreground">404</p>
-    <h1 class="mt-2 text-3xl font-bold tracking-tight">That page isn't here</h1>
+    <h1 class="mt-2 text-4xl">That page isn't here</h1>
     <p class="mt-4 text-muted-foreground">The link may be old, or the address mistyped.</p>
     <a
       href="/"

@@ -45,13 +45,13 @@ export const Register: FC<RegisterProps> = (props) => {
     <div class="max-w-7xl px-4 mx-auto pt-14">
       <div class="container grow flex flex-col items-center justify-center py-12">
         <auth-register
-          class="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[400px] p-8 border rounded-lg shadow-xl bg-card text-card-foreground"
+          class="mx-auto flex w-full flex-col justify-center gap-6 sm:w-[400px] p-8 border rounded-lg shadow-xl bg-card text-card-foreground"
           default-tab={defaultTab}
           csrf-token={csrfToken || ""}
           min-password-length={minLength}
           hx-disable="true"
         >
-          <AuthHeading title="Create Account" sub="Get started with our platform" />
+          <AuthHeading title="Create an account" sub="It takes a minute." />
 
           <AuthError id="register-error" />
 
@@ -100,7 +100,7 @@ export const Register: FC<RegisterProps> = (props) => {
               <form id="register-form" class="grid gap-4">
                 {csrfToken && <input type="hidden" name="_csrf" value={csrfToken} />}
 
-                <AuthField id="email" label="Email Address">
+                <AuthField id="email" label="Email">
                   <input
                     id="email"
                     name="email"
@@ -140,7 +140,7 @@ export const Register: FC<RegisterProps> = (props) => {
                   ) : null}
                 </AuthField>
 
-                <AuthField id="confirmPassword" label="Confirm Password">
+                <AuthField id="confirmPassword" label="Confirm password">
                   <input
                     id="confirmPassword"
                     name="confirmPassword"
@@ -153,7 +153,7 @@ export const Register: FC<RegisterProps> = (props) => {
                 </AuthField>
 
                 <button type="submit" class={AUTH_BUTTON}>
-                  Create Account
+                  Create account
                 </button>
               </form>
             </div>
@@ -165,7 +165,7 @@ export const Register: FC<RegisterProps> = (props) => {
               <form id="pin-form" class="grid gap-4">
                 {csrfToken && <input type="hidden" name="_csrf" value={csrfToken} />}
 
-                <AuthField id="pin-email" label="Email Address">
+                <AuthField id="pin-email" label="Email">
                   <input
                     id="pin-email"
                     name="email"
@@ -216,7 +216,7 @@ export const Register: FC<RegisterProps> = (props) => {
                 </AuthField>
 
                 <button type="submit" class={AUTH_BUTTON}>
-                  Create Account
+                  Create account
                 </button>
               </form>
             </div>
@@ -232,7 +232,7 @@ export const Register: FC<RegisterProps> = (props) => {
               <form id="passkey-form" class="grid gap-4">
                 {csrfToken && <input type="hidden" name="_csrf" value={csrfToken} />}
 
-                <AuthField id="pk-email" label="Email Address">
+                <AuthField id="pk-email" label="Email">
                   <input
                     id="pk-email"
                     name="email"
@@ -268,7 +268,7 @@ export const Register: FC<RegisterProps> = (props) => {
             href={withNext("/login", next)}
             class="underline underline-offset-4 hover:text-primary font-medium"
           >
-            Sign In
+            Sign in
           </a>
         </p>
       </div>

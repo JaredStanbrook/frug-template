@@ -16,7 +16,7 @@ import {
 } from "./authParts";
 
 const CARD =
-  "mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[400px] p-8 border rounded-lg " +
+  "mx-auto flex w-full flex-col justify-center gap-6 sm:w-[400px] p-8 border rounded-lg " +
   "shadow-xl bg-card text-card-foreground";
 
 const LINK = "font-medium underline underline-offset-4 hover:text-primary";
@@ -68,7 +68,7 @@ export const ForgotPasswordCard = (props: ForgotPasswordState) => (
         />
         <FormAlert message={props.error} />
         <form class="grid gap-4" {...swapCard("/forgot-password", "forgot-card")}>
-          <AuthField id="forgot-email" label="Email Address">
+          <AuthField id="forgot-email" label="Email">
             <input
               id="forgot-email"
               name="email"
@@ -163,7 +163,7 @@ export const ResetPasswordCard = (props: ResetPasswordState) => {
             </p>
           ) : null}
         </AuthField>
-        <AuthField id="confirm-password" label="Confirm Password">
+        <AuthField id="confirm-password" label="Confirm password">
           <input
             id="confirm-password"
             name="confirmPassword"

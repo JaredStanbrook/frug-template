@@ -92,26 +92,37 @@ Opacity modifiers stay theme-correct and are the idiomatic way to get a tint:
 
 ## Non-colour tokens
 
-- **Radius** — `--radius: 0.75rem` drives `rounded-sm` (8px), `rounded-md`
-  (10px), `rounded-lg` (12px), `rounded-xl` (16px), `rounded-2xl` (20px).
-  `rounded-lg` is the house default for cards, buttons and inputs;
-  `rounded-xl`/`rounded-2xl` for large panels; `rounded-full` for avatars,
-  pills and the capsule buttons on the home page. Change `--radius` alone to
-  make the whole app rounder or sharper.
-- **Fonts** — `font-sans` (IBM Plex Sans, body), `font-display` (Michroma,
-  an extended space-age face with a single weight), `font-serif` and
-  `font-mono` (system stacks). Both named faces are self-hosted woff2 in
-  `public/fonts/`, declared with `@font-face` in `index.css` and cached for a
-  year by `public/_headers` — so a changed font needs a new file name. Every
-  `h1` takes `font-display` from a base rule; use the class for wordmarks.
-- **Shadows** — `shadow-2xs` … `shadow-2xl` are hard offsets (no blur) in
+- **Radius** — `--radius: 0.375rem` drives `rounded-sm` (2px), `rounded-md`
+  (4px), `rounded-lg` (6px), `rounded-xl` (10px), `rounded-2xl` (14px).
+  `rounded-md` is the house default for buttons, inputs and the home page's
+  rows; `rounded-lg`/`rounded-xl` for cards and panels; `rounded-full` for
+  avatars and pills. Change `--radius` alone to make the whole app rounder or
+  sharper.
+- **Fonts** — one variable face, Archivo (weights 100–900, widths 62–125%),
+  for both `font-sans` (body) and `font-display`. Every `h1` and anything with
+  `font-display` gets the display cut from a base rule: `font-stretch: 72%`
+  and weight 800, a condensed heavy face like the numerals on a banknote.
+  `font-serif` and `font-mono` are system stacks. The face is self-hosted
+  woff2 in `public/fonts/`, declared with `@font-face` in `index.css` and
+  cached for a year by `public/_headers`, so a changed font needs a new file
+  name. Numbers are tabular everywhere (`font-variant-numeric` on `body`).
+- **Shadows** — `shadow-2xs` … `shadow-2xl` are short, faint and tinted with
   `--shadow-ink`, a token with its own light and dark value. Cards use
   `shadow-sm`; floating surfaces `shadow-md`. Always pair a shadow with a
   `border`: in dark mode the ink is close to the page and the border is what
   keeps the edge.
-- **`retro-stripes`** — the mustard / orange / teal band under the header and
-  above the footer, built from `chart-3`, `chart-1` and `chart-2`. Give it a
-  height (`h-[9px]`); it is page chrome, not something to put on every card.
+- **Guilloche** — the engraved linework of a banknote, and the theme's one
+  ornament. `--engrave` (`text-engrave`, `bg-engrave`) is its colour: quiet
+  enough to sit behind text in both modes.
+  - `guilloche-edge` is the band under the header and above the footer: three
+    interlaced waves, masked so it takes `--engrave`. Give it a height
+    (`h-2`); it is page chrome, not something to put on every card.
+  - `Rosette()` and `BrandMark()` (`worker/views/components/Guilloche.ts`)
+    draw the large rosette on the home page and the mark in the header, in
+    `currentColor`. The rosette is decorative and has an empty field in the
+    middle for one thing to sit on (the home page puts the price there).
+  - The footer ends in the site name as a giant outline wordmark, cut by the
+    bottom of the page (`Layout.tsx`).
 - **`text-tiny`** — 0.625rem, for dense metadata.
 
 ## Restyling the app

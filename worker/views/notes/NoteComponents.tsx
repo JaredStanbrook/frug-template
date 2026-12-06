@@ -69,7 +69,7 @@ export const NoteCard = ({ note, locale }: { note: SelectNote; locale: string })
         )}
 
         <div class="mt-auto flex items-center justify-between gap-2 pt-4">
-          <span class="text-xs uppercase tracking-wider text-muted-foreground">
+          <span class="text-sm text-muted-foreground">
             {formatDateShort(note.updatedAt, locale)}
           </span>
 
@@ -250,7 +250,7 @@ export const NoteListPage = ({
   <div class="mx-auto max-w-6xl space-y-6 px-4 pt-8 pb-12 md:pt-12 animate-in fade-in duration-500">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="space-y-1">
-        <h1 class="text-3xl font-bold tracking-tight">Notes</h1>
+        <h1 class="text-4xl">Notes</h1>
         {total > 0 ? (
           <p class="text-sm text-muted-foreground">
             {`${total} note${total === 1 ? "" : "s"}${pinnedCount > 0 ? ` · ${pinnedCount} pinned` : ""}`}
@@ -305,7 +305,7 @@ export const NoteFormPage = ({ note, errors }: NoteFormProps) => {
         >
           <i data-lucide="arrow-left" class="h-4 w-4"></i>
         </a>
-        <h1 class="text-2xl font-bold tracking-tight">{isEdit ? "Edit note" : "New note"}</h1>
+        <h1 class="text-3xl">{isEdit ? "Edit note" : "New note"}</h1>
       </div>
 
       <form

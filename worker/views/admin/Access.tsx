@@ -120,9 +120,9 @@ interface AccessProps {
 }
 
 export const AccessPage: FC<AccessProps> = ({ links, app, mode }) => (
-  <div class="mx-auto max-w-5xl space-y-8 p-4 py-8">
+  <div class="mx-auto max-w-6xl space-y-8 p-4 py-8">
     <div class="space-y-2">
-      <h1 class="text-3xl font-bold tracking-tight">Access links</h1>
+      <h1 class="text-4xl">Access links</h1>
       <p class="max-w-2xl text-muted-foreground text-pretty">
         Send one to each person you want to see the site. Its clock starts the first time it is
         opened, not when you create it. After that, the visitor is sent to a "nothing to see here"
