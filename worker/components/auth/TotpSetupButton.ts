@@ -282,7 +282,7 @@ export class TotpSetupButton extends LitElement {
               ${
                 this.isCopied
                   ? html`<svg
-                      class="h-4 w-4 text-green-500"
+                      class="h-4 w-4 text-success"
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 24 24"
                       fill="none"
@@ -329,11 +329,9 @@ export class TotpSetupButton extends LitElement {
   private renderSuccess() {
     return html`
       <div class="py-6 flex flex-col items-center text-center space-y-3 animate-in zoom-in-95">
-        <div
-          class="h-12 w-12 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center"
-        >
+        <div class="h-12 w-12 bg-success rounded-full flex items-center justify-center">
           <svg
-            class="h-6 w-6 text-green-600 dark:text-green-400"
+            class="h-6 w-6 text-success-foreground"
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"
             fill="none"

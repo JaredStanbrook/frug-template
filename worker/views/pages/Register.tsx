@@ -266,7 +266,7 @@ export const Register: FC<RegisterProps> = (props) => {
           Already have an account?{" "}
           <a
             href={withNext("/login", next)}
-            class="underline underline-offset-4 hover:text-primary font-medium"
+            class="inline-flex min-h-11 items-center font-medium underline underline-offset-4 hover:text-primary"
           >
             Sign in
           </a>

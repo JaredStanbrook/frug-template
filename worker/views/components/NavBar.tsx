@@ -106,19 +106,19 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
     <header
       class="fixed top-0 left-0 right-0 z-40 w-full bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/75"
     >
-      <!-- h-14 minus the 8px printed edge, so the header stays 3.5rem and main's pt-14 still clears it. -->
-      <div class="mx-auto flex h-[calc(3.5rem-8px)] max-w-6xl items-center justify-between px-4">
+      <!-- h-14 plus the 8px edge below: 4rem in all, which main's pt-16 clears. -->
+      <div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
         <div class="flex items-center gap-6">
           <a href="/" class="mr-4 flex h-11 items-center gap-2.5 font-display text-xl leading-none">
             ${BrandMark()} ${appName}
           </a>
 
-          <nav class="hidden lg:flex items-center gap-6">
+          <nav class="hidden lg:flex items-center gap-2">
             ${menuItems.map(
               (item) => html`
                 <a
                   href="${item.to}"
-                  class="text-sm font-medium transition-colors hover:text-primary ${
+                  class="inline-flex h-11 items-center px-2 text-sm font-medium transition-colors hover:text-primary ${
                     isActive(item.to) ? "text-foreground" : "text-muted-foreground"
                   }"
                 >
@@ -140,11 +140,15 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
                         class="inline-flex h-11 items-center px-3 text-sm font-medium text-muted-foreground hover:text-foreground"
                         >Sign in</a
                       >
-                      <a
-                        href="/register"
-                        class="inline-flex h-11 items-center justify-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
-                        >Create account</a
-                      >
+                      ${
+                        currentPath?.startsWith("/register")
+                          ? ""
+                          : html`<a
+                              href="/register"
+                              class="inline-flex h-11 items-center justify-center rounded-md border border-input px-4 text-sm font-semibold transition-colors hover:bg-accent"
+                              >Create account</a
+                            >`
+                      }
                     </div>
                   `
                 : UserMenu({ user })

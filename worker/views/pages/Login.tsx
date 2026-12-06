@@ -97,7 +97,7 @@ export const Login: FC<LoginProps> = (props) => {
                     passwordReset && (
                       <a
                         href="/forgot-password"
-                        class="text-xs text-muted-foreground hover:text-primary underline-offset-4 hover:underline"
+                        class="-my-3 inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
                       >
                         Forgot password?
                       </a>
@@ -191,7 +191,7 @@ export const Login: FC<LoginProps> = (props) => {
             Don't have an account?{" "}
             <a
               href={withNext("/register", next)}
-              class="underline underline-offset-4 hover:text-primary font-medium"
+              class="inline-flex min-h-11 items-center font-medium underline underline-offset-4 hover:text-primary"
             >
               Create an account
             </a>

@@ -121,14 +121,14 @@ export const Home = () => {
         <ol class="divide-y">
           {steps.map((step, i) => (
             <li class="grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-3 py-5 first:pt-0 last:pb-0 sm:grid-cols-[2.5rem_1fr_auto] sm:items-center">
-              <span class="font-display text-3xl leading-none text-primary">{i + 1}</span>
+              <span class="font-display text-2xl leading-none text-primary">{i + 1}</span>
               <div class="space-y-1">
                 <h3 class="font-semibold">{step.title}</h3>
                 <p class="leading-relaxed text-muted-foreground">{step.body}</p>
               </div>
               {step.command ? (
                 <div class="col-start-2 flex min-w-0 items-center rounded-md border bg-card sm:col-start-3">
-                  <code class="min-w-0 flex-1 overflow-x-auto px-3 py-3 font-mono text-sm whitespace-nowrap">
+                  <code class="min-w-0 flex-1 overflow-x-auto py-3 pr-4 pl-3 font-mono text-sm whitespace-nowrap">
                     {step.command}
                   </code>
                   <button

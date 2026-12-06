@@ -20,19 +20,20 @@ interface ConfirmationDialogProps {
 const styles = {
   destructive: {
     icon: "skull",
-    btnBg: "bg-destructive hover:bg-destructive/90 focus:ring-destructive",
+    btnBg:
+      "bg-destructive text-destructive-foreground hover:bg-destructive/90 focus:ring-destructive",
     titleColor: "text-foreground",
     iconBg: "bg-destructive/10 text-destructive",
   },
   warning: {
     icon: "alert-triangle",
-    btnBg: "bg-amber-500 hover:bg-amber-600 focus:ring-amber-500",
+    btnBg: "bg-warning text-warning-foreground hover:bg-warning/90 focus:ring-warning",
     titleColor: "text-foreground",
-    iconBg: "bg-amber-500/10 text-amber-600",
+    iconBg: "bg-warning text-warning-foreground",
   },
   info: {
     icon: "info",
-    btnBg: "bg-primary hover:bg-primary/90 focus:ring-primary",
+    btnBg: "bg-primary text-primary-foreground hover:bg-primary/90 focus:ring-primary",
     titleColor: "text-foreground",
     iconBg: "bg-primary/10 text-primary",
   },
@@ -91,7 +92,7 @@ export const ConfirmationDialog = (props: ConfirmationDialogProps) => {
                   hx-target="${target}"
                   hx-swap="${retryConfig.swap || "innerHTML"}"
                   hx-on::after-request="document.getElementById('modal-container').innerHTML = ''"
-                  class="inline-flex w-full justify-center rounded-md ${style.btnBg} px-3 py-2 text-sm font-semibold text-primary-foreground shadow-sm sm:ml-3 sm:w-auto"
+                  class="inline-flex w-full justify-center rounded-md ${style.btnBg} px-3 py-2 text-sm font-semibold shadow-sm sm:ml-3 sm:w-auto"
                 >
                   Confirm
                 </button>

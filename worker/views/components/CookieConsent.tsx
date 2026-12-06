@@ -51,8 +51,14 @@ const Toggle = ({ name, checked, label }: { name: string; checked: boolean; labe
 const CookieList = ({ category }: { category: CookieCategory }) => {
   const list = COOKIES.filter((c) => c.category === category);
   return (
-    <details class="mt-2 text-sm">
-      <summary class="inline-flex min-h-11 cursor-pointer items-center font-medium text-muted-foreground hover:text-foreground">
+    <details class="group mt-2 text-sm">
+      {/* inline-flex drops the browser's disclosure arrow, so draw one. */}
+      <summary class="inline-flex min-h-11 cursor-pointer items-center gap-1 font-medium text-muted-foreground hover:text-foreground">
+        <i
+          data-lucide="chevron-right"
+          class="h-4 w-4 transition-transform group-open:rotate-90"
+          aria-hidden="true"
+        ></i>
         {list.length ? `${list.length} used on this site` : "None used on this site yet"}
       </summary>
       {list.length ? (
@@ -101,7 +107,7 @@ export const CookiePreferencesForm = ({
         <CookieList category={cat} />
       </section>
     ))}
-    <div class="flex flex-wrap justify-end gap-2 pt-4">
+    <div class="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end">
       <button type="submit" name="choice" value="reject" class={outline}>
         Reject all
       </button>

@@ -70,7 +70,7 @@ export class ProfileEditableName extends LitElement {
         <span class="font-medium">${this.value || "Not set"}</span>
         <button
           @click=${this.startEdit}
-          class="inline-flex h-11 shrink-0 items-center rounded-lg border border-input bg-background px-3 text-xs font-medium hover:bg-accent hover:text-accent-foreground"
+          class="inline-flex h-11 shrink-0 items-center rounded-lg border border-input bg-background -my-2 px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
         >
           Edit
         </button>

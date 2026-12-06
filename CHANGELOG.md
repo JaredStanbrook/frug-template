@@ -39,9 +39,25 @@ changes, through the theme tokens wherever possible.
   labels and buttons are in sentence case throughout. All-caps labels are
   gone from Profile, note cards and the authenticator setup. The logs page
   has a real `<h1>`.
-- **Fixes:** the sign-in and sign-up cards lost their empty band under the
-  button (a zero-height element still took a gap). Admin pages line up with
-  the header.
+- **Header:** the bar is now 3.5rem plus its 8px edge (4rem in all), so its
+  44px controls have room; `<main>` clears it with `pt-16` and toasts sit at
+  `top-16`. Nav links are 44px tall. "Create account" is an outline button,
+  so the page's own action is the only filled one, and it is left off
+  `/register`.
+- **Logs on a phone:** one block per event instead of a six-column table
+  that scrolled sideways. Events read "Login failed", not `LOGIN_FAILED`.
+- **Fixes:**
+  - The sign-in and sign-up cards lost their empty band under the button (a
+    zero-height element still took a gap).
+  - Every page lines up with the header's left edge; forms keep their
+    narrow column.
+  - The links under the auth cards and "Forgot password?" are 44px targets.
+    The selected sign-in tab has an outline.
+  - The cookie lists show a disclosure arrow, and the cookie buttons stack
+    on a phone.
+  - Cards use `rounded-lg`.
+  - The confirm dialog's warning and the authenticator's success state use
+    the `warning` and `success` tokens, not raw amber and green.
 
 ### Design tools
 
@@ -55,7 +71,8 @@ changes, through the theme tokens wherever possible.
 
 - If your site has its own theme, keep your side of the conflicts in
   `worker/index.css`, `Layout.tsx`, `NavBar.tsx`, `Home.tsx`, `Profile.tsx`
-  and `public/favicon.svg`. You can still take `Guilloche.ts`, which nothing
+  and `public/favicon.svg`. Keep `Layout.tsx`'s `pt-*` on `<main>` and
+  `AppToaster.ts`'s `top-*` matched to your own header's height. You can still take `Guilloche.ts`, which nothing
   uses unless you import it.
 - The old font files (`michroma-400.woff2`, `plex-sans-*.woff2`) are deleted.
   If your `index.css` still names them, keep them, or switch to
