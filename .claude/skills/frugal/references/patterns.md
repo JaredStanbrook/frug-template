@@ -234,6 +234,8 @@ content. Repeating the nav's main action is enough.
 
 ### footer
 
-From `Layout.tsx`: the name, the tagline, legal and cookie links, and the
-appearance switch. Keep it to one or two rows. Add links there, not a
-sitemap of everything.
+`worker/views/components/Footer.ts`, rendered by `Layout.tsx`: the name and
+tagline beside a Pages column (the nav's own `menuConfig` links) and an
+Account column, then a bar with the copyright, the cookie link, the
+appearance switch and Back to top. Add a column there for what the nav does
+not carry (contact, status, source), not a sitemap of everything.

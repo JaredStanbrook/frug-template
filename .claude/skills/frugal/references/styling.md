@@ -39,7 +39,7 @@ layer: change a value once and both follow it. A variable left out of
 `<theme-provider>` (in `worker/components/ui/ThemeProvider.ts`, rendered at the
 top of `Layout.tsx`) reads `localStorage["vite-ui-theme"]` and applies `.dark`
 to `<html>` before first paint, so there is no flash. The switch in the
-footer (`ThemeSwitch.ts`, rendered by `Layout.tsx`) offers light, dark and
+footer (`ThemeSwitch.ts`, rendered by `Footer.ts`) offers light, dark and
 system as three buttons; the pressed one carries `aria-pressed`.
 
 Tailwind's `dark:` variant follows that class (`@custom-variant dark` in

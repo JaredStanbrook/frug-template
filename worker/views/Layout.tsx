@@ -112,7 +112,10 @@ export const Layout: FC<LayoutProps> = (props) => {
         </script>
         ${props.headExtra}
       </head>
-      <body class="bg-base-200 text-base-content antialiased min-h-screen font-sans flex flex-col">
+      <body
+        id="top"
+        class="bg-base-200 text-base-content antialiased min-h-screen font-sans flex flex-col"
+      >
         <theme-provider defaultTheme="system"></theme-provider>
 
         ${

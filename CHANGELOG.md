@@ -10,6 +10,42 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [2.3.0] - 2026-12-07
+
+### A new footer
+
+The footer moves out of `Layout.tsx` into
+`worker/views/components/Footer.ts`, adapted from HyperUI's company-info and
+slim footers and credited on its first lines.
+
+- **The brand and tagline sit beside columns of links.** Pages lists the
+  nav's own links for the visitor's roles, from `menuConfig`, so the two
+  never disagree; it is left out when the nav has none. Account offers
+  Profile and Log out, or Sign in and Create account. Columns size to their
+  content and wrap on a phone.
+- **A slim bar underneath** holds the copyright, the cookie link (it still
+  reopens the cookie choice when the site offers optional cookies), the
+  theme switch and Back to top.
+- **Back to top moves focus as well as the page.** `<body>` now carries
+  `id="top"`, so the next Tab lands on the header.
+- Every link and button is a 44px target, and focus shows as the cobalt
+  outline with 4px corners. The theme switch's buttons take 4px corners
+  too, in place of circles.
+- `getMenuItems` is now exported from `NavBar.tsx`, for the footer.
+- The tagline line is left out when `APP_TAGLINE` is empty, where the old
+  footer repeated the app's name.
+
+### Docs
+
+- The frugal skill's footer recipe, styling and SEO references point at
+  `Footer.ts` and say where to add a column.
+
+### By hand
+
+- **If you changed the footer in `Layout.tsx`,** the upgrade may leave
+  conflict markers there. Take the new `Footer({ ... })` call, then move your
+  links into a column in `Footer.ts`.
+
 ## [2.2.0] - 2026-12-06
 
 ### A new top bar

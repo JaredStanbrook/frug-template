@@ -60,7 +60,8 @@ A page isn't finished until:
       skipped heading levels.
 - [ ] It's in `STATIC_ROUTES` in `worker/routes/seo.ts` if a signed-out visitor
       can load it, and **not** if they can't.
-- [ ] It's reachable by a link: `menuConfig` in `NavBar.tsx`, the footer, or a
+- [ ] It's reachable by a link: `menuConfig` in `NavBar.tsx` (the footer's Pages column repeats it), a
+      column added to `Footer.ts`, or a
       contextual link with descriptive anchor text ("compare plans", not "click
       here"). A page only the sitemap knows about is an orphan.
 - [ ] Images that carry meaning have `alt` text describing them; decorative
