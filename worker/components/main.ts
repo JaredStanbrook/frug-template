@@ -7,6 +7,8 @@ import "../index.css";
 import "htmx.org";
 
 import { renderIcons } from "./lib/icons";
+// Scroll reveals and page transitions; inert under reduced motion.
+import "./lib/motion";
 
 import "./ui/AppToaster";
 import "./ui/ThemeProvider";
@@ -129,7 +131,8 @@ document.body.addEventListener("htmx:responseError", (evt: any) => {
 document.body.addEventListener("htmx:afterSwap", (evt: any) => {
   // Only scroll if we're swapping the main content
   if (evt.detail.target?.id === "main-content") {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   }
 });
 

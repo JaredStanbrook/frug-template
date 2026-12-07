@@ -231,7 +231,7 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
         id="mobile-menu"
         popover
         aria-label="Mobile"
-        class="inset-x-0 top-16 bottom-auto m-0 max-h-[calc(100dvh-4rem)] w-full border-0 border-b bg-base-200 p-4 text-base-content shadow-md transition-[opacity,translate] duration-150 starting:open:-translate-y-1 starting:open:opacity-0 motion-reduce:transition-none lg:hidden"
+        class="inset-x-0 top-16 bottom-auto m-0 max-h-[calc(100dvh-4rem)] w-full border-0 border-b bg-base-200 p-4 text-base-content shadow-md transition-[opacity,translate,display,overlay] transition-discrete duration-150 not-open:-translate-y-1 not-open:opacity-0 starting:open:-translate-y-1 starting:open:opacity-0 motion-reduce:transition-none lg:hidden"
       >
         ${
           menuItems.length

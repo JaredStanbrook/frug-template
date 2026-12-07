@@ -136,6 +136,9 @@ Go through it with the PNGs open, in both modes and at both widths.
   a heading, no paragraph explaining the page.
 - **Console.** `npm run shots -- --a11y` printed no errors and no `a11y`
   violations for the page.
+- **Motion.** Each effect has a job and plays once; nothing is hidden with a
+  bare `opacity-0` (`styling.md`, "Motion"). The shots run with reduced
+  motion, so they show what those visitors see: everything, settled.
 - **Credit.** A section adapted from a component library names its source on
   its first line, and no library script hook (`x-data`, `data-accordion`,
   `hs-*`) is left in the markup (`discovery.md`).

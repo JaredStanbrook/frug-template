@@ -10,6 +10,83 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [2.4.0] - 2026-12-07
+
+### Motion
+
+The home page now moves, with a small motion system any page can use. Each
+effect shows order, confirms an action or answers the pointer; things enter
+once and settle, and nothing loops.
+
+- **The hero** rises in as the page loads: the label, the headline a word
+  at a time (whole on a phone), the paragraph, then the buttons. The primary
+  button's arrow nudges forward on hover.
+- **The four steps** play as each one scrolls into view. The timeline draws
+  down to the step's number, the title, text and command rise in turn, and
+  the picture prints itself: the file listings line by line, the
+  `wrangler.jsonc` diff written in, and the build log typing its commands
+  before "Live at" lands with a brief cobalt wash and an idle `$` prompt
+  whose caret blinks four times.
+- **Commands type themselves** on wider screens, and **Copy** now swaps to a
+  green check and "Copied" for a moment. Both labels hold their space, so
+  nothing moves.
+- **What's already in it:** the items arrive in turn and each icon draws
+  itself, stroke by stroke.
+- **Questions** slide open and closed (where the browser can animate to
+  `auto`; elsewhere they open at once, as before), and an open answer now
+  stays open when you click elsewhere on the page.
+- **Everywhere:** in-page links glide and land clear of the header, buttons
+  ease their colours and sink a pixel when pressed, the phone menu fades out
+  as well as in, Back to top's chevron lifts on hover, and boosted links
+  between pages cross-fade (220ms, the View Transitions API). Form and
+  fragment swaps still change at once.
+
+How it is built: tokens and utilities in `worker/index.css` ("Motion"),
+`MOTION_SCRIPT` in every page's head (`worker/lib/motion.ts`), and one
+IntersectionObserver in `worker/components/lib/motion.ts`. No new
+dependency; it adds about 1.3 KB of gzipped CSS and well under 1 KB of
+script.
+
+- **Reduced motion gets the page settled**: nothing hidden, nothing moving,
+  and the copy, menu and answer still change state. So does a browser with
+  no script, and so does `npm run shots`.
+- **Nothing waits on an animation.** Content is hidden only under
+  `html[data-motion]`, which the head script sets before the first paint,
+  and takes off again if the client script has not started within three
+  seconds. Every line of code is in the page from the start, readable and
+  selectable.
+- Only opacity, translate, scale and clip-path move, so there is no layout
+  shift.
+
+New pieces you can use: the `reveal`, `stagger`, `draw-x`, `draw-y`,
+`draw-icon`, `type-in`, `wipe-in`, `caret`, `settle`, `enter` and
+`accordion` utilities with `data-reveal`; the `ease-enter` easing;
+`<Icon pathLength={1}>`; and `CodeWindow`'s `caret` prop. The styling
+reference's new "Motion" section has the rules and a worked example.
+
+### Removed
+
+- The unused `.scroll-text` marquee (`@keyframes infinite-marquee`) in
+  `worker/index.css`: an endless loop that ignored reduced motion.
+
+### Docs
+
+- The frugal skill's styling reference has a "Motion" section and a pitfall
+  about keyframe names (tw-animate-css already defines `enter` and
+  `caret-blink`; a second rule of the same name silently replaces the
+  first). The design checklist gains a motion line, and the frontend
+  reference says where the scripts live.
+
+### By hand
+
+- **If you replaced `worker/views/pages/Home.tsx`,** the upgrade may leave
+  conflict markers in it. Keep yours.
+- **If you changed the head of `worker/views/Layout.tsx`,** keep the new
+  `MOTION_SCRIPT` line where you resolve any conflict. Without it the page
+  still works, settled, with no motion.
+- **If you used `.scroll-text`,** copy it back from the 2.3.0 `index.css`
+  into your own CSS.
+
 ## [2.3.0] - 2026-12-07
 
 ### A new footer

@@ -279,73 +279,288 @@
   background-repeat: no-repeat, repeat-x, repeat-x;
 }
 
-/* Container for scrolling text */
-.scroll-text-container {
-  width: 100%;
-  overflow: hidden;
-  position: relative;
-  display: block;
+/* MOTION
+   Things draw and settle, once: a step's line draws down to the next, its
+   text rises into place, a command types itself, a build log prints. Nothing
+   loops and nothing bounces, and each effect has a job: showing order,
+   showing that something worked, answering the pointer.
+
+   Two rules keep it safe:
+   - Anything hidden until it animates is hidden only under
+     `html[data-motion]`. MOTION_SCRIPT (worker/lib/motion.ts) sets it before
+     the first paint, only for visitors who have not asked for reduced
+     motion, and takes it off again if the client script never starts.
+     Without it the page renders settled: reduced motion, no script and
+     `npm run shots` all see every word at once.
+   - Only opacity, translate, scale and clip-path move, so nothing shifts the
+     layout and the browser can run it off the main thread.
+
+   The hooks, in markup:
+   - `data-reveal` on an element: worker/components/lib/motion.ts watches it
+     and adds `data-revealed` once it scrolls into view.
+   - `reveal`: fades and rises when its `data-reveal` element (itself or an
+     ancestor) is revealed. `stagger` does that for each of its children in
+     turn.
+   - `draw-y`: a line draws itself downwards. `draw-x`: across.
+   - `draw-icon`: an icon's strokes draw, as a pen would (give its shapes
+     pathLength="1"; `<Icon pathLength={1}>` does).
+   - `type-in`: text types itself; `--chars` is its length. `wipe-in`: text
+     is written in one stroke.
+   - `caret`: a terminal's block caret. Blinks four times, then holds:
+     anything that blinks longer than five seconds needs a pause button.
+   - `settle`: a soft cobalt wash that fades from a line that just finished.
+   - `enter`: rises in as the page loads, with no observer (the hero).
+   - `accordion`: a <details> opens and closes smoothly, where the browser
+     can animate to `auto` (elsewhere it opens at once, as before).
+   Timing: `--i` (a position in a sequence, times --motion-stagger) plus
+   `--d` (a time), set inline: `style="--i: 2"`. Keyframes here are named
+   `motion-*`: tw-animate-css already defines `enter` and `caret-blink`, and
+   a second keyframes rule of the same name silently replaces the first. */
+
+:root {
+  --motion-fast: 160ms; /* hover feedback */
+  --motion-press: 200ms; /* buttons */
+  --motion-reveal: 560ms; /* content entering */
+  --motion-draw: 720ms; /* a line or an icon drawing */
+  --motion-stagger: 70ms; /* between items in turn */
+  --motion-accordion: 300ms;
+  --motion-page: 220ms; /* page to page */
+  --motion-type: 28ms; /* a typed character; CodeWindow's TYPE_MS matches it */
+  --motion-rise: 12px; /* how far entering content travels */
 }
 
-/* Scrolling text itself */
-.scroll-text {
+/* A phone gets less of it: shorter travel, a quicker sequence. */
+@media (width < 40rem) {
+  :root {
+    --motion-rise: 8px;
+    --motion-stagger: 50ms;
+  }
+}
+
+/* Entering things decelerate hard and land softly (`ease-enter` in markup).
+   Hover and press feedback uses Tailwind's `ease-in-out`, the rest `ease-out`. */
+@theme {
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  /* In-page links glide, and land clear of the fixed header (4rem). */
+  html {
+    scroll-padding-top: 5rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@utility reveal {
+  html[data-motion] & {
+    transition:
+      opacity var(--motion-reveal) var(--ease-enter),
+      translate var(--motion-reveal) var(--ease-enter);
+    transition-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--motion-stagger));
+  }
+  html[data-motion] [data-reveal]:not([data-revealed]) &,
+  html[data-motion] &[data-reveal]:not([data-revealed]) {
+    opacity: 0;
+    translate: 0 var(--motion-rise);
+  }
+}
+
+@utility stagger {
+  html[data-motion] & > * {
+    transition:
+      opacity var(--motion-reveal) var(--ease-enter),
+      translate var(--motion-reveal) var(--ease-enter);
+    transition-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--motion-stagger));
+  }
+  html[data-motion] [data-reveal]:not([data-revealed]) & > *,
+  html[data-motion] &[data-reveal]:not([data-revealed]) > * {
+    opacity: 0;
+    translate: 0 var(--motion-rise);
+  }
+  & > :nth-child(1) {
+    --i: 0;
+  }
+  & > :nth-child(2) {
+    --i: 1;
+  }
+  & > :nth-child(3) {
+    --i: 2;
+  }
+  & > :nth-child(4) {
+    --i: 3;
+  }
+  & > :nth-child(5) {
+    --i: 4;
+  }
+  & > :nth-child(6) {
+    --i: 5;
+  }
+  & > :nth-child(7) {
+    --i: 6;
+  }
+  & > :nth-child(8) {
+    --i: 7;
+  }
+  & > :nth-child(n + 9) {
+    --i: 8;
+  }
+}
+
+@utility draw-y {
+  transform-origin: top;
+  html[data-motion] & {
+    transition: scale var(--motion-draw) var(--ease-enter);
+    transition-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--motion-stagger));
+  }
+  html[data-motion] [data-reveal]:not([data-revealed]) &,
+  html[data-motion] &[data-reveal]:not([data-revealed]) {
+    scale: 1 0;
+  }
+}
+
+/* A wipe rather than a scale, so a ruler's ticks are never squeezed. */
+@utility draw-x {
+  html[data-motion] & {
+    transition: clip-path var(--motion-draw) var(--ease-enter);
+    transition-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--motion-stagger));
+  }
+  html[data-motion] [data-reveal]:not([data-revealed]) &,
+  html[data-motion] &[data-reveal]:not([data-revealed]) {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* A dash as long as the path (pathLength="1"), slid in from beyond its end.
+   The gap of 2 and offset of 1.1 keep a round cap from dotting the start. */
+@utility draw-icon {
+  html[data-motion] & :is(path, circle, rect, line, polyline, polygon, ellipse) {
+    stroke-dasharray: 1 2;
+    transition: stroke-dashoffset var(--motion-draw) var(--ease-enter);
+    transition-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--motion-stagger) + 120ms);
+  }
+  html[data-motion]
+    [data-reveal]:not([data-revealed])
+    &
+    :is(path, circle, rect, line, polyline, polygon, ellipse) {
+    stroke-dashoffset: 1.1;
+  }
+}
+
+@utility type-in {
   display: inline-block;
-  white-space: nowrap;
-  will-change: transform;
-  /* Animation: scroll left, jump to right, scroll left again */
-  -webkit-animation: infinite-marquee 8s linear infinite;
-  -moz-animation: infinite-marquee 8s linear infinite;
-  animation: infinite-marquee 8s linear infinite;
+  vertical-align: top;
+  html[data-motion] [data-reveal]:not([data-revealed]) & {
+    clip-path: inset(0 100% 0 0);
+  }
+  html[data-motion] [data-revealed] & {
+    animation: motion-write calc(var(--chars, 12) * var(--motion-type)) steps(var(--chars, 12), end)
+      backwards;
+    animation-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--motion-stagger));
+  }
 }
 
-@keyframes infinite-marquee {
-  0% {
-    transform: translateX(0%);
+@utility wipe-in {
+  display: inline-block;
+  vertical-align: top;
+  html[data-motion] [data-reveal]:not([data-revealed]) & {
+    clip-path: inset(0 100% 0 0);
   }
-  45% {
-    transform: translateX(-100%);
-    visibility: hidden;
-  }
-  46% {
-    transform: translateX(100%);
-    visibility: hidden;
-  }
-  100% {
-    transform: translateX(0%);
-    visibility: visible;
+  html[data-motion] [data-revealed] & {
+    animation: motion-write 300ms var(--ease-enter) backwards;
+    animation-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--motion-stagger));
   }
 }
-@-webkit-keyframes infinite-marquee {
-  0% {
-    -webkit-transform: translateX(0%);
+
+@keyframes motion-write {
+  from {
+    clip-path: inset(0 100% 0 0);
   }
-  45% {
-    -webkit-transform: translateX(-100%);
-    visibility: hidden;
-  }
-  46% {
-    -webkit-transform: translateX(100%);
-    visibility: hidden;
-  }
-  100% {
-    visibility: visible;
-    -webkit-transform: translateX(0%);
+  to {
+    clip-path: inset(0 0 0 0);
   }
 }
-@-moz-keyframes infinite-marquee {
-  0% {
-    -moz-transform: translateX(0%);
+
+@utility caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.15em;
+  vertical-align: text-bottom;
+  background-color: currentColor;
+  html[data-motion] [data-revealed] & {
+    animation: motion-blink 1s steps(1, end) 4;
+    animation-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--motion-stagger));
   }
-  45% {
-    -moz-transform: translateX(-100%);
-    visibility: hidden;
+}
+
+@keyframes motion-blink {
+  50% {
+    opacity: 0;
   }
-  46% {
-    -moz-transform: translateX(100%);
-    visibility: hidden;
+}
+
+@utility settle {
+  html[data-motion] [data-revealed] & {
+    animation: motion-settle 1.6s ease-out backwards;
+    animation-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--motion-stagger) + 200ms);
   }
-  100% {
-    -moz-transform: translateX(0%);
-    visibility: visible;
+}
+
+@keyframes motion-settle {
+  from {
+    background-color: color-mix(in oklab, var(--color-primary) 10%, transparent);
+  }
+}
+
+@utility enter {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: motion-rise var(--motion-reveal) var(--ease-enter) backwards;
+    animation-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--motion-stagger));
+  }
+}
+
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--motion-rise);
+  }
+}
+
+@utility accordion {
+  @supports (interpolate-size: allow-keywords) {
+    @media (prefers-reduced-motion: no-preference) {
+      interpolate-size: allow-keywords;
+      &::details-content {
+        block-size: 0;
+        opacity: 0;
+        overflow-y: clip;
+        transition:
+          block-size var(--motion-accordion) var(--ease-enter),
+          opacity var(--motion-accordion) ease-out,
+          content-visibility var(--motion-accordion) allow-discrete;
+      }
+      &[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+      }
+    }
+  }
+}
+
+/* Page to page (boosted links): a quick cross-fade. lib/motion.ts skips it
+   for fragments and for reduced motion; this is the belt to that braces. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-page);
+  animation-timing-function: ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

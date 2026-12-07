@@ -10,7 +10,11 @@ import { button } from "@views/components/sections/button";
 /** The template's own repository; GitHub's /generate makes a copy of it. */
 const REPO = "https://github.com/JaredStanbrook/frug-template";
 
-const icon = (data: unknown) => <Icon icon={data} class="size-5" />;
+/** A feature's icon, drawn stroke by stroke as its item scrolls in (`draw-icon`). */
+const icon = (data: unknown) => <Icon icon={data} class="draw-icon size-5" pathLength={1} />;
+
+/** The headline, a word at a time on wider screens (`enter`, one after another). */
+const HEADLINE = "Start a site on Cloudflare for nothing.";
 
 /** A file name, command or identifier inside a sentence, set as it is typed. */
 const code = (text: string) => <code class="font-mono text-[0.9em]">{text}</code>;
@@ -139,13 +143,14 @@ const steps = [
           { prefix: ">", tone: "dim", text: "Worker deployed" },
           { prefix: "✓", tone: "ok", text: "Live at my-site.example.com" },
         ]}
+        caret
       />
     ),
   },
 ];
 
-/** A ruled line between bands, like the one under the header. */
-const Rule = () => <div class="ruler h-2" aria-hidden="true"></div>;
+/** A ruled line between bands, like the one under the header; it measures itself out. */
+const Rule = () => <div data-reveal class="ruler draw-x h-2" aria-hidden="true"></div>;
 
 /**
  * The template's own home page: four steps from a copy of the template to a
@@ -154,25 +159,58 @@ const Rule = () => <div class="ruler h-2" aria-hidden="true"></div>;
  * (each file's first line credits its source) with `npm run find`. A real
  * site replaces this with its own one thing (the brief names it; see "Pages
  * open on their content" in the frugal skill).
+ *
+ * Motion (worker/index.css, "Motion"): the hero rises in as the page loads,
+ * the headline a word at a time; each band below plays as it scrolls into
+ * view. Under reduced motion it is all simply there.
  */
 export const Home = () => (
   <>
     <section class="mx-auto max-w-6xl px-4 pt-16 pb-14 md:pt-24 md:pb-20">
-      <p class="font-mono text-sm text-base-content/70">
+      <p class="enter font-mono text-sm text-base-content/70">
         Cloudflare Workers template · MIT licence
       </p>
-      <h1 class="mt-4 font-display text-4xl leading-tight text-balance md:text-6xl">
-        Start a site on Cloudflare for nothing.
+      {/* A phone takes the headline whole; wider screens, word by word. */}
+      <h1
+        class="enter mt-4 font-display text-4xl leading-tight text-balance sm:animate-none md:text-6xl"
+        style="--d: 80ms"
+      >
+        {HEADLINE.split(" ").map((word, i, words) => (
+          <>
+            <span class="inline-block sm:enter" style={`--d: ${80 + i * 60}ms`}>
+              {word}
+            </span>
+            {i < words.length - 1 ? " " : null}
+          </>
+        ))}
       </h1>
-      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-base-content/70">
+      <p
+        class="enter mt-5 max-w-2xl text-lg leading-relaxed text-base-content/70"
+        style="--d: 300ms"
+      >
         Sign-in, roles, a database and an admin are already built. Four steps take your copy from
         here to a live site on Cloudflare's free plans.
       </p>
       <div class="mt-8 flex flex-wrap gap-3">
-        <a href={`${REPO}/generate`} class={button("primary", "square")}>
+        <a
+          href={`${REPO}/generate`}
+          class={`${button("primary", "square")} enter group`}
+          style="--d: 380ms"
+        >
           Use this template
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+            class="-me-1 size-4 transition-transform duration-200 ease-in-out motion-safe:group-hover:translate-x-0.5"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+          </svg>
         </a>
-        <a href={REPO} class={button("outline", "square")}>
+        <a href={REPO} class={`${button("outline", "square")} enter`} style="--d: 440ms">
           Read the code
         </a>
       </div>

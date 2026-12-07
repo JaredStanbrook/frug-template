@@ -17,6 +17,7 @@ mechanism works, and how to extend it without breaking a mode.
 - [Bringing in a design-tool export](#bringing-in-a-design-tool-export)
 - [Component patterns](#component-patterns)
 - [daisyUI components](#daisyui-components)
+- [Motion](#motion)
 - [Pitfalls](#pitfalls)
 
 ## How it fits together
@@ -357,6 +358,80 @@ They read the theme variables above, so they take the brand and flip with
   `index.css`, and the conventions test fails on either attribute and on an
   unprefixed daisyUI class.
 
+## Motion
+
+Motion is CSS in `worker/index.css` ("Motion"): a few tokens, then utilities
+a page uses as classes. `worker/components/lib/motion.ts` only decides when a
+scroll reveal plays. Nothing to register: add the classes and it works on any
+page, after any HTMX swap.
+
+The rules it keeps, and a new effect should too:
+
+- **Every effect has a job:** showing order (a walkthrough's steps), showing
+  that something worked (Copied, a deploy's last line), answering the
+  pointer. Things enter once and settle. No loops, no bouncing, no parallax;
+  the terminal caret blinks four times and then holds, because anything that
+  blinks for longer than five seconds needs a way to stop it.
+- **Only opacity, translate, scale and clip-path move.** They never shift
+  the layout. The one height animation is the FAQ's `<details>`.
+- **Hidden only under `html[data-motion]`.** `MOTION_SCRIPT`
+  (`worker/lib/motion.ts`) sets it before the first paint, and only for
+  visitors who have not asked for reduced motion; it comes off again if the
+  client script has not started within three seconds. So reduced motion, no
+  script and `npm run shots` (which runs with reduced motion) see the page
+  settled. **Never write `opacity-0` to make something animate in**: those
+  visitors would never see it. Use `reveal` or `enter`.
+- **Feedback is Tailwind:** `transition duration-200 ease-in-out` for colour,
+  and movement behind `motion-safe:` (`motion-safe:active:translate-y-px`,
+  `motion-safe:group-hover:translate-x-0.5`).
+
+| Token                | Value                        | For                           |
+| -------------------- | ---------------------------- | ----------------------------- |
+| `--motion-fast`      | 160ms                        | hover feedback                |
+| `--motion-press`     | 200ms                        | buttons                       |
+| `--motion-reveal`    | 560ms                        | content entering              |
+| `--motion-draw`      | 720ms                        | a line or an icon drawing     |
+| `--motion-stagger`   | 70ms (50ms on a phone)       | between items in turn         |
+| `--motion-accordion` | 300ms                        | an answer opening             |
+| `--motion-page`      | 220ms                        | page to page                  |
+| `--motion-type`      | 28ms                         | one typed character           |
+| `--motion-rise`      | 12px (8px on a phone)        | how far entering content goes |
+| `ease-enter`         | `cubic-bezier(0.16, 1, 0.3, 1)` | anything entering          |
+
+| Hook                   | Does                                                                 |
+| ---------------------- | -------------------------------------------------------------------- |
+| `data-reveal`          | Watched; gets `data-revealed` once it scrolls into view              |
+| `reveal`               | Fades and rises when its `data-reveal` (itself or an ancestor) plays  |
+| `stagger`              | The same for each of its children, in turn                           |
+| `draw-y`, `draw-x`     | A line draws down, or wipes across (a ruler)                         |
+| `draw-icon`            | An icon's strokes draw; render it with `<Icon pathLength={1}>`        |
+| `type-in`, `wipe-in`   | Text types itself (`--chars` is its length), or is written in one go |
+| `caret`                | A terminal's block caret                                             |
+| `settle`               | A cobalt wash that fades from a line that just finished              |
+| `enter`                | Rises in as the page loads, no observer (a hero)                     |
+| `accordion`            | A `<details>` opens and closes smoothly                              |
+
+Order comes from `--i` (a position, times `--motion-stagger`) plus `--d` (a
+time), set inline because an interpolated class is never built:
+
+```tsx
+<h2 data-reveal class="reveal">Questions</h2>
+<ul data-reveal class="stagger grid gap-6">
+  {items.map((item) => <li>{item.title}</li>)}
+</ul>
+<p class="reveal" style="--i: 2">Arrives two beats after its revealed parent.</p>
+```
+
+`Walkthrough`, `CodeWindow`, `FileWindow`, `CopyCommand`, `PartsList` and
+`Faq` (`worker/views/components/sections/`) carry their motion already; the
+home page shows them together. Boosted links between pages cross-fade (the
+View Transitions API, where the browser has it); a fragment swap, a form's
+errors and everything under reduced motion change at once.
+
+To watch it, open the page in a browser: `npm run shots` sees only the
+settled page, by design. To check nothing is lost without it, turn on
+reduced motion (DevTools, Rendering) and reload: every word should be there.
+
 ## Pitfalls
 
 - **Never build a class name by interpolation.** Tailwind scans source text
@@ -392,6 +467,11 @@ They read the theme variables above, so they take the brand and flip with
   items default to `min-width: auto`, so a control's own minimum width beats
   `w-full`. Give the input `min-w-0`, and its wrapper too when that is a
   `<fieldset>` (fieldsets default to `min-inline-size: min-content`).
+- **A `@keyframes` name that is already taken.** tw-animate-css defines
+  `enter`, `exit`, `caret-blink` and the accordion ones, and daisyUI has its
+  own; a second rule of the same name silently replaces the first, so an
+  animation runs with someone else's frames and nothing errors. The template's
+  are named `motion-*`.
 - **Dense forms under the frosted header.** The fixed header in `NavBar.tsx`
   is translucent with `backdrop-blur`, so inputs scrolling under it show
   through. On a page that is mostly form, a solid `bg-base-200` header

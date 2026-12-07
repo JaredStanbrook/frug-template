@@ -6,6 +6,8 @@ interface IconProps {
   size?: number | string;
   color?: string;
   strokeWidth?: number | string;
+  /** Set on every shape; `pathLength={1}` lets the `draw-icon` utility draw it. */
+  pathLength?: number;
 }
 
 export const Icon: FC<IconProps> = ({ icon, ...props }) => {
@@ -40,7 +42,7 @@ export const Icon: FC<IconProps> = ({ icon, ...props }) => {
           const [tag, attrs] = child;
           // Hono JSX requires the tag to be cast to any or string for dynamic rendering
           const Tag = tag as any;
-          return <Tag {...attrs} />;
+          return <Tag {...attrs} pathLength={props.pathLength} />;
         })}
     </svg>
   );

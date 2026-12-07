@@ -216,6 +216,12 @@ with its errors, render a one-line script after the dialog so it opens again:
 `<script dangerouslySetInnerHTML={{ __html: 'document.getElementById("new-note").showModal()' }} />`.
 Use a fixed id there, never anything a user typed.
 
+**Motion.** The head carries `MOTION_SCRIPT` (`worker/lib/motion.ts`), which
+decides before the first paint whether this visit gets motion, and the
+client bundle imports `worker/components/lib/motion.ts`, which plays scroll
+reveals and cross-fades boosted navigations. A page opts in with classes
+(`styling.md`, "Motion"), not script.
+
 Page titles: `c.render(view, { title: "Things" })` or the `title` argument to
 `htmxResponse` — the layout appends the app name.
 

@@ -9,6 +9,7 @@ import { BrandMark } from "./components/BrandMark";
 import { CookieConsent } from "./components/CookieConsent";
 import type { OptionalCategory } from "@server/config/cookies.config";
 import { CONSENT_SCRIPT, type Consent } from "@server/lib/consent";
+import { MOTION_SCRIPT } from "@server/lib/motion";
 
 interface LayoutProps {
   meta: ResolvedMeta;
@@ -109,6 +110,10 @@ export const Layout: FC<LayoutProps> = (props) => {
         <!-- Before any other script: cookieConsent.allows() (worker/lib/consent.ts). -->
         <script>
           ${raw(CONSENT_SCRIPT)};
+        </script>
+        <!-- Before first paint: whether this visit gets motion (worker/lib/motion.ts). -->
+        <script>
+          ${raw(MOTION_SCRIPT)};
         </script>
         ${props.headExtra}
       </head>

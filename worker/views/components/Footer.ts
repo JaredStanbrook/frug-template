@@ -34,7 +34,7 @@ const chevronUp = html`<svg
   viewBox="0 0 24 24"
   stroke-width="1.5"
   stroke="currentColor"
-  class="size-4"
+  class="size-4 transition-transform duration-200 ease-in-out motion-safe:group-hover:-translate-y-0.5"
   aria-hidden="true"
 >
   <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
@@ -109,7 +109,7 @@ export const Footer = ({ appName, tagline, user, cookieChoice }: FooterProps) =>
           </div>
           <div class="-ml-3.5 flex items-center justify-between gap-6 sm:ml-0 sm:justify-end">
             ${ThemeSwitch()}
-            <a href="#top" class="${link} gap-1">Back to top ${chevronUp}</a>
+            <a href="#top" class="${link} group gap-1">Back to top ${chevronUp}</a>
           </div>
         </div>
       </div>

@@ -15,14 +15,19 @@ export interface WalkthroughStep {
  * produces. daisyUI's vertical timeline, compact (everything on one side of
  * the line) and snap-icon (the number at the top of the step, not the
  * middle). The line is a hairline rather than daisyUI's 4px bar.
+ *
+ * Motion (worker/index.css, "Motion"): each step plays as it scrolls into
+ * view. The line draws down to its number, the number, title, text and
+ * command rise in turn, then the picture, whose lines print themselves; the
+ * line then draws on towards the next step.
  */
 export const Walkthrough = ({ steps }: { steps: WalkthroughStep[] }) => (
   <ol class="d-timeline d-timeline-vertical d-timeline-compact d-timeline-snap-icon">
     {steps.map((step, i) => (
-      <li>
-        {i > 0 ? <hr class="w-px bg-base-content/12" aria-hidden="true" /> : null}
+      <li data-reveal>
+        {i > 0 ? <hr class="draw-y w-px bg-base-content/12" aria-hidden="true" /> : null}
         <div class="d-timeline-middle">
-          <span class="flex size-9 items-center justify-center rounded-lg border bg-base-100 font-mono text-sm text-base-content/70">
+          <span class="reveal flex size-9 items-center justify-center rounded-lg border bg-base-100 font-mono text-sm text-base-content/70">
             {String(i + 1).padStart(2, "0")}
           </span>
         </div>
@@ -32,13 +37,25 @@ export const Walkthrough = ({ steps }: { steps: WalkthroughStep[] }) => (
           }`}
         >
           <div class="space-y-3 pt-1.5">
-            <h3 class="text-lg font-semibold">{step.title}</h3>
-            <p class="leading-relaxed text-base-content/70">{step.body}</p>
-            {step.action ? <div class="pt-2">{step.action}</div> : null}
+            <h3 class="reveal text-lg font-semibold" style="--i: 1">
+              {step.title}
+            </h3>
+            <p class="reveal leading-relaxed text-base-content/70" style="--i: 2">
+              {step.body}
+            </p>
+            {step.action ? (
+              <div class="reveal pt-2" style="--i: 3">
+                {step.action}
+              </div>
+            ) : null}
           </div>
-          <div class="min-w-0">{step.picture}</div>
+          <div class="reveal min-w-0" style={`--i: ${step.action ? 4 : 3}`}>
+            {step.picture}
+          </div>
         </div>
-        {i < steps.length - 1 ? <hr class="w-px bg-base-content/12" aria-hidden="true" /> : null}
+        {i < steps.length - 1 ? (
+          <hr class="draw-y w-px bg-base-content/12" style="--d: 320ms" aria-hidden="true" />
+        ) : null}
       </li>
     ))}
   </ol>

@@ -27,6 +27,10 @@ on each sentence.
 - One primary button in view. Corners are drawn, barely softened (4px).
 - Code and commands appear as they really are, in mono, and copy exactly.
 - The mark is the F cut from a cobalt square (`BrandMark`), on paper or ink.
+- Motion draws and settles, once: lines draw, text rises a few pixels,
+  commands type, a log prints. It shows order or confirms an action; it
+  never loops, bounces or decorates, and reduced motion gets the page
+  settled.
 
 ## Density
 
