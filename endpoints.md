@@ -18,6 +18,7 @@ Routes live in `worker/routes/`, grouped by audience:
 | `admin/`                | Routes behind `requireRole("admin")`                 | Full HTML or HTMX fragments |
 | `api/`                  | JSON endpoints for programmatic and client-side use  | JSON                        |
 | root (e.g. `notes.tsx`) | Feature routers mounted directly                     | Full HTML or HTMX fragments |
+| `worker/mcp/`           | `/mcp` for agents, OAuth endpoints, `/authorize`     | MCP JSON-RPC, OAuth JSON    |
 
 Every route file exports a `new Hono<AppEnv>()` instance, which is what makes
 `c.env`, `c.var.db`, `c.var.auth` and `c.var.app` typed inside handlers.

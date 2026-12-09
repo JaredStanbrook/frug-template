@@ -16,6 +16,11 @@
   "name": "frug-app",
 
   "compatibility_date": "2025-01-01",
+  // nodejs_compat: the MCP handler (agents/mcp/server) keeps each request's
+  // OAuth identity in AsyncLocalStorage. global_fetch_strictly_public: the
+  // OAuth server fetches Client ID Metadata Documents from URLs a client
+  // names, and this keeps those fetches off this Worker's own zone.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "main": "worker/index.ts",
 
   "assets": {
@@ -92,6 +97,14 @@
   "kv_namespaces": [
     {
       "binding": "KV",
+      "id": "70192fe342234452b5bf9e741f89d368",
+    },
+    // MCP OAuth: clients, grants and tokens (worker/mcp/oauth.ts). The
+    // library reads this binding name. It shares the namespace above (its
+    // keys are prefixed), so a site has nothing extra to create; give it its
+    // own namespace if you want OAuth data separate.
+    {
+      "binding": "OAUTH_KV",
       "id": "70192fe342234452b5bf9e741f89d368",
     },
   ],
@@ -243,6 +256,11 @@
     "RP_NAME": "Frug",
     "RP_ID": "frugal.stanbrook.me",
     "ORIGIN": "https://frugal.stanbrook.me",
+
+    // --- MCP ---
+    // CHANGE_ME — the MCP endpoint's canonical URL: ORIGIN plus /mcp. OAuth
+    // access tokens are bound to it (RFC 8707), so it must match exactly.
+    "MCP_SERVER_URL": "https://frugal.stanbrook.me/mcp",
 
     // --- PASSWORD CONFIG ---
     // These are enforced on registration, password change and reset. They used

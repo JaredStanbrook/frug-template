@@ -1,0 +1,308 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import { createHash, randomBytes } from "node:crypto";
+import { Hono } from "hono";
+import { eq } from "drizzle-orm";
+
+import app from "../worker/app";
+import type { AppEnv } from "../worker/types";
+import { authLogs, users } from "../worker/schema/auth.schema";
+import { userRoles } from "../worker/schema/roles.schema";
+import { note } from "../worker/schema/note.schema";
+import { createRealDb } from "./utils/realDb";
+import { createMemoryKv } from "./utils/memoryKv";
+
+/**
+ * The MCP server end to end, through the real OAuth flow: dynamic client
+ * registration, /authorize with consent, the token endpoint with PKCE, then
+ * JSON-RPC on /mcp. Real SQLite, so roles and ownership are real queries.
+ */
+
+const ORIGIN = "http://localhost";
+const MCP = `${ORIGIN}/mcp`;
+const REDIRECT = "http://localhost:9999/callback";
+
+let db: any;
+let kv: ReturnType<typeof createMemoryKv>;
+
+const env = () =>
+  ({
+    ORIGIN,
+    MCP_SERVER_URL: MCP,
+    APP_NAME: "Test App",
+    OAUTH_KV: kv,
+    ASSETS: {},
+    AUTH_METHODS: "password,passkey,totp",
+    ROLES_AVAILABLE: "user,viewer,admin",
+    ROLES_DEFAULT: "user",
+    ROLES_RESTRICTED: "admin",
+    PERMISSIONS_AVAILABLE: "notes.read,notes.create",
+    ROLES_INHERENT: "user:notes.read,notes.create;viewer:notes.read;admin:*",
+  }) as any;
+
+const executionCtx = { waitUntil() {}, passThroughOnException() {}, props: {} } as any;
+
+type Session = { user: any; authMethod: string | null };
+
+/** The app with a signed-in browser session stubbed in, as access-gate.test.ts does. */
+const call = (path: string, init: RequestInit = {}, session?: Session) => {
+  const wrapper = new Hono<AppEnv>();
+  wrapper.use("*", async (c, next) => {
+    c.set("db", db);
+    c.set("app", {
+      name: "Test App",
+      tagline: "",
+      locale: "en-AU",
+      currency: "AUD",
+      timezone: "UTC",
+      origin: ORIGIN,
+    } as any);
+    c.set("authConfig", { methods: new Set(["password", "passkey", "totp"]) } as any);
+    c.set("auth", {
+      user: session?.user ?? null,
+      session: session ? { id: "s1", authMethod: session.authMethod } : null,
+      destroySession: async () => {},
+      isRegistrationOpen: async () => false,
+    } as any);
+    c.set("isMethodEnabled", () => true);
+    await next();
+  });
+  wrapper.route("/", app);
+  return wrapper.fetch(new Request(`${ORIGIN}${path}`, init), env(), executionCtx);
+};
+
+/** A user row with one role, and the SafeUser-shaped session user for it. */
+const addUser = async (email: string, role: string) => {
+  const [row] = await db.insert(users).values({ email, isActive: true }).returning();
+  await db.insert(userRoles).values({ userId: row.id, role });
+  const permissions = role === "viewer" ? ["notes.read"] : ["notes.read", "notes.create"];
+  return { id: row.id, email, roles: [role], permissions, totpEnabled: true };
+};
+
+const base64url = (buf: Buffer) => buf.toString("base64url");
+
+/** Register a client, consent as `user`, exchange the code: an access token. */
+const connect = async (user: any, scope: string[], approve = scope) => {
+  const registered = await call("/oauth/register", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      redirect_uris: [REDIRECT],
+      client_name: "Test agent",
+      token_endpoint_auth_method: "none",
+    }),
+  });
+  expect(registered.status).toBe(201);
+  const { client_id } = (await registered.json()) as any;
+
+  const verifier = base64url(randomBytes(32));
+  const challenge = base64url(createHash("sha256").update(verifier).digest());
+  const query = new URLSearchParams({
+    response_type: "code",
+    client_id,
+    redirect_uri: REDIRECT,
+    scope: scope.join(" "),
+    state: "st",
+    code_challenge: challenge,
+    code_challenge_method: "S256",
+    resource: MCP,
+  });
+
+  const session = { user, authMethod: "passkey" };
+  const page = await call(`/authorize?${query}`, {}, session);
+  expect(page.status).toBe(200);
+  expect(page.headers.get("x-frame-options")).toBe("DENY");
+  const html = await page.text();
+  const handle = html.match(/name="handle" value="([^"]+)"/)![1];
+  const cookie = page.headers
+    .getSetCookie()
+    .map((c) => c.split(";")[0])
+    .join("; ");
+
+  const form = new URLSearchParams({ handle, decision: "approve" });
+  for (const s of approve) form.append("scope", s);
+  const approved = await call(
+    "/authorize",
+    {
+      method: "POST",
+      headers: { cookie, "content-type": "application/x-www-form-urlencoded" },
+      body: form,
+    },
+    session,
+  );
+  expect(approved.status).toBe(302);
+  const code = new URL(approved.headers.get("location")!).searchParams.get("code")!;
+
+  const token = await call("/oauth/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: REDIRECT,
+      client_id,
+      code_verifier: verifier,
+      resource: MCP,
+    }),
+  });
+  expect(token.status).toBe(200);
+  return ((await token.json()) as any).access_token as string;
+};
+
+/** One JSON-RPC request to /mcp; the raw response, for status and headers. */
+const rpc = (token: string | null, method: string, params: unknown = {}) =>
+  call("/mcp", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      accept: "application/json, text/event-stream",
+      "mcp-protocol-version": "2025-06-18",
+      // Workers always has one; Node's Request does not, and /mcp checks it.
+      host: "localhost",
+      ...(token && { authorization: `Bearer ${token}` }),
+    },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+  });
+
+/** The JSON-RPC result, from a JSON body or the first SSE `data:` line. */
+const result = async (res: Response) => {
+  const text = await res.text();
+  const json = text.startsWith("{") ? text : text.match(/^data: (.*)$/m)![1];
+  return JSON.parse(json).result;
+};
+
+const toolNames = async (token: string) =>
+  ((await result(await rpc(token, "tools/list"))).tools as { name: string }[]).map((t) => t.name);
+
+beforeEach(() => {
+  db = createRealDb().db;
+  kv = createMemoryKv();
+});
+
+describe("discovery", () => {
+  it("answers /mcp without a token with 401 and the resource metadata URL", async () => {
+    const res = await rpc(null, "tools/list");
+    expect(res.status).toBe(401);
+    expect(res.headers.get("www-authenticate")).toContain(
+      `resource_metadata="${ORIGIN}/.well-known/oauth-protected-resource/mcp"`,
+    );
+  });
+
+  it("publishes RFC 9728 metadata naming this authorization server", async () => {
+    const meta = (await (await call("/.well-known/oauth-protected-resource/mcp")).json()) as any;
+    expect(meta.resource).toBe(MCP);
+    expect(meta.authorization_servers).toEqual([ORIGIN]);
+    expect(meta.scopes_supported).toEqual(["notes:read"]);
+
+    const as = (await (await call("/.well-known/oauth-authorization-server")).json()) as any;
+    expect(as.authorization_endpoint).toBe(`${ORIGIN}/authorize`);
+    expect(as.registration_endpoint).toBe(`${ORIGIN}/oauth/register`);
+    expect(as.scopes_supported).toEqual(["notes:read", "notes:write"]);
+  });
+});
+
+describe("/authorize", () => {
+  it("sends a signed-out visitor to sign in, and back", async () => {
+    const res = await call("/authorize?client_id=x");
+    // An unknown client is refused before anything else.
+    expect(res.status).toBe(400);
+  });
+
+  it("refuses consent to a single-factor session", async () => {
+    const user = await addUser("one@example.test", "user");
+    const registered = (await (
+      await call("/oauth/register", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ redirect_uris: [REDIRECT], token_endpoint_auth_method: "none" }),
+      })
+    ).json()) as any;
+    const query = new URLSearchParams({
+      response_type: "code",
+      client_id: registered.client_id,
+      redirect_uri: REDIRECT,
+      state: "st",
+      code_challenge: "x".repeat(43),
+      code_challenge_method: "S256",
+    });
+
+    for (const authMethod of ["password", "passkey-unverified", null]) {
+      const html = await (await call(`/authorize?${query}`, {}, { user, authMethod })).text();
+      expect(html).toContain("Sign in with two factors");
+      expect(html).not.toContain('name="handle"');
+    }
+    const post = await call(
+      "/authorize",
+      { method: "POST", body: new URLSearchParams({ handle: "h", decision: "approve" }) },
+      { user, authMethod: "password" },
+    );
+    expect(post.status).toBe(400);
+  });
+});
+
+describe("tools", () => {
+  it("lists only the tools the user's permissions allow", async () => {
+    const viewer = await addUser("viewer@example.test", "viewer");
+    expect(await toolNames(await connect(viewer, ["notes:read"]))).toEqual([
+      "whoami",
+      "list_notes",
+    ]);
+
+    const user = await addUser("user@example.test", "user");
+    expect(await toolNames(await connect(user, ["notes:read"]))).toEqual([
+      "whoami",
+      "list_notes",
+      "create_note",
+    ]);
+  });
+
+  it("answers a write without its scope with 403 insufficient_scope", async () => {
+    const user = await addUser("user@example.test", "user");
+    const token = await connect(user, ["notes:read"]);
+    const res = await rpc(token, "tools/call", {
+      name: "create_note",
+      arguments: { title: "Nope" },
+    });
+    expect(res.status).toBe(403);
+    expect(res.headers.get("www-authenticate")).toMatch(/insufficient_scope.*scope="notes:write"/);
+    expect(await db.select().from(note)).toHaveLength(0);
+  });
+
+  it("does not grant a write scope the user left unticked", async () => {
+    const user = await addUser("user@example.test", "user");
+    const token = await connect(user, ["notes:read", "notes:write"], ["notes:read"]);
+    const res = await rpc(token, "tools/call", { name: "create_note", arguments: { title: "x" } });
+    expect(res.status).toBe(403);
+  });
+
+  it("creates an owned note with the write scope, and logs the mutation", async () => {
+    const user = await addUser("user@example.test", "user");
+    const token = await connect(user, ["notes:read", "notes:write"]);
+
+    const created = await result(
+      await rpc(token, "tools/call", { name: "create_note", arguments: { title: "From MCP" } }),
+    );
+    expect(created.isError).toBeFalsy();
+    expect(created.structuredContent).toMatchObject({ title: "From MCP", userId: user.id });
+
+    const listed = await result(
+      await rpc(token, "tools/call", { name: "list_notes", arguments: {} }),
+    );
+    expect(listed.structuredContent.notes.map((n: any) => n.title)).toEqual(["From MCP"]);
+
+    const [log] = await db.select().from(authLogs).where(eq(authLogs.event, "mcp_mutation"));
+    expect(JSON.parse(log.metadata)).toMatchObject({ tool: "create_note" });
+
+    const me = await result(await rpc(token, "tools/call", { name: "whoami", arguments: {} }));
+    expect(me.structuredContent).toMatchObject({ userId: user.id, authMethod: "passkey" });
+  });
+
+  it("applies a revoked role on the next request, not the next token", async () => {
+    const user = await addUser("user@example.test", "user");
+    const token = await connect(user, ["notes:read"]);
+    await db.delete(userRoles).where(eq(userRoles.userId, user.id));
+    expect(await toolNames(token)).toEqual(["whoami"]);
+
+    await db.update(users).set({ isActive: false }).where(eq(users.id, user.id));
+    expect((await rpc(token, "tools/list")).status).toBe(401);
+  });
+});

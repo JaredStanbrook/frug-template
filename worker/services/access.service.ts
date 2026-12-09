@@ -20,7 +20,12 @@ export class AccessControl {
    * -> If missing: Deny
    * -> If present: Enforce Ownership (User ID must match Resource Owner ID)
    */
-  public authorize(user: SafeUser, resource: Resource, action: Action, resourceOwnerId?: string) {
+  public authorize(
+    user: Pick<SafeUser, "id" | "roles" | "permissions">,
+    resource: Resource,
+    action: Action,
+    resourceOwnerId?: string,
+  ) {
     if (user.roles.includes("admin")) return true;
 
     const globalPermission = `${resource}.${action}.any`;

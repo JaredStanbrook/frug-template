@@ -10,6 +10,51 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [3.1.0] - 2026-12-09
+
+### A remote MCP server for agents
+
+`/mcp` lets an agent (a Cloudflare Agent such as `frug-brain`, Claude, any
+MCP client) read and change the site's data as a signed-in user, through
+OAuth 2.1. It lives in `worker/mcp/`.
+
+- **Sign-in with two factors.** A client sends the user to `/authorize`,
+  which shows a consent page only to a session signed in with a passkey
+  (with user verification) or with a password plus an authenticator code.
+  Anyone else is asked to sign in again that way. The page names the app,
+  where it sends the user back to, and each scope as Read or Change;
+  Change scopes start unticked. It cannot be framed.
+- **Tokens follow the user's live permissions.** Every MCP request re-reads
+  the user, roles and permissions from D1. A tool the user has no
+  permission for is not listed. A write tool without its approved `:write`
+  scope is answered `403 insufficient_scope`, so the client asks again.
+  Deactivating an account ends its agents' access at once.
+- **Starter tools:** `whoami`, `list_notes` and `create_note`, with schemas
+  derived from the notes Drizzle schemas. Every write is logged to
+  `auth_logs` as `mcp_mutation`; each approval as `mcp_authorize`.
+- **Endpoints:** `/mcp`, `/.well-known/oauth-protected-resource/mcp`,
+  `/.well-known/oauth-authorization-server`, `/oauth/register` (dynamic
+  client registration), `/oauth/token`, `/authorize`.
+- **Notes queries** moved into `worker/services/notes.service.ts`, shared by
+  the notes routes and the MCP tools.
+- **Sessions record how they were signed in** (`sessions.auth_method`).
+
+### What to do by hand
+
+- Run `npm install` (new: `agents`, `@modelcontextprotocol/server` pinned to
+  the 2.4.0 that `agents` expects,
+  `@cloudflare/workers-oauth-provider`).
+- Run `npm run gen` for the `sessions.auth_method` migration. Existing
+  sessions count as one factor, so people sign in again before connecting
+  an agent. Nothing else changes for them.
+- In `wrangler.jsonc`, add `"compatibility_flags": ["nodejs_compat",
+"global_fetch_strictly_public"]`, an `OAUTH_KV` binding (the same
+  namespace id as `KV` is fine), and the var
+  `"MCP_SERVER_URL": "https://<your domain>/mcp"`. Add
+  `MCP_SERVER_URL="http://localhost:3000/mcp"` to `.dev.vars`.
+- To preview MCP under `wrangler dev`, pass `--local-upstream`; see the
+  frugal skill, "MCP tools".
+
 ## [3.0.0] - 2026-12-09
 
 ### A blank starter and a two-stage `/design`

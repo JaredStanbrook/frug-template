@@ -7,13 +7,14 @@
 // ---------------------------------------------------------------------------
 
 import { Hono } from "hono";
-import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { zValidator } from "@server/lib/validator";
 
 import type { AppEnv } from "@server/types";
 import { note, noteFormSchema, noteFilterSchema } from "@server/schema/note.schema";
 import { requireUser } from "@server/middleware/guard.middleware";
 import { AccessControl } from "@server/services/access.service";
+import { createNote, listNotes, ownedBy } from "@server/services/notes.service";
 import { htmxResponse, htmxToast, flashToast } from "@server/lib/htmx-helpers";
 import { NoteListPage, NoteGrid, NoteFormPage } from "@views/notes/NoteComponents";
 
@@ -24,9 +25,6 @@ const access = new AccessControl();
 // Every route below needs a signed-in user.
 notesRoute.use("*", requireUser);
 
-/** Scope every read to the signed-in user and skip soft-deleted rows. */
-const ownedBy = (userId: string) => and(eq(note.userId, userId), isNull(note.deletedAt));
-
 // ==========================================
 // LIST  (also serves live search)
 // ==========================================
@@ -36,23 +34,8 @@ notesRoute.get("/", zValidator("query", noteFilterSchema), async (c) => {
 
   const { q, pinned } = c.req.valid("query");
 
-  // `%` and `_` are LIKE wildcards, so a search for "100%" would otherwise
-  // match everything. Escaping them only works if the pattern also declares
-  // an escape character — SQLite treats a backslash as an ordinary character
-  // without the ESCAPE clause, which is why this uses raw sql rather than
-  // Drizzle's `like()`.
-  const term = `%${q.replace(/[\\%_]/g, (ch) => `\\${ch}`)}%`;
-  const matches = (column: typeof note.title | typeof note.body) =>
-    sql`${column} LIKE ${term} ESCAPE '\\'`;
-
-  const filters = and(
-    ownedBy(user.id),
-    pinned ? eq(note.pinned, true) : undefined,
-    q ? or(matches(note.title), matches(note.body)) : undefined,
-  );
-
   const [notes, all] = await Promise.all([
-    c.var.db.select().from(note).where(filters).orderBy(desc(note.pinned), desc(note.updatedAt)),
+    listNotes(c.var.db, user.id, { q, pinned }),
     // Unfiltered counts, so the header and the pinned toggle keep showing the
     // totals rather than collapsing to the size of the current result set.
     c.var.db.select({ pinned: note.pinned }).from(note).where(ownedBy(user.id)),
@@ -93,14 +76,7 @@ notesRoute.post("/", zValidator("form", noteFormSchema), async (c) => {
 
   const data = c.req.valid("form");
 
-  await c.var.db.insert(note).values({
-    title: data.title,
-    body: data.body || null,
-    pinned: data.pinned,
-    accent: data.accent,
-    userId: user.id,
-    updatedAt: new Date().toISOString(),
-  });
+  await createNote(c.var.db, user.id, data);
 
   flashToast(c, "Note created");
   return c.redirect("/notes");

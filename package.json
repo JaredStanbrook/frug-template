@@ -33,12 +33,15 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^1.4.2",
     "@hono/vite-dev-server": "^0.23.0",
     "@hono/zod-validator": "^0.9.0",
+    "@modelcontextprotocol/server": "2.4.0",
     "@simplewebauthn/browser": "^13.2.2",
     "@simplewebauthn/server": "^13.2.2",
     "@simplewebauthn/types": "^12.0.0",
     "@tailwindcss/vite": "^4.1.11",
+    "agents": "^0.35.1",
     "date-fns": "^4.1.0",
     "drizzle-orm": "^0.45.2",
     "drizzle-zod": "^0.8.3",

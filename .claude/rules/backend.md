@@ -6,6 +6,7 @@ paths:
   - "worker/middleware/**"
   - "worker/config/**"
   - "worker/lib/**"
+  - "worker/mcp/**"
   - "worker/app.tsx"
   - "worker/index.ts"
   - "drizzle/**"
@@ -42,6 +43,12 @@ Scoped to server files so they stay out of `/design` Stage 1, which works in
 - **Auth.** Never return a raw `users` row (`Auth.toSafeUser()`). Await
   anything that revokes a session. Roles and permissions come from D1 on every
   request, and are data in `wrangler.jsonc` vars, not code.
+- **MCP tools** (`worker/mcp/tools/`): schemas derived from the feature's
+  drizzle-zod schemas, queries from its service (shared with the route),
+  `scope` `<feature>:read` or `:write`, `permission` from
+  `PERMISSIONS_AVAILABLE`, `AccessControl.authorize()` in `run`, registered
+  in `TOOLS`, tested in `tests/mcp.test.ts`. Full checklist: the frugal
+  skill, "MCP tools".
 - **Money** is integer cents; dates are ISO strings; `JWT_EXPIRY` is seconds,
   `SESSION_DURATION` and `LOCKOUT_DURATION` milliseconds.
 - **Tests.** `tests/utils/realDb.ts` for anything where the `where` is the

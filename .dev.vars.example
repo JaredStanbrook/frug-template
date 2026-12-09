@@ -16,6 +16,8 @@ JWT_SECRET="replace-with-a-long-random-string"
 # match the full origin including port. `npm run dev` serves on :3000.
 RP_ID="localhost"
 ORIGIN="http://localhost:3000"
+# The MCP endpoint, ORIGIN + /mcp. Tokens are bound to it exactly.
+MCP_SERVER_URL="http://localhost:3000/mcp"
 
 # The access gate: "off", "session" or "link". See wrangler.jsonc.
 ACCESS_GATE="off"

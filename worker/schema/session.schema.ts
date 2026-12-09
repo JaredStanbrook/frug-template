@@ -51,6 +51,16 @@ export const sessions = sqliteTable(
     ipAddress: text("ip_address"),
     userAgent: text("user_agent"),
 
+    /**
+     * How this session was signed in: "passkey" (with user verification),
+     * "passkey-unverified", "password+totp", "password", "pin" or "totp".
+     * Written by the server at sign-in, never by the client. MCP
+     * authorization (worker/mcp/authorize.tsx) needs a two-factor value;
+     * see TWO_FACTOR_METHODS in auth.service.ts. Null on sessions opened
+     * before it was recorded, which count as single-factor.
+     */
+    authMethod: text("auth_method"),
+
     createdAt: text("created_at")
       .default(sql`(current_timestamp)`)
       .notNull(),

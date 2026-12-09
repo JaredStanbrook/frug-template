@@ -20,6 +20,8 @@ export type Vars = {
   /** IANA zone that decides what "today" means, e.g. "Australia/Perth". */
   APP_TIMEZONE: string;
   ORIGIN: string;
+  /** The MCP endpoint's canonical URL, ORIGIN + "/mcp". See worker/mcp/. */
+  MCP_SERVER_URL: string;
   /** A Wrangler secret, never a var. Signs the session JWT. */
   JWT_SECRET: string;
   AUTH_METHODS: string;
@@ -77,6 +79,8 @@ export interface RateLimiter {
 export type Bindings = Vars & {
   /** Auth challenges, session metadata, short-lived caches. */
   KV: KVNamespace;
+  /** MCP OAuth clients, grants and tokens (@cloudflare/workers-oauth-provider). */
+  OAUTH_KV: KVNamespace;
   /** Primary database. Schema lives in worker/schema/, migrations in drizzle/. */
   DB: D1Database;
   /** Static client bundle produced by `vite build --mode client`. */

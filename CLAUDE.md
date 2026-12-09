@@ -126,6 +126,7 @@ A feature that renders but cannot be reached has usually missed one of these:
 - add the paths to `tests/ui-pages.test.ts`
 - for a public page, set `title` and `description` in `c.render` and add it to
   `STATIC_ROUTES` in `worker/routes/seo.ts`
+- for agents, add MCP tools in `worker/mcp/tools/` (frugal skill, "MCP tools")
 
 ## What the build does not catch
 

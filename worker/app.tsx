@@ -18,6 +18,7 @@ import { accessGate } from "./middleware/access-gate.middleware.ts";
 import { notesRoute } from "./routes/notes.tsx";
 import { seoRoute } from "./routes/seo";
 import devRouter from "./routes/dev.tsx";
+import { authorizeRoutes, mcpProtocolRoutes } from "./mcp/routes.tsx";
 
 import type { AppEnv } from "./types";
 
@@ -42,6 +43,10 @@ const app = new Hono<AppEnv>()
   // Database inspector. Dev-only — see routes/dev.tsx.
   .route("/dev", devRouter)
 
+  // MCP: /mcp, OAuth discovery, registration and tokens. Machine endpoints,
+  // so before the renderer and the access gate. See worker/mcp/.
+  .route("/", mcpProtocolRoutes)
+
   // Global renderer (wraps SSR responses in Layout).
   .use("*", globalRenderer)
 
@@ -57,6 +62,9 @@ const app = new Hono<AppEnv>()
   .route("/", cookiesRoute)
 
   .route("/admin", admin)
+
+  // MCP sign-in and consent (two factors required). See worker/mcp/routes.tsx.
+  .route("/", authorizeRoutes)
 
   // Public pages: home, login, register, logout.
   .route("/", webAuth)

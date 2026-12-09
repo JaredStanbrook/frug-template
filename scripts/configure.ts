@@ -251,6 +251,10 @@ const run = () => {
         `"ORIGIN": "https://${placeholder}"`,
         `"ORIGIN": ${JSON.stringify(`https://${domain}`)}`,
       );
+      s = s.replaceAll(
+        `"MCP_SERVER_URL": "https://${placeholder}/mcp"`,
+        `"MCP_SERVER_URL": ${JSON.stringify(`https://${domain}/mcp`)}`,
+      );
     }
   } else {
     const stripped = removeTopLevelBlock(s, "routes");
@@ -264,7 +268,8 @@ const run = () => {
         "No --domain given: the routes block was removed and the worker will",
         "publish on <name>.<subdomain>.workers.dev.",
         "",
-        "IMPORTANT: passkeys need RP_ID and ORIGIN to match the real hostname.",
+        "IMPORTANT: passkeys need RP_ID and ORIGIN to match the real hostname,",
+        "and MCP needs MCP_SERVER_URL to be ORIGIN + /mcp.",
         "After the first deploy, set them to your workers.dev hostname (or",
         "re-run with --domain once you attach a custom domain).",
       ].join("\n"),

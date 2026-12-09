@@ -85,6 +85,14 @@ const CHALLENGE_TTL = 300; // 5 minutes
 const ABSENT_USER_HASH = "AAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 
 /** Every passkey sign-in failure the visitor could learn from says only this. */
+/**
+ * Sign-in methods that prove two factors: a passkey with user verification
+ * (possession plus biometric or device PIN), or a password plus a TOTP code.
+ * Anything else, including a session from before methods were recorded, is
+ * single-factor. MCP authorization requires one of these.
+ */
+export const TWO_FACTOR_METHODS: ReadonlySet<string> = new Set(["passkey", "password+totp"]);
+
 const PASSKEY_SIGN_IN_FAILED =
   "Could not sign in with a passkey for that email. Check it, or sign in another way.";
 
@@ -97,7 +105,13 @@ export class Auth {
   private roleService: RoleService;
 
   public user: SafeUser | null = null;
-  public session: { id: string } | null = null;
+  public session: { id: string; authMethod?: string | null } | null = null;
+
+  /**
+   * How the current request signed in, set by the login and registration
+   * methods and written to the session row by `createSession`.
+   */
+  private signInMethod: string | null = null;
 
   constructor(
     c: Context,
@@ -370,7 +384,7 @@ export class Auth {
       const { roles, permissions } = this.roleService.resolve(activeRoles, directPerms);
       const safeUser = this.safeUserFrom(user, roles, permissions);
       this.user = safeUser;
-      this.session = { id: session.id };
+      this.session = { id: session.id, authMethod: session.authMethod };
 
       return { user: safeUser };
     } catch (e) {
@@ -446,6 +460,7 @@ export class Auth {
         expiresAt,
         ipAddress,
         userAgent,
+        authMethod: this.signInMethod,
         createdAt: sessionNow(),
         lastSeenAt: sessionNow(),
       })
@@ -480,7 +495,7 @@ export class Auth {
       maxAge: Math.floor(duration / 1000),
     });
 
-    this.session = { id: session.id };
+    this.session = { id: session.id, authMethod: this.signInMethod };
     return { token, user, sessionId: session.id };
   }
 
@@ -699,6 +714,7 @@ export class Auth {
       roles: roles,
       permissions: Array.from(permissions),
     };
+    this.signInMethod = data.password ? "password" : null;
     await this.logAuthEvent({
       userId: newUser.id,
       event: "registration",
@@ -809,6 +825,8 @@ export class Auth {
 
     await this.db.update(users).set(freshState).where(eq(users.id, user.id));
 
+    // Two factors only when the second one was actually checked above.
+    this.signInMethod = user.totpEnabled ? "password+totp" : "password";
     await this.logAuthEvent({
       userId: user.id,
       event: "login",
@@ -856,6 +874,7 @@ export class Auth {
       })
       .where(eq(users.id, user.id));
 
+    this.signInMethod = "pin";
     await this.logAuthEvent({
       userId: user.id,
       event: "login",
@@ -899,6 +918,7 @@ export class Auth {
       })
       .where(eq(users.id, user.id));
 
+    this.signInMethod = "totp";
     await this.logAuthEvent({
       userId: user.id,
       event: "login",
@@ -1251,6 +1271,11 @@ export class Auth {
     }
 
     const { credential } = verification.registrationInfo;
+    // A passkey is two factors only when the authenticator verified the
+    // person (biometric or device PIN), not just that it was present.
+    this.signInMethod = verification.registrationInfo.userVerified
+      ? "passkey"
+      : "passkey-unverified";
 
     const existingUser = await this.db.select().from(users).where(eq(users.email, email)).get();
 
@@ -1398,6 +1423,9 @@ export class Auth {
     }
 
     if (!verification.verified) throw new Error("Verification failed.");
+    this.signInMethod = verification.authenticationInfo.userVerified
+      ? "passkey"
+      : "passkey-unverified";
 
     await this.db
       .update(credentials)
