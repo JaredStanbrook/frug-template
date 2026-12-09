@@ -17,8 +17,9 @@ When design and engineering skills disagree (`impeccable`, `transitions.dev`,
 1. **`PRODUCT.md` and `DESIGN.md`.** `PRODUCT.md` is the functional truth
    (who it is for, what they do). `DESIGN.md` holds the approved, locked
    brand tokens. Both override any generic aesthetic detector or "AI slop"
-   heuristic. Neither exists in the template; a site's `/design` Stage 1
-   writes them.
+   heuristic. Neither exists in the template. Claude writes `PRODUCT.md`
+   from the owner's brief (`design/brief.md`) at setup; `/design` Stage 1
+   writes `DESIGN.md`.
 2. **WCAG 2.2 AA** overrides decorative motion and styling: contrast, visible
    labels, interactive targets at least 40px (the template uses 44px), and a
    `prefers-reduced-motion` path for every animation.

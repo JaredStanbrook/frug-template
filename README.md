@@ -19,15 +19,16 @@ you ask for a feature or a visual change.
 
 ## What you get
 
-| Area        | What's included                                                                                                                                                                                |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Auth**    | Password, PIN, TOTP and passkey/WebAuthn sign-in. Failed-attempt lockout, session limits, an `auth_logs` audit trail. Which methods a site offers is one env var.                              |
-| **RBAC**    | Roles, per-role inherited permissions, per-user grants with expiry. `requireUser`, `requireRole`, `requirePermission` middleware and an `AccessControl` service for ownership checks.          |
-| **Data**    | Cloudflare D1 with Drizzle ORM. Zod validators derived from the same table definitions, so a schema change propagates to validation and types.                                                 |
-| **UI**      | Hono JSX server rendering, HTMX for partial updates, Tailwind v4, light/dark/system theming, toasts, dialogs. Lit Web Components only where client state is unavoidable.                       |
-| **Design**  | A design loop for Claude (`/design`): brand read from your code or old site, a reference library of sites you pick, page recipes, and screenshots of every page in both themes at both widths. |
-| **Tooling** | Vite build for client and worker bundles, TypeScript project references, ESLint, Prettier, Vitest smoke tests, GitHub Actions CI.                                                              |
-| **Deploy**  | Cloudflare's Git integration builds, migrates and deploys on every push. `BOOTSTRAP_ADMIN_EMAIL` makes the first admin without a terminal. No CLI in the loop.                                 |
+| Area        | What's included                                                                                                                                                                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Auth**    | Password, PIN, TOTP and passkey/WebAuthn sign-in. Failed-attempt lockout, session limits, an `auth_logs` audit trail. Which methods a site offers is one env var.                                                                                            |
+| **RBAC**    | Roles, per-role inherited permissions, per-user grants with expiry. `requireUser`, `requireRole`, `requirePermission` middleware and an `AccessControl` service for ownership checks.                                                                        |
+| **Data**    | Cloudflare D1 with Drizzle ORM. Zod validators derived from the same table definitions, so a schema change propagates to validation and types.                                                                                                               |
+| **UI**      | Hono JSX server rendering, HTMX for partial updates, Tailwind v4, light/dark/system theming, toasts, dialogs. Lit Web Components only where client state is unavoidable.                                                                                     |
+| **Design**  | `/design` in two stages: a fresh static sandbox built from `PRODUCT.md` for you to approve, then a port into the app. Smaller changes use a loop with your brand, reference sites and page recipes. Screenshots of every page in both themes at both widths. |
+| **Agents**  | A remote MCP server at `/mcp` with OAuth 2.1, so Claude or your own agent can use the site as a signed-in user. Two-factor sign-in, a consent screen, and a "Connected apps" list on the profile to disconnect them.                                         |
+| **Tooling** | Vite build for client and worker bundles, TypeScript project references, ESLint, Prettier, Vitest smoke tests, GitHub Actions CI.                                                                                                                            |
+| **Deploy**  | Cloudflare's Git integration builds, migrates and deploys on every push. `BOOTSTRAP_ADMIN_EMAIL` makes the first admin without a terminal. No CLI in the loop.                                                                                               |
 
 ---
 
@@ -50,10 +51,23 @@ template consumes. Paste the result into Claude Code and say "set the repo up
 and start building". Prefer to write it yourself? Copy
 **[docs/brief-template.md](docs/brief-template.md)**.
 
+**The brief is the only document you write.** Claude keeps it as
+`design/brief.md` and works out the rest from it:
+
+| File              | What it is                                                                                                   | Written by                                  |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| `design/brief.md` | Everything about the app: data, roles, screens, look. The source for the rest                                | You (from the brief prompt or template)     |
+| `PRODUCT.md`      | The design side of the brief: who it is for, what they do, the screens and their states, the feel. No schema | Claude, from the brief, before designing    |
+| `DESIGN.md`       | The look you approved: every colour, font, spacing and motion token. Locked once approved                    | `/design` Stage 1, then your approval       |
+| `design/brand.md` | What the code looks like now (generated from the CSS), plus voice and rules for small changes                | `npm run brand`, after the design is ported |
+
+Change the brief and ask Claude to update `PRODUCT.md` to match; never edit
+both by hand.
+
 Claude then follows `.claude/skills/frugal/references/new-site.md`: it works out
 which of D1, KV and R2 the app needs, asks you to create them, configures the
-repo, models the domain in one migration, builds the features, and strips the
-example.
+repo, models the domain in one migration, designs the site with `/design`,
+builds the features, and strips the example.
 
 Three things in the Cloudflare dashboard; Claude does the rest.
 **[docs/deploy.md](docs/deploy.md)** is the step-by-step version.
@@ -119,10 +133,13 @@ works — no terminal, and no standing back door.
 
 ### 5. Make it yours
 
-- Ask Claude to set the look: it runs `npm run brand`, captures the sites you
-  named with `npm run ref`, and follows `/design` from there.
+- Ask Claude to design the site: `/design the home page` writes `PRODUCT.md`
+  from your brief if it is missing, builds a static sandbox for you to
+  approve, then ports it into the app and locks the look in `DESIGN.md`.
 - Replace `worker/views/pages/Home.tsx` (a deliberately plain name and tagline)
   with the page that opens on your content: `/design` builds it.
+- Small changes after that ("make the table denser") skip the sandbox and
+  work on the page directly.
 - Replace `public/favicon.svg`.
 - Edit `menuConfig` in `worker/views/components/NavBar.tsx` to add nav links.
 - Delete the Notes example (below) once you've copied its shape.
@@ -195,6 +212,7 @@ here for local work, and for Claude to run on your behalf.
 | `npm run migrate:local` / `:remote`      | Apply D1 migrations (targets the `DB` binding)                     |
 | `npm run create-admin:local` / `:remote` | Create or promote an admin directly                                |
 | `npm run shots`                          | Screenshot pages in light/dark, desktop/phone into `design/shots/` |
+| `npm run find -- <tag>`                  | Search component libraries for a section to adapt                  |
 | `npm run brand`                          | Write `design/brand.md` from the code (`-- --from <url>` too)      |
 | `npm run ref -- <url> --tags …`          | Capture a reference site into `design/references/`                 |
 
@@ -220,12 +238,17 @@ worker/
   schema/           Drizzle tables + Zod validators
   services/         auth.service, roles.service, access.service
   routes/           web/ (pages), api/ (JSON), admin/ (RBAC-gated), notes.tsx
+  mcp/              /mcp for agents: OAuth server, /authorize consent, tools/
   views/            Layout, pages/, components/, per-feature folders
   components/       Client-side Lit Web Components + main.ts entry
   lib/              crypto, htmx-helpers, utils
 drizzle/            Generated migrations — commit these
-scripts/            create-admin.ts
+scripts/            configure, create-admin, shots, brand, ref, find, template
 tests/              Vitest smoke tests
+design/             The brief, brand, reference sites and screenshots
+docs/               Brief prompt and template, deploy, upgrades, MCP clients
+examples/           Example sites served at /examples under `npm run dev`
+_sandbox/           /design Stage 1's static sandbox (git-ignored)
 ```
 
 Path aliases: `@server/*` → `worker/*`, `@views/*` → `worker/views/*`,
@@ -254,7 +277,8 @@ Path aliases: `@server/*` → `worker/*`, `@views/*` → `worker/views/*`,
 
 - [ ] `JWT_SECRET` set as a **Secret** in the dashboard — not a Variable, not a
       Build variable, never in `wrangler.jsonc`
-- [ ] `RP_ID` and `ORIGIN` match the deployed hostname exactly
+- [ ] `RP_ID` and `ORIGIN` match the deployed hostname exactly, and
+      `MCP_SERVER_URL` is `<ORIGIN>/mcp`
 - [ ] `JWT_EXPIRY` is in **seconds** (`86400` = 24h), not milliseconds
 - [ ] `ALLOWED_EMAILS` set if registration should be invite-only
 - [ ] `ROLES_RESTRICTED` includes every privileged role

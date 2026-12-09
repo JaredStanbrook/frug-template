@@ -178,8 +178,10 @@ template has no content to open on. A real site replaces it.
 ## Designing
 
 **A new page, a new site look or a big restyle goes through `/design`,
-two stages** (`.claude/commands/design.md`). Stage 1 explores in a static
-`_sandbox/` from `PRODUCT.md` alone, in a forked context that never reads the
+two stages** (`.claude/commands/design.md`). `PRODUCT.md` is the design side
+of the owner's brief (`design/brief.md`), written by Claude from it at setup
+(`references/new-site.md`, Step 0); the owner never writes it. Stage 1
+explores in a static `_sandbox/` from `PRODUCT.md` alone, in a forked context that never reads the
 starter UI, and stops for approval with screenshots and `DESIGN.md`.
 Stage 2 ports the approved sandbox into Hono JSX, HTMX, Lit islands and the
 GSAP lifecycle manager. Never skip the gate between them. Precedence between
@@ -193,8 +195,8 @@ chose from `design/references/`, then finds before it builds: it searches
 component libraries (HyperUI, daisyUI, Flowbite, Preline) with
 `npm run find`, adapts the best fit into tokens, and falls back to the
 template's own sections in `examples/` (`references/discovery.md`). Then it
-screenshots and checks against a checklist. `/design <change>` runs that loop,
-and the `design-reviewer` agent gives a read-only second look. The commands
+screenshots and checks against a checklist. Ask for the change directly (no
+command), and the `design-reviewer` agent gives a read-only second look. The commands
 behind it are `npm run brand`, `npm run ref`, `npm run find` and
 `npm run shots`.
 

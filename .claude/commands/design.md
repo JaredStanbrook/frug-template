@@ -11,8 +11,9 @@ already exists does not need this: follow the frugal skill's
 
 ## Stage 1: unanchored static sandbox
 
-First, if `PRODUCT.md` is missing, run `/impeccable shape` here to write it
-with my answers. The skill runs forked and cannot ask me anything, so it stops
+First, if `PRODUCT.md` is missing, write it here from `design/brief.md` (what
+goes in it: the frugal skill's `references/new-site.md`, Step 0). With no
+brief either, run `/impeccable shape` to write it with my answers. The skill runs forked and cannot ask me anything, so it stops
 with "PRODUCT.md missing" instead.
 
 Invoke the `design-sandbox` skill with the brief above. It runs forked, reads

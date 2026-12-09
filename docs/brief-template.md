@@ -7,6 +7,11 @@ you what it assumed.
 
 If you would rather be interviewed than write this cold, docs/brief-prompt.md
 has a prompt to paste into any chat assistant that produces this for you.
+
+This is the only document you write. Claude saves it as design/brief.md and
+writes PRODUCT.md from it (the design side: users, screens, feel), which
+/design builds the look from. To change something later, change this and ask
+Claude to update PRODUCT.md to match.
 -->
 
 ## Purpose

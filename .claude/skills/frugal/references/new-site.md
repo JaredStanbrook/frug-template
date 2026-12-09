@@ -63,6 +63,21 @@ For the look, which the schema does not need, ask too:
 
 Say back what you understood and get a yes before generating migrations.
 
+Then write two files, and say you have:
+
+- **`design/brief.md`**: the brief as agreed, in the shape of
+  `docs/brief-template.md`. It is the source; everything below derives
+  from it.
+- **`PRODUCT.md`** at the root: the design side of the brief, for `/design`
+  Stage 1, which reads nothing else. Purpose and audience, the one thing,
+  each role and what they come to do, the key actions, every screen with its
+  states (empty, loading, error, long content, signed in and out), what is
+  public, the three adjectives, density, default theme, any fixed brand
+  (colours, logo, typeface, as values), and each reference site described in
+  words (what to take, what to leave). No tables, fields or permissions.
+
+When the brief changes later, update `PRODUCT.md` from it in the same change.
+
 ## Step 1 — Decide the storage
 
 Work out which bindings the app actually needs. Getting this right now avoids
@@ -149,15 +164,20 @@ npm run migrate:local
 ## Step 4 — Build the features
 
 Set the look before the first page, so every feature is built in it rather
-than restyled after (`references/design.md`):
+than restyled after:
 
-- Delete `design/brand.md` (it is the template's own site's brand), then
-  `npm run brand`, or `npm run brand -- --from <old site>` if the owner has
-  one. Map the result onto the tokens in `worker/index.css`, then fill in
-  Voice, Rules, Density and Default theme in `design/brand.md` from the
-  brief.
-- `npm run ref -- <url> --tags …` for each site the brief names, and write
-  each one's Take and Leave.
+- If the owner has an old site, `npm run brand -- --from <old site>` and copy
+  its colours, fonts and logo into `PRODUCT.md` as fixed brand, as values.
+- Run `/design the home page` (`.claude/commands/design.md`). Stage 1 builds
+  the look in `_sandbox/` from `PRODUCT.md` and stops for the owner's
+  approval; Stage 2 ports it into `worker/index.css` and the views and leaves
+  `DESIGN.md` locked.
+- Then delete `design/brand.md` (it is the template's own site's brand), run
+  `npm run brand` to regenerate it from the ported CSS, and fill in Voice,
+  Rules, Density and Default theme from `DESIGN.md`. The small-change loop
+  (`references/design.md`) reads it from now on.
+- `npm run ref -- <url> --tags …` is for that loop: capture a reference site
+  when a later change needs one. Stage 1 never reads captures.
 
 Now the ordinary loop from `SKILL.md`: views, routes, registration checklist,
 `npm run build && npm run test`, and `npm run shots` for each page you add. Build one feature end to end and confirm it

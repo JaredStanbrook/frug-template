@@ -1,7 +1,15 @@
 # design/
 
-What the agent designs with. The loop that uses it is in the frugal skill's
-`references/design.md`; `/design <change>` runs it.
+What the agent designs with. A new page or look goes through `/design`
+(two stages: a sandbox from `PRODUCT.md`, then a port); a small change to an
+existing page goes through the loop in the frugal skill's
+`references/design.md`.
+
+The owner writes one document, the brief. Claude derives the rest:
+`PRODUCT.md` (root) is the design side of the brief and the only input to
+`/design` Stage 1; `DESIGN.md` (root) is the look Stage 1 produced and the
+owner approved; `brand.md` here is what the code looks like after the port,
+for small changes.
 
 | Path                 | What it is                                                                                                                                 | Made by                                                    |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
@@ -10,7 +18,7 @@ What the agent designs with. The loop that uses it is in the frugal skill's
 | `references/<name>/` | A site the owner likes: full page at desktop and phone width, one crop per section, and `notes.md` saying what to take and what to leave   | `npm run ref -- <url> --tags …`                            |
 | `sandbox/`           | `/design` Stage 1 screenshots of `_sandbox/`, 1440px and 390px, light and dark. Not committed; removed after Stage 2                       | `design-sandbox` skill                                     |
 | `shots/`             | Screenshots of this site in light and dark, desktop and phone, with a contact sheet. Not committed                                         | `npm run shots`                                            |
-| `brief.md`           | The brief, if it was written to a file (`docs/brief-template.md`)                                                                          | The owner                                                  |
+| `brief.md`           | The brief (`docs/brief-template.md`): the source for `PRODUCT.md` and the schema                                                           | The owner; saved here by Claude                            |
 
 A bundle exported from a design tool (tokens, components, boards) lives here
 too, unchanged. See "Bringing in a design-tool export" in the skill's

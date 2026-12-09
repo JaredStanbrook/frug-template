@@ -10,6 +10,31 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [3.2.1] - 2026-12-09
+
+### Which document is which
+
+The docs now agree on how a site's documents relate:
+
+- **The brief** (`design/brief.md`, from `docs/brief-prompt.md` or
+  `docs/brief-template.md`) is the only document the owner writes.
+- **`PRODUCT.md`** is the design side of the brief (users, screens and their
+  states, the feel; no schema). Claude writes it from the brief at setup, and
+  `/design` Stage 1 reads only it. `/design` writes it from the brief if it is
+  missing.
+- **`DESIGN.md`** is the look `/design` Stage 1 produced and the owner
+  approved.
+- **`design/brand.md`** is regenerated from the code after the design is
+  ported, for small changes later.
+
+Updated: `README.md` (a table of the four, the setup steps, an Agents row,
+the layout), `docs/brief-*.md`, `design/README.md`, `CLAUDE.md`, `/design`,
+and the frugal skill's `new-site.md`, `design.md` and `SKILL.md`. New-site
+setup now runs `/design` for the look instead of `npm run brand` first.
+
+Nothing to do by hand. A site with a brief but no `PRODUCT.md` gets one the
+next time `/design` runs.
+
 ## [3.2.0] - 2026-12-09
 
 ### Connected apps, and revoking them

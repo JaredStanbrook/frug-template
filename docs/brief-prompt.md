@@ -125,6 +125,11 @@ Claude will read the brief, tell you which Cloudflare resources it needs, and
 ask you to create them in the dashboard and paste back the ids. From there it
 configures the repo and builds.
 
+It saves the brief as `design/brief.md` and writes `PRODUCT.md` from it: the
+design side of the brief (who it is for, what they do, the screens, the feel)
+and nothing about the database. `/design` builds the look from `PRODUCT.md`.
+You never write `PRODUCT.md` yourself; the brief stays the source.
+
 **What it will ask you for**, so you can have it ready:
 
 - A **D1 database** — always.

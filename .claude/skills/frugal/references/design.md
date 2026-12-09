@@ -4,6 +4,11 @@
 > (`_sandbox/` from `PRODUCT.md`, then a port), not this loop. This loop is
 > for changes to a page that already exists, and for Stage 2's fixes once
 > `DESIGN.md` is approved. `DESIGN.md`, when present, outranks `brand.md`.
+>
+> The documents: the owner writes the brief (`design/brief.md`); Claude
+> writes `PRODUCT.md` from it (the design side, for Stage 1); Stage 1 writes
+> `DESIGN.md` (the approved tokens); `npm run brand` writes `brand.md` from
+> the code once the design is ported, plus hand-written Voice and Rules.
 
 The loop for any new page, any restyle, and every "make it look better". It
 sits on top of the styling rules in `SKILL.md` and `styling.md`, which still
@@ -28,7 +33,8 @@ hold: theme tokens only, 44px targets, both modes, 390px.
 | Recipes | `references/patterns.md` | This skill: the shape of each kind of page and section |
 | Component libraries | HyperUI, daisyUI, Flowbite, Preline, searched live | `npm run find` and the HyperUI MCP server (`discovery.md`) |
 | Built sections | `examples/` | The template: whole example sites and their section components, by tag (`examples/README.md`). The fallback when no library has a better fit |
-| The brief | `design/brief.md` or the conversation | The owner (`docs/brief-prompt.md`) |
+| The brief | `design/brief.md`, summarised for design in `PRODUCT.md` | The owner (`docs/brief-prompt.md`); `PRODUCT.md` by Claude from it |
+| The approved look | `DESIGN.md`, when `/design` has run | `/design` Stage 1, approved by the owner |
 
 `design/brand.md`'s hand-written sections outrank everything else here. If
 Rules says a colour never carries text, no reference or recipe changes that.
@@ -38,7 +44,7 @@ Rules says a colour never carries text, no reference or recipe changes that.
 1. **Read the brand.** Open `design/brand.md`. If it is missing, or its
    heading names another app (`# Frug brand` is the template's own site),
    delete it, run `npm run brand` and fill in Voice, Rules, Density and
-   Default theme from the brief. Ask the owner about anything the brief does
+   Default theme from `DESIGN.md`, or from `PRODUCT.md` if there is none. Ask the owner about anything the brief does
    not say.
 2. **Name the page's job** in a sentence: what someone came to this page to
    do or see. Pick its recipe from `patterns.md`. The page opens on its
@@ -76,8 +82,8 @@ Rules says a colour never carries text, no reference or recipe changes that.
 
 For a second opinion, hand the paths to the `design-reviewer` agent. It shoots
 the pages, reads them and returns ranked findings against the same checklist,
-without editing anything. The `/design` command runs this whole loop and ends
-with the reviewer.
+without editing anything. `/design` Stage 2 uses this checklist and the
+reviewer to verify its port.
 
 ## Using references
 
