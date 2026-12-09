@@ -1,26 +1,32 @@
 ---
 name: design-sandbox
-description: Stage 1 of /design. Builds an unanchored static design in _sandbox/ from PRODUCT.md alone, screenshots it, critiques and polishes it, and writes DESIGN.md. Runs forked so the existing starter UI never enters its context. Invoked by /design; not for editing existing pages.
+description: "Stage 1 of the design skill's two-stage workflow. Builds an unanchored static design in _sandbox/ from PRODUCT.md alone, screenshots it, critiques and polishes it, and writes DESIGN.md. Run it in a fresh context (a subagent where the harness has one) so the existing starter UI never enters it. Invoked by the design skill; not for editing existing pages."
+# Claude Code: run in a forked subagent. Other harnesses ignore these two keys.
 context: fork
 agent: general-purpose
 ---
 
 # Stage 1: unanchored static sandbox
 
-Design brief: $ARGUMENTS
+Design brief: $ARGUMENTS (the page or change the `design` skill was asked
+for; harnesses that do not substitute arguments pass it in the request).
 
-You are working in a fresh context on purpose. Build a new design from the
-product, not from anything this repository already looks like.
+Work in a fresh context on purpose: a subagent where the harness supports
+one, otherwise a new session or, at least, a session that has not read the
+starter UI. Build a new design from the product, not from anything this
+repository already looks like.
 
 ## What you may read
 
 - `PRODUCT.md`, and nothing else in the repository, for content and intent.
-  If it is missing, stop at once and return only "PRODUCT.md missing": this
-  skill runs forked and cannot ask the user anything. `/design` writes it
-  before forking.
+  If it is missing, stop at once and return only "PRODUCT.md missing": run
+  as a subagent, this skill cannot ask the user anything. The `design` skill
+  writes it before starting Stage 1.
 - Files you create under `_sandbox/` and `design/sandbox/`.
 - Skill documentation (`impeccable`, `make-interfaces-feel-better`,
-  `gsap-*`) for method.
+  `gsap-*`) for method, where those skills are installed. They are optional
+  third-party skills (see `docs/agents.md`); without them, apply the same
+  standards from the root `AGENTS.md` by hand.
 
 Never open `worker/`, `examples/`, `docs/reference-archive/`,
 `design/references/`, `design/brand.md`, `worker/index.css`, `public/` or any
@@ -59,7 +65,7 @@ is in `PRODUCT.md` or is a decision for you to make.
    it a `prefers-reduced-motion` path where the content is complete and still.
 4. Design every state, not only the happy path: empty, loading, error,
    long content, signed in and signed out where they differ.
-5. Hold the root `CLAUDE.md` precedence: WCAG 2.2 AA (contrast in both
+5. Hold the root `AGENTS.md` precedence: WCAG 2.2 AA (contrast in both
    themes, visible labels, targets of at least 40px, reduced motion), then
    craft (concentric radii, balanced headings, pretty body text,
    `tabular-nums`, named transition properties, no `transition: all`).
@@ -79,10 +85,11 @@ it in the background if it is not running.
    It writes `design/sandbox/<page>.<theme>.<size>.png` and a contact sheet,
    with the same tool Stage 2 uses, so the stages compare like for like.
    Read every image.
-2. Run `/impeccable critique`, then `/impeccable polish`, then
+2. Run the `impeccable` skill's critique, then its polish, then
    `npx impeccable detect _sandbox/`. Fix and repeat until it reports zero P0
    issues and the screenshots hold up.
-3. Run `/impeccable document` to write `DESIGN.md` at the repository root:
+3. Use the `impeccable` skill's document step to write `DESIGN.md` at the
+   repository root:
    the direction, every token with its light and dark value, type scale,
    spacing, radii, motion, components and their states.
 

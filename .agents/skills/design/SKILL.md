@@ -1,9 +1,11 @@
 ---
-description: Design a new page or look in two stages: an unanchored static sandbox for approval, then a deterministic port into the app.
+name: design
+description: "Design a new page, a new site look or a big restyle in two stages: an unanchored static sandbox in _sandbox/ for the owner's approval, then a deterministic port into the app. Use when asked to design or redesign a page or the site's look. Not for small changes to an existing page (use the frugal skill's references/design.md)."
 argument-hint: <page or change, e.g. "the orders dashboard">
 ---
 
-Design this: $ARGUMENTS
+Design this: $ARGUMENTS (the page or change named in the request; harnesses
+that do not substitute arguments leave this placeholder, so read the request).
 
 Two stages with a hard gate between them. A small change to a page that
 already exists does not need this: follow the frugal skill's
@@ -13,15 +15,18 @@ already exists does not need this: follow the frugal skill's
 
 First, if `PRODUCT.md` is missing, write it here from `design/brief.md` (what
 goes in it: the frugal skill's `references/new-site.md`, Step 0). With no
-brief either, run `/impeccable shape` to write it with my answers. The skill runs forked and cannot ask me anything, so it stops
-with "PRODUCT.md missing" instead.
+brief either, interview me and write it (the `impeccable` skill's shape step
+does this where it is installed). Stage 1 may run as a subagent that cannot
+ask me anything, so it stops with "PRODUCT.md missing" instead.
 
-Invoke the `design-sandbox` skill with the brief above. It runs forked, reads
-only `PRODUCT.md`, builds static HTML + Tailwind v4 + small JS modules in
-`_sandbox/`, screenshots it with `npm run shots -- --size wide,phone --out
-design/sandbox` (1440px and 390px, light and dark), runs `/impeccable critique`, `/impeccable polish` and
-`npx impeccable detect _sandbox/` until P0 issues are zero, and writes
-`DESIGN.md` with `/impeccable document`.
+Run the `design-sandbox` skill with the brief above, in a fresh context: as a
+subagent where the harness supports one (Claude Code forks it automatically;
+in OpenCode, delegate to the `general` subagent), otherwise in a new session.
+It reads only `PRODUCT.md`, builds static HTML + Tailwind v4 + small JS
+modules in `_sandbox/`, screenshots it with `npm run shots -- --size
+wide,phone --out design/sandbox` (1440px and 390px, light and dark), runs the
+`impeccable` critique and polish and `npx impeccable detect _sandbox/` until
+P0 issues are zero, and writes `DESIGN.md`.
 
 Do not read the starter UI (`worker/views/`, `worker/components/`,
 `examples/`, `docs/reference-archive/`) while Stage 1 is open, and do not
@@ -66,8 +71,9 @@ redesign it.
    `design/sandbox/*.png` counterpart at the same width and theme. Fix any
    drift from the sandbox; do not take the chance to redesign.
 2. `npx impeccable detect worker/` and fix its P0 findings.
-3. Hand the paths to the `design-reviewer` agent and fix what it ranks
-   broken.
+3. Review the paths with the `design-review` skill (as a subagent where
+   supported; Claude Code has it as the `design-reviewer` agent) and fix what
+   it ranks broken.
 4. `npm run lint && npm run format && npm run build && npm run test`.
 5. Remove `_sandbox/` and `design/sandbox/` (both are git-ignored). Keep
    `DESIGN.md` and `PRODUCT.md`.

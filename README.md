@@ -8,27 +8,46 @@ It is the platform layer extracted from a real application, so the parts that
 are tedious to get right — passkeys, TOTP, account lockout, permission checks,
 migrations, the build pipeline — are already done and already tested.
 
-**No computer required.** Ask Claude for the changes you want, then deploy from
-the Cloudflare dashboard — Cloudflare builds, migrates and ships on every push.
-The full walkthrough is **[docs/deploy.md](docs/deploy.md)**.
+**No computer required.** Ask an AI coding agent for the changes you want,
+then deploy from the Cloudflare dashboard — Cloudflare builds, migrates and
+ships on every push. The full walkthrough is **[docs/deploy.md](docs/deploy.md)**.
 
-Claude knows how to build on this template: the **`frugal` skill** in
-`.claude/skills/frugal/` teaches it the frontend/backend split, the steps a new
-feature needs, and the theme-token styling rules. It loads automatically when
-you ask for a feature or a visual change.
+## Works with your coding agent
+
+The template is built to be worked on by an AI coding agent, and it does not
+tie you to one. Use the harness and the model provider you prefer: OpenCode
+(with OpenRouter or any other provider), Claude Code, OpenAI Codex, GitHub
+Copilot, Gemini CLI, or another agent that reads `AGENTS.md`.
+
+- **[AGENTS.md](AGENTS.md)** holds the shared project instructions every
+  agent reads: architecture, commands, conventions, security, design and
+  release rules. Folders with their own rules (`worker/`, `worker/views/`,
+  `worker/components/`) have their own `AGENTS.md`.
+- **Skills** in `.agents/skills/` hold the reusable workflows: `frugal`
+  (building and styling anything here: the frontend/backend split, the steps
+  a new feature needs, the theme-token rules), `design` (the two-stage design
+  workflow), `design-sandbox` and `design-review`. An agent loads them when a
+  task calls for one.
+- **Harness configuration is optional** and holds no project knowledge:
+  `CLAUDE.md` and `.claude/` adapt the repo for Claude Code, `opencode.json`
+  and `.opencode/` for OpenCode. No model, provider or API key is configured
+  in the repo; choose them in your harness.
+
+**[docs/agents.md](docs/agents.md)** covers setup for each harness, including
+OpenCode with OpenRouter, and what each one supports.
 
 ## What you get
 
-| Area        | What's included                                                                                                                                                                                                                                              |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Auth**    | Password, PIN, TOTP and passkey/WebAuthn sign-in. Failed-attempt lockout, session limits, an `auth_logs` audit trail. Which methods a site offers is one env var.                                                                                            |
-| **RBAC**    | Roles, per-role inherited permissions, per-user grants with expiry. `requireUser`, `requireRole`, `requirePermission` middleware and an `AccessControl` service for ownership checks.                                                                        |
-| **Data**    | Cloudflare D1 with Drizzle ORM. Zod validators derived from the same table definitions, so a schema change propagates to validation and types.                                                                                                               |
-| **UI**      | Hono JSX server rendering, HTMX for partial updates, Tailwind v4, light/dark/system theming, toasts, dialogs. Lit Web Components only where client state is unavoidable.                                                                                     |
-| **Design**  | `/design` in two stages: a fresh static sandbox built from `PRODUCT.md` for you to approve, then a port into the app. Smaller changes use a loop with your brand, reference sites and page recipes. Screenshots of every page in both themes at both widths. |
-| **Agents**  | A remote MCP server at `/mcp` with OAuth 2.1, so Claude or your own agent can use the site as a signed-in user. Two-factor sign-in, a consent screen, and a "Connected apps" list on the profile to disconnect them.                                         |
-| **Tooling** | Vite build for client and worker bundles, TypeScript project references, ESLint, Prettier, Vitest smoke tests, GitHub Actions CI.                                                                                                                            |
-| **Deploy**  | Cloudflare's Git integration builds, migrates and deploys on every push. `BOOTSTRAP_ADMIN_EMAIL` makes the first admin without a terminal. No CLI in the loop.                                                                                               |
+| Area        | What's included                                                                                                                                                                                                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Auth**    | Password, PIN, TOTP and passkey/WebAuthn sign-in. Failed-attempt lockout, session limits, an `auth_logs` audit trail. Which methods a site offers is one env var.                                                                                                                     |
+| **RBAC**    | Roles, per-role inherited permissions, per-user grants with expiry. `requireUser`, `requireRole`, `requirePermission` middleware and an `AccessControl` service for ownership checks.                                                                                                 |
+| **Data**    | Cloudflare D1 with Drizzle ORM. Zod validators derived from the same table definitions, so a schema change propagates to validation and types.                                                                                                                                        |
+| **UI**      | Hono JSX server rendering, HTMX for partial updates, Tailwind v4, light/dark/system theming, toasts, dialogs. Lit Web Components only where client state is unavoidable.                                                                                                              |
+| **Design**  | A two-stage design workflow (the `design` skill): a fresh static sandbox built from `PRODUCT.md` for you to approve, then a port into the app. Smaller changes use a loop with your brand, reference sites and page recipes. Screenshots of every page in both themes at both widths. |
+| **Agents**  | A remote MCP server at `/mcp` with OAuth 2.1, so an AI client or your own agent can use the site as a signed-in user. Two-factor sign-in, a consent screen, and a "Connected apps" list on the profile to disconnect them.                                                            |
+| **Tooling** | Vite build for client and worker bundles, TypeScript project references, ESLint, Prettier, Vitest smoke tests, GitHub Actions CI.                                                                                                                                                     |
+| **Deploy**  | Cloudflare's Git integration builds, migrates and deploys on every push. `BOOTSTRAP_ADMIN_EMAIL` makes the first admin without a terminal. No CLI in the loop.                                                                                                                        |
 
 ---
 
@@ -42,34 +61,34 @@ Then, in the new repo:
 
 ### 0. Write a brief first
 
-Claude builds a far better app when it knows the shape of the thing before the
+Your coding agent builds a far better app when it knows the shape of the thing before the
 first table exists, because the schema is the expensive part to change later.
 
 **[docs/brief-prompt.md](docs/brief-prompt.md)** has a prompt you can paste into
 any chat assistant — it interviews you and produces a brief in the shape this
-template consumes. Paste the result into Claude Code and say "set the repo up
-and start building". Prefer to write it yourself? Copy
+template consumes. Paste the result into your coding agent and say "set the
+repo up and start building". Prefer to write it yourself? Copy
 **[docs/brief-template.md](docs/brief-template.md)**.
 
-**The brief is the only document you write.** Claude keeps it as
+**The brief is the only document you write.** The agent keeps it as
 `design/brief.md` and works out the rest from it:
 
 | File              | What it is                                                                                                   | Written by                                  |
 | ----------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
 | `design/brief.md` | Everything about the app: data, roles, screens, look. The source for the rest                                | You (from the brief prompt or template)     |
-| `PRODUCT.md`      | The design side of the brief: who it is for, what they do, the screens and their states, the feel. No schema | Claude, from the brief, before designing    |
-| `DESIGN.md`       | The look you approved: every colour, font, spacing and motion token. Locked once approved                    | `/design` Stage 1, then your approval       |
+| `PRODUCT.md`      | The design side of the brief: who it is for, what they do, the screens and their states, the feel. No schema | The agent, from the brief, before designing |
+| `DESIGN.md`       | The look you approved: every colour, font, spacing and motion token. Locked once approved                    | Design Stage 1, then your approval          |
 | `design/brand.md` | What the code looks like now (generated from the CSS), plus voice and rules for small changes                | `npm run brand`, after the design is ported |
 
-Change the brief and ask Claude to update `PRODUCT.md` to match; never edit
+Change the brief and ask the agent to update `PRODUCT.md` to match; never edit
 both by hand.
 
-Claude then follows `.claude/skills/frugal/references/new-site.md`: it works out
+The agent then follows `.agents/skills/frugal/references/new-site.md`: it works out
 which of D1, KV and R2 the app needs, asks you to create them, configures the
-repo, models the domain in one migration, designs the site with `/design`,
+repo, models the domain in one migration, designs the site with the `design` skill,
 builds the features, and strips the example.
 
-Three things in the Cloudflare dashboard; Claude does the rest.
+Three things in the Cloudflare dashboard; the agent does the rest.
 **[docs/deploy.md](docs/deploy.md)** is the step-by-step version.
 
 The new site keeps `frugal.json`, which records the template release it was
@@ -89,15 +108,15 @@ only if the site stores files.
 | **KV**  | Passkey sign-in is enabled (it holds the WebAuthn challenge) |
 | **R2**  | Users upload or download files                               |
 
-A binding declared but not provisioned fails the deploy, so tell Claude which
+A binding declared but not provisioned fails the deploy, so tell the agent which
 ones you want and it removes the rest.
 
 These ids are not secrets — they are useless without an API token for your
 account, which is why they live in version control.
 
-### 2. Tell Claude (chat)
+### 2. Tell your coding agent (chat)
 
-Paste the ids in and say what the site is called. Claude runs:
+Paste the ids in and say what the site is called. The agent runs:
 
 ```bash
 npm run configure -- \
@@ -133,11 +152,12 @@ works — no terminal, and no standing back door.
 
 ### 5. Make it yours
 
-- Ask Claude to design the site: `/design the home page` writes `PRODUCT.md`
+- Ask the agent to design the site ("design the home page"; `/design the home
+page` in Claude Code and OpenCode). The `design` skill writes `PRODUCT.md`
   from your brief if it is missing, builds a static sandbox for you to
   approve, then ports it into the app and locks the look in `DESIGN.md`.
 - Replace `worker/views/pages/Home.tsx` (a deliberately plain name and tagline)
-  with the page that opens on your content: `/design` builds it.
+  with the page that opens on your content: the `design` skill builds it.
 - Small changes after that ("make the table denser") skip the sandbox and
   work on the page directly.
 - Replace `public/favicon.svg`.
@@ -195,7 +215,7 @@ Then delete the notes files: `worker/schema/note.schema.ts`,
 ## Commands
 
 You do not need any of these — Cloudflare runs the build and deploy. They are
-here for local work, and for Claude to run on your behalf.
+here for local work, and for your coding agent to run on your behalf.
 
 | Command                                  | Does                                                               |
 | ---------------------------------------- | ------------------------------------------------------------------ |
@@ -243,12 +263,18 @@ worker/
   components/       Client-side Lit Web Components + main.ts entry
   lib/              crypto, htmx-helpers, utils
 drizzle/            Generated migrations — commit these
-scripts/            configure, create-admin, shots, brand, ref, find, template
+scripts/            configure, create-admin, shots, brand, ref, find, template,
+                    agent-setup.sh (npm install + wrangler types)
 tests/              Vitest smoke tests
 design/             The brief, brand, reference sites and screenshots
-docs/               Brief prompt and template, deploy, upgrades, MCP clients
+docs/               Brief prompt and template, deploy, upgrades, MCP clients,
+                    agent harnesses
+.agents/skills/     Portable agent skills (frugal, design, design-sandbox, design-review)
+AGENTS.md           Shared agent instructions (also in worker/, views/, components/)
+CLAUDE.md, .claude/ Claude Code adapter (imports AGENTS.md, links the skills)
+opencode.json, .opencode/  OpenCode adapter (MCP server, /design command)
 examples/           Example sites served at /examples under `npm run dev`
-_sandbox/           /design Stage 1's static sandbox (git-ignored)
+_sandbox/           Design Stage 1's static sandbox (git-ignored)
 ```
 
 Path aliases: `@server/*` → `worker/*`, `@views/*` → `worker/views/*`,

@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url);
 
 export const SIZES = {
   desktop: { width: 1280, height: 800 },
-  // /design Stage 1 judges the sandbox at this width.
+  // Design Stage 1 judges the sandbox at this width.
   wide: { width: 1440, height: 900 },
   phone: { width: 390, height: 844 },
 } as const;

@@ -10,6 +10,54 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [3.3.0] - 2026-12-09
+
+### Works with any coding agent
+
+The agent instructions and skills no longer assume Claude Code. Nothing in
+the running site changes: no route, schema, dependency or `wrangler.jsonc`
+setting moved.
+
+- **`AGENTS.md` is the one set of instructions** for every harness
+  (OpenCode, Claude Code, Codex, Copilot, Gemini CLI, …). `CLAUDE.md` is now a
+  short adapter that imports it with `@AGENTS.md`.
+- **Scoped rules are nested `AGENTS.md` files.** `.claude/rules/backend.md`
+  is now `worker/AGENTS.md`, `.claude/rules/frontend.md` is now
+  `worker/views/AGENTS.md`, and the Lit and GSAP rules have a new
+  `worker/components/AGENTS.md`.
+- **Skills live in `.agents/skills/`**: `frugal`, `design-sandbox`, `design`
+  (was the `/design` command in `.claude/commands/design.md`) and the new
+  `design-review` (the old `design-reviewer` agent's procedure).
+  `.claude/skills/` holds symlinks to them, because Claude Code reads only
+  that folder. The `design-reviewer` agent remains and runs the skill.
+- **The session setup script** moved from `.claude/hooks/session-start.sh`
+  to `scripts/agent-setup.sh`, which any harness or person can run.
+  `.claude/settings.json` still runs it at the start of Claude Code cloud
+  sessions.
+- **OpenCode adapter:** `opencode.json` (the HyperUI MCP server) and
+  `.opencode/commands/design.md` (`/design`). No model, provider or key is
+  set in the repo; choose those in your own harness config.
+- New `docs/agents.md`: how each harness loads the instructions and skills,
+  and how to use OpenCode with OpenRouter or any other provider.
+- README and docs say "your coding agent" where they said Claude, and
+  `docs/mcp-clients.md` adds OpenCode.
+- The frugal skill's description is now quoted, so strict YAML parsers accept
+  it.
+
+### Upgrading
+
+The upgrade applies moves as a delete plus an add.
+
+- **If you edited `CLAUDE.md`, `.claude/rules/` or `.claude/skills/frugal/`,**
+  those files will conflict. Move your own rules into `AGENTS.md` (or the
+  nested `AGENTS.md` for that folder) and your skill edits into
+  `.agents/skills/`, then keep the template's `CLAUDE.md` adapter.
+- **On Windows,** enable symlinks (`git config core.symlinks true`, with
+  Developer Mode on) or Claude Code will not find the skills. Other harnesses
+  read `.agents/skills/` directly.
+- A custom skill of your own: put it in `.agents/skills/<name>/` and, for
+  Claude Code, add `ln -s ../../.agents/skills/<name> .claude/skills/<name>`.
+
 ## [3.2.1] - 2026-12-09
 
 ### Which document is which

@@ -68,7 +68,7 @@ Then write two files, and say you have:
 - **`design/brief.md`**: the brief as agreed, in the shape of
   `docs/brief-template.md`. It is the source; everything below derives
   from it.
-- **`PRODUCT.md`** at the root: the design side of the brief, for `/design`
+- **`PRODUCT.md`** at the root: the design side of the brief, for the `design` skill
   Stage 1, which reads nothing else. Purpose and audience, the one thing,
   each role and what they come to do, the key actions, every screen with its
   states (empty, loading, error, long content, signed in and out), what is
@@ -168,7 +168,7 @@ than restyled after:
 
 - If the owner has an old site, `npm run brand -- --from <old site>` and copy
   its colours, fonts and logo into `PRODUCT.md` as fixed brand, as values.
-- Run `/design the home page` (`.claude/commands/design.md`). Stage 1 builds
+- Run the `design` skill for the home page. Stage 1 builds
   the look in `_sandbox/` from `PRODUCT.md` and stops for the owner's
   approval; Stage 2 ports it into `worker/index.css` and the views and leaves
   `DESIGN.md` locked.

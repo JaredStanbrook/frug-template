@@ -3,12 +3,15 @@
 The whole cycle — template to live site — without a terminal.
 
 You do three things in the **Cloudflare dashboard** (create resources, paste a
-secret, connect the repo). Claude does everything else in the repo. Cloudflare
-builds and deploys on every push from then on.
+secret, connect the repo). Your coding agent does everything else in the repo.
+Cloudflare builds and deploys on every push from then on. "Without a
+terminal" needs an agent that runs in the cloud and pushes to GitHub for you
+(Claude Code on the web, OpenAI Codex cloud, the GitHub Copilot coding agent,
+…); a local harness such as OpenCode works the same way from your computer.
 
 ```
-  Cloudflare dashboard              Claude Code                Cloudflare
-  ────────────────────              ───────────                ──────────
+  Cloudflare dashboard              Coding agent               Cloudflare
+  ────────────────────              ────────────               ──────────
   1. Create D1 + KV        ──ids──▶  2. Configure repo
                                         + push       ──────▶   4. Build
   3. Connect repo,                                             5. Migrate
@@ -39,7 +42,7 @@ Name it anything. Copy the **Namespace ID** — 32 hex characters.
 
 ---
 
-## Step 2 — Tell Claude (Claude Code)
+## Step 2 — Tell your coding agent
 
 Paste the ids into the chat. Something like:
 
@@ -51,7 +54,7 @@ Paste the ids into the chat. Something like:
 > admin email `me@example.com`.
 > No R2.
 
-Claude runs the configure script, which rewrites `wrangler.jsonc`:
+The agent runs the configure script, which rewrites `wrangler.jsonc`:
 
 ```bash
 npm run configure -- \
@@ -62,7 +65,7 @@ npm run configure -- \
 ```
 
 It validates the ids, fills every placeholder, reports anything still unset,
-and refuses a `--domain` that was pasted as a URL. Then Claude commits and
+and refuses a `--domain` that was pasted as a URL. Then the agent commits and
 pushes.
 
 **No domain yet?** Say so. The routes block is removed and the site publishes
@@ -79,7 +82,7 @@ one value that does not live in the repo.
 **Workers & Pages → your Worker → Settings → Variables and Secrets → Add**
 → type **Secret**, name `JWT_SECRET`.
 
-For the value, ask Claude to generate one, or use any long random string —
+For the value, ask the agent to generate one, or use any long random string —
 40+ characters from a password manager is fine.
 
 > Anyone holding this can mint a session for any user. Changing it later logs
@@ -187,7 +190,7 @@ A site that will never send email can delete the `send_email` block and
 
 ## Done
 
-Every push to the connected branch now builds, migrates and deploys. Ask Claude
+Every push to the connected branch now builds, migrates and deploys. Ask the agent
 for changes, let it push, watch the build.
 
 ---
@@ -230,12 +233,12 @@ Read the build log in **Settings → Builds** first; it names the failing step.
 | `database_id` invalid                                                    | The id in `wrangler.jsonc` does not match the dashboard                                                                                                                                                                 |
 | Passkey registration fails, everything else works                        | `RP_ID` / `ORIGIN` mismatch (Step 6)                                                                                                                                                                                    |
 | Build cannot find `worker-configuration.d.ts`                            | Should not happen — `npm run build` regenerates it via `wrangler types`                                                                                                                                                 |
-| `npm ci` fails with `Missing: <pkg> from lock file`                      | `package-lock.json` was regenerated with a plain `npm install`, which drops optional binaries for other platforms. Ask Claude to rerun `npm install --package-lock-only` and push                                       |
+| `npm ci` fails with `Missing: <pkg> from lock file`                      | `package-lock.json` was regenerated with a plain `npm install`, which drops optional binaries for other platforms. Ask the agent to rerun `npm install --package-lock-only` and push                                    |
 | Pages load but sign-up fails with "The database has not been set up yet" | The migrate step never ran. Check the Deploy command is `npm run deploy`, not the default `npx wrangler deploy`, then redeploy. Or apply the schema by hand — see the manual migration fallback below                   |
 
 **Manual migration fallback.** If the migrate step ever fails, you can apply
 the schema by hand with no CLI: open **D1 → your database → Console**, paste
-the contents of `drizzle/0000_init.sql`, and run it. Ask Claude for the exact
+the contents of `drizzle/0000_init.sql`, and run it. Ask the agent for the exact
 SQL for any later migration.
 
 ## Rolling back

@@ -1,6 +1,6 @@
 ---
 name: frugal
-description: Build, configure and style apps on the Frugal Cloudflare Workers template (Hono + server-rendered JSX + HTMX + D1/Drizzle, Tailwind theme tokens). Use this skill for BOTH jobs it covers. First, turning a fresh copy of the template into a real site — trigger on "I want to build X with this", "set up this repo", "new site from this template", a pasted app brief, or any mention of wiring D1, KV or R2. Second, all ongoing work — adding a page, route, form, table, migration, nav link, auth or permission rule, and every visual or CSS change however small ("restyle this", "change the colours", "make it look better", "add a dashboard", dark mode). Also SEO: titles, meta descriptions, sitemap, redirects, share images, schema, page speed, audits. It covers the exact template-to-app procedure, how to wire each binding, the frontend/backend split, the registration steps a feature needs in order to be reachable, and the theme-token rules that keep light and dark working — all easy to miss and tedious to debug afterwards.
+description: 'Build, configure and style apps on the Frugal Cloudflare Workers template (Hono + server-rendered JSX + HTMX + D1/Drizzle, Tailwind theme tokens). Use this skill for BOTH jobs it covers. First, turning a fresh copy of the template into a real site — trigger on "I want to build X with this", "set up this repo", "new site from this template", a pasted app brief, or any mention of wiring D1, KV or R2. Second, all ongoing work — adding a page, route, form, table, migration, nav link, auth or permission rule, and every visual or CSS change however small ("restyle this", "change the colours", "make it look better", "add a dashboard", dark mode). Also SEO: titles, meta descriptions, sitemap, redirects, share images, schema, page speed, audits. It covers the exact template-to-app procedure, how to wire each binding, the frontend/backend split, the registration steps a feature needs in order to be reachable, and the theme-token rules that keep light and dark working — all easy to miss and tedious to debug afterwards.'
 ---
 
 # Building on the Frugal template
@@ -177,16 +177,17 @@ template has no content to open on. A real site replaces it.
 
 ## Designing
 
-**A new page, a new site look or a big restyle goes through `/design`,
-two stages** (`.claude/commands/design.md`). `PRODUCT.md` is the design side
-of the owner's brief (`design/brief.md`), written by Claude from it at setup
-(`references/new-site.md`, Step 0); the owner never writes it. Stage 1
-explores in a static `_sandbox/` from `PRODUCT.md` alone, in a forked context that never reads the
-starter UI, and stops for approval with screenshots and `DESIGN.md`.
+**A new page, a new site look or a big restyle goes through the two-stage
+design workflow** (the `design` skill). `PRODUCT.md` is the design side
+of the owner's brief (`design/brief.md`), written by the agent from it at
+setup (`references/new-site.md`, Step 0); the owner never writes it. Stage 1
+explores in a static `_sandbox/` from `PRODUCT.md` alone, in a fresh context
+(a subagent where the harness has one) that never reads the starter UI, and
+stops for approval with screenshots and `DESIGN.md`.
 Stage 2 ports the approved sandbox into Hono JSX, HTMX, Lit islands and the
 GSAP lifecycle manager. Never skip the gate between them. Precedence between
 `PRODUCT.md`, `DESIGN.md`, accessibility and the design skills is in the root
-`CLAUDE.md`.
+`AGENTS.md`.
 
 A small change to an existing page follows the loop in
 `references/design.md`. It reads the brand from `design/brand.md`, picks the
@@ -196,7 +197,7 @@ component libraries (HyperUI, daisyUI, Flowbite, Preline) with
 `npm run find`, adapts the best fit into tokens, and falls back to the
 template's own sections in `examples/` (`references/discovery.md`). Then it
 screenshots and checks against a checklist. Ask for the change directly (no
-command), and the `design-reviewer` agent gives a read-only second look. The commands
+command), and the `design-review` skill gives a read-only second look. The commands
 behind it are `npm run brand`, `npm run ref`, `npm run find` and
 `npm run shots`.
 
@@ -523,9 +524,9 @@ npm run lint
 npm run format:write
 ```
 
-In a web session the SessionStart hook (`.claude/hooks/session-start.sh`) has
-already run `npm install` and `wrangler types`, so the build works immediately.
-Locally, run those once yourself.
+A fresh checkout needs `scripts/agent-setup.sh` (`npm install` and
+`wrangler types`) first. Some harnesses run it at session start
+(`docs/agents.md`); otherwise run it once yourself.
 
 To see it running: `npm run migrate:local` once, then `npm run dev` on
 :3000 (`.dev.vars` needs `JWT_SECRET`; set `RP_ID=localhost` and

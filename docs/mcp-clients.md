@@ -19,8 +19,13 @@ finds everything it needs from the URL alone:
 The server URL is `MCP_SERVER_URL` (`https://<your domain>/mcp`). A token
 issued for that URL is refused anywhere else.
 
-## Claude
+## AI clients and coding agents
 
+Any MCP client that supports remote servers with OAuth can connect. A few:
+
+- **OpenCode:** add it to `opencode.json` under `mcp` as
+  `{ "type": "remote", "url": "https://<your domain>/mcp" }`, then
+  `opencode mcp auth <name>` to sign in.
 - **claude.ai / Claude desktop:** Settings, Connectors, "Add custom
   connector", and paste the server URL. Claude runs the sign-in in a browser
   window.

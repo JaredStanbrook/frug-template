@@ -149,7 +149,7 @@ describe("design script helpers", () => {
   });
 
   it("has a recipe for every tag the reference library uses", () => {
-    const patterns = read(".claude/skills/frugal/references/patterns.md");
+    const patterns = read(".agents/skills/frugal/references/patterns.md");
     const missing = ALL_TAGS.filter((tag) => !patterns.includes(`### ${tag}\n`));
     expect(missing, "tags in scripts/lib/design.ts with no recipe in patterns.md").toEqual([]);
   });

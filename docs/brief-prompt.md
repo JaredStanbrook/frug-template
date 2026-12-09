@@ -1,6 +1,6 @@
 # Writing the brief
 
-Claude builds a much better app when it knows the shape of the thing before it
+A coding agent builds a much better app when it knows the shape of the thing before it
 writes the first table. The database schema is the expensive part to change
 later — once real rows exist, every change is a migration.
 
@@ -12,9 +12,9 @@ Two ways to get one.
 
 ## Option A — have another assistant interview you
 
-Paste the prompt below into ChatGPT, Gemini, Claude.ai, or whatever you have
+Paste the prompt below into ChatGPT, Gemini, Claude, or whatever you have
 open. It will ask you questions, then produce a brief in the shape this
-template consumes. Paste the finished brief into Claude Code.
+template consumes. Paste the finished brief into your coding agent.
 
 This works well when you know what you want but not how to describe it in
 software terms.
@@ -107,13 +107,14 @@ software terms.
 ## Option B — write it yourself
 
 Copy `docs/brief-template.md`, fill it in, and hand it over. Skip anything that
-does not apply; Claude will ask about gaps that matter.
+does not apply; the agent will ask about gaps that matter.
 
 ---
 
 ## Then
 
-Start a Claude Code session in your new repo and paste the brief with something
+Open your new repo in your coding agent (OpenCode, Claude Code, Codex, …;
+see `docs/agents.md`) and paste the brief with something
 like:
 
 > Here is the brief for the app I want to build on this template. Set the repo
@@ -121,13 +122,14 @@ like:
 >
 > <paste>
 
-Claude will read the brief, tell you which Cloudflare resources it needs, and
+The agent will read the brief, tell you which Cloudflare resources it needs, and
 ask you to create them in the dashboard and paste back the ids. From there it
 configures the repo and builds.
 
 It saves the brief as `design/brief.md` and writes `PRODUCT.md` from it: the
 design side of the brief (who it is for, what they do, the screens, the feel)
-and nothing about the database. `/design` builds the look from `PRODUCT.md`.
+and nothing about the database. The `design` skill builds the look from
+`PRODUCT.md`.
 You never write `PRODUCT.md` yourself; the brief stays the source.
 
 **What it will ask you for**, so you can have it ready:

@@ -3,7 +3,7 @@
  *
  * Rewrites every placeholder in wrangler.jsonc from a handful of answers, so
  * setting up a new site is one command instead of a hunt through the file.
- * Intended to be run for you by Claude — you supply the values in chat, and
+ * Intended to be run for you by a coding agent — you supply the values in chat, and
  * the ids come from the Cloudflare dashboard.
  *
  *   npm run configure -- \

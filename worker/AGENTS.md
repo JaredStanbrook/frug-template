@@ -1,24 +1,9 @@
----
-paths:
-  - "worker/routes/**"
-  - "worker/services/**"
-  - "worker/schema/**"
-  - "worker/middleware/**"
-  - "worker/config/**"
-  - "worker/lib/**"
-  - "worker/mcp/**"
-  - "worker/app.tsx"
-  - "worker/index.ts"
-  - "drizzle/**"
-  - "wrangler.jsonc"
-  - "tests/**"
----
+# Server rules (`worker/`)
 
-# Server rules
-
-Scoped to server files so they stay out of `/design` Stage 1, which works in
-`_sandbox/` and never touches these paths. Full detail: the frugal skill's
-`references/backend.md`.
+Applies to everything under `worker/`, on top of the root `AGENTS.md`.
+`worker/views/AGENTS.md` and `worker/components/AGENTS.md` add the UI rules.
+Full detail: the frugal skill's `references/backend.md`. Database, migration
+and test rules that reach outside `worker/` are in the root `AGENTS.md`.
 
 - **Routes.** One Hono router per feature in `worker/routes/`, mounted in
   `worker/app.tsx` (order matters: `seoRoute` and `/dev` before
@@ -33,13 +18,6 @@ Scoped to server files so they stay out of `/design` Stage 1, which works in
 - **Scope by owner in the `where` clause**, never only in a check after the
   load. Soft-delete with `deletedAt`, filter with `isNull`, and use
   `.returning()` so a write that matched nothing is reported, not swapped.
-- **Schema.** Drizzle tables in `worker/schema/`, Zod validators derived with
-  `drizzle-zod`. Import `zValidator` from `@server/lib/validator`. After any
-  change to `worker/schema/` or `wrangler.jsonc`, run `npm run gen`; never
-  hand-edit `drizzle/`.
-- **D1.** `db.batch()` only for single-table selects (joined batches read back
-  by column name and land values in the wrong fields); joins go through
-  `Promise.all`.
 - **Auth.** Never return a raw `users` row (`Auth.toSafeUser()`). Await
   anything that revokes a session. Roles and permissions come from D1 on every
   request, and are data in `wrangler.jsonc` vars, not code.
@@ -49,7 +27,3 @@ Scoped to server files so they stay out of `/design` Stage 1, which works in
   `PERMISSIONS_AVAILABLE`, `AccessControl.authorize()` in `run`, registered
   in `TOOLS`, tested in `tests/mcp.test.ts`. Full checklist: the frugal
   skill, "MCP tools".
-- **Money** is integer cents; dates are ISO strings; `JWT_EXPIRY` is seconds,
-  `SESSION_DURATION` and `LOCKOUT_DURATION` milliseconds.
-- **Tests.** `tests/utils/realDb.ts` for anything where the `where` is the
-  point; `fakeDb` ignores it. New pages go in `tests/ui-pages.test.ts`.

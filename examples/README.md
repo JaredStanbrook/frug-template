@@ -143,4 +143,4 @@ filled button.
    one fits, and keep it to tokens and props.
 3. Make `sites/<slug>/` with `page.tsx`, `theme.ts`, `mocks.tsx` and a
    `README.md`, and add it to `sites/index.ts`.
-4. `npm run shots -- /examples/<slug>`, then the `design-reviewer` agent.
+4. `npm run shots -- /examples/<slug>`, then the `design-review` skill.

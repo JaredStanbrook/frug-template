@@ -12,7 +12,7 @@ import { createFakeDb, createMockData } from "./utils/fakeDb";
 /**
  * Site-level search behaviour: one URL per page, a real 404 page, and
  * metadata a crawler and a link preview can use. See
- * .claude/skills/frugal/references/seo.md for why each of these exists.
+ * .agents/skills/frugal/references/seo.md for why each of these exists.
  */
 
 const appConfig: AppConfig = {

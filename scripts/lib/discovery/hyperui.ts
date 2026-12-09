@@ -2,7 +2,7 @@
  * HyperUI (https://hyperui.dev, MIT): plain HTML + Tailwind v4 sections and
  * application components. Searched through its MCP server, which answers
  * plain JSON-RPC POSTs, so this works whether or not the agent has the server
- * connected (.mcp.json connects it for Claude Code).
+ * connected (.mcp.json and opencode.json connect it for harnesses that read them).
  */
 import type { ComponentProvider, ProviderCandidate, ProviderVariant } from "./types";
 import { matchScore, postJson, slugBonus } from "./text";

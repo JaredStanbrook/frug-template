@@ -2,7 +2,7 @@
  * The starter home page, plain on purpose: a name and a line, in theme
  * tokens, with no layout or imagery for a new design to anchor on. A real
  * site replaces it with the page that opens on its content (the frugal
- * skill, "Pages open on their content"); `/design` builds that page.
+ * skill, "Pages open on their content"); the `design` skill builds that page.
  * The template's old landing page is in docs/reference-archive/.
  */
 export const Home = ({ name, tagline }: { name: string; tagline?: string }) => (

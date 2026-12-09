@@ -146,7 +146,7 @@ Opacity modifiers stay theme-correct and are the idiomatic way to get a tint:
     `currentColor`. `public/favicon.svg` is the same drawing with fixed
     colours. A site replaces both with its own logo.
   - Section components for marketing pages go in
-    `worker/views/components/sections/`, ported from the `/design` sandbox
+    `worker/views/components/sections/`, ported from the design sandbox
     or adapted from component libraries with `npm run find`
     (`references/discovery.md`). The starter ships none.
 - **`text-tiny`** — 0.625rem, for dense metadata.

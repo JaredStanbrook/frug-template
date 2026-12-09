@@ -7,7 +7,9 @@
 @source not "../**/*.md";
 @source not "../scripts";
 @source not "../tests";
+@source not "../.agents";
 @source not "../.claude";
+@source not "../.opencode";
 @source not "../docs";
 @source not "../design";
 @source not "../_sandbox";

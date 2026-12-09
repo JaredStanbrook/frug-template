@@ -190,7 +190,7 @@ design/shots/
 # `npm run find -- get` output: external sources fetched for the task in hand.
 design/found/
 
-# `/design` Stage 1: the throwaway static sandbox and its screenshots. Both
+# Design Stage 1: the throwaway static sandbox and its screenshots. Both
 # are removed once Stage 2 has ported the design (DESIGN.md is what stays).
 _sandbox/
 design/sandbox/

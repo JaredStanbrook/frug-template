@@ -1,11 +1,11 @@
 # Designing a page
 
-> New pages, new looks and big restyles go through `/design`'s two stages
+> New pages, new looks and big restyles go through the `design` skill's two stages
 > (`_sandbox/` from `PRODUCT.md`, then a port), not this loop. This loop is
 > for changes to a page that already exists, and for Stage 2's fixes once
 > `DESIGN.md` is approved. `DESIGN.md`, when present, outranks `brand.md`.
 >
-> The documents: the owner writes the brief (`design/brief.md`); Claude
+> The documents: the owner writes the brief (`design/brief.md`); the agent
 > writes `PRODUCT.md` from it (the design side, for Stage 1); Stage 1 writes
 > `DESIGN.md` (the approved tokens); `npm run brand` writes `brand.md` from
 > the code once the design is ported, plus hand-written Voice and Rules.
@@ -33,8 +33,8 @@ hold: theme tokens only, 44px targets, both modes, 390px.
 | Recipes | `references/patterns.md` | This skill: the shape of each kind of page and section |
 | Component libraries | HyperUI, daisyUI, Flowbite, Preline, searched live | `npm run find` and the HyperUI MCP server (`discovery.md`) |
 | Built sections | `examples/` | The template: whole example sites and their section components, by tag (`examples/README.md`). The fallback when no library has a better fit |
-| The brief | `design/brief.md`, summarised for design in `PRODUCT.md` | The owner (`docs/brief-prompt.md`); `PRODUCT.md` by Claude from it |
-| The approved look | `DESIGN.md`, when `/design` has run | `/design` Stage 1, approved by the owner |
+| The brief | `design/brief.md`, summarised for design in `PRODUCT.md` | The owner (`docs/brief-prompt.md`); `PRODUCT.md` by the agent from it |
+| The approved look | `DESIGN.md`, when the `design` skill has run | design Stage 1, approved by the owner |
 
 `design/brand.md`'s hand-written sections outrank everything else here. If
 Rules says a colour never carries text, no reference or recipe changes that.
@@ -80,9 +80,10 @@ Rules says a colour never carries text, no reference or recipe changes that.
    before-and-after screenshots of any visible change. Shoot the old page
    before you start if it is a restyle.
 
-For a second opinion, hand the paths to the `design-reviewer` agent. It shoots
+For a second opinion, hand the paths to the `design-review` skill (as a subagent where the
+harness has one). It shoots
 the pages, reads them and returns ranked findings against the same checklist,
-without editing anything. `/design` Stage 2 uses this checklist and the
+without editing anything. design Stage 2 uses this checklist and the
 reviewer to verify its port.
 
 ## Using references

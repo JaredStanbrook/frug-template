@@ -5,7 +5,7 @@
  * site genuinely is — `Organization` or `Person` for the owner,
  * `SoftwareApplication`, `Product`, `Article` — and only with facts the page
  * shows. Never add `aggregateRating` or `review` without real ones.
- * `.claude/skills/frugal/references/seo.md` has the table of which type fits
+ * `.agents/skills/frugal/references/seo.md` has the table of which type fits
  * which page.
  */
 

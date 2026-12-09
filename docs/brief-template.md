@@ -1,17 +1,17 @@
 # <App name>
 
 <!--
-Fill this in and hand it to Claude Code. Delete any section that does not
-apply. Anything you leave blank, Claude will ask about — or assume, and tell
+Fill this in and hand it to your AI coding agent. Delete any section that does
+not apply. Anything you leave blank, the agent will ask about — or assume, and tell
 you what it assumed.
 
 If you would rather be interviewed than write this cold, docs/brief-prompt.md
 has a prompt to paste into any chat assistant that produces this for you.
 
-This is the only document you write. Claude saves it as design/brief.md and
+This is the only document you write. The agent saves it as design/brief.md and
 writes PRODUCT.md from it (the design side: users, screens, feel), which
-/design builds the look from. To change something later, change this and ask
-Claude to update PRODUCT.md to match.
+the design skill builds the look from. To change something later, change this and ask
+the agent to update PRODUCT.md to match.
 -->
 
 ## Purpose
