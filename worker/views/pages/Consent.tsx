@@ -62,7 +62,9 @@ export const ConsentPage: FC<{
                     {s.label}{" "}
                     <span
                       class={`ml-1 rounded px-1.5 py-0.5 text-xs font-medium ${
-                        s.write ? "bg-warning/15 text-warning" : "bg-base-300 text-base-content/70"
+                        s.write
+                          ? "bg-warning text-warning-content"
+                          : "bg-base-300 text-base-content/70"
                       }`}
                     >
                       {s.write ? "Change" : "Read"}

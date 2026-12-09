@@ -19,6 +19,7 @@ import { notesRoute } from "./routes/notes.tsx";
 import { seoRoute } from "./routes/seo";
 import devRouter from "./routes/dev.tsx";
 import { authorizeRoutes, mcpProtocolRoutes } from "./mcp/routes.tsx";
+import { listConnectedApps } from "./mcp/oauth";
 
 import type { AppEnv } from "./types";
 
@@ -73,13 +74,14 @@ const app = new Hono<AppEnv>()
   .route("/notes", notesRoute)
 
   // Any signed-in user can view their own profile.
-  .get("/profile", requireUser, (c) => {
+  .get("/profile", requireUser, async (c) => {
     const { auth } = c.var;
 
     // requireUser guarantees auth.user exists.
     const props = {
       user: auth.user as SafeUser,
       config: c.var.authConfig,
+      apps: await listConnectedApps(c.env, auth.user!.id),
     };
     return c.render(<ProfilePage {...props} />, {
       title: "Profile",

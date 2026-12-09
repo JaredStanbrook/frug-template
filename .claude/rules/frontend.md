@@ -4,7 +4,6 @@ paths:
   - "worker/components/**"
   - "worker/index.css"
   - "public/**"
-  - "_sandbox/**"
   - "examples/**"
 ---
 

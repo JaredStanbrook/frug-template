@@ -17,6 +17,8 @@ import type { SafeUser } from "@server/schema/auth.schema";
 import { credentials, authLogs } from "@server/schema/auth.schema";
 import { TWO_FACTOR_METHODS } from "@server/services/auth.service";
 import { safeNextPath, withNext } from "@server/lib/next-path";
+import { htmxToast } from "@server/lib/htmx-helpers";
+import { requireUser } from "@server/middleware/guard.middleware";
 import {
   AuthorizeErrorPage,
   ConsentPage,
@@ -187,4 +189,24 @@ authorizeRoutes.post("/authorize/reauth", async (c) => {
   const form = await c.req.parseBody();
   await c.var.auth.destroySession();
   return c.redirect(withNext("/login", safeNextPath(String(form.next ?? ""))));
+});
+
+// ==========================================
+// Connected apps (profile page)
+// ==========================================
+/**
+ * Disconnect one MCP client. Answers HTMX with an empty body, so the row
+ * swaps away, and a toast. The grant id is looked up under this user only:
+ * revokeGrant() is keyed by user, so another user's id matches nothing.
+ */
+authorizeRoutes.post("/profile/apps/:grantId/revoke", requireUser, async (c) => {
+  const user = c.var.auth.user!;
+  await authorizationServer(c.env).getOAuthApi(c.env).revokeGrant(c.req.param("grantId"), user.id);
+  await c.var.db.insert(authLogs).values({
+    userId: user.id,
+    event: "mcp_revoke",
+    metadata: { grantId: c.req.param("grantId") },
+  });
+  htmxToast(c, "App disconnected");
+  return c.body(null);
 });

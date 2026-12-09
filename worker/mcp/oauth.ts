@@ -37,3 +37,45 @@ export const authorizationServer = (env: Bindings) =>
     // An hour; refresh tokens keep a connection alive without re-consent.
     accessTokenTTL: 3600,
   });
+
+/** One connected app as the profile page shows it. */
+export interface ConnectedApp {
+  grantId: string;
+  name: string;
+  scopes: string[];
+  createdAt: string;
+}
+
+/** Every MCP grant this user holds, named by the client that holds it. */
+export async function listConnectedApps(env: Bindings, userId: string): Promise<ConnectedApp[]> {
+  const oauth = authorizationServer(env).getOAuthApi(env);
+  const apps: ConnectedApp[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await oauth.listUserGrants(userId, { cursor });
+    for (const grant of page.items) {
+      // A client metadata document can fail to fetch; the grant still shows.
+      const client = await oauth.lookupClient(grant.clientId).catch(() => null);
+      apps.push({
+        grantId: grant.id,
+        name: client?.clientName || grant.clientId,
+        scopes: grant.scope,
+        createdAt: new Date(grant.createdAt * 1000).toISOString(),
+      });
+    }
+    cursor = page.cursor;
+  } while (cursor);
+  return apps;
+}
+
+/**
+ * Revoke every grant, which kills its access and refresh tokens. Called with
+ * "sign out everywhere" and a password reset: both mean "whoever had my
+ * account no longer does", and an MCP token is access too.
+ */
+export async function revokeAllGrants(env: Bindings, userId: string): Promise<number> {
+  const apps = await listConnectedApps(env, userId);
+  const oauth = authorizationServer(env).getOAuthApi(env);
+  await Promise.all(apps.map((a) => oauth.revokeGrant(a.grantId, userId)));
+  return apps.length;
+}

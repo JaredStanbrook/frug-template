@@ -14,6 +14,7 @@ import { logAndSanitise } from "@server/lib/errors";
 import { authRateLimit } from "@server/middleware/rate-limit.middleware";
 import { emailFlowsAvailable } from "@server/services/email.service";
 import { safeNextPath, withNext } from "@server/lib/next-path";
+import { revokeAllGrants } from "@server/mcp/oauth";
 import {
   EmailLinkPage,
   ForgotPasswordCard,
@@ -181,11 +182,14 @@ webAuth.post("/reset-password", authRateLimit, async (c) => {
   const password = field(body, "password");
   if (password !== field(body, "confirmPassword")) return again("The two passwords do not match.");
 
+  let userId: string;
   try {
-    await auth.resetPassword(token, password);
+    userId = await auth.resetPassword(token, password);
   } catch (e) {
     return again(logAndSanitise("auth.reset", e, "Could not change the password. Try again."));
   }
+  // A reset ends every session; connected MCP apps hold tokens too.
+  await revokeAllGrants(c.env, userId);
 
   // The reset ended every session, this browser's too; clear its cookie to match.
   if (auth.user) await auth.destroySession();

@@ -11,10 +11,14 @@ already exists does not need this: follow the frugal skill's
 
 ## Stage 1: unanchored static sandbox
 
+First, if `PRODUCT.md` is missing, run `/impeccable shape` here to write it
+with my answers. The skill runs forked and cannot ask me anything, so it stops
+with "PRODUCT.md missing" instead.
+
 Invoke the `design-sandbox` skill with the brief above. It runs forked, reads
 only `PRODUCT.md`, builds static HTML + Tailwind v4 + small JS modules in
-`_sandbox/`, screenshots it at 1440px and 390px in light and dark into
-`design/sandbox/`, runs `/impeccable critique`, `/impeccable polish` and
+`_sandbox/`, screenshots it with `npm run shots -- --size wide,phone --out
+design/sandbox` (1440px and 390px, light and dark), runs `/impeccable critique`, `/impeccable polish` and
 `npx impeccable detect _sandbox/` until P0 issues are zero, and writes
 `DESIGN.md` with `/impeccable document`.
 
@@ -56,8 +60,8 @@ redesign it.
 
 ### Verify
 
-1. With `npm run dev` running, `npm run shots -- <paths> --a11y` (`--auth`
-   for signed-in pages) and compare each shot with its
+1. With `npm run dev` running, `npm run shots -- <paths> --size wide,phone
+   --a11y` (`--auth` for signed-in pages) and compare each shot with its
    `design/sandbox/*.png` counterpart at the same width and theme. Fix any
    drift from the sandbox; do not take the chance to redesign.
 2. `npx impeccable detect worker/` and fix its P0 findings.

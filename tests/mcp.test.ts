@@ -61,6 +61,7 @@ const call = (path: string, init: RequestInit = {}, session?: Session) => {
       user: session?.user ?? null,
       session: session ? { id: "s1", authMethod: session.authMethod } : null,
       destroySession: async () => {},
+      revokeAllSessions: async () => 0,
       isRegistrationOpen: async () => false,
     } as any);
     c.set("isMethodEnabled", () => true);
@@ -304,5 +305,77 @@ describe("tools", () => {
 
     await db.update(users).set({ isActive: false }).where(eq(users.id, user.id));
     expect((await rpc(token, "tools/list")).status).toBe(401);
+  });
+});
+
+describe("connected apps", () => {
+  const signedIn = (user: any): Session => ({ user, authMethod: "passkey" });
+  const revoke = (grantId: string, user: any) =>
+    call(`/profile/apps/${grantId}/revoke`, { method: "POST" }, signedIn(user));
+  const grantIds = async (user: any) =>
+    [
+      ...(await (await call("/profile", {}, signedIn(user))).text()).matchAll(/id="app-([^"]+)"/g),
+    ].map((m) => m[1]);
+
+  it("lists a grant on the profile and disconnects it, killing its token", async () => {
+    const user = await addUser("user@example.test", "user");
+    const token = await connect(user, ["notes:read"]);
+
+    const page = await (await call("/profile", {}, signedIn(user))).text();
+    expect(page).toContain("Test agent");
+    const [grantId] = await grantIds(user);
+
+    // Somebody else's id matches nothing: their grant survives.
+    const other = await addUser("other@example.test", "user");
+    await revoke(grantId, other);
+    expect((await rpc(token, "tools/list")).status).toBe(200);
+
+    expect((await revoke(grantId, user)).status).toBe(200);
+    expect((await rpc(token, "tools/list")).status).toBe(401);
+    expect(await grantIds(user)).toEqual([]);
+  });
+
+  it("signing out everywhere disconnects every app", async () => {
+    const user = await addUser("user@example.test", "user");
+    const token = await connect(user, ["notes:read"]);
+    const res = await call(
+      "/api/auth/sessions/revoke-all",
+      { method: "POST", headers: { origin: ORIGIN } },
+      signedIn(user),
+    );
+    expect(res.status).toBe(200);
+    expect((await rpc(token, "tools/list")).status).toBe(401);
+  });
+});
+
+describe("CORS", () => {
+  it("lets a browser client on another origin through to /mcp", async () => {
+    const res = await call("/mcp", {
+      method: "OPTIONS",
+      headers: {
+        origin: "https://inspector.example",
+        "access-control-request-method": "POST",
+        host: "localhost",
+      },
+    });
+    expect(res.headers.get("access-control-allow-origin")).toMatch(
+      /\*|https:\/\/inspector\.example/,
+    );
+
+    // The real request, too: the Origin check would otherwise answer 403.
+    const token = await connect(await addUser("user@example.test", "user"), ["notes:read"]);
+    const listed = await call("/mcp", {
+      method: "POST",
+      headers: {
+        origin: "https://inspector.example",
+        host: "localhost",
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+        "mcp-protocol-version": "2025-06-18",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }),
+    });
+    expect(listed.status).toBe(200);
   });
 });

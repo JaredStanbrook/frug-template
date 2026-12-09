@@ -19,6 +19,7 @@ import {
 import type { AppEnv } from "../../types";
 import { logAndSanitise } from "@server/lib/errors";
 import { authRateLimit } from "@server/middleware/rate-limit.middleware";
+import { revokeAllGrants } from "@server/mcp/oauth";
 
 // --- Routes ---
 export const passkey = new Hono<AppEnv>()
@@ -368,6 +369,8 @@ export const apiAuth = new Hono<AppEnv>()
       except: auth.session?.id,
       reason: "revoked_by_user",
     });
+    // Connected MCP apps hold their own tokens; "everywhere" includes them.
+    await revokeAllGrants(c.env, auth.user.id);
 
     return c.json({ success: true, revoked });
   })

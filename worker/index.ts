@@ -22,22 +22,28 @@ const worker = new Hono<AppEnv>();
 // ---------------------------------------------------------
 worker.use("*", logger());
 
+// MCP and OAuth endpoints answer CORS themselves (any origin: they take a
+// bearer token, never a cookie), so the same-origin policy below skips them.
+const PROTOCOL_PATH = /^\/(mcp$|oauth\/|\.well-known\/oauth-)/;
+
 worker.use("*", (c, next) =>
-  cors({
-    // Same-origin by default: only the configured ORIGIN and localhost are
-    // allowed. Widen this deliberately if you add a separate frontend.
-    origin: (origin) => {
-      if (!origin) return c.env.ORIGIN;
-      if (origin.startsWith("http://localhost") || origin.startsWith("http://127.0.0.1")) {
-        return origin;
-      }
-      return origin === c.env.ORIGIN ? origin : c.env.ORIGIN;
-    },
-    allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowHeaders: ["Authorization", "Content-Type"],
-    exposeHeaders: ["HX-Trigger", "HX-Redirect", "HX-Push-Url", "HX-Refresh"],
-    credentials: true,
-  })(c, next),
+  PROTOCOL_PATH.test(c.req.path)
+    ? next()
+    : cors({
+        // Same-origin by default: only the configured ORIGIN and localhost are
+        // allowed. Widen this deliberately if you add a separate frontend.
+        origin: (origin) => {
+          if (!origin) return c.env.ORIGIN;
+          if (origin.startsWith("http://localhost") || origin.startsWith("http://127.0.0.1")) {
+            return origin;
+          }
+          return origin === c.env.ORIGIN ? origin : c.env.ORIGIN;
+        },
+        allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allowHeaders: ["Authorization", "Content-Type"],
+        exposeHeaders: ["HX-Trigger", "HX-Redirect", "HX-Push-Url", "HX-Refresh"],
+        credentials: true,
+      })(c, next),
 );
 
 // One URL per page: HTTP → HTTPS and no trailing slash, both 301s. Before the

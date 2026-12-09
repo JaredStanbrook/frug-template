@@ -241,6 +241,18 @@ registerAnimation("[data-anim=hero]", (el, { gsap }) => {
 });
 ```
 
+A light-DOM Lit island renders after the page's scan has run, so its
+animated children are missed. Scan it once it has rendered, then leave the
+rest to the manager:
+
+```ts
+import { scan } from "../lib/animations";
+
+firstUpdated() {
+  void scan(this);
+}
+```
+
 Attach ScrollTrigger to the timeline, not to its tweens, and avoid `pin`
 inside `#main-content`, which boosted navigations swap with a transition.
 Plain scroll reveals stay on the CSS `data-reveal` system (`lib/motion.ts`).

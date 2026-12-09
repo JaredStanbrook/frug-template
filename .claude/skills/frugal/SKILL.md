@@ -449,6 +449,11 @@ MCP with `npx wrangler dev --local-upstream localhost:8787` (and
 `MCP_SERVER_URL`, `ORIGIN` on that port in `.dev.vars`), or use
 `npm run dev`.
 
+Connecting a client (Claude, the MCP Inspector, an `agents` SDK Agent) and
+disconnecting one: `docs/mcp-clients.md`. Grants show on the profile page
+under "Connected apps"; "sign out everywhere" and a password reset revoke
+them all (`revokeAllGrants` in `worker/mcp/oauth.ts`).
+
 ## Search and sharing
 
 Server rendering already does the hard part, and the rest is built in.

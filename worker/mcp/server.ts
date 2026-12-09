@@ -90,6 +90,9 @@ export const createProtectedMcpHandler =
         fetch: (req, env, ctx) =>
           createMcpHandler(() => createServer(db), {
             route: new URL(env.MCP_SERVER_URL).pathname,
+            // Auth is the bearer token alone, never a cookie, so a browser
+            // client on another origin gains nothing it could not already do.
+            allowedOriginHostnames: "*",
           })(req, env, ctx),
       },
     }).fetch(request, env, ctx);

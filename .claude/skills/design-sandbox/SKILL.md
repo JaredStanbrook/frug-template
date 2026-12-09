@@ -15,8 +15,9 @@ product, not from anything this repository already looks like.
 ## What you may read
 
 - `PRODUCT.md`, and nothing else in the repository, for content and intent.
-  If it is missing, run `/impeccable shape` to write it with the user's
-  answers, then continue.
+  If it is missing, stop at once and return only "PRODUCT.md missing": this
+  skill runs forked and cannot ask the user anything. `/design` writes it
+  before forking.
 - Files you create under `_sandbox/` and `design/sandbox/`.
 - Skill documentation (`impeccable`, `make-interfaces-feel-better`,
   `gsap-*`) for method.
@@ -34,6 +35,15 @@ is in `PRODUCT.md` or is a decision for you to make.
    colours, neutrals tinted toward the brand hue (no pure grey, black or
    white), fluid type and spacing with `clamp()`, radii, shadows, motion
    durations and easings. Full light and dark sets, the dark one on `.dark`.
+   Each page's `<head>` sets that class from the system setting before first
+   paint, as the app does, so a dark-mode screenshot is dark:
+
+   ```html
+   <script>
+     matchMedia("(prefers-color-scheme: dark)").matches &&
+       document.documentElement.classList.add("dark");
+   </script>
+   ```
 3. Pages as static HTML in `_sandbox/*.html` (`index.html` first), styled with
    Tailwind v4 utilities. `_sandbox/style.css` starts:
 
@@ -59,10 +69,15 @@ is in `PRODUCT.md` or is a decision for you to make.
 `npm run dev` serves the sandbox at `http://localhost:3000/_sandbox/`. Start
 it in the background if it is not running.
 
-1. Screenshot every sandbox page with Playwright (already installed; launch
-   Chromium with no options and do not run `playwright install`) at 1440px
-   and 390px wide, light and dark (add or remove `.dark` on `<html>`), full
-   page, into `design/sandbox/<page>.<desktop|mobile>.<light|dark>.png`.
+1. Screenshot every sandbox page, light and dark, at 1440px and 390px wide:
+
+   ```bash
+   npm run shots -- /_sandbox/index.html /_sandbox/<page>.html \
+     --size wide,phone --out design/sandbox --a11y
+   ```
+
+   It writes `design/sandbox/<page>.<theme>.<size>.png` and a contact sheet,
+   with the same tool Stage 2 uses, so the stages compare like for like.
    Read every image.
 2. Run `/impeccable critique`, then `/impeccable polish`, then
    `npx impeccable detect _sandbox/`. Fix and repeat until it reports zero P0

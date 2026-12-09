@@ -9,6 +9,7 @@ import type { AppEnv } from "../worker/types";
 import type { AppConfig } from "../worker/config/app.config";
 import type { AuthConfig } from "../worker/config/auth.config";
 import { createFakeDb, createMockData } from "./utils/fakeDb";
+import { createMemoryKv } from "./utils/memoryKv";
 
 /**
  * Smoke tests: every route renders without throwing, signed out and signed in.
@@ -93,10 +94,12 @@ const createTestApp = (
 
 const env = {
   KV: {},
+  OAUTH_KV: createMemoryKv(),
   DB: {},
   ASSETS: {},
   APP_NAME: "Test App",
   ORIGIN: "http://localhost:3000",
+  MCP_SERVER_URL: "http://localhost:3000/mcp",
 } as any;
 
 const get = (testApp: Hono<AppEnv>, path: string) =>

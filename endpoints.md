@@ -23,6 +23,10 @@ Routes live in `worker/routes/`, grouped by audience:
 Every route file exports a `new Hono<AppEnv>()` instance, which is what makes
 `c.env`, `c.var.db`, `c.var.auth` and `c.var.app` typed inside handlers.
 
+`worker/mcp/routes.tsx` also serves `POST /profile/apps/:grantId/revoke`, the
+"Disconnect" button under "Connected apps" on the profile. How clients
+connect: `docs/mcp-clients.md`.
+
 ```tsx
 export const notesRoute = new Hono<AppEnv>();
 ```

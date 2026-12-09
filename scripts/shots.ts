@@ -12,6 +12,7 @@
  *   npm run shots -- / --only dark --size phone
  *   npm run shots -- --url https://staging.example.com
  *   npm run shots -- /pricing --a11y      # also run axe-core's WCAG A/AA checks
+ *   npm run shots -- /_sandbox/index.html --size wide,phone --out design/sandbox
  *
  * --auth signs in through /login with SHOTS_EMAIL and SHOTS_PASSWORD from
  * .dev.vars (make the account with `npm run create-admin:local`) for the
@@ -24,7 +25,9 @@
  * so contrast is checked in dark mode too. Each violation is reported like a
  * console error: on a `!` line and in the contact sheet.
  *
- * Writes design/shots/<page>.<theme>.<size>.png and design/shots/index.html.
+ * Writes <out>/<page>.<theme>.<size>.png and <out>/index.html; <out> is
+ * design/shots unless --out names another folder. --size takes a
+ * comma-separated list of desktop (1280), wide (1440) and phone (390).
  * design/shots/ is git-ignored. Playwright is not a dependency: see
  * scripts/lib/browser.ts.
  */
@@ -36,7 +39,6 @@ import { launchChromium, SIZES, skipConsentBanner, type SizeName } from "./lib/b
 import { parseDevVars, slug, staticRoutes } from "./lib/design";
 
 const ROOT = new URL("..", import.meta.url).pathname;
-const OUT = join(ROOT, "design/shots");
 const read = (file: string) => readFileSync(join(ROOT, file), "utf8");
 
 const { values, positionals } = parseArgs({
@@ -47,8 +49,10 @@ const { values, positionals } = parseArgs({
     size: { type: "string" },
     auth: { type: "boolean", default: false },
     a11y: { type: "boolean", default: false },
+    out: { type: "string", default: "design/shots" },
   },
 });
+const OUT = join(ROOT, values.out!);
 
 const fail = (message: string): never => {
   console.error(message);
@@ -62,11 +66,10 @@ const themes: Theme[] = values.only
     ? [values.only as Theme]
     : fail("--only takes light or dark")
   : [...THEMES];
-const sizes: SizeName[] = values.size
-  ? values.size in SIZES
-    ? [values.size as SizeName]
-    : fail("--size takes desktop or phone")
-  : ["desktop", "phone"];
+const sizes = (values.size ?? "desktop,phone").split(",") as SizeName[];
+for (const size of sizes) {
+  if (!(size in SIZES)) fail(`--size takes ${Object.keys(SIZES).join(", ")}`);
+}
 
 const paths = positionals.length ? positionals : staticRoutes(read("worker/routes/seo.ts"));
 if (paths.length === 0) fail("No pages: pass paths, or list some in STATIC_ROUTES.");
@@ -242,6 +245,6 @@ for (const s of problems) {
   console.log(`! ${s.path} [${s.theme}, ${s.size}] ${notes.join("; ")}`);
 }
 console.log(
-  `Wrote ${shots.length} screenshots and design/shots/index.html` +
+  `Wrote ${shots.length} screenshots and ${values.out}/index.html` +
     (problems.length ? ` (${problems.length} with problems, listed above).` : "."),
 );

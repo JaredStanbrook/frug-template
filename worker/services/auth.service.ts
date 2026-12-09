@@ -1028,6 +1028,8 @@ export class Auth {
       event: "password_reset",
       method: "password",
     });
+    // The caller revokes what this service cannot reach (MCP grants in KV).
+    return spent.userId;
   }
 
   async changePassword(userId: string, data: z.infer<typeof changePasswordRequestSchema>) {

@@ -2,6 +2,8 @@ import type { FC } from "hono/jsx";
 import type { SafeUser } from "../../schema/auth.schema";
 import { type AuthConfig } from "@server/config/auth.config";
 import { StatusBadge } from "../lib/utils";
+import type { ConnectedApp } from "@server/mcp/oauth";
+import { button } from "../components/button";
 
 /**
  * Status swatches, in theme tokens rather than the raw Tailwind palette.
@@ -23,6 +25,8 @@ const styles: Record<string, string> = {
 export interface ProfileProps {
   user: SafeUser;
   config: AuthConfig;
+  /** MCP clients holding a grant on this account. */
+  apps?: ConnectedApp[];
 }
 
 export const ProfilePage: FC<ProfileProps> = (props) => {
@@ -147,6 +151,41 @@ export const ProfilePage: FC<ProfileProps> = (props) => {
           </div>
         </Row>
       )}
+
+      <Row title="Connected apps">
+        {props.apps?.length ? (
+          <ul id="connected-apps" class="divide-y">
+            {props.apps.map((app) => (
+              <li
+                id={`app-${app.grantId}`}
+                class="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div class="min-w-0 space-y-1">
+                  <h3 class="truncate font-semibold">{app.name}</h3>
+                  <p class="text-sm text-pretty text-base-content/70">
+                    {app.scopes.join(", ") || "No scopes"} · connected {formatDate(app.createdAt)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class={`${button("outline", "square")} shrink-0 self-start sm:self-auto`}
+                  hx-post={`/profile/apps/${app.grantId}/revoke`}
+                  hx-target={`#app-${app.grantId}`}
+                  hx-swap="outerHTML"
+                  hx-confirm={`Disconnect ${app.name}? It loses access at once.`}
+                >
+                  Disconnect
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="max-w-[60ch] text-base-content/70">
+            No apps are connected. An AI client you connect over MCP shows up here, and you can
+            disconnect it at any time.
+          </p>
+        )}
+      </Row>
 
       <Row title="Delete account">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

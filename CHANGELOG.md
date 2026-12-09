@@ -10,6 +10,43 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [3.2.0] - 2026-12-09
+
+### Connected apps, and revoking them
+
+- **Profile → Connected apps** lists each MCP client holding a grant on the
+  account (its name, scopes and when it was connected), with a Disconnect
+  button that revokes the grant and its tokens at once
+  (`POST /profile/apps/:grantId/revoke`, logged as `mcp_revoke`).
+- **"Sign out everywhere" and a password reset now revoke every MCP grant**
+  too, so an agent's token does not outlive the sessions they end.
+  `Auth.resetPassword()` now returns the user's id.
+- **CORS:** `/mcp`, `/oauth/*` and `/.well-known/oauth-*` skip the site's
+  same-origin CORS policy and answer CORS themselves, so a browser client on
+  another origin (the MCP Inspector) can connect. They take a bearer token,
+  never a cookie, so this opens nothing a cookie could be used for.
+- **`docs/mcp-clients.md`**: connecting Claude, Claude Code, the MCP
+  Inspector and an `agents` SDK Agent (`addMcpServer`), and disconnecting.
+- The consent page's "Change" badge now has readable contrast in light mode.
+
+### Design tooling
+
+- `npm run shots` takes `--size` as a list (`desktop`, `wide` at 1440px,
+  `phone`) and `--out <folder>`. `/design` Stage 1 screenshots the sandbox
+  with it into `design/sandbox/`, and Stage 2 compares at the same widths.
+- Sandbox pages set `.dark` from the system setting, as the app does, so a
+  dark screenshot is dark.
+- `/design` writes `PRODUCT.md` before forking Stage 1; the forked skill
+  stops with "PRODUCT.md missing" instead of trying to ask.
+- `frontend.md` documents calling `scan(this)` from a Lit island's
+  `firstUpdated()` so GSAP animations inside it start.
+- Tidied: `_sandbox/**` left the UI rule paths, and `tsconfig.json` lost
+  two excludes that matched nothing it includes.
+
+Nothing to do by hand. If your site removed `worker/mcp/`, also drop the
+`listConnectedApps` call in `worker/app.tsx` and the `revokeAllGrants` calls
+in `worker/routes/api/auth.ts` and `worker/routes/web/auth.tsx`.
+
 ## [3.1.0] - 2026-12-09
 
 ### A remote MCP server for agents

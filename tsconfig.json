@@ -33,7 +33,7 @@
     "vite.config.ts",
     "old/db"
   ],
-  "exclude": ["node_modules", "dist", "_sandbox", "docs/reference-archive"],
+  "exclude": ["node_modules", "dist"],
   "plugins": [
     {
       "name": "ts-lit-plugin",
