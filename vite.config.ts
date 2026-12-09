@@ -66,6 +66,10 @@ export default defineConfig(({ mode }) => {
         // 3. EXCLUDE: Ensure Hono ignores your client-side source files
         exclude: [
           /^\/@.+$/,
+          // Stage 1 design sandbox (`/design`): Vite serves _sandbox/*.html
+          // and its Tailwind CSS itself, at /_sandbox/, under `npm run dev`
+          // only. Neither build has it as an input, so it never ships.
+          /^\/_sandbox(\/.*)?$/,
           /^\/node_modules\/.*/,
           /^\/static\/.*/,
           /^\/favicon\.ico$/,

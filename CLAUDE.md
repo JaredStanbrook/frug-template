@@ -8,6 +8,42 @@ The rest of this file covers what AGENTS.md leaves out. Load the `frugal` skill
 before building or styling anything; `architecture.md` has the full request
 lifecycle.
 
+## Rule precedence
+
+When design and engineering skills disagree (`impeccable`, `transitions.dev`,
+`gsap-*`, `make-interfaces-feel-better`, `frontend-audit`, `webapp-testing`,
+`frugal`), the higher rule wins:
+
+1. **`PRODUCT.md` and `DESIGN.md`.** `PRODUCT.md` is the functional truth
+   (who it is for, what they do). `DESIGN.md` holds the approved, locked
+   brand tokens. Both override any generic aesthetic detector or "AI slop"
+   heuristic. Neither exists in the template; a site's `/design` Stage 1
+   writes them.
+2. **WCAG 2.2 AA** overrides decorative motion and styling: contrast, visible
+   labels, interactive targets at least 40px (the template uses 44px), and a
+   `prefers-reduced-motion` path for every animation.
+3. **Official `gsap-*` skills** override third-party animation examples on
+   lifecycle cleanup (`gsap.context()` and `revert()`), ScrollTrigger attached
+   to timelines, and `gsap.quickTo()`. In this repo all of that goes through
+   `registerAnimation()` in `worker/components/lib/animations.ts`.
+4. **`make-interfaces-feel-better`** governs final polish: concentric radii
+   (outer = inner + padding), `text-wrap: balance` on headings and `pretty`
+   on body text, `tabular-nums` on figures, and transitions that name their
+   properties. `transition: all` and `will-change: all` are banned.
+
+Path-scoped detail lives in `.claude/rules/`: `backend.md` loads for server
+files, `frontend.md` for UI files.
+
+## Folders not to read
+
+Skip these in routine work and in every design task. They are not built and
+reading them anchors a new design to an old one:
+
+- `docs/reference-archive/`: the template's retired showcase UI.
+- `design/sandbox/`: `/design` Stage 1 screenshots. Stage 2 opens them only
+  to check parity, never as input to a different design.
+- `_sandbox/`: the Stage 1 static sandbox. Only `/design` reads or writes it.
+
 ## Template repo, not a site
 
 - Do not run `npm run configure` here or put real ids in `wrangler.jsonc`. CI
@@ -67,7 +103,9 @@ lifecycle.
 
 ## Building a section or component
 
-Find before you build. `npm run find -- <tag>` searches HyperUI, daisyUI,
+A new page or a new look goes through `/design`: Stage 1 builds it unanchored
+in `_sandbox/`, Stage 2 ports it. For a smaller section on an existing page,
+find before you build. `npm run find -- <tag>` searches HyperUI, daisyUI,
 Flowbite and Preline live and lists the template's own `examples/` sections
 last as the fallback. `npm run find -- get <library>:<id>` saves a candidate
 to the git-ignored `design/found/`. Adapt the chosen one into theme tokens,

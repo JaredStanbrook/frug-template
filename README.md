@@ -121,7 +121,8 @@ works — no terminal, and no standing back door.
 
 - Ask Claude to set the look: it runs `npm run brand`, captures the sites you
   named with `npm run ref`, and follows `/design` from there.
-- Replace `worker/views/pages/Home.tsx` with a real landing page.
+- Replace `worker/views/pages/Home.tsx` (a deliberately plain name and tagline)
+  with the page that opens on your content: `/design` builds it.
 - Replace `public/favicon.svg`.
 - Edit `menuConfig` in `worker/views/components/NavBar.tsx` to add nav links.
 - Delete the Notes example (below) once you've copied its shape.

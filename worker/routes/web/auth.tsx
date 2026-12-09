@@ -26,7 +26,7 @@ export const webAuth = new Hono<AppEnv>();
 webAuth.get("/", (c) => {
   const { app } = c.var;
 
-  return c.render(<Home />, {
+  return c.render(<Home name={app.name} tagline={app.tagline} />, {
     // The home page is the site's own entry in search results. The site name
     // alone tells a searcher who has never heard of it nothing, so the title
     // says what the site is — "{tagline} · {name}" — and the tagline doubles

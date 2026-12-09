@@ -8,6 +8,9 @@
 @source not "../scripts";
 @source not "../tests";
 @source not "../.claude";
+@source not "../docs";
+@source not "../design";
+@source not "../_sandbox";
 
 /* daisyUI supplies the theme's names and its components. The colours, radii
    and sizes in `:root` and `.dark` below are daisyUI's own theme variables, so

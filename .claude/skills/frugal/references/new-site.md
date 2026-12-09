@@ -195,8 +195,8 @@ Once at least one real feature works, remove the example so it does not ship:
 - `"notes"` from the `Resource` union in `access.service.ts`
 - its paths in `tests/ui-pages.test.ts`
 
-Also replace `worker/views/pages/Home.tsx` — the template's landing page
-describes the template — and `public/favicon.svg`. The new home page opens on
+Also replace `worker/views/pages/Home.tsx` — a plain name and tagline,
+left blank on purpose — and `public/favicon.svg`. The new home page opens on
 the brief's **one thing** itself: the collection, the list, the dashboard.
 Not a heading, a sentence about the site and a button leading to it.
 

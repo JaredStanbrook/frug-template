@@ -4,7 +4,16 @@ import tseslint from "typescript-eslint";
 import prettier from "eslint-config-prettier";
 
 export default tseslint.config(
-  { ignores: ["dist", "node_modules", ".wrangler", "worker-configuration.d.ts"] },
+  {
+    ignores: [
+      "dist",
+      "node_modules",
+      ".wrangler",
+      "worker-configuration.d.ts",
+      "_sandbox",
+      "docs/reference-archive",
+    ],
+  },
   {
     // 1. Keep standard JS and TypeScript rules
     extends: [js.configs.recommended, ...tseslint.configs.recommended, prettier],

@@ -1,5 +1,10 @@
 # Designing a page
 
+> New pages, new looks and big restyles go through `/design`'s two stages
+> (`_sandbox/` from `PRODUCT.md`, then a port), not this loop. This loop is
+> for changes to a page that already exists, and for Stage 2's fixes once
+> `DESIGN.md` is approved. `DESIGN.md`, when present, outranks `brand.md`.
+
 The loop for any new page, any restyle, and every "make it look better". It
 sits on top of the styling rules in `SKILL.md` and `styling.md`, which still
 hold: theme tokens only, 44px targets, both modes, 390px.

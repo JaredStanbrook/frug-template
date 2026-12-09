@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import { runInNewContext } from "node:vm";
 
 import { MOTION_SCRIPT } from "../worker/lib/motion";
-import { CodeWindow } from "../worker/views/components/sections/Mockups";
 
 /**
  * Motion must never cost a visitor content. Everything the CSS hides until it
@@ -58,35 +57,5 @@ describe("MOTION_SCRIPT", () => {
     head.window.__motionReady = true;
     head.fallback();
     expect(head.attrs.has("data-motion")).toBe(true);
-  });
-});
-
-describe("CodeWindow print order", () => {
-  const html = String(
-    CodeWindow({
-      title: "log",
-      caret: true,
-      lines: [
-        { prefix: "$", text: "npm run build" },
-        { prefix: ">", tone: "dim", text: "done" },
-        { prefix: "+", tone: "add", text: '"name": "my-site",' },
-        { prefix: "✓", tone: "ok", text: "Live" },
-      ],
-    }),
-  );
-  const delays = [...html.matchAll(/--d: (\d+)ms/g)].map((m) => Number(m[1]));
-
-  it("starts each line after the one before it", () => {
-    expect(delays).toHaveLength(5); // four lines and the caret
-    for (let i = 1; i < delays.length; i++) expect(delays[i]).toBeGreaterThan(delays[i - 1]);
-  });
-
-  it("types a command for as many steps as it has characters", () => {
-    expect(html).toContain('class="type-in" style="--chars: 13"');
-  });
-
-  it("writes an added line, and settles the result line", () => {
-    expect(html).toContain('class="wipe-in"');
-    expect(html).toMatch(/class="[^"]*\bsettle\b/);
   });
 });

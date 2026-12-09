@@ -172,13 +172,21 @@ does not, ask before building the home page.
   to explain itself, the layout is wrong.
 
 `worker/views/notes/` shows the shape: a one-line title, then the content.
-The template's own `Home.tsx` is the exception, because the template has no
-content of its own to open on: it is the template's landing page, and a
-real site replaces it.
+The template's own `Home.tsx` is only a name and a tagline, because the
+template has no content to open on. A real site replaces it.
 
 ## Designing
 
-A new page, a restyle or "make it look better" follows the loop in
+**A new page, a new site look or a big restyle goes through `/design`,
+two stages** (`.claude/commands/design.md`). Stage 1 explores in a static
+`_sandbox/` from `PRODUCT.md` alone, in a forked context that never reads the
+starter UI, and stops for approval with screenshots and `DESIGN.md`.
+Stage 2 ports the approved sandbox into Hono JSX, HTMX, Lit islands and the
+GSAP lifecycle manager. Never skip the gate between them. Precedence between
+`PRODUCT.md`, `DESIGN.md`, accessibility and the design skills is in the root
+`CLAUDE.md`.
+
+A small change to an existing page follows the loop in
 `references/design.md`. It reads the brand from `design/brand.md`, picks the
 page's recipe from `references/patterns.md`, studies references the owner
 chose from `design/references/`, then finds before it builds: it searches

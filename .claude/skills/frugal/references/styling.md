@@ -145,10 +145,10 @@ Opacity modifiers stay theme-correct and are the idiomatic way to get a tint:
     header and footer: an F cut out of a `primary` square, in
     `currentColor`. `public/favicon.svg` is the same drawing with fixed
     colours. A site replaces both with its own logo.
-  - Section components for marketing pages live in
-    `worker/views/components/sections/`, adapted from component libraries
-    with `npm run find` (`references/discovery.md`). The home page is built
-    from them; see that folder's README.
+  - Section components for marketing pages go in
+    `worker/views/components/sections/`, ported from the `/design` sandbox
+    or adapted from component libraries with `npm run find`
+    (`references/discovery.md`). The starter ships none.
 - **`text-tiny`** — 0.625rem, for dense metadata.
 
 ## Restyling the app
@@ -422,9 +422,11 @@ time), set inline because an interpolated class is never built:
 <p class="reveal" style="--i: 2">Arrives two beats after its revealed parent.</p>
 ```
 
-`Walkthrough`, `CodeWindow`, `FileWindow`, `CopyCommand`, `PartsList` and
-`Faq` (`worker/views/components/sections/`) carry their motion already; the
-home page shows them together. Boosted links between pages cross-fade (the
+The 2.x landing page's sections used every one of these together; they are
+archived in `docs/reference-archive/home/` (do not read it while designing).
+For timelines, scrubbed scroll and pointer-following, use GSAP through
+`registerAnimation()` (`worker/components/lib/animations.ts`), never a bare
+`gsap.to()` that HTMX will orphan. Boosted links between pages cross-fade (the
 View Transitions API, where the browser has it); a fragment swap, a form's
 errors and everything under reduced motion change at once.
 

@@ -190,8 +190,7 @@ than an illustration. Never on the home page of a site that has its content
 ### features
 
 Three to six, each an icon, a short title and one sentence, in one grid
-with no card around each (as `PartsList` in
-`worker/views/components/sections/` does). Say what each does, not how good
+with no card around each. Say what each does, not how good
 it is.
 
 ### pricing

@@ -181,6 +181,70 @@ Two things to get right:
 Attributes are strings; declare `{ type: Number }` or `{ type: Boolean }` to
 coerce, and use `attribute: "selected-id"` for hyphenated names.
 
+### Light DOM or Shadow DOM
+
+Two modes, chosen per element:
+
+- **Light DOM (the default here).** A stateful island that is part of the
+  page: `createRenderRoot() { return this; }`, styled with Tailwind theme
+  classes like any view. Every element in `worker/components/` does this.
+- **Shadow DOM.** A self-contained widget whose insides must not leak or be
+  restyled by the page (an embeddable player, a chart). Tailwind classes do
+  not reach inside it, so style it with `static styles` that read the theme's
+  custom properties, which inherit through the shadow boundary, and expose
+  the parts a page may restyle with `part`:
+
+```ts
+import { LitElement, css, html } from "lit";
+import { customElement } from "lit/decorators.js";
+
+@customElement("level-meter")
+export class LevelMeter extends LitElement {
+  static styles = css`
+    :host { display: block; color: var(--color-base-content); }
+    [part="bar"] {
+      block-size: 0.5rem;
+      border-radius: var(--radius-field);
+      background: var(--color-primary);
+      transition: inline-size 200ms ease-out; /* a named property, never all */
+    }
+    @media (prefers-reduced-motion: reduce) { [part="bar"] { transition: none; } }
+  `;
+  render() {
+    return html`<div part="bar"></div>`;
+  }
+}
+```
+
+A page restyles it from outside with `level-meter::part(bar) { … }` in
+`worker/index.css`. Use theme variables (`--color-*`, `--radius-*`), never
+hard-coded colours: they are what keeps light and dark working in there.
+
+### GSAP
+
+Animation that CSS cannot do (timelines, scrubbed scroll, pointer-following
+with `gsap.quickTo()`) goes through `registerAnimation(selector, init)` in
+`worker/components/lib/animations.ts`. It runs `init` inside a
+`gsap.context()` scoped to each match, reverts it once HTMX swaps the
+element out (an `hx-preserve` element keeps its context), starts new matches
+after each swap, refreshes ScrollTrigger, clears ScrollTrigger's scroll
+memory before a View Transition, and starts nothing under reduced motion.
+GSAP is a lazy chunk, fetched only on a page with a match.
+
+```ts
+// worker/components/animations/hero.ts, imported from main.ts
+import { registerAnimation } from "../lib/animations";
+
+registerAnimation("[data-anim=hero]", (el, { gsap }) => {
+  const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 80%" } });
+  tl.from("h1", { y: 16, opacity: 0 }).from("p", { y: 12, opacity: 0 }, "<0.1");
+});
+```
+
+Attach ScrollTrigger to the timeline, not to its tweens, and avoid `pin`
+inside `#main-content`, which boosted navigations swap with a transition.
+Plain scroll reveals stay on the CSS `data-reveal` system (`lib/motion.ts`).
+
 Talking to the API: `worker/components/lib/utils.ts` exports `api`, a Hono RPC
 client built from the `AppType` exported by `app.tsx`, so client calls are
 typed against the real routes. It also exports `toast`, `redirectWithToast`,

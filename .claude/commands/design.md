@@ -1,29 +1,71 @@
 ---
-description: Design or restyle a page with the brand, references, recipes and screenshots, then a design review.
-argument-hint: <page or change, e.g. "restyle the orders list">
+description: Design a new page or look in two stages: an unanchored static sandbox for approval, then a deterministic port into the app.
+argument-hint: <page or change, e.g. "the orders dashboard">
 ---
 
 Design this: $ARGUMENTS
 
-Use the `frugal` skill. Follow `.claude/skills/frugal/references/design.md`
-from "The loop", in order:
+Two stages with a hard gate between them. A small change to a page that
+already exists does not need this: follow the frugal skill's
+`references/design.md` instead.
 
-1. Read `design/brand.md` (run `npm run brand` first if it is missing).
-2. Name the page's job and pick its recipe in `references/patterns.md`.
-3. `npm run ref -- --list <tag>` and study the matching references.
-4. For a new page or a big restyle, offer two or three directions and wait
-   for a pick, unless I said to just build it.
-5. Find before you build: for each section or component, run
-   `npm run find -- <tag>`, fetch the strongest candidates, and adapt the
-   best fit into theme tokens, Hono JSX and HTMX, crediting it on the file's
-   first line (`references/discovery.md`). Use the template's own
-   `examples/` section only when no library has a better fit.
-6. Make sure `npm run dev` is running, then `npm run shots -- <paths> --a11y`.
-   Read the PNGs and any `a11y` lines, check them against the checklist, fix,
-   and repeat, at most three rounds.
-7. Hand the paths to the `design-reviewer` agent and fix what it ranks as
-   broken or a checklist failure.
+## Stage 1: unanchored static sandbox
 
-Finish with `npm run build && npm run test`, and tell me what changed, which
-references, recipe and library components it came from (and the candidates
-you passed over), and anything still open.
+Invoke the `design-sandbox` skill with the brief above. It runs forked, reads
+only `PRODUCT.md`, builds static HTML + Tailwind v4 + small JS modules in
+`_sandbox/`, screenshots it at 1440px and 390px in light and dark into
+`design/sandbox/`, runs `/impeccable critique`, `/impeccable polish` and
+`npx impeccable detect _sandbox/` until P0 issues are zero, and writes
+`DESIGN.md` with `/impeccable document`.
+
+Do not read the starter UI (`worker/views/`, `worker/components/`,
+`examples/`, `docs/reference-archive/`) while Stage 1 is open, and do not
+pass any of it to the skill.
+
+### Gate
+
+Stop. Show me the `design/sandbox/*.png` screenshots and `DESIGN.md`, with
+the direction in two sentences and any open question. Wait for my approval.
+Do not touch `worker/` until I approve. If I ask for changes, run Stage 1
+again with them.
+
+## Stage 2: deterministic port
+
+Load the `frugal` skill. `DESIGN.md` is now locked: implement it, do not
+redesign it.
+
+1. **Tokens.** Map every `DESIGN.md` token into `worker/index.css`: colours as
+   daisyUI's variables in `:root` and `.dark`, everything else under
+   `@theme`. Keep the token names the components use (`base-*`, `primary`,
+   `success`, `warning`, `error`, `chart-*`). Fonts are self-hosted in
+   `public/fonts/` with an entry in `public/_headers`.
+2. **Markup.** Port each `_sandbox/*.html` page into server-rendered Hono JSX
+   under `worker/views/` (sections in `worker/views/components/sections/`),
+   with theme-token classes only.
+3. **Behaviour.** Wire interactive flows to HTMX fragments served by Hono
+   routes with Zod validation, Drizzle queries scoped by owner, and the
+   guards and `AccessControl` RBAC. Only genuinely stateful widgets become
+   Lit islands in `worker/components/` (light DOM for Tailwind; shadow DOM
+   only for sealed widgets). Register each in `main.ts`.
+4. **Motion.** Port each GSAP effect into `registerAnimation()`
+   (`worker/components/lib/animations.ts`) so it survives HTMX swaps. Plain
+   reveals use the CSS `data-reveal` system.
+5. **Reachability.** Follow the frugal skill's registration checklist (router,
+   `menuConfig`, permissions, `Resource`, `dev.tsx`, `ui-pages.test.ts`,
+   SEO for public pages).
+
+### Verify
+
+1. With `npm run dev` running, `npm run shots -- <paths> --a11y` (`--auth`
+   for signed-in pages) and compare each shot with its
+   `design/sandbox/*.png` counterpart at the same width and theme. Fix any
+   drift from the sandbox; do not take the chance to redesign.
+2. `npx impeccable detect worker/` and fix its P0 findings.
+3. Hand the paths to the `design-reviewer` agent and fix what it ranks
+   broken.
+4. `npm run lint && npm run format && npm run build && npm run test`.
+5. Remove `_sandbox/` and `design/sandbox/` (both are git-ignored). Keep
+   `DESIGN.md` and `PRODUCT.md`.
+
+Finish by telling me what changed, which sandbox pages became which views,
+routes and islands, and anything still open.

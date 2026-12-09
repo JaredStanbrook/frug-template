@@ -1,5 +1,5 @@
 /**
- * Button classes, so every button in these sections shares one shape and the
+ * Button classes, so every button shares one shape and the
  * colours stay tokens: `primary` (one per screen), `secondary`, `outline`,
  * `ghost`, with pill or square corners. Copied from examples/components/ui.
  * Colours ease on hover, and a press sinks the button a pixel.

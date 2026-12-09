@@ -9,6 +9,9 @@ import "htmx.org";
 import { renderIcons } from "./lib/icons";
 // Scroll reveals and page transitions; inert under reduced motion.
 import "./lib/motion";
+// GSAP timelines registered with registerAnimation(): started and reverted
+// around HTMX swaps. GSAP loads only on a page that has a match.
+import "./lib/animations";
 
 import "./ui/AppToaster";
 import "./ui/ThemeProvider";

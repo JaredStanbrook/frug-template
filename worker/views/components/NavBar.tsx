@@ -4,7 +4,7 @@
 import { html } from "hono/html";
 import { PropsUser } from "@server/schema/auth.schema";
 import { BrandMark } from "./BrandMark";
-import { button } from "./sections/button";
+import { button } from "./button";
 
 // --- CONFIGURATION ---
 /**

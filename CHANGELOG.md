@@ -10,6 +10,52 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [3.0.0] - 2026-12-09
+
+### A blank starter and a two-stage `/design`
+
+The starter no longer ships a designed landing page, so a new site's design
+starts from its own product instead of the template's look.
+
+- **Home page.** `worker/views/pages/Home.tsx` is now a plain name and
+  tagline (`APP_NAME`, `APP_TAGLINE`). The old landing page and its sections
+  (`Walkthrough`, `CodeWindow`, `FileWindow`, `CopyCommand`, `PartsList`,
+  `Faq`) moved to `docs/reference-archive/home/`, which nothing builds.
+- **`/design` has two stages.** Stage 1 (the new forked `design-sandbox`
+  skill) designs from `PRODUCT.md` alone in a static `_sandbox/`, screenshots
+  it into `design/sandbox/`, and writes `DESIGN.md`, then stops for your
+  approval. Stage 2 ports it into Hono JSX, HTMX, Lit islands and GSAP. Under
+  `npm run dev` the sandbox is served at `/_sandbox/`; both builds,
+  `tsconfig.json`, ESLint and Tailwind's scan leave it out, and
+  `.gitignore` covers `_sandbox/` and `design/sandbox/`.
+- **GSAP lifecycle manager.** `registerAnimation(selector, init)` in
+  `worker/components/lib/animations.ts` runs each animation in a
+  `gsap.context()` scoped to its element, reverts it when HTMX swaps the
+  element out (`hx-preserve` elements keep theirs), starts new matches after
+  each swap, and does nothing under reduced motion. GSAP (`gsap`, a new
+  dependency) loads as a lazy chunk only on pages with a match.
+- **Rules.** The root `CLAUDE.md` sets the precedence between `PRODUCT.md`,
+  `DESIGN.md`, WCAG 2.2 AA, the `gsap-*` skills and polish rules, and lists
+  folders not to read. `.claude/rules/backend.md` and `frontend.md` load only
+  for server or UI files.
+- **Tailwind config.** Removed `components.json`, a leftover shadcn/ui
+  config pointing at a `src/index.css` that does not exist. Tailwind v4 is
+  configured only through `@tailwindcss/vite` and `worker/index.css`.
+
+### What to do by hand
+
+- **If your site imports from `worker/views/components/sections/`**, the
+  upgrade removes those files. Copy what you use back from
+  `docs/reference-archive/home/sections/`, or keep your own copies.
+- **`button()`** moved from `worker/views/components/sections/button.ts` to
+  `worker/views/components/button.ts`. Update any import of it.
+- **If you kept the template's landing page**, the upgrade replaces it with
+  the plain one: restore yours from git, or build a new one with `/design`.
+- Run `npm install` for `gsap`.
+- Optional, to use every Stage 1 step: install the Impeccable skill and CLI
+  (`npx impeccable install`), and the `gsap-*` and
+  `make-interfaces-feel-better` skills if you use them.
+
 ## [2.4.0] - 2026-12-07
 
 ### Motion
