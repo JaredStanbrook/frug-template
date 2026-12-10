@@ -1304,6 +1304,88 @@ describe("passkeys", () => {
   });
 });
 
+describe("adding a way to sign in", () => {
+  /** Signed in as this row, as the session middleware would have done. */
+  const as = (row: any) => (auth: Auth) => {
+    auth.user = { ...row, roles: ["user"] };
+    return auth;
+  };
+  const NO_EMAIL = /^Add an email to your account first/;
+
+  it("lets a passkey account set a first password, then sign in with it", async () => {
+    const row = await seedUser({ passwordHash: null });
+    const set = await inContext((auth) => as(row)(auth).setPassword("a-long-enough-password"));
+    expect(set.message).toBeUndefined();
+    const login = await inContext((auth) =>
+      auth.loginWithPassword("member@example.com", "a-long-enough-password"),
+    );
+    expect(login.message).toBeUndefined();
+    const methods = await inContext((auth) => auth.signInMethods(row.id));
+    expect(methods.value).toEqual({ password: true, passkeys: 0 });
+  });
+
+  it("won't set a password over one, a weak one, or without an email", async () => {
+    const row = await seedUser();
+    const over = await inContext((auth) => as(row)(auth).setPassword("a-long-enough-password"));
+    expect(over.message).toBe("You already have a password. Change it instead.");
+    // The old one still works.
+    const login = await inContext((auth) =>
+      auth.loginWithPassword("member@example.com", "correct horse battery"),
+    );
+    expect(login.message).toBeUndefined();
+
+    const keyOnly = await seedUser({
+      email: "key@example.com",
+      username: "key",
+      passwordHash: null,
+    });
+    const weak = await inContext((auth) => as(keyOnly)(auth).setPassword("short"));
+    expect(weak.message).toMatch(/^Password must be at least/);
+
+    const noEmail = { ...keyOnly, email: null };
+    const bare = await inContext((auth) => as(noEmail)(auth).setPassword("a-long-enough-password"));
+    expect(bare.message).toMatch(NO_EMAIL);
+  });
+
+  it("offers a password account a passkey, leaving out the ones it has", async () => {
+    const row = await seedUser({ displayName: "Mem" });
+    await db.insert(credentials).values({
+      userId: row.id,
+      credentialId: "phone-passkey",
+      publicKey: "AAAA",
+      counter: 0,
+      transports: ["internal"],
+    });
+    const { value, message } = await inContext(
+      (auth) => as(row)(auth).generatePasskeyAddOptions(),
+      { env: PASSKEY_ENV },
+    );
+    expect(message).toBeUndefined();
+    expect(value!.options.user.name).toBe("member@example.com");
+    expect(value!.options.user.displayName).toBe("Mem");
+    expect(value!.options.excludeCredentials?.map((c) => c.id)).toEqual(["phone-passkey"]);
+    const methods = await inContext((auth) => auth.signInMethods(row.id));
+    expect(methods.value).toEqual({ password: true, passkeys: 1 });
+  });
+
+  it("won't add a passkey when signed out, without an email, or on a stale challenge", async () => {
+    const out = await inContext((auth) => auth.generatePasskeyAddOptions(), { env: PASSKEY_ENV });
+    expect(out.message).toBe("Unauthorized");
+    const row = await seedUser();
+    const bare = await inContext(
+      (auth) => as({ ...row, email: null })(auth).generatePasskeyAddOptions(),
+      { env: PASSKEY_ENV },
+    );
+    expect(bare.message).toMatch(NO_EMAIL);
+    const stale = await inContext(
+      (auth) => as(row)(auth).verifyPasskeyAdd({ id: "x", rawId: "x" } as any, "gone"),
+      { env: PASSKEY_ENV, kv: memoryKv() },
+    );
+    expect(stale.message).toMatch(/^That took too long/);
+    expect(await db.select().from(credentials)).toHaveLength(0);
+  });
+});
+
 describe("sign-up input", () => {
   it("takes a missing role (null, when there is no picker) as the default", () => {
     for (const role of [null, undefined, ""]) {

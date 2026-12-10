@@ -1,6 +1,7 @@
 import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { api, toast } from "../lib/utils";
+import { startRegistration } from "@simplewebauthn/browser";
+import { api, getErrorMessage, redirectWithToast, toast } from "../lib/utils";
 
 // --- 1. Editable Display Name ---
 @customElement("profile-editable-name")
@@ -82,6 +83,8 @@ export class ProfileEditableName extends LitElement {
 // --- 2. Change Password Modal ---
 @customElement("profile-password-modal")
 export class ProfilePasswordModal extends LitElement {
+  /** Off for an account made with a passkey: then this sets a first password. */
+  @property({ type: Boolean, attribute: "has-password" }) hasPassword = false;
   @state() private isOpen = false;
   @state() private isLoading = false;
 
@@ -96,17 +99,23 @@ export class ProfilePasswordModal extends LitElement {
     const formData = new FormData(form);
 
     try {
-      const res = await api.auth["change-password"].$post({
-        json: Object.fromEntries(formData) as { currentPassword: string; newPassword: string },
-      });
+      const json = Object.fromEntries(formData) as { currentPassword: string; newPassword: string };
+      const res = this.hasPassword
+        ? await api.auth["change-password"].$post({ json })
+        : await api.auth["set-password"].$post({ json: { newPassword: json.newPassword } });
 
-      if (!res.ok) throw new Error();
+      if (!res.ok) throw new Error(await getErrorMessage(res));
 
+      if (!this.hasPassword) {
+        // The page now has a password to show: load it again, toast after.
+        redirectWithToast("/profile", "Password set", "You can sign in with it too now.");
+        return;
+      }
       this.isOpen = false;
       toast("Success", "Password updated successfully", "success");
       form.reset();
-    } catch {
-      toast("Error", "Failed to update password", "error");
+    } catch (error: any) {
+      toast("Error", error?.message || "Failed to update password", "error");
     } finally {
       this.isLoading = false;
     }
@@ -118,7 +127,7 @@ export class ProfilePasswordModal extends LitElement {
         @click=${() => (this.isOpen = true)}
         class="inline-flex items-center justify-center rounded-lg text-sm font-medium border border-base-content/50 bg-base-200 hover:bg-base-300 hover:text-base-content h-11 px-4"
       >
-        Change password
+        ${this.hasPassword ? "Change password" : "Set a password"}
       </button>
 
       ${
@@ -132,25 +141,36 @@ export class ProfilePasswordModal extends LitElement {
                 >
                   <div class="flex flex-col space-y-1.5 text-center sm:text-left">
                     <h2 class="text-lg font-semibold leading-none tracking-tight">
-                      Change password
+                      ${this.hasPassword ? "Change password" : "Set a password"}
                     </h2>
                     <p class="text-sm text-base-content/70">
-                      Enter your current password to set a new one.
+                      ${
+                        this.hasPassword
+                          ? "Enter your current password to set a new one."
+                          : "Then you can sign in with your email and this, as well as your passkey."
+                      }
                     </p>
                   </div>
 
                   <form @submit=${this.handleSubmit} class="grid gap-4 py-4">
+                    ${
+                      this.hasPassword
+                        ? html`<div class="grid gap-2">
+                            <label class="text-sm font-medium">Current password</label>
+                            <input
+                              name="currentPassword"
+                              type="password"
+                              autocomplete="current-password"
+                              required
+                              class="flex h-11 w-full rounded-lg border border-base-content/50 bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                            />
+                          </div>`
+                        : nothing
+                    }
                     <div class="grid gap-2">
-                      <label class="text-sm font-medium">Current password</label>
-                      <input
-                        name="currentPassword"
-                        type="password"
-                        required
-                        class="flex h-11 w-full rounded-lg border border-base-content/50 bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
-                      />
-                    </div>
-                    <div class="grid gap-2">
-                      <label class="text-sm font-medium">New password</label>
+                      <label class="text-sm font-medium">
+                        ${this.hasPassword ? "New password" : "Password"}
+                      </label>
                       <input
                         name="newPassword"
                         type="password"
@@ -175,7 +195,13 @@ export class ProfilePasswordModal extends LitElement {
                         ?disabled=${this.isLoading}
                         class="inline-flex items-center justify-center rounded-lg text-sm font-medium bg-primary text-primary-content hover:bg-primary/90 h-11 px-4 disabled:opacity-50"
                       >
-                        ${this.isLoading ? "Updating..." : "Update Password"}
+                        ${
+                          this.isLoading
+                            ? "Saving..."
+                            : this.hasPassword
+                              ? "Update password"
+                              : "Set password"
+                        }
                       </button>
                     </div>
                   </form>
@@ -188,7 +214,57 @@ export class ProfilePasswordModal extends LitElement {
   }
 }
 
-// --- 3. Delete Account Modal ---
+// --- 3. Add a passkey, to an account made either way ---
+@customElement("profile-passkey-button")
+export class ProfilePasskeyButton extends LitElement {
+  @state() private isLoading = false;
+
+  createRenderRoot() {
+    return this;
+  }
+
+  async add() {
+    this.isLoading = true;
+    try {
+      const optRes = await api.auth.passkey.add.options.$post();
+      if (!optRes.ok) throw new Error(await getErrorMessage(optRes));
+      const { challengeId, ...options } = await optRes.json();
+
+      // The device makes it: face, fingerprint or screen lock.
+      const response = await startRegistration({ optionsJSON: options as any });
+
+      const verRes = await api.auth.passkey.add.verify.$post({
+        json: { challengeId, response: response as any },
+      });
+      if (!verRes.ok) throw new Error(await getErrorMessage(verRes));
+      redirectWithToast("/profile", "Passkey added", "Sign in with it next time.");
+    } catch (error: any) {
+      toast(
+        "No passkey added",
+        error?.name === "NotAllowedError"
+          ? // The browser says the same for cancelled, timed out and refused.
+            "It was cancelled or timed out. Try again when you're ready."
+          : error?.name === "InvalidStateError"
+            ? "This device already has a passkey for your account."
+            : error?.message || "Something went wrong. Try again.",
+        "error",
+      );
+      this.isLoading = false;
+    }
+  }
+
+  render() {
+    return html`<button
+      @click=${this.add}
+      ?disabled=${this.isLoading}
+      class="inline-flex items-center justify-center rounded-lg text-sm font-medium border border-base-content/50 bg-base-200 hover:bg-base-300 hover:text-base-content h-11 px-4 disabled:opacity-50"
+    >
+      ${this.isLoading ? "Waiting for your device..." : "Add a passkey"}
+    </button>`;
+  }
+}
+
+// --- 4. Delete Account Modal ---
 @customElement("profile-delete-modal")
 export class ProfileDeleteModal extends LitElement {
   @state() private isOpen = false;

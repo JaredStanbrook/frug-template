@@ -27,10 +27,20 @@ export interface ProfileProps {
   config: AuthConfig;
   /** MCP clients holding a grant on this account. */
   apps?: ConnectedApp[];
+  /**
+   * How this account signs in now (Auth.signInMethods). However it was made,
+   * it can add the other ways that are turned on: a passkey beside a
+   * password, a first password beside a passkey.
+   */
+  signIn?: { password: boolean; passkeys: number };
 }
 
 export const ProfilePage: FC<ProfileProps> = (props) => {
   const methods = Array.from(props.config?.methods || []);
+  // Without signIn (an older caller), assume a password and no passkeys: the
+  // page then offers what it always did.
+  const hasPassword = props.signIn?.password ?? true;
+  const passkeys = props.signIn?.passkeys ?? 0;
   // Helper for dates
   const formatDate = (dateString?: string) => {
     if (!dateString) return "Never";
@@ -118,7 +128,9 @@ export const ProfilePage: FC<ProfileProps> = (props) => {
         </dl>
       </Row>
 
-      {(methods.includes("totp") || methods.includes("password")) && (
+      {(methods.includes("totp") ||
+        methods.includes("password") ||
+        methods.includes("passkey")) && (
         <Row title="Sign-in">
           <div class="divide-y">
             {methods.includes("totp") && (
@@ -142,10 +154,29 @@ export const ProfilePage: FC<ProfileProps> = (props) => {
               <div class="flex flex-col gap-4 py-6 last:pb-0 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
                 <div class="space-y-1">
                   <h3 class="font-semibold">Password</h3>
-                  <p class="text-base-content/70">Change the password you sign in with.</p>
+                  <p class="text-base-content/70">
+                    {hasPassword
+                      ? "Change the password you sign in with."
+                      : "None yet: you sign in with a passkey. Set one to sign in with your email too."}
+                  </p>
                 </div>
                 {/* Interactive Lit Component */}
-                <profile-password-modal></profile-password-modal>
+                <profile-password-modal
+                  has-password={hasPassword ? true : undefined}
+                ></profile-password-modal>
+              </div>
+            )}
+            {methods.includes("passkey") && (
+              <div class="flex flex-col gap-4 py-6 last:pb-0 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
+                <div class="space-y-1">
+                  <h3 class="font-semibold">Passkeys</h3>
+                  <p class="text-base-content/70">
+                    {passkeys
+                      ? `${passkeys} saved. Add one for each device you use.`
+                      : "Sign in with your face, fingerprint or screen lock."}
+                  </p>
+                </div>
+                <profile-passkey-button></profile-passkey-button>
               </div>
             )}
           </div>

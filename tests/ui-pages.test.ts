@@ -70,6 +70,7 @@ const createTestApp = (
   methods?: string[],
   registrationOpen = true,
   requireEmailVerification = false,
+  signIn = { password: true, passkeys: 0 },
 ) => {
   const fakeDb = createFakeDb(createMockData());
 
@@ -83,6 +84,7 @@ const createTestApp = (
       session: user ? { id: user.id } : null,
       destroySession() {},
       isRegistrationOpen: async () => registrationOpen,
+      signInMethods: async () => signIn,
     } as any);
     c.set("isMethodEnabled", () => true);
     await next();
@@ -251,6 +253,22 @@ describe("UI pages load", () => {
       const res = await get(testApp, path);
       expect(res.status, `GET ${path}`).toBe(200);
     }
+  });
+
+  it("lets an account add whichever way of signing in it hasn't got", async () => {
+    const user = createMockData().users[0];
+    const methods = ["password", "passkey"];
+    const passwordOnly = await (await get(createTestApp(user, methods), "/profile")).text();
+    expect(passwordOnly).toContain("<profile-passkey-button>");
+    expect(passwordOnly).toContain("<profile-password-modal has-password");
+
+    const keyOnly = { password: false, passkeys: 1 };
+    const html = await (
+      await get(createTestApp(user, methods, true, false, keyOnly), "/profile")
+    ).text();
+    expect(html).toContain("<profile-password-modal>");
+    expect(html).toContain("None yet: you sign in with a passkey");
+    expect(html).toContain("1 saved. Add one for each device you use");
   });
 
   it("serves the notes list with search and filter params", async () => {

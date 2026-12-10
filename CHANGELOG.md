@@ -10,6 +10,19 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [3.7.0] - 2026-12-10
+
+### Added
+
+- Any account with an email can add the sign-in method it lacks, from the
+  profile page. A password account can add passkeys (one per device; the
+  browser skips passkeys it already holds). A passkey-only account can set a
+  first password. New endpoints: `POST /api/auth/passkey/add/options`,
+  `POST /api/auth/passkey/add/verify` and `POST /api/auth/set-password`, all
+  for signed-in accounts only. Setting a password never replaces an existing
+  one; changing it still needs the current one. The profile only offers the
+  methods enabled in `AUTH_METHODS`. Nothing to do by hand.
+
 ## [3.6.0] - 2026-12-10
 
 ### Added

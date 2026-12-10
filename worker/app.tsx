@@ -84,10 +84,12 @@ const app = new Hono<AppEnv>()
     const { auth } = c.var;
 
     // requireUser guarantees auth.user exists.
+    const user = auth.user as SafeUser;
     const props = {
-      user: auth.user as SafeUser,
+      user,
       config: c.var.authConfig,
-      apps: await listConnectedApps(c.env, auth.user!.id),
+      apps: await listConnectedApps(c.env, user.id),
+      signIn: await auth.signInMethods(user.id),
     };
     return c.render(<ProfilePage {...props} />, {
       title: "Profile",

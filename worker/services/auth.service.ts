@@ -1192,6 +1192,126 @@ export class Auth {
   // PASSKEY: REGISTRATION
   // ==========================================
 
+  // ==========================================
+  // MORE WAYS TO SIGN IN, FOR AN ACCOUNT THAT HAS ONE
+  // ==========================================
+  //
+  // Whichever way an account was made (password or passkey), it can add the
+  // other: a passkey beside a password, a first password beside a passkey.
+  // Only for an account with an email, which both ways sign in with.
+
+  /** How an account can sign in now: has it a password, how many passkeys. Never the secrets. */
+  async signInMethods(userId: string) {
+    const [row] = await this.db
+      .select({ passwordHash: users.passwordHash })
+      .from(users)
+      .where(eq(users.id, userId));
+    const passkeys = await this.db
+      .select({ id: credentials.id })
+      .from(credentials)
+      .where(eq(credentials.userId, userId));
+    return { password: Boolean(row?.passwordHash), passkeys: passkeys.length as number };
+  }
+
+  private accountForMethods() {
+    if (!this.user) throw new Error("Unauthorized");
+    if (!this.user.email)
+      throw new Error("Add an email to your account first, then add ways to sign in.");
+    return this.user as SafeUser & { email: string };
+  }
+
+  /** Options for adding a passkey to the signed-in account, excluding the ones it has. */
+  async generatePasskeyAddOptions() {
+    if (!this.isMethodEnabled("passkey")) throw new Error("Passkeys aren't turned on here.");
+    const user = this.accountForMethods();
+    const existing = await this.db
+      .select({ credentialId: credentials.credentialId, transports: credentials.transports })
+      .from(credentials)
+      .where(eq(credentials.userId, user.id));
+
+    const options = await generateRegistrationOptions({
+      rpName: this.c.env.RP_NAME,
+      rpID: this.c.env.RP_ID,
+      userID: isoUint8Array.fromUTF8String(user.id),
+      userName: user.email,
+      userDisplayName: user.displayName || user.email,
+      attestationType: "none",
+      // A device that already holds one for this account is told so, not given two.
+      excludeCredentials: existing.map((c: { credentialId: string; transports: unknown }) => ({
+        id: c.credentialId,
+        transports: (c.transports ?? []) as AuthenticatorTransportFuture[],
+      })),
+      authenticatorSelection: { residentKey: "preferred", userVerification: "preferred" },
+    });
+    const challengeId = await this.setChallenge(options.challenge);
+    return { options, challengeId };
+  }
+
+  /** Saves a new passkey on the signed-in account, once its device has made it. */
+  async verifyPasskeyAdd(response: RegistrationResponseJSON, challengeId: string) {
+    if (!this.isMethodEnabled("passkey")) throw new Error("Passkeys aren't turned on here.");
+    const user = this.accountForMethods();
+    const expectedChallenge = await this.getChallenge(challengeId);
+    if (!expectedChallenge) throw new Error("That took too long. Try adding the passkey again.");
+
+    let verification;
+    try {
+      verification = await verifyRegistrationResponse({
+        response,
+        expectedChallenge,
+        expectedOrigin: this.c.env.ORIGIN,
+        expectedRPID: this.c.env.RP_ID,
+      });
+    } catch (error) {
+      console.error(error);
+      throw new Error("Passkey verification failed validation.");
+    }
+    if (!verification.verified || !verification.registrationInfo) {
+      throw new Error("Passkey could not be verified.");
+    }
+    const { credential } = verification.registrationInfo;
+    const [taken] = await this.db
+      .select({ id: credentials.id })
+      .from(credentials)
+      .where(eq(credentials.credentialId, credential.id));
+    if (taken) throw new Error("That passkey is already saved.");
+
+    await this.db.insert(credentials).values({
+      userId: user.id,
+      credentialId: credential.id,
+      publicKey: isoBase64URL.fromBuffer(credential.publicKey),
+      counter: credential.counter,
+      transports: credential.transports || [],
+      deviceName: "Passkey Authenticator",
+    });
+    await this.logAuthEvent({
+      userId: user.id,
+      event: "passkey_added",
+      method: "passkey",
+      metadata: JSON.stringify({ credentialId: credential.id }),
+    });
+  }
+
+  /**
+   * A first password, for an account made with a passkey. Changing one
+   * needs the current password (changePassword); this is only for none.
+   */
+  async setPassword(newPassword: string) {
+    if (!this.isMethodEnabled("password")) throw new Error("Passwords aren't turned on here.");
+    const user = this.accountForMethods();
+    this.assertPasswordPolicy(newPassword);
+    const [set] = await this.db
+      .update(users)
+      .set({
+        passwordHash: await hashPassword(newPassword, this.authConfig.security.hashIterations),
+        updatedAt: new Date().toISOString(),
+      })
+      .where(and(eq(users.id, user.id), isNull(users.passwordHash)))
+      .returning({ id: users.id });
+    if (!set) throw new Error("You already have a password. Change it instead.");
+    await this.logAuthEvent({ userId: user.id, event: "password_set", method: "password" });
+  }
+
   async generatePasskeyRegistrationOptions(rawEmail: string, displayName?: string) {
     if (!this.isMethodEnabled("passkey")) throw new Error("Passkey registration is not enabled.");
 

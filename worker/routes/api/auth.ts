@@ -82,6 +82,37 @@ export const passkey = new Hono<AppEnv>()
     }
   })
 
+  // Another passkey, on the account that's signed in (made with a password, say).
+  .post("/add/options", async (c) => {
+    if (!c.var.auth.user) return c.json({ error: "Unauthorized" }, 401);
+    try {
+      const result = await c.var.auth.generatePasskeyAddOptions();
+      return c.json({ ...result.options, challengeId: result.challengeId });
+    } catch (e: any) {
+      return c.json(
+        { error: logAndSanitise("passkey.add.options", e, "Couldn't start adding a passkey") },
+        400,
+      );
+    }
+  })
+  .post(
+    "/add/verify",
+    zValidator("json", registerPasskeyVerifySchema.pick({ response: true, challengeId: true })),
+    async (c) => {
+      if (!c.var.auth.user) return c.json({ error: "Unauthorized" }, 401);
+      try {
+        const { response, challengeId } = c.req.valid("json");
+        await c.var.auth.verifyPasskeyAdd(response as any, challengeId);
+        return c.json({ success: true });
+      } catch (e: any) {
+        return c.json(
+          { error: logAndSanitise("passkey.add.verify", e, "Couldn't add that passkey") },
+          400,
+        );
+      }
+    },
+  )
+
   // 3. Login Options
   .post("/login/options", zValidator("json", loginPasskeyOptionsSchema), async (c) => {
     try {
@@ -296,6 +327,21 @@ export const apiAuth = new Hono<AppEnv>()
       return c.json({ error: e.message }, 400);
     }
   })
+  // A first password, for an account made with a passkey.
+  .post(
+    "/set-password",
+    zValidator("json", changePasswordRequestSchema.pick({ newPassword: true })),
+    async (c) => {
+      const { auth } = c.var;
+      if (!auth.user) return c.json({ error: "Unauthorized" }, 401);
+      try {
+        await auth.setPassword(c.req.valid("json").newPassword);
+        return c.json({ success: true });
+      } catch (e: any) {
+        return c.json({ error: e.message }, 400);
+      }
+    },
+  )
   .post("/change-pin", zValidator("json", changePinRequestSchema), async (c) => {
     const user = c.var.auth.user;
     if (!user) return c.json({ error: "Unauthorized" }, 401);

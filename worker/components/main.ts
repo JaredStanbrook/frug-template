@@ -40,6 +40,7 @@ const ISLANDS: Record<string, () => Promise<unknown>> = {
   "totp-setup-button": () => import("./auth/TotpSetupButton"),
   "profile-editable-name": () => import("./ui/ProfileIslands"),
   "profile-password-modal": () => import("./ui/ProfileIslands"),
+  "profile-passkey-button": () => import("./ui/ProfileIslands"),
   "profile-delete-modal": () => import("./ui/ProfileIslands"),
 };
 

@@ -67,6 +67,7 @@ const call = (path: string, init: RequestInit = {}, session?: Session) => {
       destroySession: async () => {},
       revokeAllSessions: async () => 0,
       isRegistrationOpen: async () => false,
+      signInMethods: async () => ({ password: false, passkeys: 1 }),
     } as any);
     c.set("isMethodEnabled", () => true);
     await next();
