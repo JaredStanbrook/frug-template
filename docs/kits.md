@@ -62,6 +62,23 @@ Semantic HTML and `hx-*` attributes only: no classes, inline styles, icons or
 scripts. Give every swap target a stable `id`, so a restyled UI can keep the
 same routes and ids.
 
+## Namespacing
+
+Everything a kit adds carries its name, so two kits and the template never
+collide: the route prefix `/<name>`, tables `<name>_*`, env vars `<NAME>_*`,
+permissions `<name>.*`, MCP tools `<name>_*` with scopes `<name>:*`, and its
+`data-kit="<name>"` page root. The installer refuses a kit whose name or any
+of these clash with the site or another installed kit.
+
+## Versions
+
+Kits use semver in `version`: patch for fixes, minor for features, major when
+a site must do something by hand to upgrade. `frug` is the range of template
+releases the kit is tested on (CI installs it on the oldest and newest release
+in that range). The contract in this page only changes in a template **major**
+release, which may need a kit release; kits should keep the upper bound at the
+next major (`<4.0.0`).
+
 ## Installing: `npm run kit`
 
 | Command                       | What it does                                                  |

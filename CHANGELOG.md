@@ -10,6 +10,14 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [3.5.4] - 2026-12-10
+
+### Documentation
+
+- `docs/kits.md` spells out the starter kit naming rules and the versioning
+  policy: the kit contract changes only in a template major release. Nothing
+  to do by hand.
+
 ## [3.5.3] - 2026-12-10
 
 ### Fixed
