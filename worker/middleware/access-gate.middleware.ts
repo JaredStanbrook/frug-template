@@ -9,6 +9,7 @@ import {
   isGatedPath,
   liveLink,
 } from "@server/services/access-gate.service";
+import { kits } from "@server/kits";
 
 /**
  * Reachable without a link. Sign-in and sign-up have to be, or an admin could
@@ -50,7 +51,13 @@ export const accessGate = createMiddleware<AppEnv>(async (c, next) => {
 
   const path = c.req.path;
   if (!isGatedPath(c.env, path)) return next();
-  if (OPEN_PATHS.includes(path) || OPEN_PREFIXES.some((prefix) => path.startsWith(prefix))) {
+  // Plus the paths installed kits declare `public` (webhooks, booking pages).
+  const kitOpen = kits.publicPaths.some((p) => path === p || path.startsWith(`${p}/`));
+  if (
+    kitOpen ||
+    OPEN_PATHS.includes(path) ||
+    OPEN_PREFIXES.some((prefix) => path.startsWith(prefix))
+  ) {
     return next();
   }
 

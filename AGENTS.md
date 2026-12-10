@@ -196,6 +196,12 @@ A feature that renders but cannot be reached has usually missed one of:
   `STATIC_ROUTES` (`worker/routes/seo.ts`)
 - for agents, MCP tools in `worker/mcp/tools/` (frugal skill, "MCP tools")
 
+**Starter kits** (`kits/<name>/`) are features delivered as installable
+folders. Never edit a kit to fix the template, or the template for one kit: add
+a generic extension point instead. Contract: `worker/lib/kits.ts`, wiring:
+`worker/kits.ts`, test kit: `tests/fixtures/kits/example`. `kits/index.ts` is
+generated; do not edit it.
+
 The notes feature (`worker/schema/note.schema.ts`, `worker/routes/notes.tsx`,
 `worker/views/notes/`) is the worked example; copy its shape.
 

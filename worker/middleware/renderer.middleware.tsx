@@ -48,6 +48,7 @@ export const globalRenderer = jsxRenderer(
         app={app}
         user={user}
         currentPath={c.req.path}
+        kit={c.var.kit}
         assetVersion={assetVersion(c)}
         cookies={{ offered: offeredCategories(c.env), consent: readConsent(c) }}
       >

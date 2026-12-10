@@ -9,6 +9,7 @@ import { drizzle } from "drizzle-orm/d1";
 import { users, credentials, verificationCodes, authLogs } from "../schema/auth.schema";
 import { userRoles, rolePermissions, userPermissions } from "../schema/roles.schema";
 import { note } from "../schema/note.schema";
+import { kits } from "../kits";
 import { accessLink } from "../schema/access.schema";
 import { analyticsEvent } from "../schema/analytics.schema";
 import { requireRole } from "../middleware/guard.middleware";
@@ -51,6 +52,7 @@ devRouter.get("/", async (c) => {
 
     // Feature tables — add yours here.
     fetchTableData(db, note, "note"),
+    ...kits.tables.map(({ name, table }) => fetchTableData(db, table, name)),
     fetchTableData(db, accessLink, "access_link"),
     fetchTableData(db, analyticsEvent, "analytics_event"),
   ]);
@@ -355,6 +357,7 @@ devRouter.get("/json", async (c) => {
     fetchTableData(db, rolePermissions, "role_permissions"),
     fetchTableData(db, userPermissions, "user_permissions"),
     fetchTableData(db, note, "note"),
+    ...kits.tables.map(({ name, table }) => fetchTableData(db, table, name)),
     fetchTableData(db, accessLink, "access_link"),
   ]);
 

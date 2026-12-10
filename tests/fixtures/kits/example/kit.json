@@ -1,0 +1,16 @@
+{
+  "name": "example",
+  "version": "1.0.0",
+  "frug": ">=3.4.0 <4.0.0",
+  "routePrefix": "/example",
+  "description": "The smallest kit that touches every extension point. Tests only.",
+  "env": [
+    { "key": "EXAMPLE_TOKEN", "required": true, "description": "Any value; tests the warning." }
+  ],
+  "nav": [{ "label": "Example", "href": "/example" }],
+  "permissions": ["example.read"],
+  "grants": { "user": ["example.read"] },
+  "public": ["/example/hook"],
+  "tables": ["example_item"],
+  "mcpTools": ["example_ping"]
+}

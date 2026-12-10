@@ -39,7 +39,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 const FILE = "frugal.json";
 const DEFAULT_TEMPLATE = "https://github.com/JaredStanbrook/frug-template";
 const TAG_PREFIX = "frugal/v";
-const NOT_PATCHED = ["drizzle", "CHANGELOG.md", FILE, "design/brand.md"];
+const NOT_PATCHED = ["drizzle", "CHANGELOG.md", FILE, "design/brand.md", "kits"];
 
 type TemplateRecord = { "//"?: string; template: string; version: string };
 

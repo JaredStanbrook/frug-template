@@ -5,6 +5,7 @@ import { html } from "hono/html";
 import { PropsUser } from "@server/schema/auth.schema";
 import { BrandMark } from "./BrandMark";
 import { button } from "./button";
+import { kits } from "@server/kits";
 
 // --- CONFIGURATION ---
 /**
@@ -36,6 +37,17 @@ export const getMenuItems = (user: PropsUser | null | undefined) => {
       seen.add(item.to);
       items.push(item);
     }
+  }
+
+  // Installed starter kits' links (kit.json "nav"): every signed-in user's
+  // unless the item names roles; "default" in its roles shows it signed out.
+  for (const item of kits.nav) {
+    const show = item.roles
+      ? item.roles.some((r) => roles.includes(r) || (r === "default" && !user))
+      : !!user;
+    if (!show || seen.has(item.href)) continue;
+    seen.add(item.href);
+    items.push({ to: item.href, name: item.label });
   }
 
   return items.length > 0 ? items : menuConfig.default;

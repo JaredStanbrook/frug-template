@@ -21,6 +21,7 @@ import { parseAuthConfig } from "@server/config/auth.config";
 import { RoleService } from "@server/services/roles.service";
 import type { Bindings, Variables } from "@server/types";
 import { authorizationServer } from "./oauth";
+import { kits } from "../kits";
 import { READ_SCOPES, TOOLS, canUse, registerTool, type McpProps } from "./tools";
 
 type Db = Variables["db"];
@@ -53,7 +54,7 @@ const liveProps = async (
   if (!user?.isActive) return null;
   const { roles, permissions } = await new RoleService(
     db,
-    parseAuthConfig(env),
+    kits.withKitAuth(parseAuthConfig(env)),
   ).getRolesAndPermissions(user.id);
   return {
     userId: user.id,

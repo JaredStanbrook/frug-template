@@ -111,6 +111,8 @@ export type Variables = {
   accessGranted?: boolean;
   /** The invitation behind `accessGranted`, e.g. to read who created it. */
   accessLink?: import("./schema/access.schema").SelectAccessLink;
+  /** The starter kit serving this request, if any. See worker/kits.ts. */
+  kit?: string;
 };
 
 export type AppEnv = {

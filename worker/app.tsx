@@ -20,6 +20,7 @@ import { seoRoute } from "./routes/seo";
 import devRouter from "./routes/dev.tsx";
 import { authorizeRoutes, mcpProtocolRoutes } from "./mcp/routes.tsx";
 import { listConnectedApps } from "./mcp/oauth";
+import { kits } from "./kits";
 
 import type { AppEnv } from "./types";
 
@@ -72,6 +73,11 @@ const app = new Hono<AppEnv>()
 
   // Example feature. Delete once you have a real one.
   .route("/notes", notesRoute)
+
+  // Installed starter kits (kits/index.ts), each under its own prefix. Behind
+  // the renderer and the access gate like any page; paths a kit lists as
+  // `public` are opened by the gate itself. See worker/kits.ts.
+  .route("/", kits.router)
 
   // Any signed-in user can view their own profile.
   .get("/profile", requireUser, async (c) => {

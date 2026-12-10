@@ -10,6 +10,34 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [3.4.0] - 2026-12-10
+
+### Starter kits: extension points
+
+Sites can now take installable starter kits (a CRM, bookings, …) that live in
+`kits/<name>/` and never edit a template file. With no kit installed, nothing
+changes: same routes, same schema, same tools. The installer (`npm run kit`)
+follows in a later release.
+
+- **`kits/index.ts`** lists installed kits. It is generated: leave it to the
+  installer. `worker/kits.ts` wires each kit in and refuses to start on a bad
+  one, with a message saying what to fix.
+- **What a kit gets:** routes under `/<name>` (behind the access gate; its
+  `public` paths are opened), nav items, MCP tools on `/mcp`, permissions and
+  role grants merged into your RBAC config, and its tables in `/dev`.
+- **Schema:** `drizzle.config.ts` now also reads `kits/*/schema/*.ts`, so
+  `npm run gen` writes your migration for a kit's tables.
+- **Bare kit pages are styled** inside `<main data-kit>` by new rules at the
+  end of `worker/index.css`, using your theme tokens.
+- `kit.json` contract and validator: `worker/lib/kits.ts`. Decisions:
+  `docs/DECISIONS.md`.
+- `npm run template -- upgrade` now leaves `kits/` alone.
+- `tsconfig.json` includes `kits/**/*`.
+
+Nothing to do by hand. If you changed `drizzle.config.ts`, `NavBar.tsx`'s
+`getMenuItems`, or the `Resource` type in `access.service.ts`, expect a merge
+conflict there on upgrade.
+
 ## [3.3.1] - 2026-12-10
 
 ### Docs: kit contract notes

@@ -7,7 +7,9 @@ import type { SafeUser } from "../schema/auth.schema";
  * PERMISSIONS_AVAILABLE var in wrangler.jsonc — the permission strings are
  * `${resource}.${action}` and `${resource}.${action}.any`.
  */
-type Resource = "notes" | "access"; // Add your objects here
+// Add your objects to the union. Starter kits pass their own name (e.g. "crm"),
+// checked against `<kit>.<action>` permissions the same way.
+type Resource = "notes" | "access" | (string & {});
 type Action = "read" | "create" | "update" | "delete";
 
 export class AccessControl {

@@ -15,10 +15,17 @@ import { authLogs } from "@server/schema/auth.schema";
 import type { McpProps, McpTool, ToolContext } from "./define";
 import { whoami } from "./whoami";
 import { listNotesTool, createNoteTool } from "./notes";
+import { kits } from "../../kits";
 
 export type { McpProps, McpTool, ToolContext } from "./define";
 
-export const TOOLS: McpTool<any, any>[] = [whoami, listNotesTool, createNoteTool];
+export const TOOLS: McpTool<any, any>[] = [
+  whoami,
+  listNotesTool,
+  createNoteTool,
+  // Installed starter kits' tools, named and scoped `<kit>_` / `<kit>:`.
+  ...kits.tools,
+];
 
 export const isWriteScope = (scope: string) => scope.endsWith(":write");
 

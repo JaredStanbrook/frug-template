@@ -17,6 +17,8 @@ interface LayoutProps {
   app: AppConfig;
   user?: PropsUser | null;
   currentPath?: string;
+  /** Set on a starter kit's pages: styles its bare HTML (worker/index.css). */
+  kit?: string;
   headExtra?: Child;
   /** The optional cookie categories the site offers, and the visitor's choice. */
   cookies?: { offered: OptionalCategory[]; consent: Consent | null };
@@ -148,6 +150,7 @@ export const Layout: FC<LayoutProps> = (props) => {
         <main
           hx-boost="true"
           id="main-content"
+          ${props.kit ? html`data-kit="${props.kit}"` : ""}
           class="relative flex-grow w-full ${props.meta.bare || props.meta.standalone ? "" : "pt-16"}"
         >
           ${props.children}
