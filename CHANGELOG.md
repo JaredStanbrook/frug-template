@@ -10,6 +10,13 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [3.5.3] - 2026-12-10
+
+### Fixed
+
+- On a phone, a wide table on a starter kit page scrolls sideways inside
+  itself instead of widening the whole page. Nothing to do by hand.
+
 ## [3.5.2] - 2026-12-10
 
 ### Fixed

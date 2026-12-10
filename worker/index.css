@@ -625,6 +625,13 @@
     font-variant-numeric: tabular-nums;
     margin-bottom: 1rem;
   }
+  /* A wide table scrolls inside itself on a phone instead of widening the page. */
+  @media (width < 48rem) {
+    [data-kit] :where(table) {
+      display: block;
+      overflow-x: auto;
+    }
+  }
   [data-kit] :where(th, td) {
     text-align: left;
     padding: 0.625rem 0.75rem;
