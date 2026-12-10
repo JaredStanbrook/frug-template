@@ -10,6 +10,14 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [3.5.5] - 2026-12-10
+
+### Fixed
+
+- On starter kit pages, a checkbox or radio button now sits beside its label
+  text, and the whole label is a 44px target. Before, each landed on its own
+  line away from its text. Nothing to do by hand.
+
 ## [3.5.4] - 2026-12-10
 
 ### Documentation

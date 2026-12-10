@@ -651,6 +651,21 @@
     gap: 0.375rem;
     font-weight: 500;
   }
+  /* A checkbox or radio sits beside its text, and the whole label is the
+     44px target, since the box itself is small. */
+  [data-kit] :where(label:has(> input[type="checkbox"], > input[type="radio"])) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-weight: 400;
+    cursor: pointer;
+  }
+  [data-kit] :where(input[type="checkbox"], input[type="radio"]) {
+    width: 1.125rem;
+    height: 1.125rem;
+    accent-color: var(--color-primary);
+  }
   [data-kit] :where(input:not([type="checkbox"], [type="radio"]), select, textarea) {
     min-height: 2.75rem;
     padding: 0.5rem 0.75rem;
