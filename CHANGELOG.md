@@ -10,6 +10,15 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [3.5.2] - 2026-12-10
+
+### Fixed
+
+- `npm run kit add` and `remove` no longer fail on a site that has never run
+  a build. They generate the worker types (`npx wrangler types`) before the
+  compile check when `worker-configuration.d.ts` is missing. Nothing to do by
+  hand.
+
 ## [3.5.1] - 2026-12-10
 
 ### Fixed

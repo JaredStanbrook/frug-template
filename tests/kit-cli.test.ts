@@ -83,6 +83,7 @@ beforeEach(() => {
   writeFileSync(join(root, ".dev.vars.example"), DEV_VARS);
   mkdirSync(join(root, "kits"));
   writeFileSync(join(root, "kits/index.ts"), registrySource([]));
+  writeFileSync(join(root, "worker-configuration.d.ts"), "");
   writeFileSync(join(root, "example.zip"), packExample());
   calls = [];
   failOn = null;
@@ -144,6 +145,12 @@ describe("kit add", () => {
     expect(snapshot(root)).toEqual(before);
     expect(calls).toEqual([]);
     expect(output.join("\n")).toMatch(/Would:[\s\S]*Copy 6 files to kits\/example\/[\s\S]*Dry run/);
+  });
+
+  it("generates the worker types first when the site has never built", async () => {
+    rmSync(join(root, "worker-configuration.d.ts"));
+    await addKit(ctx, "example.zip");
+    expect(calls).toEqual(["npx wrangler types", "npm run typecheck", "npm run migrate:local"]);
   });
 
   it("installs: files, registry, settings, compile check, migration and lock", async () => {

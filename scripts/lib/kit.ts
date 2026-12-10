@@ -87,6 +87,15 @@ const retiredKit = (ctx: KitContext, name: string): KitManifest | null => {
 };
 
 /** Every table the site's migrations create. */
+// tsconfig needs the generated worker types, which a site that has only run
+// `npm install` and `npm run dev` does not have yet (they are not committed).
+const typecheck = (ctx: KitContext) => {
+  if (!existsSync(at(ctx, "worker-configuration.d.ts"))) {
+    ctx.exec("npx", ["wrangler", "types"], QUIET);
+  }
+  ctx.exec("npm", ["run", "typecheck"], QUIET);
+};
+
 const migratedTables = (ctx: KitContext) => {
   const dir = at(ctx, "drizzle");
   if (!existsSync(dir)) return new Set<string>();
@@ -401,7 +410,7 @@ export async function addKit(ctx: KitContext, source: string, opts: AddOptions =
     writeRegistry(ctx);
 
     step("Checking the kit compiles with this site");
-    ctx.exec("npm", ["run", "typecheck"], QUIET);
+    typecheck(ctx);
 
     if (manifest.tables?.length) {
       step("Updating the local database");
@@ -531,7 +540,7 @@ export async function removeKit(ctx: KitContext, name: string, opts: RemoveOptio
     }
 
     log("\n→ Checking the site still compiles without it");
-    ctx.exec("npm", ["run", "typecheck"], QUIET);
+    typecheck(ctx);
 
     if (opts.dropData && tables.length) {
       log("\n→ Deleting the tables from the local database");
