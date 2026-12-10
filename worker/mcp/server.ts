@@ -17,6 +17,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler, getMcpAuthContext } from "agents/mcp/server";
 
 import { users } from "@server/schema/auth.schema";
+import { parseAppConfig, type AppConfig } from "@server/config/app.config";
 import { parseAuthConfig } from "@server/config/auth.config";
 import { RoleService } from "@server/services/roles.service";
 import type { Bindings, Variables } from "@server/types";
@@ -27,12 +28,12 @@ import { READ_SCOPES, TOOLS, canUse, registerTool, type McpProps } from "./tools
 type Db = Variables["db"];
 
 /** One server per request, holding only the tools this caller may use. */
-export const createServer = (db: Db) => {
+export const createServer = (db: Db, app: AppConfig) => {
   const server = new McpServer({ name: "frug", version: "1.0.0" });
   const props = getMcpAuthContext()?.props as McpProps | undefined;
   // Unreachable behind the resource server; an empty server, not an error.
   if (!props) return server;
-  for (const tool of TOOLS) if (canUse(props, tool)) registerTool(server, tool, { db, props });
+  for (const tool of TOOLS) if (canUse(props, tool)) registerTool(server, tool, { db, props, app });
   return server;
 };
 
@@ -89,7 +90,7 @@ export const createProtectedMcpHandler =
       },
       handler: {
         fetch: (req, env, ctx) =>
-          createMcpHandler(() => createServer(db), {
+          createMcpHandler(() => createServer(db, parseAppConfig(env)), {
             route: new URL(env.MCP_SERVER_URL).pathname,
             // Auth is the bearer token alone, never a cookie, so a browser
             // client on another origin gains nothing it could not already do.

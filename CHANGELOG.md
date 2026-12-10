@@ -10,6 +10,15 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [3.6.0] - 2026-12-10
+
+### Added
+
+- MCP tools receive the site's settings: `run(args, { db, props, app })`,
+  where `app` is what pages get in `c.var.app` (time zone, locale, currency,
+  origin). A tool can now say what "today" is in the site's time zone.
+  Existing tools keep working unchanged. Nothing to do by hand.
+
 ## [3.5.5] - 2026-12-10
 
 ### Fixed

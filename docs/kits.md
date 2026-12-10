@@ -54,6 +54,9 @@ rule fails, and says which.
 - Its pages inside `<main data-kit="<name>">`, which `worker/index.css` styles
   from the theme tokens.
 - Its nav items, tools, permissions, grants and tables (in `/dev`).
+- In each MCP tool's `run(args, { db, props, app })`, `app` is the site's
+  settings (`timezone`, `locale`, `currency`, `origin`), as in `c.var.app`.
+  Added in 3.6.0: a kit that uses it needs `"frug": ">=3.6.0 …"`.
 - A console warning once per isolate for each missing required env var.
 
 ## UI rules

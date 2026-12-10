@@ -2,6 +2,7 @@
 // tool files and the registry (index.ts) can both import it without a cycle.
 import type { StandardSchemaWithJSON } from "@modelcontextprotocol/server";
 import type { Variables } from "@server/types";
+import type { AppConfig } from "@server/config/app.config";
 
 /** What every MCP request knows about its caller, re-read from D1 per request. */
 export type McpProps = {
@@ -17,7 +18,12 @@ export type McpProps = {
   scopes: string[];
 };
 
-export type ToolContext = { db: Variables["db"]; props: McpProps };
+export type ToolContext = {
+  db: Variables["db"];
+  props: McpProps;
+  /** The site's settings (time zone, locale, currency, origin), as pages get them in `c.var.app`. */
+  app: AppConfig;
+};
 
 type Infer<S> = S extends StandardSchemaWithJSON ? StandardSchemaWithJSON.InferOutput<S> : never;
 

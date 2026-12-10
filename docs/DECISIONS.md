@@ -40,3 +40,4 @@ decisions are marked (owner).
 - 2026-12-10 — The frug-template CI `kit-install` job (plan Phase 5) was added with Phase 2. It is the real-command check for the installer.
 - 2026-12-10 — Kit element styles are `[data-kit] :where(x)` (one attribute of weight), not zero-specificity `:where()`: in the same base layer the template's bare element rules won. Tailwind classes still win via the utilities layer.
 - 2026-12-10 — The installer runs `npx wrangler types` before typecheck only when `worker-configuration.d.ts` is missing: the file is generated, not committed, and a fresh site may never have built.
+- 2026-12-10 — MCP tool context gains `app` (the parsed AppConfig), not just a time zone: one generic hook, and kits need locale, currency and origin too. Owner approved the contract addition (3.6.0).

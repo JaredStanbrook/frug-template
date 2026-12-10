@@ -440,6 +440,9 @@ feature agents should reach, add its tools in this order:**
    without it never sees the tool.
 4. **Authorize per row.** Call `AccessControl.authorize()` in `run`, with the
    owner id for a row you loaded, exactly as the route does.
+   `run(args, { db, props, app })`: `props` is the caller, `app` the site's
+   settings as pages get them in `c.var.app`. Use `app.timezone` for "today"
+   (`today(app.timezone)`), never UTC.
 5. **Register it** in `TOOLS` in `worker/mcp/tools/index.ts`. Mutations are
    logged to `auth_logs` (`mcp_mutation`) by the registry; do not log
    arguments yourself, they are user content.

@@ -117,6 +117,19 @@ describe("template with the example kit installed", () => {
     expect(TOOLS.map((t) => t.name)).toContain("example_ping");
   });
 
+  it("hands kit tools the site's settings", async () => {
+    const ping = TOOLS.find((t) => t.name === "example_ping")!;
+    const result = await ping.run(
+      {},
+      {
+        db: {} as any,
+        props: {} as any,
+        app: { timezone: "Australia/Perth" } as any,
+      },
+    );
+    expect(result).toEqual({ pong: true, timezone: "Australia/Perth" });
+  });
+
   it("leaves the template's own pages working", async () => {
     const res = await createTestApp(member).fetch(new Request("http://localhost/"), env());
     expect(res.status).toBe(200);
