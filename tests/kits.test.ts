@@ -1,4 +1,7 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+
+// The template as shipped, whatever kits this site has installed.
+vi.mock("../kits/index", () => ({ KITS: [] }));
 
 import app from "../worker/app";
 import { kits } from "../worker/kits";

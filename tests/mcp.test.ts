@@ -1,4 +1,8 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
+
+// Exact tool and scope lists: the template's own, whatever kits this site has
+// installed (tests/kits-example.test.ts covers kit tools).
+vi.mock("../kits/index", () => ({ KITS: [] }));
 import { createHash, randomBytes } from "node:crypto";
 import { Hono } from "hono";
 import { eq } from "drizzle-orm";

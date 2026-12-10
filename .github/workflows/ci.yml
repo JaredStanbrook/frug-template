@@ -97,3 +97,53 @@ jobs:
 
       - name: Test
         run: npm run test
+
+  # The kit contract, end to end with the real commands: pack the example kit,
+  # install it into this checkout, build and test with it, remove it (dropping
+  # its data), and build and test again. A template change that breaks what
+  # kits rely on fails here, not in a buyer's site. See docs/kits.md.
+  kit-install:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Prepare the local database and settings
+        run: |
+          cp .dev.vars.example .dev.vars
+          npm run migrate:local
+
+      - name: Pack the example kit
+        run: npx tsx tests/fixtures/pack-kit.ts tests/fixtures/kits/example "$RUNNER_TEMP/frug-kit-example.zip"
+
+      - name: Dry run changes nothing
+        run: |
+          npm run kit add "$RUNNER_TEMP/frug-kit-example.zip" -- --dry-run
+          test -z "$(git status --porcelain -- . ':!.dev.vars' ':!worker-configuration.d.ts')"
+
+      - name: Add
+        run: npm run kit add "$RUNNER_TEMP/frug-kit-example.zip"
+
+      - name: List and doctor
+        run: |
+          echo 'EXAMPLE_TOKEN="ci"' >> .dev.vars
+          npm run kit list
+          npm run kit doctor
+
+      - name: Lint, format, build and test with the kit installed
+        run: npm run lint && npm run format && npm run build && npm run test
+
+      - name: Remove, dropping its data
+        run: npm run kit remove example -- --drop-data --confirm example
+
+      - name: Build and test without it
+        run: npm run build && npm run test

@@ -25,3 +25,16 @@ decisions are marked (owner).
 - 2026-12-10 — `docs/kits.md` written now as a short contract; Phase 6 expands it. Code already points to it.
 - 2026-12-10 — `tests/ui-pages.test.ts` not extended for kit nav; `tests/kits-example.test.ts` covers kit pages, and each kit ships its own tests. Template has no kits to iterate.
 - 2026-12-10 — Bare-kit CSS not screenshotted in Phase 1 (no kit page signed-in to shoot); checked with the CRM in Phase 4. Avoids a throwaway auth setup now.
+- 2026-12-10 — Installer logic in `scripts/lib/kit.ts` behind an injectable `exec`; `scripts/kit.ts` only parses arguments. Lets tests fake npm/Wrangler and force failures to prove rollback.
+- 2026-12-10 — Zip read/write with `node:zlib` only; no Zip64 or encryption; fixed timestamps. No dependency; same files give the same SHA-256.
+- 2026-12-10 — `add` runs `npm run typecheck` before migrating. Catches a kit that does not compile against this site, then rolls back.
+- 2026-12-10 — `remove` runs `npm run typecheck` and rolls back if the site's own code still imports the kit. Removing must not leave a broken build.
+- 2026-12-10 — Kit settings go to `.dev.vars.example` in a marked block; `.dev.vars` is never touched. It is the student's file; the installer prints what to fill in.
+- 2026-12-10 — A kit dependency the site already has is accepted when the installed version satisfies the kit's range; otherwise refused. Never changes a version the site chose.
+- 2026-12-10 — Keep-data `remove` moves `schema/` + `kit.json` to `kits/_retired/<name>/`, which Drizzle still reads; schema files may only import within `schema/`, `drizzle-orm`, `@server/*` (checked on add). No DROP migration is generated.
+- 2026-12-10 — `--drop-data` confirmation also accepts `--confirm <name>`. CI and scripts have no terminal to type into.
+- 2026-12-10 — The CLI also reads `npm_config_dry_run` (etc.). `npm run kit add x.zip --dry-run` without `--` gives the flag to npm; ignoring it would turn a dry run into an install.
+- 2026-12-10 — Sub-command output (npm, Wrangler) is hidden unless the step fails, then its last 25 lines are shown. Readable by a non-developer.
+- 2026-12-10 — `remove` deletes only packages the kit added (per `kits.lock.json`), still at the range it added, and wanted by no other kit.
+- 2026-12-10 — Template tests that list exact tools/scopes/registry mock `kits/index` to empty; installer tests build a temp site from scratch. A site's installed kits never fail the template's suite.
+- 2026-12-10 — The frug-template CI `kit-install` job (plan Phase 5) was added with Phase 2. It is the real-command check for the installer.

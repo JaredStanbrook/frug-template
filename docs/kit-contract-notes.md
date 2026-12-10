@@ -137,7 +137,7 @@ scopes, consent and audit follow. Kit scopes should be `crm:read` /
   the whole repo, so kit code must pass the site's lint and format.
 - Repo scripts are **TypeScript run with `tsx`** (`scripts/template.ts`,
   `configure.ts`, …), not plain `.js`.
-- Node 24 (`.nvmrc`); `node:sqlite` and `zlib.crc32` are available.
+- Node 24 (`.node-version`); `node:sqlite` and `zlib.crc32` are available.
 - Lockfile rule: regenerate with `npm install --package-lock-only` only
   (Cloudflare's `npm clean-install` breaks otherwise). Matters for installer
   step 6.

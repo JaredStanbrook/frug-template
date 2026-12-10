@@ -2,8 +2,7 @@
 
 A starter kit is a feature (a CRM, bookings, invoicing) delivered as a folder
 in `kits/<name>/` that plugs into this template without editing any template
-file. This page is the contract. The installer (`npm run kit`) arrives in a
-later release.
+file. This page is the contract and the installer.
 
 ## Layout
 
@@ -62,3 +61,38 @@ rule fails, and says which.
 Semantic HTML and `hx-*` attributes only: no classes, inline styles, icons or
 scripts. Give every swap target a stable `id`, so a restyled UI can keep the
 same routes and ids.
+
+## Installing: `npm run kit`
+
+| Command                       | What it does                                                  |
+| ----------------------------- | ------------------------------------------------------------- |
+| `add <file.zip> [--dry-run]`  | Install a kit from its zip                                    |
+| `remove <name> [--drop-data]` | Uninstall; keeps its tables and data unless `--drop-data`     |
+| `list`                        | Installed kits, versions, and whether they suit this template |
+| `doctor`                      | Registry, versions, missing `.dev.vars` settings, migrations  |
+| `sync`                        | Rebuild `kits/index.ts` from the folders in `kits/`           |
+
+`add`, in order: read the zip and validate `kit.json`; check the `frug` range
+against `frugal.json`; check for clashes (name, prefix, tables, tools, env
+vars, packages, an existing `kits/<name>/`); print the plan (stop here with
+`--dry-run`); copy to `kits/<name>/`; add packages
+(`npm install --package-lock-only`, then `npm ci`); append the kit's settings
+to `.dev.vars.example`; rewrite `kits/index.ts`; `npm run typecheck`;
+`npm run migrate:local` if the kit has tables; record it in `kits.lock.json`
+(version, date, zip name, SHA-256, packages added). A failure after the plan
+puts every file back, and reinstalls packages if they changed.
+
+`remove` keeps data by default: the kit's `schema/` and `kit.json` move to
+`kits/_retired/<name>/`, which `drizzle.config.ts` still reads, so no
+`DROP TABLE` is generated. Reinstalling picks the tables up again.
+`--drop-data` asks for the kit's name (or takes `--confirm <name>`), deletes
+the tables locally, and the next deploy deletes them live. It also removes the
+packages the kit added and its block in `.dev.vars.example`, then checks the
+site still compiles; if it does not (your code imports the kit), everything is
+put back.
+
+Schema files must stand alone: they may import each other, `drizzle-orm` and
+`@server/*`, nothing else in the kit, because a removed kit keeps only them.
+
+npm treats `--dry-run` as its own flag unless you write `--` first; the
+installer reads it either way.

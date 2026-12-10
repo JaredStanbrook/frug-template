@@ -10,6 +10,29 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [3.5.0] - 2026-12-10
+
+### Starter kits: the installer
+
+`npm run kit` installs and removes starter kits from their zip files, with no
+file to edit by hand. See the README's "Installing a starter kit" and
+`docs/kits.md`.
+
+- `npm run kit add <zip> [--dry-run]`, `remove <name> [--drop-data]`, `list`,
+  `doctor`, `sync`. No new dependency: zips are read with `node:zlib`.
+- `add` refuses on any clash before changing a file, and undoes every change
+  if a later step fails. `remove` keeps the kit's data unless `--drop-data`
+  (and the kit's name typed to confirm).
+- `kits.lock.json` records what is installed. Commit it with the kit.
+- `drizzle.config.ts` also reads `kits/_retired/*/schema/*.ts`, where a
+  removed kit's schema keeps its tables.
+- The template's own tests (`tests/kits.test.ts`, `tests/mcp.test.ts`) now
+  ignore installed kits, so a site's kits never fail them.
+- CI gains a `kit-install` job that packs the example kit and installs,
+  builds, tests and removes it on every change.
+
+Nothing to do by hand.
+
 ## [3.4.0] - 2026-12-10
 
 ### Starter kits: extension points
