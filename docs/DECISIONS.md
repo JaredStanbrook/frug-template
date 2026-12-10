@@ -38,3 +38,4 @@ decisions are marked (owner).
 - 2026-12-10 — `remove` deletes only packages the kit added (per `kits.lock.json`), still at the range it added, and wanted by no other kit.
 - 2026-12-10 — Template tests that list exact tools/scopes/registry mock `kits/index` to empty; installer tests build a temp site from scratch. A site's installed kits never fail the template's suite.
 - 2026-12-10 — The frug-template CI `kit-install` job (plan Phase 5) was added with Phase 2. It is the real-command check for the installer.
+- 2026-12-10 — Kit element styles are `[data-kit] :where(x)` (one attribute of weight), not zero-specificity `:where()`: in the same base layer the template's bare element rules won. Tailwind classes still win via the utilities layer.

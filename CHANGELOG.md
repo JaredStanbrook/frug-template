@@ -10,6 +10,16 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [3.5.1] - 2026-12-10
+
+### Fixed
+
+- Starter kit pages now get their default look. The element styles for
+  `<main data-kit>` lost to the template's own base styles, so kit headings
+  rendered small and buttons looked like plain text. Each rule now carries
+  the `[data-kit]` attribute's weight. Nothing to do by hand; a site that
+  restyled kit pages with Tailwind classes is unaffected.
+
 ## [3.5.0] - 2026-12-10
 
 ### Starter kits: the installer
