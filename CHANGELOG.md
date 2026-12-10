@@ -10,6 +10,14 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [3.3.1] - 2026-12-10
+
+### Docs: kit contract notes
+
+New `docs/kit-contract-notes.md`: how routing, views, migrations, MCP tools,
+config and tests work today, and the extension points proposed for installable
+starter kits. Nothing in the running site changes; no action needed.
+
 ## [3.3.0] - 2026-12-09
 
 ### Works with any coding agent
