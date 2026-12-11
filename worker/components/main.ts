@@ -41,6 +41,7 @@ const ISLANDS: Record<string, () => Promise<unknown>> = {
   "profile-editable-name": () => import("./ui/ProfileIslands"),
   "profile-password-modal": () => import("./ui/ProfileIslands"),
   "profile-passkey-button": () => import("./ui/ProfileIslands"),
+  "profile-phone-verify": () => import("./ui/ProfileIslands"),
   "profile-delete-modal": () => import("./ui/ProfileIslands"),
 };
 

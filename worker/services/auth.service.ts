@@ -1,5 +1,5 @@
 // worker/services/auth.service.ts
-import { eq, and, or, gt, desc, isNull } from "drizzle-orm";
+import { eq, and, or, gt, desc, isNull, inArray, asc } from "drizzle-orm";
 import { verify } from "hono/jwt";
 import { z } from "zod";
 import {
@@ -32,7 +32,15 @@ import { sign } from "hono/jwt";
 import { setCookie, deleteCookie } from "hono/cookie";
 import * as OTPAuth from "otpauth";
 import { emailFlowsAvailable, linkEmail, sendEmail } from "./email.service";
-import { cleanPhone, endGuestLinks, whoHasNumber } from "./guest.service";
+import {
+  cleanPhone,
+  endGuestLinks,
+  linkedRecently,
+  textGuestLink,
+  whoHasNumber,
+} from "./guest.service";
+import { phoneEnding, phoneForms, sendText, textFlowsAvailable } from "./sms.service";
+import { checkPhoneCode, codeProblem, issuePhoneCode } from "./phone-code.service";
 
 /**
  * Signing algorithm for the session JWT. `sign` defaults to HS256; `verify`
@@ -674,7 +682,7 @@ export class Auth {
     if (!(await this.guestsAllowed())) {
       throw new Error("You need an account for this. Sign up, or sign in.");
     }
-    const known = await whoHasNumber(this.db, data.phoneNumber);
+    const known = await whoHasNumber(this.db, data.phoneNumber, this.c.env.SMS_COUNTRY_CODE);
     if (known?.kind === "account") {
       throw new Error("There's an account with this mobile number. Sign in to carry on.");
     }
@@ -707,10 +715,25 @@ export class Auth {
    */
   private async refuseGuestNumber(phone: string | undefined) {
     if (!phone || !this.authConfig.security.guests) return;
-    if ((await whoHasNumber(this.db, phone))?.kind !== "guest") return;
+    const known = await whoHasNumber(this.db, phone, this.c.env.SMS_COUNTRY_CODE);
+    if (known?.kind !== "guest") return;
+    // Sent, not signed in: anyone can type a number. Once in ten minutes, so
+    // the form can't be used to flood someone's phone.
+    if (textFlowsAvailable(this.c.env) && !(await linkedRecently(this.db, known.id))) {
+      await textGuestLink(
+        this.db,
+        this.c.env,
+        { origin: new URL(this.linkTo("/")).origin, name: this.siteName() },
+        { id: known.id, phoneNumber: phone },
+        "/register",
+      );
+    }
     throw new Error(
-      "This mobile number is already used by a guest. Open your guest link and choose " +
-        "Create an account there, so everything comes with you.",
+      textFlowsAvailable(this.c.env)
+        ? "This mobile number is already used by a guest. We've texted it a link: open it and " +
+            "choose Create an account there, so everything comes with you."
+        : "This mobile number is already used by a guest. Open your guest link and choose " +
+            "Create an account there, so everything comes with you.",
     );
   }
 
@@ -955,6 +978,125 @@ export class Auth {
     return { user: safeUser };
   }
 
+  // ==========================================
+  // TEXTS: CONFIRMING A MOBILE, SIGNING IN BY CODE (services/sms.service.ts)
+  // ==========================================
+
+  /** The users row that has confirmed this number, if any, other than `exceptId`. */
+  private async confirmedOwnerOf(phone: string, exceptId?: string) {
+    const rows = await this.db
+      .select()
+      .from(users)
+      .where(
+        and(
+          inArray(users.phoneNumber, phoneForms(phone, this.c.env.SMS_COUNTRY_CODE)),
+          eq(users.phoneVerified, true),
+          eq(users.isActive, true),
+        ),
+      )
+      .orderBy(asc(users.createdAt));
+    return rows.find((r: { id: string }) => r.id !== exceptId);
+  }
+
+  /** Text the signed-in user a code that confirms their mobile number is theirs. */
+  async sendPhoneVerification() {
+    const user = this.user;
+    if (!user) throw new Error("Unauthorized");
+    if (!user.phoneNumber) throw new Error("Add a mobile number first.");
+    if (user.phoneVerified) throw new Error("Your mobile number is already confirmed.");
+    if (!textFlowsAvailable(this.c.env)) throw new Error("Texts aren't set up on this site.");
+    if (await this.confirmedOwnerOf(user.phoneNumber, user.id)) {
+      throw new Error("Another account has already confirmed this mobile number.");
+    }
+    const code = await issuePhoneCode(this.db, user.id, "phone_verify");
+    if (!code)
+      throw new Error("A code went out less than a minute ago. Give it a moment to arrive.");
+    const sent = await sendText(this.c.env, {
+      to: user.phoneNumber,
+      body: `Your ${this.siteName()} code is ${code}. It confirms your mobile and works for 10 minutes. Don't share it.`,
+    });
+    if (!sent) throw new Error("We couldn't text you a code just now. Try again in a minute.");
+    return { ending: phoneEnding(user.phoneNumber) };
+  }
+
+  /** The code from `sendPhoneVerification`: marks the number confirmed. */
+  async verifyPhone(code: string) {
+    const user = this.user;
+    if (!user?.phoneNumber) throw new Error("Unauthorized");
+    const result = await checkPhoneCode(this.db, user.id, "phone_verify", code);
+    if (result !== "ok") throw new Error(codeProblem(result));
+    // One confirmed owner per number, so a texted sign-in code opens one account.
+    if (await this.confirmedOwnerOf(user.phoneNumber, user.id)) {
+      throw new Error("Another account has already confirmed this mobile number.");
+    }
+    await this.db
+      .update(users)
+      .set({ phoneVerified: true, updatedAt: new Date().toISOString() })
+      .where(eq(users.id, user.id));
+    await this.logAuthEvent({ userId: user.id, event: "phone_verified", method: "sms" });
+    this.user = { ...user, phoneVerified: true };
+  }
+
+  /**
+   * Text a sign-in code to the account that has confirmed this number. Says
+   * nothing either way: the form must not tell anyone whose number it is.
+   */
+  async sendSignInCode(phone: string) {
+    if (!this.isMethodEnabled("sms")) throw new Error("Signing in by text is not enabled");
+    if (!textFlowsAvailable(this.c.env)) throw new Error("Texts aren't set up on this site.");
+    const user = await this.confirmedOwnerOf(phone);
+    if (!user || (user.lockedUntil && new Date(user.lockedUntil) > new Date())) return;
+    const code = await issuePhoneCode(this.db, user.id, "sms_login");
+    if (!code) return;
+    // After the response, so a known number answers no slower than an unknown one.
+    this.afterResponse(
+      sendText(this.c.env, {
+        to: user.phoneNumber!,
+        body: `Your ${this.siteName()} sign-in code is ${code}. It works for 10 minutes. Don't share it.`,
+      }),
+    );
+  }
+
+  /**
+   * Sign in with a texted code. An account with an authenticator app also
+   * needs its code: "TOTP_REQUIRED" comes back without spending the texted
+   * one, so the second try sends both.
+   */
+  async loginWithSms(phone: string, code: string, totpCode?: string) {
+    if (!this.isMethodEnabled("sms")) throw new Error("Signing in by text is not enabled");
+    const user = await this.confirmedOwnerOf(phone);
+    if (!user) throw new Error(codeProblem("wrong"));
+    if (user.lockedUntil && new Date(user.lockedUntil) > new Date()) {
+      throw new Error("Account is temporarily locked");
+    }
+
+    const needsTotp = !!user.totpEnabled;
+    const result = await checkPhoneCode(this.db, user.id, "sms_login", code, {
+      keep: needsTotp && !totpCode,
+    });
+    if (result !== "ok") {
+      await this.handleFailedLogin(user.id, "sms");
+      throw new Error(codeProblem(result));
+    }
+    if (needsTotp) {
+      if (!totpCode) throw new Error("TOTP_REQUIRED");
+      if (!this.verifyTotpCode(user.totpSecret, totpCode)) {
+        await this.handleFailedLogin(user.id, "totp");
+        throw new Error("Invalid 2FA Code");
+      }
+    }
+
+    await this.db
+      .update(users)
+      .set({ failedLoginAttempts: 0, lockedUntil: null, lastLoginAt: new Date().toISOString() })
+      .where(eq(users.id, user.id));
+    this.signInMethod = needsTotp ? "sms+totp" : "sms";
+    await this.logAuthEvent({ userId: user.id, event: "login", method: "sms" });
+    const safeUser = await this.toSafeUser(user);
+    this.user = safeUser;
+    return { user: safeUser };
+  }
+
   async loginWithPin(identifier: string, pin: string) {
     if (!this.isMethodEnabled("pin")) throw new Error("PIN authentication is not enabled");
 
@@ -1057,7 +1199,11 @@ export class Auth {
     // Filter out undefined values to avoid overwriting with NULL if not intended
     const updateData: any = {};
     if (data.displayName !== undefined) updateData.displayName = data.displayName;
-    if (data.phoneNumber !== undefined) updateData.phoneNumber = data.phoneNumber;
+    // A new number is unconfirmed until its owner types the code texted to it.
+    if (data.phoneNumber !== undefined && data.phoneNumber !== this.user.phoneNumber) {
+      updateData.phoneNumber = data.phoneNumber ? cleanPhone(data.phoneNumber) : null;
+      updateData.phoneVerified = false;
+    }
 
     if (Object.keys(updateData).length === 0) return;
 

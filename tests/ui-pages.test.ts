@@ -281,6 +281,23 @@ describe("UI pages load", () => {
     expect(html).not.toContain("<profile-passkey-button>");
   });
 
+  it("offers signing in by text when sms is a method", async () => {
+    const html = await (await get(createTestApp(null, ["password", "sms"]), "/login")).text();
+    expect(html).toContain('data-tab="sms"');
+    expect(html).toContain('id="sms-login-form"');
+    const all = await (
+      await get(createTestApp(null, ["password", "pin", "passkey", "sms"]), "/login")
+    ).text();
+    expect(all).toContain("grid-cols-4");
+  });
+
+  it("shows the mobile on the profile, with a way to confirm it", async () => {
+    const user = { ...createMockData().users[0], phoneNumber: "0412345678", phoneVerified: false };
+    const html = await (await get(createTestApp(user), "/profile")).text();
+    expect(html).toContain('field="phoneNumber"');
+    expect(html).toContain('value="0412345678"');
+  });
+
   it("serves the notes list with search and filter params", async () => {
     const testApp = createTestApp(createMockData().users[0]);
 

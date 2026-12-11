@@ -43,6 +43,13 @@
       "when": 1796842837779,
       "tag": "0005_session_auth_method",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796977681016,
+      "tag": "0006_soft_micromax",
+      "breakpoints": true
     }
   ]
 }

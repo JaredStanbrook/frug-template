@@ -8,7 +8,8 @@
 // only, ended when they make an account):
 // - opening the link only shows a button; the POST signs in, so a link
 //   preview gets no session;
-// - a per-IP limit, so nobody can try tokens at speed;
+// - with texts set up, a code texted to the guest's mobile as well;
+// - a per-IP limit, so nobody can try tokens or codes at speed;
 // - the sign-in POST must come from this site, so another site cannot sign a
 //   visitor into somebody's guest session;
 // - a same-origin referrer policy and no caching, so the token stays here;
@@ -24,7 +25,9 @@ import { safeNextPath, withNext } from "@server/lib/next-path";
 import { flashToast } from "@server/lib/htmx-helpers";
 import { requireUser } from "@server/middleware/guard.middleware";
 import { guestForLink } from "@server/services/guest.service";
-import { GuestLinkExpired, GuestLinkPage } from "@views/pages/Guest";
+import { checkPhoneCode, codeProblem, issuePhoneCode } from "@server/services/phone-code.service";
+import { phoneEnding, sendText, textFlowsAvailable } from "@server/services/sms.service";
+import { GuestCodePage, GuestLinkExpired, GuestLinkPage } from "@views/pages/Guest";
 
 export const guestRoute = new Hono<AppEnv>();
 
@@ -85,23 +88,78 @@ guestRoute.post("/account", requireUser, async (c) => {
   return c.redirect(next, 303);
 });
 
+/** Roles in the token are informational; they are read from the database each request. */
+const signIn = async (c: Context<AppEnv>, guestId: string, next: string) => {
+  await c.var.auth.createSession({ id: guestId, roles: [] });
+  return c.redirect(next, 303);
+};
+
+const codePage = (
+  c: Context<AppEnv>,
+  props: { token: string; next: string; phone: string | null; error?: string; notice?: string },
+) =>
+  c.render(<GuestCodePage {...props} ending={phoneEnding(props.phone)} />, {
+    title: "Enter your code",
+    noindex: true,
+  });
+
+const nextOf = (body: Record<string, unknown>) =>
+  safeNextPath(typeof body.next === "string" ? body.next : "/");
+
 guestRoute.get("/:token", async (c) => {
   const token = c.req.param("token");
   if (!(await guestForLink(c.var.db, token))) return expired(c);
   const next = safeNextPath(c.req.query("next"));
-  return c.render(<GuestLinkPage token={token} next={next} />, {
+  return c.render(<GuestLinkPage token={token} next={next} texting={textFlowsAvailable(c.env)} />, {
     title: "Welcome back",
     noindex: true,
   });
 });
 
+/**
+ * Continue. Without texts set up, holding the link is enough. With them, a
+ * code goes to the guest's mobile first and only /:token/code lets them in,
+ * so a forwarded or leaked link is not enough without the phone.
+ */
 guestRoute.post("/:token", async (c) => {
   if (!sameSite(c)) return c.text("Forbidden", 403);
-  const guest = await guestForLink(c.var.db, c.req.param("token"));
+  const token = c.req.param("token");
+  const guest = await guestForLink(c.var.db, token);
+  if (!guest) return expired(c);
+  const next = nextOf(await c.req.parseBody());
+  if (!textFlowsAvailable(c.env)) return signIn(c, guest.id, next);
+  if (!guest.phoneNumber) return expired(c);
+
+  const page = { token, next, phone: guest.phoneNumber };
+  const code = await issuePhoneCode(c.var.db, guest.id, "guest_code");
+  if (!code) {
+    return codePage(c, {
+      ...page,
+      notice: "A code went out less than a minute ago. Give it a moment to arrive.",
+    });
+  }
+  const sent = await sendText(c.env, {
+    to: guest.phoneNumber,
+    body: `Your ${c.var.app.name} code is ${code}. It works for 10 minutes. Don't share it.`,
+  });
+  return codePage(
+    c,
+    sent
+      ? page
+      : { ...page, error: "We couldn't text you a code just now. Try again in a minute." },
+  );
+});
+
+guestRoute.post("/:token/code", async (c) => {
+  if (!sameSite(c)) return c.text("Forbidden", 403);
+  const token = c.req.param("token");
+  const guest = await guestForLink(c.var.db, token);
   if (!guest) return expired(c);
   const body = await c.req.parseBody();
-  const next = safeNextPath(typeof body.next === "string" ? body.next : "/");
-  // Roles in the token are informational; they are read from the database each request.
-  await c.var.auth.createSession({ id: guest.id, roles: [] });
-  return c.redirect(next, 303);
+  const next = nextOf(body);
+  const code = typeof body.code === "string" ? body.code : "";
+  const result = await checkPhoneCode(c.var.db, guest.id, "guest_code", code);
+  if (result === "ok") return signIn(c, guest.id, next);
+  c.status(400);
+  return codePage(c, { token, next, phone: guest.phoneNumber, error: codeProblem(result) });
 });

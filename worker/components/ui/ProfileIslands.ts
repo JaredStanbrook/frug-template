@@ -3,10 +3,14 @@ import { customElement, property, state } from "lit/decorators.js";
 import { startRegistration } from "@simplewebauthn/browser";
 import { api, getErrorMessage, redirectWithToast, toast } from "../lib/utils";
 
-// --- 1. Editable Display Name ---
+// --- 1. Editable Display Name (and, with field="phoneNumber", the mobile) ---
 @customElement("profile-editable-name")
 export class ProfileEditableName extends LitElement {
   @property() value = "";
+  /** The profile field it edits: "displayName" (default) or "phoneNumber". */
+  @property() field: "displayName" | "phoneNumber" = "displayName";
+  /** The field's name, for the input's label. */
+  @property() label = "Display name";
   @state() private isEditing = false;
   @state() private isLoading = false;
   @state() private draftValue = "";
@@ -25,15 +29,20 @@ export class ProfileEditableName extends LitElement {
     this.isLoading = true;
 
     try {
-      const res = await api.auth.me.$patch({ json: { displayName: this.draftValue } });
+      const res = await api.auth.me.$patch({ json: { [this.field]: this.draftValue.trim() } });
 
-      if (!res.ok) throw new Error();
+      if (!res.ok) throw new Error(await getErrorMessage(res));
 
+      // A new number is unconfirmed: reload so the page offers to confirm it.
+      if (this.field === "phoneNumber") {
+        redirectWithToast("/profile", "Mobile number saved", "Confirm it with a texted code.");
+        return;
+      }
       this.value = this.draftValue;
       this.isEditing = false;
-      toast("Profile updated", "Display name changed successfully", "success");
-    } catch {
-      toast("Error", "Could not update profile", "error");
+      toast("Profile updated", `${this.label} changed`, "success");
+    } catch (error: any) {
+      toast("Could not update profile", error?.message || "Try again.", "error");
     } finally {
       this.isLoading = false;
     }
@@ -44,7 +53,9 @@ export class ProfileEditableName extends LitElement {
       return html`
         <div class="flex items-center gap-2 max-w-sm animate-in fade-in zoom-in-95">
           <input
-            type="text"
+            type=${this.field === "phoneNumber" ? "tel" : "text"}
+            autocomplete=${this.field === "phoneNumber" ? "tel" : "name"}
+            aria-label=${this.label}
             .value=${this.draftValue}
             @input=${(e: Event) => (this.draftValue = (e.target as HTMLInputElement).value)}
             class="flex h-11 w-full rounded-lg border border-base-content/50 bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
@@ -264,7 +275,77 @@ export class ProfilePasskeyButton extends LitElement {
   }
 }
 
-// --- 4. Delete Account Modal ---
+// --- 4. Confirm the mobile number with a texted code ---
+@customElement("profile-phone-verify")
+export class ProfilePhoneVerify extends LitElement {
+  @state() private sentTo = "";
+  @state() private code = "";
+  @state() private isLoading = false;
+
+  createRenderRoot() {
+    return this;
+  }
+
+  async send() {
+    this.isLoading = true;
+    try {
+      const res = await api.auth.phone.send.$post();
+      if (!res.ok) throw new Error(await getErrorMessage(res));
+      const { ending } = (await res.json()) as { ending: string };
+      this.sentTo = ending;
+    } catch (error: any) {
+      toast("No code sent", error?.message || "Try again.", "error");
+    } finally {
+      this.isLoading = false;
+    }
+  }
+
+  async verify(e: Event) {
+    e.preventDefault();
+    this.isLoading = true;
+    try {
+      const res = await api.auth.phone.verify.$post({ json: { code: this.code } });
+      if (!res.ok) throw new Error(await getErrorMessage(res));
+      redirectWithToast("/profile", "Mobile confirmed", "You can now sign in with a texted code.");
+    } catch (error: any) {
+      toast("Not confirmed", error?.message || "Try again.", "error");
+      this.isLoading = false;
+    }
+  }
+
+  render() {
+    const button =
+      "inline-flex h-11 shrink-0 items-center justify-center rounded-lg border border-base-content/50 bg-base-200 px-4 text-sm font-medium hover:bg-base-300 disabled:opacity-50";
+    if (!this.sentTo) {
+      return html`<button @click=${this.send} ?disabled=${this.isLoading} class=${button}>
+        ${this.isLoading ? "Sending..." : "Text me a code"}
+      </button>`;
+    }
+    return html`
+      <form @submit=${this.verify} class="flex max-w-sm flex-col gap-2">
+        <label for="phone-code" class="text-sm text-base-content/70">
+          The code we texted to the number ending ${this.sentTo}
+        </label>
+        <div class="flex items-center gap-2">
+          <input
+            id="phone-code"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            pattern="\\d{6}"
+            maxlength="6"
+            required
+            .value=${this.code}
+            @input=${(e: Event) => (this.code = (e.target as HTMLInputElement).value)}
+            class="flex h-11 w-32 rounded-lg border border-base-content/50 bg-transparent px-3 font-mono tabular-nums tracking-widest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          />
+          <button type="submit" ?disabled=${this.isLoading} class=${button}>Confirm</button>
+        </div>
+      </form>
+    `;
+  }
+}
+
+// --- 5. Delete Account Modal ---
 @customElement("profile-delete-modal")
 export class ProfileDeleteModal extends LitElement {
   @state() private isOpen = false;

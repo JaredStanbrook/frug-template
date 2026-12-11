@@ -46,3 +46,8 @@ decisions are marked (owner).
 - 2026-12-11 — A guest's link is open through ACCESS_GATE (`/m/` in OPEN_PREFIXES), like emailed links: it may open in a browser the gate has never seen.
 - 2026-12-11 — Guest phone matching strips spaces, brackets, dots and dashes only; no country-code rewriting (the site's `+61` handling was Australian).
 - 2026-12-11 — `m` joins RESERVED_SEGMENTS (guest links). No shipped kit uses it, so no kit changes.
+- 2026-12-11 — Texting for auth uses Twilio (3.9.0): the provider the source site used, one REST call via fetch, no SDK. `SMS_PROVIDER_API_KEY` (unused stub) removed.
+- 2026-12-11 — Texted sign-in only to a confirmed number, and one active account may confirm a number at a time: a mistyped or shared number must not open someone's account.
+- 2026-12-11 — "sms+totp" is not added to TWO_FACTOR_METHODS for MCP consent: a texted code proves possession of a phone, weaker than a passkey or password.
+- 2026-12-11 — The guest link's code step turns on whenever texts can go (Twilio, or local development where they print), so the step can be tried locally.
+- 2026-12-11 — `REQUIRE_PHONE_VERIFICATION` left as it was (parsed, not enforced): enforcing it is a separate gate, not asked for.

@@ -28,16 +28,17 @@ export const Login: FC<LoginProps> = (props) => {
   const hasPassword = methods.includes("password");
   const hasPin = methods.includes("pin");
   const hasPasskey = methods.includes("passkey");
+  const hasSms = methods.includes("sms");
 
   // Count the tabs that actually render, not the enabled methods. Not every
   // method is a tab — `totp` is a second step after one of these, never a
   // choice on this screen — so a config of "password,passkey,totp" draws two
   // tabs. Sizing the grid by `methods.length` left a third empty column, and
   // "password,totp" drew a one-tab strip.
-  const tabCount = [hasPassword, hasPin, hasPasskey].filter(Boolean).length;
+  const tabCount = [hasPassword, hasPin, hasPasskey, hasSms].filter(Boolean).length;
   const multipleAuthMethods = tabCount > 1;
 
-  const defaultTab = hasPassword ? "password" : hasPin ? "pin" : "passkey";
+  const defaultTab = hasPassword ? "password" : hasPin ? "pin" : hasPasskey ? "passkey" : "sms";
 
   return (
     <div class="max-w-7xl px-4 mx-auto pt-14">
@@ -71,6 +72,11 @@ export const Login: FC<LoginProps> = (props) => {
               {hasPasskey && (
                 <button type="button" data-tab="passkey" class={AUTH_TAB}>
                   Passkey
+                </button>
+              )}
+              {hasSms && (
+                <button type="button" data-tab="sms" class={AUTH_TAB}>
+                  Text
                 </button>
               )}
             </div>
@@ -181,6 +187,48 @@ export const Login: FC<LoginProps> = (props) => {
 
                 <button type="submit" class={AUTH_BUTTON}>
                   Sign in with a passkey
+                </button>
+              </form>
+            </div>
+          )}
+          {/* Text tab: the number first; the code field appears once it is sent. */}
+          {hasSms && (
+            <div data-content="sms" class="space-y-4 hidden">
+              <AuthNote icon="message-square">
+                We'll text a code to the mobile number you've confirmed on your profile.
+              </AuthNote>
+
+              <form id="sms-login-form" class="grid gap-4">
+                {csrfToken && <input type="hidden" name="_csrf" value={csrfToken} />}
+
+                <AuthField id="sms-phone" label="Mobile number">
+                  <input
+                    id="sms-phone"
+                    name="phone"
+                    type="tel"
+                    autocomplete="tel"
+                    required
+                    class={AUTH_INPUT}
+                    placeholder="0412 345 678"
+                  />
+                </AuthField>
+
+                <div data-sms-code class="hidden">
+                  <AuthField id="sms-code" label="Code">
+                    <input
+                      id="sms-code"
+                      name="code"
+                      inputmode="numeric"
+                      autocomplete="one-time-code"
+                      pattern="\d{6}"
+                      maxlength={6}
+                      class={AUTH_INPUT}
+                    />
+                  </AuthField>
+                </div>
+
+                <button type="submit" class={AUTH_BUTTON}>
+                  Text me a code
                 </button>
               </form>
             </div>

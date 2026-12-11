@@ -21,6 +21,12 @@ import { logAndSanitise } from "@server/lib/errors";
 import { authRateLimit } from "@server/middleware/rate-limit.middleware";
 import { revokeAllGrants } from "@server/mcp/oauth";
 
+/** A mobile number as typed: digits, an optional +, and spacing. */
+const phoneSchema = z
+  .string()
+  .trim()
+  .regex(/^\+?[\d\s().-]{8,20}$/, "Enter a mobile number, like 0412 345 678");
+
 // --- Routes ---
 export const passkey = new Hono<AppEnv>()
   .use("*", async (c, next) => {
@@ -327,6 +333,62 @@ export const apiAuth = new Hono<AppEnv>()
       return c.json({ error: e.message }, 400);
     }
   })
+  // Signing in with a code texted to a confirmed mobile ("sms" in AUTH_METHODS).
+  // Sending always answers the same, so the form says nothing about whose
+  // number it is.
+  .post("/sms/send", zValidator("json", z.object({ phone: phoneSchema })), async (c) => {
+    try {
+      await c.var.auth.sendSignInCode(c.req.valid("json").phone);
+      return c.json({ sent: true });
+    } catch (e) {
+      return c.json({ error: logAndSanitise("auth.sms.send", e) }, 400);
+    }
+  })
+  .post(
+    "/sms/login",
+    zValidator(
+      "json",
+      z.object({
+        phone: phoneSchema,
+        code: z.string().trim().max(10),
+        totpCode: z.string().length(6).optional(),
+      }),
+    ),
+    async (c) => {
+      const { phone, code, totpCode } = c.req.valid("json");
+      const { auth } = c.var;
+      try {
+        const { user } = await auth.loginWithSms(phone, code, totpCode);
+        await auth.createSession(user);
+        return c.json(user);
+      } catch (e: any) {
+        if (e?.message === "TOTP_REQUIRED") return c.json({ requireTotp: true }, 403);
+        return c.json({ error: logAndSanitise("auth.sms.login", e, "Invalid credentials") }, 401);
+      }
+    },
+  )
+  // Confirming the signed-in user's mobile number with a texted code.
+  .post("/phone/send", async (c) => {
+    if (!c.var.auth.user) return c.json({ error: "Unauthorized" }, 401);
+    try {
+      return c.json(await c.var.auth.sendPhoneVerification());
+    } catch (e) {
+      return c.json({ error: logAndSanitise("auth.phone.send", e) }, 400);
+    }
+  })
+  .post(
+    "/phone/verify",
+    zValidator("json", z.object({ code: z.string().trim().max(10) })),
+    async (c) => {
+      if (!c.var.auth.user) return c.json({ error: "Unauthorized" }, 401);
+      try {
+        await c.var.auth.verifyPhone(c.req.valid("json").code);
+        return c.json({ success: true });
+      } catch (e) {
+        return c.json({ error: logAndSanitise("auth.phone.verify", e) }, 400);
+      }
+    },
+  )
   // A first password, for an account made with a passkey.
   .post(
     "/set-password",

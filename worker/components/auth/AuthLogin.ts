@@ -1,6 +1,7 @@
 import { LitElement, html } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
 import { api, getErrorMessage, nextPath, redirectWithToast } from "../lib/utils";
+import type { ErrorResponse } from "../lib/utils";
 import "./TotpVerifyModal";
 import type { TotpVerifyModal } from "./TotpVerifyModal";
 import { startAuthentication } from "@simplewebauthn/browser";
@@ -16,8 +17,9 @@ export class AuthLogin extends LitElement {
   @state()
   private isSubmitting = false;
 
+  /** The sign-in to repeat with the authenticator code, once the modal has one. */
   @state()
-  private totpSessionData: { email: string; password: string } | null = null;
+  private totpRetry: ((totpCode: string) => Promise<ErrorResponse & { ok: boolean }>) | null = null;
 
   @query("totp-verify-modal")
   private totpModal!: TotpVerifyModal;
@@ -86,6 +88,12 @@ export class AuthLogin extends LitElement {
       pinForm.addEventListener("submit", (e) => this.handlePinSubmit(e));
     }
 
+    // Text form: first sends the code, then signs in with it
+    const smsForm = this.querySelector<HTMLFormElement>("#sms-login-form");
+    if (smsForm) {
+      smsForm.addEventListener("submit", (e) => this.handleSmsSubmit(e));
+    }
+
     // Passkey form
     const passkeyForm = this.querySelector<HTMLFormElement>("#passkey-login-form");
     if (passkeyForm) {
@@ -137,8 +145,8 @@ export class AuthLogin extends LitElement {
       if (response.status === 403) {
         const data = await response.json();
         if ("requireTotp" in data && data.requireTotp) {
-          // Store credentials for TOTP verification
-          this.totpSessionData = { email, password };
+          this.totpRetry = (totpCode) =>
+            api.auth.login.$post({ json: { email, password, totpCode } });
           this.totpModal.openModal();
           return;
         }
@@ -156,19 +164,13 @@ export class AuthLogin extends LitElement {
   }
 
   private async handleTotpVerify(code: string) {
-    if (!this.totpSessionData) {
+    if (!this.totpRetry) {
       this.totpModal.verifyError("Session expired. Please try logging in again.");
       return;
     }
 
     try {
-      const response = await api.auth.login.$post({
-        json: {
-          email: this.totpSessionData.email,
-          password: this.totpSessionData.password,
-          totpCode: code,
-        },
-      });
+      const response = await this.totpRetry(code);
 
       if (!response.ok) {
         const errorMsg = await getErrorMessage(response);
@@ -178,7 +180,7 @@ export class AuthLogin extends LitElement {
 
       // Success!
       this.totpModal.verifySuccess();
-      this.totpSessionData = null;
+      this.totpRetry = null;
 
       redirectWithToast(nextPath(), "Login successful!", "Welcome to your dashboard.", "success");
     } catch (error: any) {
@@ -214,6 +216,52 @@ export class AuthLogin extends LitElement {
       const response = await api.auth.login.$post({ json: { email, pin } });
 
       if (!response.ok) throw new Error(await getErrorMessage(response));
+
+      redirectWithToast(nextPath(), "Login successful!", "Welcome to your dashboard.", "success");
+    } catch (error: any) {
+      this.showError(error.message);
+    } finally {
+      this.isSubmitting = false;
+      this.enableSubmitButton(form);
+    }
+  }
+
+  private async handleSmsSubmit(e: Event) {
+    e.preventDefault();
+    if (this.isSubmitting) return;
+
+    const form = e.target as HTMLFormElement;
+    const phone = (form.elements.namedItem("phone") as HTMLInputElement).value;
+    const codeBox = form.querySelector<HTMLElement>("[data-sms-code]")!;
+    const codeInput = form.elements.namedItem("code") as HTMLInputElement;
+    const button = form.querySelector<HTMLButtonElement>("button[type='submit']")!;
+    const sent = !codeBox.classList.contains("hidden");
+
+    this.isSubmitting = true;
+    this.disableSubmitButton(form);
+    try {
+      if (!sent) {
+        const res = await api.auth.sms.send.$post({ json: { phone } });
+        if (!res.ok) throw new Error(await getErrorMessage(res));
+        codeBox.classList.remove("hidden");
+        codeInput.required = true;
+        button.setAttribute("data-original-text", "Sign in");
+        codeInput.focus();
+        return;
+      }
+
+      const code = codeInput.value;
+      const res = await api.auth.sms.login.$post({ json: { phone, code } });
+      if (res.status === 403) {
+        const data = await res.json();
+        if ("requireTotp" in data && data.requireTotp) {
+          this.totpRetry = (totpCode) =>
+            api.auth.sms.login.$post({ json: { phone, code, totpCode } });
+          this.totpModal.openModal();
+          return;
+        }
+      }
+      if (!res.ok) throw new Error(await getErrorMessage(res));
 
       redirectWithToast(nextPath(), "Login successful!", "Welcome to your dashboard.", "success");
     } catch (error: any) {

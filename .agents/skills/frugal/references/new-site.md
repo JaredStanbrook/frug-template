@@ -246,6 +246,9 @@ Tell the user, concretely:
 - That `GUESTS_ENABLED` = `"true"` lets people use the site with only a name
   and a mobile number (a booking or checkout flow), if the brief wants that.
   Off by default; see `docs/guests.md`.
+- That texts (sign-in codes, confirming a mobile, guests' codes) need Twilio:
+  `TWILIO_ACCOUNT_SID`, `TWILIO_FROM`, the `TWILIO_AUTH_TOKEN` secret, and
+  `SMS_COUNTRY_CODE` for numbers typed with a leading 0 (`docs/texting.md`).
 - For a public site, the search steps only they can take:
   - turn on **Always Use HTTPS** in Cloudflare;
   - verify the domain in **Google Search Console** with a DNS TXT record, and

@@ -43,8 +43,9 @@ const usedIcons = () => {
     for (const [, name] of source.matchAll(/data-lucide=(?:"|\{[^}]*?")([a-z][a-z0-9-]*)"/g)) {
       if (!found.has(name)) found.set(name, relative);
     }
-    // The second and later branches of a ternary, plus `icon: "zap"` tables.
-    for (const [, name] of source.matchAll(/\bicon:\s*"([a-z][a-z0-9-]*)"/g)) {
+    // The second and later branches of a ternary, `icon: "zap"` tables, and
+    // `<AuthNote icon="key-round">` props that a component passes on.
+    for (const [, name] of source.matchAll(/\bicon(?::\s*|=)"([a-z][a-z0-9-]*)"/g)) {
       if (!found.has(name)) found.set(name, relative);
     }
     for (const [, a, b] of source.matchAll(

@@ -6,6 +6,7 @@
  */
 
 import { DEFAULT_PBKDF2_ITERATIONS, MAX_PBKDF2_ITERATIONS } from "../lib/crypto";
+import { textFlowsAvailable } from "../services/sms.service";
 
 export type AuthMethod = "passkey" | "password" | "pin" | "totp" | "email" | "sms";
 
@@ -280,8 +281,11 @@ export function validateAuthConfig(env: any): { valid: boolean; errors: string[]
     );
   }
 
-  if (config.methods.has("sms") && !env.SMS_PROVIDER_API_KEY) {
-    errors.push("SMS provider configuration required when SMS auth is enabled");
+  if (config.methods.has("sms") && !textFlowsAvailable(env)) {
+    errors.push(
+      "SMS sign-in needs Twilio: set TWILIO_ACCOUNT_SID, TWILIO_FROM and the " +
+        "TWILIO_AUTH_TOKEN secret (docs/texting.md).",
+    );
   }
 
   // RBAC Validation

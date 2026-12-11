@@ -105,6 +105,8 @@ export const verificationCodes = sqliteTable("verification_codes", {
   type: text("type").notNull(), // 'email', 'sms', 'totp'
   expiresAt: text("expires_at").notNull(),
   verified: integer("verified", { mode: "boolean" }).default(false),
+  /** Wrong guesses at a texted code; the code is dropped at CODE_TRIES. */
+  attempts: integer("attempts").notNull().default(0),
   createdAt: text("created_at")
     .notNull()
     .default(sql`(current_timestamp)`),

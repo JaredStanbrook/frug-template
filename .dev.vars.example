@@ -34,9 +34,12 @@ REQUIRE_EMAIL_VERIFICATION="false"
 # add "remote": true to the send_email binding to send for real.
 EMAIL_FROM=""
 
-# --- Optional providers ----------------------------------------------
-# Only needed if AUTH_METHODS includes "sms".
-# SMS_PROVIDER_API_KEY=""
+# --- Texts ------------------------------------------------------------
+# Leave Twilio unset locally and sign-in codes are printed to the terminal
+# instead of texted. To send for real, set TWILIO_ACCOUNT_SID and
+# TWILIO_FROM in wrangler.jsonc and the token here (a secret in production:
+# `npx wrangler secret put TWILIO_AUTH_TOKEN`).
+# TWILIO_AUTH_TOKEN=""
 
 # --- Design tools -------------------------------------------------------
 # `npm run shots -- <paths> --auth` signs in with these to screenshot pages

@@ -42,9 +42,9 @@ same-site, the page sends `Referrer-Policy: same-origin` and `no-store`, the
 path is rate-limited per IP, and tokens are redacted from request logs and
 analytics. The link opens through `ACCESS_GATE`, like an emailed link.
 
-Holding the link is enough to sign in. If that is too weak for your site
-(say, payments are on the account), add a second step such as a code texted
-to the mobile before you turn guests on.
+Without texts set up, holding the link is enough to sign in. With Twilio set
+up (`docs/texting.md`), pressing Continue texts a code to the guest's mobile
+and only that code signs them in. `textGuestLink()` texts a guest their link.
 
 ## Guest to account
 
@@ -52,4 +52,5 @@ A signed-in guest who opens `/register` gets their own "Create an account":
 it asks only for an email and a password and adds them to the same row, so
 everything they did comes with them, and their links stop working. It needs
 the `password` method. A normal sign-up with a guest's mobile number is
-refused, so nobody ends up with a guest and an account side by side.
+refused, so nobody ends up with a guest and an account side by side; with
+texts set up, that number is texted the guest's link.

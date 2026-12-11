@@ -187,6 +187,7 @@
 
     // --- CORE AUTH ---
     // Enabled methods: passkey, password, pin, totp, email, sms
+    // ("sms": a code texted to a confirmed mobile; needs Twilio, below)
     "AUTH_METHODS": "password,passkey,totp",
 
     // Milliseconds.
@@ -240,6 +241,16 @@
     // Email Service. The display name is APP_NAME. Empty: no email is sent,
     // and "Forgot password?" is not offered.
     "EMAIL_FROM": "",
+
+    // Texts through Twilio: sign-in codes ("sms" in AUTH_METHODS), confirming
+    // a mobile on the profile, and guests' links and codes. Sends nothing until
+    // all three are set: these two, and the TWILIO_AUTH_TOKEN secret
+    // (`wrangler secret put TWILIO_AUTH_TOKEN`). TWILIO_FROM is a Twilio
+    // number in +E.164 form. SMS_COUNTRY_CODE is the dial code for numbers
+    // typed with a leading 0 ("61" makes 0412… +61412…). See docs/texting.md.
+    "TWILIO_ACCOUNT_SID": "",
+    "TWILIO_FROM": "",
+    "SMS_COUNTRY_CODE": "",
 
     // --- ROLES & PERMISSIONS ---
     // CHANGE_ME — model your own resources here. Convention:

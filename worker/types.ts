@@ -67,6 +67,12 @@ export type Vars = {
    * worker/services/email.service.ts.
    */
   EMAIL_FROM?: string;
+  /** Twilio, for texts (services/sms.service.ts). Empty: no text is sent. */
+  TWILIO_ACCOUNT_SID?: string;
+  TWILIO_FROM?: string;
+  SMS_COUNTRY_CODE?: string;
+  /** A Wrangler secret, never a var. */
+  TWILIO_AUTH_TOKEN?: string;
 };
 
 /**

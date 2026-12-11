@@ -218,8 +218,10 @@ The notes feature (`worker/schema/note.schema.ts`, `worker/routes/notes.tsx`,
 - `RP_ID`, `ORIGIN` and `MCP_SERVER_URL` must match the deployed domain, or
   passkeys, emailed links and MCP fail silently.
 - Email goes through Cloudflare Email Service (`EMAIL` binding, `EMAIL_FROM`,
-  `worker/services/email.service.ts`). Never log a message body outside
-  localhost: its links work like a password.
+  `worker/services/email.service.ts`). Texts go through Twilio
+  (`worker/services/sms.service.ts`, `docs/texting.md`; `TWILIO_AUTH_TOKEN`
+  is a Secret). Never log an email or text body outside localhost: its links
+  and codes work like a password.
 - Redirect only through `safeNextPath`, never to a raw query value.
 - Report security issues per `SECURITY.md`.
 

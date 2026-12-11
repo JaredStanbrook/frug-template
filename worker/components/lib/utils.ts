@@ -22,7 +22,7 @@ const FLASH_COOKIE = "flash-toast";
  * the Workers runtime types make the two incompatible. Both satisfy this, so
  * error handling works for a raw `fetch` and an `api.*.$post()` alike.
  */
-type ErrorResponse = {
+export type ErrorResponse = {
   status: number;
   json(): Promise<unknown>;
 };

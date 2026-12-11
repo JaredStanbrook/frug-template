@@ -1,97 +1,26 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
 vi.mock("../kits/index", () => ({ KITS: [] }));
-import { Hono } from "hono";
 import { eq } from "drizzle-orm";
 
-import app from "../worker/app";
-import type { AppEnv } from "../worker/types";
 import { users } from "../worker/schema/auth.schema";
-import { parseAuthConfig } from "../worker/config/auth.config";
-import { parseAppConfig } from "../worker/config/app.config";
-import { authMiddleware } from "../worker/middleware/auth.middleware";
-import { guestLink } from "../worker/services/guest.service";
 import { cleanPath } from "../worker/services/analytics.service";
 import { redactLinks } from "../worker/lib/utils";
 import { createRealDb } from "./utils/realDb";
-import { createMemoryKv } from "./utils/memoryKv";
+import { createSiteApp } from "./utils/siteApp";
 
 /**
  * Guests (GUESTS_ENABLED) end to end on a real database: the real auth
  * middleware and routes, with one stand-in for a site's own guest form.
+ * Not on localhost and without Twilio, so no texts: the link alone signs in
+ * (tests/texting.test.ts covers the texted code).
  */
 
-const ORIGIN = "http://localhost";
 let db: any;
 let vars: Record<string, string>;
-
-const env = () =>
-  ({
-    ORIGIN,
-    APP_NAME: "Test App",
-    JWT_SECRET: "test-secret-not-a-real-one",
-    KV: createMemoryKv(),
-    ASSETS: {},
-    AUTH_METHODS: "password",
-    ROLES_AVAILABLE: "user,admin",
-    ROLES_DEFAULT: "user",
-    ROLES_RESTRICTED: "admin",
-    PASSWORD_HASH_ITERATIONS: "1000",
-    ...vars,
-  }) as any;
-
-const executionCtx = { waitUntil() {}, passThroughOnException() {}, props: {} } as any;
-
-const site = () => {
-  const wrapper = new Hono<AppEnv>();
-  wrapper.use("*", async (c, next) => {
-    const authConfig = parseAuthConfig(c.env);
-    c.set("db", db);
-    c.set("app", parseAppConfig(c.env));
-    c.set("authConfig", authConfig);
-    c.set("isMethodEnabled", (m: string) => authConfig.methods.has(m as any));
-    await next();
-  });
-  wrapper.use("*", authMiddleware);
-  // What a site's own form (a booking, a checkout) would do.
-  wrapper.post("/test/guest", async (c) => {
-    const { name, phone } = await c.req.json();
-    try {
-      const { user, signedIn } = await c.var.auth.createGuest({
-        displayName: name,
-        phoneNumber: phone,
-      });
-      return c.json({ id: user.id, signedIn, link: await guestLink(db, ORIGIN, user.id, "/") });
-    } catch (e) {
-      return c.json({ error: (e as Error).message }, 400);
-    }
-  });
-  wrapper.route("/", app);
-  return wrapper;
-};
-
-const call = (path: string, init: RequestInit = {}) =>
-  site().fetch(new Request(`${ORIGIN}${path}`, init), env(), executionCtx);
-
-const cookieOf = (res: Response) => res.headers.get("set-cookie")?.match(/auth_token=[^;]+/)?.[0];
-
-const makeGuest = async (phone = "0412 345 678", name = "Pat") => {
-  const res = await call("/test/guest", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ name, phone }),
-  });
-  return { res, body: (await res.json()) as any, cookie: cookieOf(res) };
-};
-
-const form = (data: Record<string, string>, headers: Record<string, string> = {}) => ({
-  method: "POST",
-  headers: {
-    "content-type": "application/x-www-form-urlencoded",
-    "sec-fetch-site": "same-origin",
-    ...headers,
-  },
-  body: new URLSearchParams(data).toString(),
+const { call, cookieOf, makeGuest, form, json } = createSiteApp({
+  db: () => db,
+  env: () => ({ ORIGIN: "https://app.test", ...vars }),
 });
 
 beforeEach(() => {
@@ -139,16 +68,15 @@ describe("guests", () => {
     expect(taken.body.error).toMatch(/^There's an account with this mobile/);
 
     await makeGuest("0412345678");
-    const signUp = await call("/api/auth/register", {
-      method: "POST",
-      headers: { "content-type": "application/json", origin: ORIGIN },
-      body: JSON.stringify({
+    const signUp = await call(
+      "/api/auth/register",
+      json({
         email: "pat@x.test",
         password: "a-long-enough-password",
         confirmPassword: "a-long-enough-password",
         phoneNumber: "0412345678",
       }),
-    });
+    );
     expect(JSON.stringify(await signUp.json())).toMatch(/already used by a guest/);
     expect(await db.select().from(users).where(eq(users.email, "pat@x.test"))).toHaveLength(0);
   });
@@ -216,11 +144,10 @@ describe("guest to account", () => {
     expect(row.passwordHash).toBeTruthy();
     expect((await call(new URL(body.link).pathname)).status).toBe(404);
 
-    const login = await call("/api/auth/login", {
-      method: "POST",
-      headers: { "content-type": "application/json", origin: ORIGIN },
-      body: JSON.stringify({ email: "pat@x.test", password: "a-long-enough-password" }),
-    });
+    const login = await call(
+      "/api/auth/login",
+      json({ email: "pat@x.test", password: "a-long-enough-password" }),
+    );
     expect(login.status).toBe(200);
   });
 

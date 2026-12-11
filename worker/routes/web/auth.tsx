@@ -14,6 +14,7 @@ import { firstIssue } from "@server/lib/validator";
 import { logAndSanitise } from "@server/lib/errors";
 import { authRateLimit } from "@server/middleware/rate-limit.middleware";
 import { emailFlowsAvailable } from "@server/services/email.service";
+import { textFlowsAvailable } from "@server/services/sms.service";
 import { safeNextPath, withNext } from "@server/lib/next-path";
 import { revokeAllGrants } from "@server/mcp/oauth";
 import {
@@ -90,7 +91,8 @@ webAuth.get("/login", async (c) => {
   if (auth.user) return c.redirect(next);
 
   const props = {
-    methods: Array.from(authConfig.methods),
+    // No Text tab while no text can be sent: it would promise a code that never comes.
+    methods: Array.from(authConfig.methods).filter((m) => m !== "sms" || textFlowsAvailable(c.env)),
     registrationOpen: await auth.isRegistrationOpen(),
     passwordReset: emailFlowsAvailable(c.env),
     next,

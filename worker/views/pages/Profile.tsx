@@ -33,6 +33,8 @@ export interface ProfileProps {
    * password, a first password beside a passkey.
    */
   signIn?: { password: boolean; passkeys: number };
+  /** Texts can be sent here (Twilio, or local development): offer to confirm the mobile. */
+  texting?: boolean;
 }
 
 export const ProfilePage: FC<ProfileProps> = (props) => {
@@ -116,6 +118,23 @@ export const ProfilePage: FC<ProfileProps> = (props) => {
               </a>
             </Fact>
           )}
+
+          <Fact label="Mobile">
+            <profile-editable-name
+              field="phoneNumber"
+              label="Mobile number"
+              value={props.user.phoneNumber || ""}
+            ></profile-editable-name>
+            {props.user.phoneNumber &&
+              (props.user.phoneVerified ? (
+                <div class="pt-1">{StatusBadge("verified", styles)}</div>
+              ) : props.texting ? (
+                <div class="space-y-2 pt-1">
+                  {StatusBadge("unverified", styles)}
+                  <profile-phone-verify></profile-phone-verify>
+                </div>
+              ) : null)}
+          </Fact>
 
           <Fact label="Display name">
             <profile-editable-name value={props.user.displayName || ""}></profile-editable-name>

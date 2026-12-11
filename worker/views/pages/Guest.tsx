@@ -28,13 +28,74 @@ const LINK_BUTTON =
  * A guest's link, opened. Only the button signs them in: phones open links in
  * messages by themselves, to draw a preview, and that GET must not.
  */
-export const GuestLinkPage: FC<{ token: string; next: string }> = ({ token, next }) => (
+export const GuestLinkPage: FC<{ token: string; next: string; texting: boolean }> = ({
+  token,
+  next,
+  texting,
+}) => (
   <Card>
-    <AuthHeading title="Welcome back" sub="Carry on where you left off." />
+    <AuthHeading
+      title="Welcome back"
+      sub={
+        texting
+          ? "To check it's you, we'll text a code to your mobile."
+          : "Carry on where you left off."
+      }
+    />
     <form method="post" action={`/m/${token}`} hx-boost="false">
       <input type="hidden" name="next" value={next} />
       <button type="submit" class={AUTH_BUTTON}>
+        {texting ? "Text me a code" : "Continue"}
+      </button>
+    </form>
+  </Card>
+);
+
+/** The code texted by the link, with a way to have another sent. */
+export const GuestCodePage: FC<{
+  token: string;
+  next: string;
+  ending: string;
+  error?: string;
+  notice?: string;
+}> = ({ token, next, ending, error, notice }) => (
+  <Card>
+    <AuthHeading
+      title="Enter your code"
+      sub={`We've texted a 6-digit code to your mobile ending ${ending}. It works for 10 minutes.`}
+    />
+    {error ? (
+      <p role="alert" class="rounded-lg bg-error/15 px-4 py-3 text-sm font-medium text-error">
+        {error}
+      </p>
+    ) : null}
+    {notice ? (
+      <p role="status" class="rounded-lg bg-base-300 px-4 py-3 text-sm">
+        {notice}
+      </p>
+    ) : null}
+    <form method="post" action={`/m/${token}/code`} hx-boost="false" class="grid gap-4">
+      <input type="hidden" name="next" value={next} />
+      <AuthField id="guest-code" label="Code">
+        <input
+          id="guest-code"
+          name="code"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          pattern="\d{6}"
+          maxlength={6}
+          required
+          class={`${AUTH_INPUT} text-center font-mono tracking-[0.5em] tabular-nums`}
+        />
+      </AuthField>
+      <button type="submit" class={AUTH_BUTTON}>
         Continue
+      </button>
+    </form>
+    <form method="post" action={`/m/${token}`} hx-boost="false">
+      <input type="hidden" name="next" value={next} />
+      <button type="submit" class={LINK_BUTTON}>
+        Text me a new code
       </button>
     </form>
   </Card>

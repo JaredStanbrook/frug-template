@@ -10,6 +10,34 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [3.9.0] - 2026-12-11
+
+### Added
+
+- Texts through Twilio for auth (`docs/texting.md`). Nothing changes until
+  you set `TWILIO_ACCOUNT_SID`, `TWILIO_FROM` and the `TWILIO_AUTH_TOKEN`
+  secret. Then:
+  - the profile shows the mobile number and confirms it with a texted code;
+  - `sms` in `AUTH_METHODS` adds a Text tab to sign-in: a six-digit code to a
+    confirmed mobile, with the authenticator code too where one is set up;
+  - a guest's link (`GUESTS_ENABLED`) texts a code, and only the code signs
+    them in; a sign-up with a guest's number texts them their link.
+- `sendText()` for your own texts, and `textGuestLink()` for guests.
+- Locally, with Twilio unset, texts are printed to the terminal.
+
+### Changed
+
+- The `sms` method used to need `SMS_PROVIDER_API_KEY` and did nothing. That
+  var is gone; Twilio replaces it.
+- Changing the mobile number on the profile now unconfirms it.
+
+### Upgrading
+
+- Run `npm run gen`: a migration adds `verification_codes.attempts`.
+- Add `"TWILIO_ACCOUNT_SID": ""`, `"TWILIO_FROM": ""` and
+  `"SMS_COUNTRY_CODE": ""` to `vars` in `wrangler.jsonc` if the merge did not.
+- Remove `SMS_PROVIDER_API_KEY` from `.dev.vars` and your secrets if you set it.
+
 ## [3.8.0] - 2026-12-11
 
 ### Added
