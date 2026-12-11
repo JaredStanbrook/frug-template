@@ -178,7 +178,7 @@ describe("kit add", () => {
     [
       "a template version outside the kit's range",
       () => writeFileSync(join(root, "frugal.json"), '{"version":"3.3.0"}'),
-      /needs template version >=3\.4\.0 <4\.0\.0; this site is on 3\.3\.0/,
+      /needs template version >=3\.4\.0 <5\.0\.0; this site is on 3\.3\.0/,
     ],
     [
       "a table the site already has",

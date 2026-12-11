@@ -36,12 +36,13 @@ import "./analytics";
 const ISLANDS: Record<string, () => Promise<unknown>> = {
   "auth-login": () => import("./auth/AuthLogin"),
   "auth-register": () => import("./auth/AuthRegister"),
-  "totp-verify-modal": () => import("./auth/TotpVerifyModal"),
   "totp-setup-button": () => import("./auth/TotpSetupButton"),
   "profile-editable-name": () => import("./ui/ProfileIslands"),
   "profile-password-modal": () => import("./ui/ProfileIslands"),
   "profile-passkey-button": () => import("./ui/ProfileIslands"),
   "profile-phone-verify": () => import("./ui/ProfileIslands"),
+  "profile-sms-2fa": () => import("./ui/ProfileIslands"),
+  "profile-remove-button": () => import("./ui/ProfileIslands"),
   "profile-delete-modal": () => import("./ui/ProfileIslands"),
 };
 

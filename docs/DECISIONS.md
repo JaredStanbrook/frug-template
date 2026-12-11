@@ -51,3 +51,11 @@ decisions are marked (owner).
 - 2026-12-11 — "sms+totp" is not added to TWO_FACTOR_METHODS for MCP consent: a texted code proves possession of a phone, weaker than a passkey or password.
 - 2026-12-11 — The guest link's code step turns on whenever texts can go (Twilio, or local development where they print), so the step can be tried locally.
 - 2026-12-11 — `REQUIRE_PHONE_VERIFICATION` left as it was (parsed, not enforced): enforcing it is a separate gate, not asked for.
+- 2026-12-11 — Auth spec split into three releases: 4.0.0 (two settings, email codes, second step, trusted devices, new-device email), 4.1.0 (reauthentication), 4.2.0 (recovery). One major for the breaking parts, then features.
+- 2026-12-11 — Username sign-in dropped (spec: "Skip"); the `username` column stays so no data is lost.
+- 2026-12-11 — Second step held server-side (hashed token row, httpOnly cookie, 5 min) instead of resending the password: works for every primary method, including one-use codes.
+- 2026-12-11 — A factor an account turned on keeps being asked after the site drops it from AUTH_SECOND_FACTORS: config must not silently weaken accounts.
+- 2026-12-11 — Verified passkeys skip the second step (already two factors); unverified ones do not.
+- 2026-12-11 — Trusted devices: 30 days default, httpOnly random cookie stored hashed, forgotten on any password change or reset.
+- 2026-12-11 — New-device email only when the account already had a device on record, so a first sign-in doesn't email.
+- 2026-12-11 — 4.0.0 is a major (removes username sign-in and the TOTP modal), so kit ranges widen to `<5.0.0`: fixture here, booking and crm in frug-starters as patch releases. The kit contract (worker/lib/kits.ts) is unchanged and no kit uses the removed auth code.

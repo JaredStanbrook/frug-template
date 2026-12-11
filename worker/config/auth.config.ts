@@ -10,8 +10,23 @@ import { textFlowsAvailable } from "../services/sms.service";
 
 export type AuthMethod = "passkey" | "password" | "pin" | "totp" | "email" | "sms";
 
+/** Extra security after signing in: an authenticator app, a texted code, a security key. */
+export type SecondFactor = "totp" | "sms" | "security_key";
+
+/** The ways to sign in on their own (AUTH_METHODS). */
+export const PRIMARY_METHODS = ["password", "passkey", "email", "sms", "pin"] as const;
+
 export interface AuthConfig {
+  /**
+   * The ways to sign in (AUTH_METHODS), plus "totp" when the authenticator
+   * app is offered as extra security, so `isMethodEnabled("totp")` still says
+   * whether it is on.
+   */
   methods: Set<AuthMethod>;
+  /** Extra security an account can turn on (AUTH_SECOND_FACTORS). */
+  secondFactors: Set<SecondFactor>;
+  /** Days a ticked "trust this device" skips the second step; 0 turns it off. */
+  trustedDeviceDays: number;
   session: {
     duration: number; // milliseconds
     renewalThreshold: number; // milliseconds before expiry to auto-renew
@@ -78,8 +93,25 @@ export interface AuthConfig {
  */
 export function parseAuthConfig(env: any): AuthConfig {
   // Parse AUTH_METHODS (comma-separated: "passkey,password,totp")
-  const methodsEnv = env.AUTH_METHODS;
-  const methods = new Set(methodsEnv.split(",").map((m: string) => m.trim()) as AuthMethod[]);
+  const list = (v: string | undefined) =>
+    (v ?? "")
+      .split(",")
+      .map((m: string) => m.trim())
+      .filter(Boolean);
+  const methods = new Set(list(env.AUTH_METHODS) as AuthMethod[]);
+  // AUTH_SECOND_FACTORS is newer than AUTH_METHODS, where "totp" used to sit.
+  // A site that never set it keeps the authenticator app it had.
+  const secondFactors = new Set(
+    (env.AUTH_SECOND_FACTORS === undefined
+      ? methods.has("totp")
+        ? ["totp"]
+        : []
+      : list(env.AUTH_SECOND_FACTORS)
+    ).filter((f): f is SecondFactor => ["totp", "sms", "security_key"].includes(f)),
+  );
+  if (methods.has("totp")) secondFactors.add("totp");
+  if (secondFactors.has("totp")) methods.add("totp");
+  const trustedDays = parseInt(env.TRUSTED_DEVICE_DAYS ?? "30");
   const allowedEmailsEnv = env.ALLOWED_EMAILS || "";
   const allowedEmails = allowedEmailsEnv
     .split(",")
@@ -130,6 +162,8 @@ export function parseAuthConfig(env: any): AuthConfig {
   // Build final configuration object
   const config: AuthConfig = {
     methods,
+    secondFactors,
+    trustedDeviceDays: Number.isFinite(trustedDays) && trustedDays > 0 ? trustedDays : 0,
     session: {
       duration: sessionDuration,
       renewalThreshold: sessionRenewalThreshold,

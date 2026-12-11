@@ -33,6 +33,8 @@ const createAuthConfig = (
   requireEmailVerification = false,
 ): AuthConfig => ({
   methods: new Set(methods as any),
+  secondFactors: new Set(["totp"] as const),
+  trustedDeviceDays: 30,
   session: { duration: 1000, renewalThreshold: 500, maxSessions: 5 },
   security: {
     maxFailedAttempts: 5,
@@ -85,6 +87,8 @@ const createTestApp = (
       destroySession() {},
       isRegistrationOpen: async () => registrationOpen,
       signInMethods: async () => signIn,
+      securityKeys: async () => [],
+      trustedDevices: async () => [],
     } as any);
     c.set("isMethodEnabled", () => true);
     await next();
@@ -267,7 +271,7 @@ describe("UI pages load", () => {
       await get(createTestApp(user, methods, true, false, keyOnly), "/profile")
     ).text();
     expect(html).toContain("<profile-password-modal>");
-    expect(html).toContain("None yet: you sign in with a passkey");
+    expect(html).toContain("None yet: you sign in another way");
     expect(html).toContain("1 saved. Add one for each device you use");
   });
 

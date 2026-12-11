@@ -165,8 +165,12 @@ role-inherited and direct grants, honouring expiry), `access.service.ts`
 
 ## Authentication
 
-Configured entirely through `wrangler.jsonc` vars — `AUTH_METHODS` decides
-which of password, PIN, TOTP and passkey a site offers. Disabled methods
+Configured entirely through `wrangler.jsonc` vars, in two settings kept apart
+(`docs/sign-in.md`): `AUTH_METHODS`, the ways to sign in (password, passkey,
+email code, sms code, PIN), and `AUTH_SECOND_FACTORS`, the extra security an
+account can turn on (authenticator app, texted code, security key). Every
+sign-in but a verified passkey ends in `completeSignIn`, which holds it for the
+second step (403 `requireSecondFactor`) when the account has one. Disabled methods
 disappear from the UI and their API routes return 404; you never delete code to
 turn one off.
 

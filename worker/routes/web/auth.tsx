@@ -91,8 +91,12 @@ webAuth.get("/login", async (c) => {
   if (auth.user) return c.redirect(next);
 
   const props = {
-    // No Text tab while no text can be sent: it would promise a code that never comes.
-    methods: Array.from(authConfig.methods).filter((m) => m !== "sms" || textFlowsAvailable(c.env)),
+    // No tab for a code that can't be sent: it would promise one that never comes.
+    methods: Array.from(authConfig.methods).filter(
+      (m) =>
+        (m !== "sms" || textFlowsAvailable(c.env)) && (m !== "email" || emailFlowsAvailable(c.env)),
+    ),
+    trustedDeviceDays: authConfig.trustedDeviceDays,
     registrationOpen: await auth.isRegistrationOpen(),
     passwordReset: emailFlowsAvailable(c.env),
     next,

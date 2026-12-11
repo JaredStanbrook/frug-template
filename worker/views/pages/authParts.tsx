@@ -19,7 +19,13 @@
  * Tailwind class does not exist. Write the whole name, or map to it.
  */
 export const gridColsFor = (count: number) =>
-  count >= 4 ? "grid-cols-4" : count === 3 ? "grid-cols-3" : "grid-cols-2";
+  count >= 5
+    ? "grid-cols-5"
+    : count === 4
+      ? "grid-cols-4"
+      : count === 3
+        ? "grid-cols-3"
+        : "grid-cols-2";
 
 /**
  * A tab trigger. `data-state="active"` is set by the auth Lit elements — see

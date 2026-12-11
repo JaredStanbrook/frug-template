@@ -169,7 +169,8 @@ page` in Claude Code and OpenCode). The `design` skill writes `PRODUCT.md`
 All of it is configuration in `wrangler.jsonc`:
 
 ```jsonc
-"AUTH_METHODS": "password,passkey,totp",  // passkey, password, pin, totp, email, sms
+"AUTH_METHODS": "password,passkey,email",          // ways to sign in: + sms, pin
+"AUTH_SECOND_FACTORS": "totp,sms,security_key",   // extra security after (docs/sign-in.md)
 "ROLES_AVAILABLE": "user,admin",
 "ROLES_DEFAULT": "user",                  // assigned at registration
 "ROLES_RESTRICTED": "admin",              // cannot be self-assigned via the API

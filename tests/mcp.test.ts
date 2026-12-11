@@ -68,6 +68,8 @@ const call = (path: string, init: RequestInit = {}, session?: Session) => {
       revokeAllSessions: async () => 0,
       isRegistrationOpen: async () => false,
       signInMethods: async () => ({ password: false, passkeys: 1 }),
+      securityKeys: async () => [],
+      trustedDevices: async () => [],
     } as any);
     c.set("isMethodEnabled", () => true);
     await next();

@@ -186,9 +186,17 @@
     "APP_OG_IMAGE": "",
 
     // --- CORE AUTH ---
-    // Enabled methods: passkey, password, pin, totp, email, sms
-    // ("sms": a code texted to a confirmed mobile; needs Twilio, below)
-    "AUTH_METHODS": "password,passkey,totp",
+    // Two settings, kept apart. AUTH_METHODS: the ways to sign in on their
+    // own: password, passkey, email (an emailed code), sms (a code texted to
+    // a confirmed mobile; needs Twilio, below), pin.
+    "AUTH_METHODS": "password,passkey,email",
+    // AUTH_SECOND_FACTORS: extra security an account can turn on, asked after
+    // signing in: totp (authenticator app), sms (texted code; never with an
+    // sms sign-in), security_key (a FIDO2 key). Empty offers none.
+    "AUTH_SECOND_FACTORS": "totp,sms,security_key",
+    // Days a ticked "don't ask again on this device" skips that step. "0"
+    // turns trusted devices off. Changing a password forgets them all.
+    "TRUSTED_DEVICE_DAYS": "30",
 
     // Milliseconds.
     "SESSION_DURATION": "86400000",

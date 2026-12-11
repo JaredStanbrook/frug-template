@@ -38,6 +38,8 @@ const JWT_SECRET = "test-secret-not-a-real-one";
 
 const createAuthConfig = (over: Partial<AuthConfig["security"]> = {}): AuthConfig => ({
   methods: new Set(["password", "pin", "totp"] as any),
+  secondFactors: new Set(["totp"] as const),
+  trustedDeviceDays: 30,
   // Real durations. These were 1000/500 when nothing read them; now that the
   // session row's expiry is enforced, a one-second session expires between one
   // step of a test and the next — which looks like a revocation bug and is not.
@@ -327,16 +329,19 @@ describe("session tokens", () => {
 });
 
 describe("password login", () => {
-  it("accepts the right password, by email or by username", async () => {
+  it("accepts the right password by email, not by username", async () => {
     await seedUser();
 
-    for (const identifier of ["member@example.com", "member"]) {
-      const { value, message } = await inContext((auth) =>
-        auth.loginWithPassword(identifier, "correct horse battery"),
-      );
-      expect(message, `login as ${identifier}`).toBeUndefined();
-      expect((value as any).user.email).toBe("member@example.com");
-    }
+    const { value, message } = await inContext((auth) =>
+      auth.loginWithPassword("Member@Example.com", "correct horse battery"),
+    );
+    expect(message).toBeUndefined();
+    expect((value as any).user.email).toBe("member@example.com");
+
+    const byName = await inContext((auth) =>
+      auth.loginWithPassword("member", "correct horse battery"),
+    );
+    expect(byName.message).toBe("Invalid credentials");
   });
 
   it("refuses the wrong password", async () => {
@@ -455,7 +460,7 @@ describe("TOTP as a second factor", () => {
     const { message } = await inContext((auth) =>
       auth.loginWithPassword("member@example.com", "correct horse battery"),
     );
-    expect(message).toBe("TOTP_REQUIRED");
+    expect(message).toBe("SECOND_FACTOR_REQUIRED");
   });
 
   it("completes with a valid code", async () => {
@@ -1125,7 +1130,7 @@ describe("password reset", () => {
     const { message } = await inContext((auth) =>
       auth.loginWithPassword("member@example.com", "a-brand-new-password"),
     );
-    expect(message).toBe("TOTP_REQUIRED");
+    expect(message).toBe("SECOND_FACTOR_REQUIRED");
   });
 
   it("ends every existing session", async () => {

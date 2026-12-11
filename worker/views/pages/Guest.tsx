@@ -62,7 +62,7 @@ export const GuestCodePage: FC<{
   <Card>
     <AuthHeading
       title="Enter your code"
-      sub={`We've texted a 6-digit code to your mobile ending ${ending}. It works for 10 minutes.`}
+      sub={`We've texted a 6-digit code to your mobile ending ${ending}. It works for 5 minutes.`}
     />
     {error ? (
       <p role="alert" class="rounded-lg bg-error/15 px-4 py-3 text-sm font-medium text-error">

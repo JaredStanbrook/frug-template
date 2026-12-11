@@ -17,9 +17,28 @@ import {
   verifyTotpSchema,
 } from "../../schema/auth.schema";
 import type { AppEnv } from "../../types";
+import type { Context } from "hono";
+import { SecondFactorRequired } from "@server/services/auth.service";
 import { logAndSanitise } from "@server/lib/errors";
 import { authRateLimit } from "@server/middleware/rate-limit.middleware";
 import { revokeAllGrants } from "@server/mcp/oauth";
+
+/**
+ * A sign-in that needs its second step: 403 with the ways it can take.
+ * `requireTotp` is kept for clients written before the other ways existed,
+ * which answer it by sending the password again with `totpCode`.
+ */
+const secondStep = (c: Context<AppEnv>, e: unknown) =>
+  e instanceof SecondFactorRequired
+    ? c.json(
+        {
+          requireSecondFactor: true as const,
+          requireTotp: e.factors.includes("totp"),
+          factors: e.factors,
+        },
+        403,
+      )
+    : null;
 
 /** A mobile number as typed: digits, an optional +, and spacing. */
 const phoneSchema = z
@@ -149,6 +168,8 @@ export const passkey = new Hono<AppEnv>()
 
       return c.json(user);
     } catch (e: any) {
+      const held = secondStep(c, e);
+      if (held) return held;
       return c.json(
         { error: logAndSanitise("passkey.login.verify", e, "Login verification failed") },
         400,
@@ -230,6 +251,7 @@ export const apiAuth = new Hono<AppEnv>()
 
     return c.json({
       methods: Array.from(authConfig.methods),
+      secondFactors: Array.from(authConfig.secondFactors),
       requireEmailVerification: authConfig.security.requireEmailVerification,
       requirePhoneVerification: authConfig.security.requirePhoneVerification,
 
@@ -258,12 +280,12 @@ export const apiAuth = new Hono<AppEnv>()
 
     try {
       let result;
+      // An authenticator code is extra security after one of these, never a
+      // way in on its own.
       if (body.password && isMethodEnabled("password")) {
         result = await auth.loginWithPassword(body.email, body.password, body.totpCode);
       } else if (body.pin && isMethodEnabled("pin")) {
         result = await auth.loginWithPin(body.email, body.pin);
-      } else if (body.totpCode && isMethodEnabled("totp")) {
-        result = await auth.loginWithTotp(body.email, body.totpCode);
       } else {
         return c.json({ error: "Invalid authentication method" }, 400);
       }
@@ -272,9 +294,8 @@ export const apiAuth = new Hono<AppEnv>()
 
       return c.json(result.user);
     } catch (error: any) {
-      if (error.message === "TOTP_REQUIRED") {
-        return c.json({ requireTotp: true }, 403);
-      }
+      const held = secondStep(c, error);
+      if (held) return held;
       return c.json({ error: logAndSanitise("auth.login", error, "Invalid credentials") }, 401);
     }
   })
@@ -362,11 +383,136 @@ export const apiAuth = new Hono<AppEnv>()
         await auth.createSession(user);
         return c.json(user);
       } catch (e: any) {
-        if (e?.message === "TOTP_REQUIRED") return c.json({ requireTotp: true }, 403);
+        const held = secondStep(c, e);
+        if (held) return held;
         return c.json({ error: logAndSanitise("auth.sms.login", e, "Invalid credentials") }, 401);
       }
     },
   )
+  // Signing in with an emailed code ("email" in AUTH_METHODS). Sending always
+  // answers the same, so the form says nothing about which addresses have
+  // accounts.
+  .post("/email-code/send", zValidator("json", z.object({ email: z.email() })), async (c) => {
+    try {
+      await c.var.auth.sendEmailSignInCode(c.req.valid("json").email);
+      return c.json({ sent: true });
+    } catch (e) {
+      return c.json({ error: logAndSanitise("auth.email.send", e) }, 400);
+    }
+  })
+  .post(
+    "/email-code/login",
+    zValidator(
+      "json",
+      z.object({
+        email: z.email(),
+        code: z.string().trim().max(10),
+        totpCode: z.string().length(6).optional(),
+      }),
+    ),
+    async (c) => {
+      const { email, code, totpCode } = c.req.valid("json");
+      const { auth } = c.var;
+      try {
+        const { user } = await auth.loginWithEmailCode(email, code, totpCode);
+        await auth.createSession(user);
+        return c.json(user);
+      } catch (e) {
+        const held = secondStep(c, e);
+        if (held) return held;
+        return c.json({ error: logAndSanitise("auth.email.login", e, "Invalid credentials") }, 401);
+      }
+    },
+  )
+  // The second step of a held sign-in (an httpOnly cookie names it).
+  .post("/2fa/sms/send", async (c) => {
+    try {
+      return c.json(await c.var.auth.sendSecondFactorSms());
+    } catch (e) {
+      return c.json({ error: logAndSanitise("auth.2fa.sms", e) }, 400);
+    }
+  })
+  .post("/2fa/key/options", async (c) => {
+    try {
+      const { options, challengeId } = await c.var.auth.securityKeyStepOptions();
+      return c.json({ ...options, challengeId });
+    } catch (e) {
+      return c.json({ error: logAndSanitise("auth.2fa.key", e) }, 400);
+    }
+  })
+  .post(
+    "/2fa/verify",
+    zValidator(
+      "json",
+      z.object({
+        factor: z.enum(["totp", "sms", "security_key"]),
+        code: z.string().trim().max(10).optional(),
+        response: z.any().optional(),
+        challengeId: z.string().optional(),
+        remember: z.boolean().optional(),
+      }),
+    ),
+    async (c) => {
+      const { factor, remember, ...proof } = c.req.valid("json");
+      const { auth } = c.var;
+      try {
+        const { user } = await auth.verifySecondFactor(factor, proof, remember);
+        await auth.createSession(user);
+        return c.json(user);
+      } catch (e) {
+        return c.json({ error: logAndSanitise("auth.2fa.verify", e, "Invalid credentials") }, 401);
+      }
+    },
+  )
+  // Additional security on the profile: security keys, a texted second step,
+  // and the devices that skip it.
+  .post("/security-keys/options", async (c) => {
+    if (!c.var.auth.user) return c.json({ error: "Unauthorized" }, 401);
+    try {
+      const { options, challengeId } = await c.var.auth.generatePasskeyAddOptions("security_key");
+      return c.json({ ...options, challengeId });
+    } catch (e) {
+      return c.json({ error: logAndSanitise("auth.key.options", e) }, 400);
+    }
+  })
+  .post(
+    "/security-keys/verify",
+    zValidator("json", registerPasskeyVerifySchema.pick({ response: true, challengeId: true })),
+    async (c) => {
+      if (!c.var.auth.user) return c.json({ error: "Unauthorized" }, 401);
+      const { response, challengeId } = c.req.valid("json");
+      try {
+        await c.var.auth.verifyPasskeyAdd(response as any, challengeId, "security_key");
+        return c.json({ success: true });
+      } catch (e) {
+        return c.json({ error: logAndSanitise("auth.key.verify", e) }, 400);
+      }
+    },
+  )
+  .delete("/security-keys/:id", async (c) => {
+    if (!c.var.auth.user) return c.json({ error: "Unauthorized" }, 401);
+    try {
+      await c.var.auth.removeSecurityKey(c.req.param("id"));
+      return c.json({ success: true });
+    } catch (e) {
+      return c.json({ error: logAndSanitise("auth.key.remove", e) }, 400);
+    }
+  })
+  .post("/sms-2fa", zValidator("json", z.object({ enabled: z.boolean() })), async (c) => {
+    if (!c.var.auth.user) return c.json({ error: "Unauthorized" }, 401);
+    try {
+      await c.var.auth.setSms2fa(c.req.valid("json").enabled);
+      return c.json({ success: true });
+    } catch (e) {
+      return c.json({ error: logAndSanitise("auth.sms2fa", e) }, 400);
+    }
+  })
+  .delete("/devices/trusted/:id?", async (c) => {
+    const { auth } = c.var;
+    if (!auth.user) return c.json({ error: "Unauthorized" }, 401);
+    const forgotten = await auth.forgetTrustedDevices(auth.user.id, c.req.param("id"));
+    return c.json({ success: true, forgotten });
+  })
   // Confirming the signed-in user's mobile number with a texted code.
   .post("/phone/send", async (c) => {
     if (!c.var.auth.user) return c.json({ error: "Unauthorized" }, 401);

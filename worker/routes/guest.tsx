@@ -25,7 +25,7 @@ import { safeNextPath, withNext } from "@server/lib/next-path";
 import { flashToast } from "@server/lib/htmx-helpers";
 import { requireUser } from "@server/middleware/guard.middleware";
 import { guestForLink } from "@server/services/guest.service";
-import { checkPhoneCode, codeProblem, issuePhoneCode } from "@server/services/phone-code.service";
+import { checkPhoneCode, codeProblem, issuePhoneCode } from "@server/services/otp.service";
 import { phoneEnding, sendText, textFlowsAvailable } from "@server/services/sms.service";
 import { GuestCodePage, GuestLinkExpired, GuestLinkPage } from "@views/pages/Guest";
 
@@ -140,7 +140,7 @@ guestRoute.post("/:token", async (c) => {
   }
   const sent = await sendText(c.env, {
     to: guest.phoneNumber,
-    body: `Your ${c.var.app.name} code is ${code}. It works for 10 minutes. Don't share it.`,
+    body: `Your ${c.var.app.name} code is ${code}. It works for 5 minutes. Don't share it.`,
   });
   return codePage(
     c,

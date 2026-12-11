@@ -25,6 +25,10 @@ export type Vars = {
   /** A Wrangler secret, never a var. Signs the session JWT. */
   JWT_SECRET: string;
   AUTH_METHODS: string;
+  /** Extra security accounts can turn on: totp, sms, security_key. */
+  AUTH_SECOND_FACTORS?: string;
+  /** Days "trust this device" skips the second step; "0" turns it off. */
+  TRUSTED_DEVICE_DAYS?: string;
   ROLES_AVAILABLE: string;
   ROLES_DEFAULT: string;
   ROLES_RESTRICTED: string;

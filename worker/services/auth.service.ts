@@ -1,5 +1,5 @@
 // worker/services/auth.service.ts
-import { eq, and, or, gt, desc, isNull, inArray, asc } from "drizzle-orm";
+import { eq, and, gt, desc, isNull, inArray, asc, like } from "drizzle-orm";
 import { verify } from "hono/jwt";
 import { z } from "zod";
 import {
@@ -13,7 +13,8 @@ import {
 } from "../schema/auth.schema";
 import type { RegisterUser, InsertUser, InsertAuthLog, SafeUser } from "../schema/auth.schema";
 import type { RegistrationResponseJSON, AuthenticationResponseJSON } from "@simplewebauthn/types";
-import { hashPassword, verifyPassword, randomString, needsRehash, hashSecret } from "../lib/crypto";
+import { hashPassword, verifyPassword, randomString, needsRehash, hashToken } from "../lib/crypto";
+import { summariseUserAgent } from "./analytics.service";
 import {
   generateRegistrationOptions,
   verifyRegistrationResponse,
@@ -22,16 +23,16 @@ import {
 } from "@simplewebauthn/server";
 import type { AuthenticatorTransportFuture } from "@simplewebauthn/types";
 import { isoBase64URL, isoUint8Array } from "@simplewebauthn/server/helpers";
-import type { AuthConfig } from "../config/auth.config";
+import type { AuthConfig, SecondFactor } from "../config/auth.config";
 import { userRoles } from "../schema/roles.schema";
-import { sessions } from "../schema/session.schema";
+import { sessions, userDevices } from "../schema/session.schema";
 import type { SessionSummary } from "../schema/session.schema";
 import { RoleService } from "./roles.service";
 import type { Context } from "hono";
 import { sign } from "hono/jwt";
-import { setCookie, deleteCookie } from "hono/cookie";
+import { setCookie, deleteCookie, getCookie } from "hono/cookie";
 import * as OTPAuth from "otpauth";
-import { emailFlowsAvailable, linkEmail, sendEmail } from "./email.service";
+import { emailFlowsAvailable, escapeHtml, linkEmail, sendEmail } from "./email.service";
 import {
   cleanPhone,
   endGuestLinks,
@@ -40,7 +41,7 @@ import {
   whoHasNumber,
 } from "./guest.service";
 import { phoneEnding, phoneForms, sendText, textFlowsAvailable } from "./sms.service";
-import { checkPhoneCode, codeProblem, issuePhoneCode } from "./phone-code.service";
+import { CODE_TTL, checkPhoneCode, codeProblem, issuePhoneCode } from "./otp.service";
 
 /**
  * Signing algorithm for the session JWT. `sign` defaults to HS256; `verify`
@@ -48,12 +49,6 @@ import { checkPhoneCode, codeProblem, issuePhoneCode } from "./phone-code.servic
  * silently rejects every session.
  */
 const JWT_ALG = "HS256" as const;
-
-/** SHA-256 of a one-time token, hex, for storing reset codes at rest. */
-const hashToken = async (token: string) =>
-  Array.from(await hashSecret(token))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
 
 /**
  * Session timestamps: ISO-8601, with milliseconds.
@@ -96,11 +91,32 @@ const ABSENT_USER_HASH = "AAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 /** Every passkey sign-in failure the visitor could learn from says only this. */
 /**
  * Sign-in methods that prove two factors: a passkey with user verification
- * (possession plus biometric or device PIN), or a password plus a TOTP code.
- * Anything else, including a session from before methods were recorded, is
+ * (possession plus biometric or device PIN), or something you know or can
+ * read (a password, PIN or emailed code) plus an authenticator code or a
+ * security key. A texted code is never one of the two (a number can be moved
+ * to another SIM), and a trusted device skipped its second step. Anything
+ * else, including a session from before methods were recorded, is
  * single-factor. MCP authorization requires one of these.
  */
-export const TWO_FACTOR_METHODS: ReadonlySet<string> = new Set(["passkey", "password+totp"]);
+export const TWO_FACTOR_METHODS: ReadonlySet<string> = new Set([
+  "passkey",
+  ...["password", "pin", "email", "passkey-unverified"].flatMap((p) => [
+    `${p}+totp`,
+    `${p}+security_key`,
+  ]),
+]);
+
+/** Thrown when a sign-in needs its second step; `factors` are the ways it can take. */
+export class SecondFactorRequired extends Error {
+  constructor(readonly factors: SecondFactor[]) {
+    super("SECOND_FACTOR_REQUIRED");
+  }
+}
+
+/** Names the sign-in waiting for its second step (Auth.holdForSecondFactor). */
+const PENDING_COOKIE = "mfa_pending";
+/** This browser's id, for trusted devices and new-device emails (user_devices). */
+const DEVICE_COOKIE = "device_id";
 
 const PASSKEY_SIGN_IN_FAILED =
   "Could not sign in with a passkey for that email. Check it, or sign in another way.";
@@ -292,6 +308,7 @@ export class Auth {
       email: user.email,
       displayName: user.displayName,
       totpEnabled: user.totpEnabled,
+      sms2faEnabled: user.sms2faEnabled,
       isActive: user.isActive,
       emailVerified: user.emailVerified,
       phoneNumber: user.phoneNumber,
@@ -476,6 +493,7 @@ export class Auth {
       .returning();
 
     await this.enforceSessionLimit(user.id, session.id);
+    await this.recordDevice(user.id);
 
     const payload = {
       sub: user.id,
@@ -841,6 +859,7 @@ export class Auth {
       email: newUser.email,
       displayName: newUser.displayName,
       totpEnabled: newUser.totpEnabled,
+      sms2faEnabled: newUser.sms2faEnabled,
       isActive: newUser.isActive,
       emailVerified: newUser.emailVerified,
       phoneNumber: newUser.phoneNumber,
@@ -870,6 +889,425 @@ export class Auth {
       user: safeUser,
       requiresVerification: this.authConfig.security.requireEmailVerification,
     };
+  }
+
+  // ==========================================
+  // FINISHING A SIGN-IN: THE SECOND STEP, TRUSTED AND NEW DEVICES
+  // ==========================================
+  //
+  // Every way of signing in except a verified passkey ends in
+  // `completeSignIn`. If the account has extra security turned on
+  // (secondFactorsFor) and this device is not trusted, the sign-in is held:
+  // a row in verification_codes ("mfa:<primary>", five minutes) named by an
+  // httpOnly cookie, and SecondFactorRequired says which steps it can take.
+  // The browser never holds the password while it waits.
+
+  /** The extra steps this account can take after signing in with `primary`. */
+  async secondFactorsFor(user: any, primary: string): Promise<SecondFactor[]> {
+    const factors: SecondFactor[] = [];
+    // What an account turned on always counts, even if the site has since
+    // stopped offering it (AUTH_SECOND_FACTORS): turning a setting off must
+    // not quietly weaken accounts that rely on it. A texted code still needs
+    // texts to work, or the account could not finish signing in at all.
+    if (user.totpEnabled && user.totpSecret) factors.push("totp");
+    if (
+      primary !== "sms" &&
+      user.sms2faEnabled &&
+      user.phoneVerified &&
+      user.phoneNumber &&
+      textFlowsAvailable(this.c.env)
+    ) {
+      factors.push("sms");
+    }
+    const [key] = await this.db
+      .select({ id: credentials.id })
+      .from(credentials)
+      .where(and(eq(credentials.userId, user.id), eq(credentials.kind, "security_key")))
+      .limit(1);
+    if (key) factors.push("security_key");
+    return factors;
+  }
+
+  /**
+   * The end of every sign-in but a verified passkey: straight in, or held for
+   * a second step. `totpCode` lets a client that already has the code send it
+   * with the password, as before the second step had its own endpoint.
+   */
+  private async completeSignIn(
+    user: any,
+    primary: string,
+    opts: { totpCode?: string; update?: Record<string, unknown> } = {},
+  ) {
+    const factors = await this.secondFactorsFor(user, primary);
+    let method = primary;
+    if (factors.length) {
+      if (opts.totpCode && factors.includes("totp")) {
+        // A wrong second factor is a failed login like any other: without the
+        // counter, someone holding the password could guess six digits for ever.
+        if (!this.verifyTotpCode(user.totpSecret, opts.totpCode)) {
+          await this.handleFailedLogin(user.id, "totp");
+          throw new Error("Invalid 2FA Code");
+        }
+        method = `${primary}+totp`;
+      } else if (await this.isTrustedDevice(user.id)) {
+        method = `${primary}+trusted`;
+      } else {
+        await this.holdForSecondFactor(user.id, primary);
+        throw new SecondFactorRequired(factors);
+      }
+    }
+    return this.finishSignIn(user, method, opts.update);
+  }
+
+  /** Signed in: the counters cleared, the event logged, `this.user` set. */
+  private async finishSignIn(user: any, method: string, update: Record<string, unknown> = {}) {
+    await this.db
+      .update(users)
+      .set({
+        failedLoginAttempts: 0,
+        lockedUntil: null,
+        lastLoginAt: new Date().toISOString(),
+        ...update,
+      })
+      .where(eq(users.id, user.id));
+    this.signInMethod = method;
+    await this.logAuthEvent({ userId: user.id, event: "login", method });
+    const safeUser = await this.toSafeUser(user);
+    this.user = safeUser;
+    return { user: safeUser };
+  }
+
+  private async holdForSecondFactor(userId: string, primary: string) {
+    const token = randomString(32);
+    await this.db.insert(verificationCodes).values({
+      userId,
+      type: `mfa:${primary}`,
+      code: await hashToken(token),
+      expiresAt: new Date(Date.now() + CODE_TTL).toISOString(),
+    });
+    setCookie(this.c, PENDING_COOKIE, token, {
+      httpOnly: true,
+      secure: this.isHttps(),
+      sameSite: "Lax",
+      path: "/",
+      maxAge: CODE_TTL / 1000,
+    });
+  }
+
+  /** The sign-in waiting for its second step in this browser, if any. */
+  private async pendingSignIn() {
+    const token = getCookie(this.c, PENDING_COOKIE);
+    if (!token) return null;
+    const [row] = await this.db
+      .select()
+      .from(verificationCodes)
+      .where(
+        and(
+          eq(verificationCodes.code, await hashToken(token)),
+          like(verificationCodes.type, "mfa:%"),
+          gt(verificationCodes.expiresAt, new Date().toISOString()),
+        ),
+      );
+    if (!row?.userId) return null;
+    const [user] = await this.db.select().from(users).where(eq(users.id, row.userId));
+    if (!user?.isActive) return null;
+    return { row, user, primary: row.type.slice("mfa:".length) };
+  }
+
+  private async requirePending(factor: SecondFactor) {
+    const pending = await this.pendingSignIn();
+    if (!pending) throw new Error("That took too long. Sign in again.");
+    const { user, primary } = pending;
+    if (user.lockedUntil && new Date(user.lockedUntil) > new Date()) {
+      throw new Error("Account is temporarily locked");
+    }
+    if (!(await this.secondFactorsFor(user, primary)).includes(factor)) {
+      throw new Error("That way isn't set up on your account. Choose another.");
+    }
+    return pending;
+  }
+
+  /** Text the second-step code to the account's confirmed mobile. */
+  async sendSecondFactorSms() {
+    const { user } = await this.requirePending("sms");
+    const code = await issuePhoneCode(this.db, user.id, "sms_2fa");
+    if (!code)
+      throw new Error("A code went out less than a minute ago. Give it a moment to arrive.");
+    const sent = await sendText(this.c.env, {
+      to: user.phoneNumber,
+      body: `Your ${this.siteName()} sign-in code is ${code}. It works for 5 minutes. Don't share it.`,
+    });
+    if (!sent) throw new Error("We couldn't text you a code just now. Try again in a minute.");
+    return { ending: phoneEnding(user.phoneNumber) };
+  }
+
+  /** WebAuthn options for the second step: the account's security keys. */
+  async securityKeyStepOptions() {
+    const { user } = await this.requirePending("security_key");
+    return this.assertionOptions(user.id, ["security_key"]);
+  }
+
+  /**
+   * The second step. `proof` is a six-digit code for "totp" and "sms", or a
+   * WebAuthn response and its challenge for "security_key". `remember`
+   * trusts this device for TRUSTED_DEVICE_DAYS.
+   */
+  async verifySecondFactor(
+    factor: SecondFactor,
+    proof: { code?: string; response?: AuthenticationResponseJSON; challengeId?: string },
+    remember = false,
+  ) {
+    const { row, user, primary } = await this.requirePending(factor);
+    let ok = false;
+    let problem = "That code isn't right. Check it and try again.";
+    if (factor === "totp") {
+      ok = this.verifyTotpCode(user.totpSecret, proof.code ?? "");
+    } else if (factor === "sms") {
+      const result = await checkPhoneCode(this.db, user.id, "sms_2fa", proof.code ?? "");
+      ok = result === "ok";
+      if (!ok) problem = codeProblem(result as "wrong" | "expired" | "used-up");
+    } else if (proof.response && proof.challengeId) {
+      ok = !!(await this.verifyAssertion(user.id, proof.response, proof.challengeId, [
+        "security_key",
+      ]).catch(() => null));
+      problem = "That security key didn't work. Try again, or choose another way.";
+    }
+    if (!ok) {
+      await this.handleFailedLogin(user.id, factor);
+      throw new Error(problem);
+    }
+
+    await this.db.delete(verificationCodes).where(eq(verificationCodes.id, row.id));
+    deleteCookie(this.c, PENDING_COOKIE, { path: "/" });
+    if (remember) await this.trustDevice(user.id);
+    return this.finishSignIn(user, `${primary}+${factor}`);
+  }
+
+  private isHttps() {
+    return (
+      this.c.req.url.startsWith("https://") || this.c.req.header("x-forwarded-proto") === "https"
+    );
+  }
+
+  /** This browser's id (the `device_id` cookie), made on first use. */
+  private async deviceHash() {
+    let id = getCookie(this.c, DEVICE_COOKIE);
+    if (!id || !/^[0-9a-f]{32}$/.test(id)) {
+      id = randomString(32);
+      setCookie(this.c, DEVICE_COOKIE, id, {
+        httpOnly: true,
+        secure: this.isHttps(),
+        sameSite: "Lax",
+        path: "/",
+        maxAge: 400 * 86_400, // the longest a browser keeps a cookie
+      });
+    }
+    return hashToken(id);
+  }
+
+  private async isTrustedDevice(userId: string) {
+    if (!this.authConfig.trustedDeviceDays) return false;
+    const id = getCookie(this.c, DEVICE_COOKIE);
+    if (!id) return false;
+    const [row] = await this.db
+      .select({ id: userDevices.id })
+      .from(userDevices)
+      .where(
+        and(
+          eq(userDevices.userId, userId),
+          eq(userDevices.deviceHash, await hashToken(id)),
+          gt(userDevices.trustedUntil, new Date().toISOString()),
+        ),
+      );
+    return !!row;
+  }
+
+  private async trustDevice(userId: string) {
+    const days = this.authConfig.trustedDeviceDays;
+    if (!days) return;
+    const trustedUntil = new Date(Date.now() + days * 86_400_000).toISOString();
+    await this.db
+      .insert(userDevices)
+      .values({
+        userId,
+        deviceHash: await this.deviceHash(),
+        userAgent: this.getContextDetails().userAgent,
+        trustedUntil,
+      })
+      .onConflictDoUpdate({
+        target: [userDevices.userId, userDevices.deviceHash],
+        set: { trustedUntil },
+      });
+    await this.logAuthEvent({ userId, event: "device_trusted" });
+  }
+
+  /** The devices this account trusts, newest first, for the profile. */
+  async trustedDevices(userId: string) {
+    const current = getCookie(this.c, DEVICE_COOKIE);
+    const here = current ? await hashToken(current) : "";
+    const rows = await this.db
+      .select()
+      .from(userDevices)
+      .where(
+        and(eq(userDevices.userId, userId), gt(userDevices.trustedUntil, new Date().toISOString())),
+      )
+      .orderBy(desc(userDevices.lastSeenAt));
+    return rows.map((r: typeof userDevices.$inferSelect) => ({
+      id: r.id,
+      ...summariseUserAgent(r.userAgent ?? ""),
+      trustedUntil: r.trustedUntil!,
+      lastSeenAt: r.lastSeenAt,
+      current: r.deviceHash === here,
+    }));
+  }
+
+  /** Stop trusting one device (`id`), or every device (no id). */
+  async forgetTrustedDevices(userId: string, id?: string) {
+    const rows = await this.db
+      .update(userDevices)
+      .set({ trustedUntil: null })
+      .where(
+        and(
+          eq(userDevices.userId, userId),
+          gt(userDevices.trustedUntil, new Date().toISOString()),
+          id ? eq(userDevices.id, id) : undefined,
+        ),
+      )
+      .returning({ id: userDevices.id });
+    if (rows.length) await this.logAuthEvent({ userId, event: "devices_forgotten" });
+    return rows.length;
+  }
+
+  /**
+   * Note the device a session opens on. A device new to an account that has
+   * signed in before gets the owner an email: it is how they hear about a
+   * sign-in that was not theirs.
+   */
+  private async recordDevice(userId: string) {
+    const deviceHash = await this.deviceHash();
+    const { userAgent } = this.getContextDetails();
+    const now = new Date().toISOString();
+    const [seen] = await this.db
+      .update(userDevices)
+      .set({ lastSeenAt: now, userAgent })
+      .where(and(eq(userDevices.userId, userId), eq(userDevices.deviceHash, deviceHash)))
+      .returning({ id: userDevices.id });
+    if (seen) return;
+    const [before] = await this.db
+      .select({ id: userDevices.id })
+      .from(userDevices)
+      .where(eq(userDevices.userId, userId))
+      .limit(1);
+    await this.db
+      .insert(userDevices)
+      .values({ userId, deviceHash, userAgent, createdAt: now, lastSeenAt: now })
+      .onConflictDoNothing();
+    if (!before) return; // the account's first device: nothing to compare with
+    await this.logAuthEvent({ userId, event: "new_device" });
+    this.afterResponse(this.notifyNewDevice(userId, userAgent));
+  }
+
+  private async notifyNewDevice(userId: string, userAgent: string) {
+    const [user] = await this.db.select().from(users).where(eq(users.id, userId));
+    if (!user?.email) return;
+    const { device, browser, os } = summariseUserAgent(userAgent);
+    const where = this.c.req.header("cf-ipcountry");
+    const site = this.siteName();
+    await sendEmail(
+      this.c.env,
+      linkEmail({
+        to: user.email,
+        subject: `New sign-in to your ${site} account`,
+        intro:
+          `Your ${site} account was just signed in to from ${browser} on ${os} (${device})` +
+          `${where && where !== "XX" ? `, in ${where}` : ""}. If that was you, there's nothing to do.`,
+        action: "Review your account",
+        url: this.linkTo("/profile"),
+        outro:
+          "If it wasn't you, change your password and choose Sign out everywhere on your " +
+          "profile straight away.",
+      }),
+    );
+  }
+
+  /**
+   * WebAuthn options listing this account's credentials of the given kinds.
+   */
+  private async assertionOptions(userId: string, kinds: Array<"passkey" | "security_key">) {
+    const creds = await this.db
+      .select()
+      .from(credentials)
+      .where(and(eq(credentials.userId, userId), inArray(credentials.kind, kinds)));
+    if (!creds.length) throw new Error(PASSKEY_SIGN_IN_FAILED);
+    const options = await generateAuthenticationOptions({
+      rpID: this.c.env.RP_ID,
+      allowCredentials: creds.map((cred: any) => ({
+        id: cred.credentialId,
+        transports: cred.transports
+          ? (cred.transports as AuthenticatorTransportFuture[])
+          : undefined,
+      })),
+      userVerification: "preferred",
+    });
+    const challengeId = await this.setChallenge(options.challenge);
+    return { options, challengeId };
+  }
+
+  /**
+   * Checks a WebAuthn response against one of this account's own credentials
+   * of the given kinds, and moves its counter on. Throws if it isn't one.
+   */
+  private async verifyAssertion(
+    userId: string,
+    response: AuthenticationResponseJSON,
+    challengeId: string,
+    kinds: Array<"passkey" | "security_key">,
+  ) {
+    const expectedChallenge = await this.getChallenge(challengeId);
+    if (!expectedChallenge) throw new Error("Login session expired. Please try again.");
+    // The credential must be this account's own. Looked up by its id alone,
+    // any valid one on the site (the attacker's own) would pass.
+    const pass = await this.db
+      .select()
+      .from(credentials)
+      .where(
+        and(
+          eq(credentials.credentialId, response.id),
+          eq(credentials.userId, userId),
+          inArray(credentials.kind, kinds),
+        ),
+      )
+      .get();
+    if (!pass) throw new Error(PASSKEY_SIGN_IN_FAILED);
+
+    let verification;
+    try {
+      verification = await verifyAuthenticationResponse({
+        response,
+        expectedChallenge,
+        expectedOrigin: this.c.env.ORIGIN,
+        expectedRPID: this.c.env.RP_ID,
+        credential: {
+          id: pass.credentialId,
+          publicKey: isoBase64URL.toBuffer(pass.publicKey),
+          counter: pass.counter,
+          transports: pass.transports as AuthenticatorTransportFuture[],
+        },
+      });
+    } catch (error) {
+      console.error(error);
+      throw new Error("Verification calculation failed.");
+    }
+    if (!verification.verified) throw new Error("Verification failed.");
+
+    await this.db
+      .update(credentials)
+      .set({
+        counter: verification.authenticationInfo.newCounter,
+        lastUsedAt: new Date().toISOString(),
+      })
+      .where(eq(credentials.id, pass.id));
+    return { pass, userVerified: verification.authenticationInfo.userVerified };
   }
 
   // ==========================================
@@ -909,7 +1347,7 @@ export class Auth {
     const user = await this.db
       .select()
       .from(users)
-      .where(or(eq(users.username, identifier), eq(users.email, this.normaliseEmail(identifier))))
+      .where(eq(users.email, this.normaliseEmail(identifier)))
       .get();
 
     if (!user) {
@@ -931,51 +1369,16 @@ export class Auth {
       throw new Error("Invalid credentials");
     }
 
-    if (user.totpEnabled) {
-      if (!totpCode) {
-        throw new Error("TOTP_REQUIRED");
-      }
-
-      // A wrong second factor is a failed login like any other. It used to
-      // throw straight out, so an attacker holding the password could guess
-      // the six digits for ever: no counter, no lockout, and nothing in the
-      // auth log to show it happened. The lockout only defended the factor
-      // that had already been broken.
-      const isTotpValid = this.verifyTotpCode(user.totpSecret, totpCode);
-      if (!isTotpValid) {
-        await this.handleFailedLogin(user.id, "totp");
-        throw new Error("Invalid 2FA Code");
-      }
-    }
-
-    const freshState: Record<string, unknown> = {
-      failedLoginAttempts: 0,
-      lockedUntil: null,
-      lastLoginAt: new Date().toISOString(),
-    };
-
     // The only moment the plaintext is in hand, so the only free moment to
     // bring an old hash up to the current cost. Raising the iteration count
     // then upgrades accounts as their owners sign in, rather than needing a
     // password reset for everybody.
+    const update: Record<string, unknown> = {};
     const iterations = this.authConfig.security.hashIterations;
     if (user.passwordHash && needsRehash(user.passwordHash, iterations)) {
-      freshState.passwordHash = await hashPassword(password, iterations);
+      update.passwordHash = await hashPassword(password, iterations);
     }
-
-    await this.db.update(users).set(freshState).where(eq(users.id, user.id));
-
-    // Two factors only when the second one was actually checked above.
-    this.signInMethod = user.totpEnabled ? "password+totp" : "password";
-    await this.logAuthEvent({
-      userId: user.id,
-      event: "login",
-      method: "password",
-    });
-
-    const safeUser = await this.toSafeUser(user);
-    this.user = safeUser;
-    return { user: safeUser };
+    return this.completeSignIn(user, "password", { totpCode, update });
   }
 
   // ==========================================
@@ -1013,7 +1416,7 @@ export class Auth {
       throw new Error("A code went out less than a minute ago. Give it a moment to arrive.");
     const sent = await sendText(this.c.env, {
       to: user.phoneNumber,
-      body: `Your ${this.siteName()} code is ${code}. It confirms your mobile and works for 10 minutes. Don't share it.`,
+      body: `Your ${this.siteName()} code is ${code}. It confirms your mobile and works for 5 minutes. Don't share it.`,
     });
     if (!sent) throw new Error("We couldn't text you a code just now. Try again in a minute.");
     return { ending: phoneEnding(user.phoneNumber) };
@@ -1052,15 +1455,15 @@ export class Auth {
     this.afterResponse(
       sendText(this.c.env, {
         to: user.phoneNumber!,
-        body: `Your ${this.siteName()} sign-in code is ${code}. It works for 10 minutes. Don't share it.`,
+        body: `Your ${this.siteName()} sign-in code is ${code}. It works for 5 minutes. Don't share it.`,
       }),
     );
   }
 
   /**
-   * Sign in with a texted code. An account with an authenticator app also
-   * needs its code: "TOTP_REQUIRED" comes back without spending the texted
-   * one, so the second try sends both.
+   * Sign in with a texted code. Extra security still applies: an account
+   * with an authenticator app or security key is held for that step, and a
+   * texted second step is never offered after a texted first one.
    */
   async loginWithSms(phone: string, code: string, totpCode?: string) {
     if (!this.isMethodEnabled("sms")) throw new Error("Signing in by text is not enabled");
@@ -1069,32 +1472,58 @@ export class Auth {
     if (user.lockedUntil && new Date(user.lockedUntil) > new Date()) {
       throw new Error("Account is temporarily locked");
     }
-
-    const needsTotp = !!user.totpEnabled;
-    const result = await checkPhoneCode(this.db, user.id, "sms_login", code, {
-      keep: needsTotp && !totpCode,
-    });
+    const result = await checkPhoneCode(this.db, user.id, "sms_login", code);
     if (result !== "ok") {
       await this.handleFailedLogin(user.id, "sms");
       throw new Error(codeProblem(result));
     }
-    if (needsTotp) {
-      if (!totpCode) throw new Error("TOTP_REQUIRED");
-      if (!this.verifyTotpCode(user.totpSecret, totpCode)) {
-        await this.handleFailedLogin(user.id, "totp");
-        throw new Error("Invalid 2FA Code");
-      }
-    }
+    return this.completeSignIn(user, "sms", { totpCode });
+  }
 
-    await this.db
-      .update(users)
-      .set({ failedLoginAttempts: 0, lockedUntil: null, lastLoginAt: new Date().toISOString() })
-      .where(eq(users.id, user.id));
-    this.signInMethod = needsTotp ? "sms+totp" : "sms";
-    await this.logAuthEvent({ userId: user.id, event: "login", method: "sms" });
-    const safeUser = await this.toSafeUser(user);
-    this.user = safeUser;
-    return { user: safeUser };
+  /**
+   * Email a sign-in code to an account's address. Says nothing either way:
+   * the form must not tell anyone which addresses have accounts.
+   */
+  async sendEmailSignInCode(rawEmail: string) {
+    if (!this.isMethodEnabled("email")) throw new Error("Signing in by email is not enabled");
+    if (!emailFlowsAvailable(this.c.env)) throw new Error("Email isn't set up on this site.");
+    const email = this.normaliseEmail(rawEmail);
+    const user = await this.db.select().from(users).where(eq(users.email, email)).get();
+    if (!user?.isActive || (user.lockedUntil && new Date(user.lockedUntil) > new Date())) return;
+    const code = await issuePhoneCode(this.db, user.id, "email_login");
+    if (!code) return;
+    const site = this.siteName();
+    // After the response, so a known address answers no slower than an unknown one.
+    this.afterResponse(
+      sendEmail(this.c.env, {
+        to: email,
+        subject: `Your ${site} sign-in code: ${code}`,
+        text:
+          `Your ${site} sign-in code is ${code}. It works for 5 minutes.\n\n` +
+          "If you didn't ask for it, ignore this email: nobody can sign in without the code.\n",
+        html:
+          `<p>Your ${escapeHtml(site)} sign-in code is</p><p style="font-size:24px;` +
+          `letter-spacing:4px"><strong>${code}</strong></p><p>It works for 5 minutes.</p>` +
+          "<p>If you didn't ask for it, ignore this email: nobody can sign in without the code.</p>",
+      }),
+    );
+  }
+
+  /** Sign in with an emailed code. Reading it proves the address, so it is confirmed too. */
+  async loginWithEmailCode(rawEmail: string, code: string, totpCode?: string) {
+    if (!this.isMethodEnabled("email")) throw new Error("Signing in by email is not enabled");
+    const email = this.normaliseEmail(rawEmail);
+    const user = await this.db.select().from(users).where(eq(users.email, email)).get();
+    if (!user?.isActive) throw new Error(codeProblem("wrong"));
+    if (user.lockedUntil && new Date(user.lockedUntil) > new Date()) {
+      throw new Error("Account is temporarily locked");
+    }
+    const result = await checkPhoneCode(this.db, user.id, "email_login", code);
+    if (result !== "ok") {
+      await this.handleFailedLogin(user.id, "email");
+      throw new Error(codeProblem(result));
+    }
+    return this.completeSignIn(user, "email", { totpCode, update: { emailVerified: true } });
   }
 
   async loginWithPin(identifier: string, pin: string) {
@@ -1103,7 +1532,7 @@ export class Auth {
     const user = await this.db
       .select()
       .from(users)
-      .where(or(eq(users.username, identifier), eq(users.email, this.normaliseEmail(identifier))))
+      .where(eq(users.email, this.normaliseEmail(identifier)))
       .get();
 
     if (!user || !user.pin) {
@@ -1124,69 +1553,7 @@ export class Auth {
       throw new Error("Invalid credentials");
     }
 
-    await this.db
-      .update(users)
-      .set({
-        failedLoginAttempts: 0,
-        lockedUntil: null,
-        lastLoginAt: new Date().toISOString(),
-      })
-      .where(eq(users.id, user.id));
-
-    this.signInMethod = "pin";
-    await this.logAuthEvent({
-      userId: user.id,
-      event: "login",
-      method: "pin",
-    });
-
-    const safeUser = await this.toSafeUser(user);
-    this.user = safeUser;
-    return { user: safeUser };
-  }
-
-  async loginWithTotp(identifier: string, totpCode: string) {
-    if (!this.isMethodEnabled("totp")) throw new Error("TOTP authentication is not enabled");
-
-    const user = await this.db
-      .select()
-      .from(users)
-      .where(or(eq(users.username, identifier), eq(users.email, this.normaliseEmail(identifier))))
-      .get();
-
-    if (!user || !user.totpSecret) throw new Error("Invalid credentials");
-
-    if (!user.isActive) throw new Error("Invalid credentials");
-
-    if (user.lockedUntil && new Date(user.lockedUntil) > new Date()) {
-      throw new Error("Account is temporarily locked");
-    }
-    const isValid = this.verifyTotpCode(user.totpSecret, totpCode);
-
-    if (!isValid) {
-      await this.handleFailedLogin(user.id, "totp");
-      throw new Error("Invalid TOTP code");
-    }
-
-    await this.db
-      .update(users)
-      .set({
-        failedLoginAttempts: 0,
-        lockedUntil: null,
-        lastLoginAt: new Date().toISOString(),
-      })
-      .where(eq(users.id, user.id));
-
-    this.signInMethod = "totp";
-    await this.logAuthEvent({
-      userId: user.id,
-      event: "login",
-      method: "totp",
-    });
-
-    const safeUser = await this.toSafeUser(user);
-    this.user = safeUser;
-    return { user: safeUser };
+    return this.completeSignIn(user, "pin");
   }
 
   // ==========================================
@@ -1203,6 +1570,8 @@ export class Auth {
     if (data.phoneNumber !== undefined && data.phoneNumber !== this.user.phoneNumber) {
       updateData.phoneNumber = data.phoneNumber ? cleanPhone(data.phoneNumber) : null;
       updateData.phoneVerified = false;
+      // Codes would go to the new number, which nobody has confirmed.
+      updateData.sms2faEnabled = false;
     }
 
     if (Object.keys(updateData).length === 0) return;
@@ -1285,6 +1654,7 @@ export class Auth {
     // exception: the person resetting is not necessarily the person signed in,
     // and that is the whole point of resetting.
     await this.revokeAllSessions(spent.userId, { reason: "password_reset" });
+    await this.forgetTrustedDevices(spent.userId);
 
     await this.logAuthEvent({
       userId: spent.userId,
@@ -1340,6 +1710,9 @@ export class Auth {
       except: this.session?.id,
       reason: "password_change",
     });
+    // A trusted device skips the second step; whoever knew the old password
+    // may have trusted theirs.
+    await this.forgetTrustedDevices(userId);
 
     await this.logAuthEvent({ userId, event: "password_change", method: "password" });
   }
@@ -1472,7 +1845,7 @@ export class Auth {
     const passkeys = await this.db
       .select({ id: credentials.id })
       .from(credentials)
-      .where(eq(credentials.userId, userId));
+      .where(and(eq(credentials.userId, userId), eq(credentials.kind, "passkey")));
     return { password: Boolean(row?.passwordHash), passkeys: passkeys.length as number };
   }
 
@@ -1483,9 +1856,13 @@ export class Auth {
     return this.user as SafeUser & { email: string };
   }
 
-  /** Options for adding a passkey to the signed-in account, excluding the ones it has. */
-  async generatePasskeyAddOptions() {
-    if (!this.isMethodEnabled("passkey")) throw new Error("Passkeys aren't turned on here.");
+  /**
+   * Options for adding a passkey, or with `kind` "security_key" a security
+   * key, to the signed-in account, excluding the ones it has. A security key
+   * is any FIDO2 key (USB, NFC, Bluetooth) and is only ever a second step.
+   */
+  async generatePasskeyAddOptions(kind: "passkey" | "security_key" = "passkey") {
+    this.assertKindEnabled(kind);
     const user = this.accountForMethods();
     const existing = await this.db
       .select({ credentialId: credentials.credentialId, transports: credentials.transports })
@@ -1504,15 +1881,36 @@ export class Auth {
         id: c.credentialId,
         transports: (c.transports ?? []) as AuthenticatorTransportFuture[],
       })),
-      authenticatorSelection: { residentKey: "preferred", userVerification: "preferred" },
+      authenticatorSelection:
+        kind === "security_key"
+          ? // A key you carry, not this device's own passkey store.
+            {
+              authenticatorAttachment: "cross-platform",
+              residentKey: "discouraged",
+              userVerification: "discouraged",
+            }
+          : { residentKey: "preferred", userVerification: "preferred" },
     });
     const challengeId = await this.setChallenge(options.challenge);
     return { options, challengeId };
   }
 
-  /** Saves a new passkey on the signed-in account, once its device has made it. */
-  async verifyPasskeyAdd(response: RegistrationResponseJSON, challengeId: string) {
-    if (!this.isMethodEnabled("passkey")) throw new Error("Passkeys aren't turned on here.");
+  private assertKindEnabled(kind: "passkey" | "security_key") {
+    if (kind === "passkey" && !this.isMethodEnabled("passkey")) {
+      throw new Error("Passkeys aren't turned on here.");
+    }
+    if (kind === "security_key" && !this.authConfig.secondFactors.has("security_key")) {
+      throw new Error("Security keys aren't turned on here.");
+    }
+  }
+
+  /** Saves a new passkey (or security key) on the signed-in account, once its device has made it. */
+  async verifyPasskeyAdd(
+    response: RegistrationResponseJSON,
+    challengeId: string,
+    kind: "passkey" | "security_key" = "passkey",
+  ) {
+    this.assertKindEnabled(kind);
     const user = this.accountForMethods();
     const expectedChallenge = await this.getChallenge(challengeId);
     if (!expectedChallenge) throw new Error("That took too long. Try adding the passkey again.");
@@ -1545,14 +1943,67 @@ export class Auth {
       publicKey: isoBase64URL.fromBuffer(credential.publicKey),
       counter: credential.counter,
       transports: credential.transports || [],
-      deviceName: "Passkey Authenticator",
+      deviceName: kind === "security_key" ? "Security key" : "Passkey Authenticator",
+      kind,
     });
     await this.logAuthEvent({
       userId: user.id,
-      event: "passkey_added",
-      method: "passkey",
+      event: kind === "security_key" ? "security_key_added" : "passkey_added",
+      method: kind,
       metadata: JSON.stringify({ credentialId: credential.id }),
     });
+  }
+
+  /** The account's security keys, for the profile. */
+  async securityKeys(userId: string) {
+    return this.db
+      .select({
+        id: credentials.id,
+        createdAt: credentials.createdAt,
+        lastUsedAt: credentials.lastUsedAt,
+      })
+      .from(credentials)
+      .where(and(eq(credentials.userId, userId), eq(credentials.kind, "security_key")))
+      .orderBy(asc(credentials.createdAt)) as Promise<
+      { id: string; createdAt: string; lastUsedAt: string | null }[]
+    >;
+  }
+
+  async removeSecurityKey(id: string) {
+    if (!this.user) throw new Error("Unauthorized");
+    const [gone] = await this.db
+      .delete(credentials)
+      .where(
+        and(
+          eq(credentials.id, id),
+          eq(credentials.userId, this.user.id),
+          eq(credentials.kind, "security_key"),
+        ),
+      )
+      .returning({ id: credentials.id });
+    if (!gone) throw new Error("That security key isn't on your account.");
+    await this.logAuthEvent({ userId: this.user.id, event: "security_key_removed" });
+  }
+
+  /** A texted code as the second step. Needs a confirmed mobile. */
+  async setSms2fa(enabled: boolean) {
+    const user = this.user;
+    if (!user) throw new Error("Unauthorized");
+    if (enabled) {
+      if (!this.authConfig.secondFactors.has("sms") || !textFlowsAvailable(this.c.env)) {
+        throw new Error("Texted codes aren't turned on here.");
+      }
+      if (!user.phoneVerified) throw new Error("Confirm your mobile number first.");
+    }
+    await this.db
+      .update(users)
+      .set({ sms2faEnabled: enabled, updatedAt: new Date().toISOString() })
+      .where(eq(users.id, user.id));
+    await this.logAuthEvent({
+      userId: user.id,
+      event: enabled ? "sms_2fa_enabled" : "sms_2fa_disabled",
+    });
+    this.user = { ...user, sms2faEnabled: enabled };
   }
 
   /**
@@ -1684,6 +2135,7 @@ export class Auth {
       email: newUser.email,
       displayName: newUser.displayName,
       totpEnabled: newUser.totpEnabled,
+      sms2faEnabled: newUser.sms2faEnabled,
       isActive: newUser.isActive,
       emailVerified: newUser.emailVerified,
       phoneNumber: newUser.phoneNumber,
@@ -1734,32 +2186,12 @@ export class Auth {
 
     // One answer for an unknown email, an account with no passkey and a
     // deactivated one, as for a wrong password: anything more specific tells
-    // a stranger which addresses have accounts here.
+    // a stranger which addresses have accounts here. Security keys are left
+    // out: they are only ever a second step.
     const email = this.normaliseEmail(rawEmail);
     const user = await this.db.select().from(users).where(eq(users.email, email)).get();
     if (!user || !user.isActive) throw new Error(PASSKEY_SIGN_IN_FAILED);
-
-    const userAuths = await this.db
-      .select()
-      .from(credentials)
-      .where(eq(credentials.userId, user.id))
-      .all();
-
-    if (userAuths.length === 0) throw new Error(PASSKEY_SIGN_IN_FAILED);
-
-    const options = await generateAuthenticationOptions({
-      rpID: this.c.env.RP_ID,
-      allowCredentials: userAuths.map((auth: any) => ({
-        id: auth.credentialId,
-        transports: auth.transports
-          ? (auth.transports as AuthenticatorTransportFuture[])
-          : undefined,
-      })),
-      userVerification: "preferred",
-    });
-
-    const challengeId = await this.setChallenge(options.challenge);
-    return { options, challengeId };
+    return this.assertionOptions(user.id, ["passkey"]);
   }
 
   async verifyPasskeyLogin(
@@ -1767,9 +2199,6 @@ export class Auth {
     response: AuthenticationResponseJSON,
     challengeId: string,
   ) {
-    const expectedChallenge = await this.getChallenge(challengeId);
-    if (!expectedChallenge) throw new Error("Login session expired. Please try again.");
-
     const email = this.normaliseEmail(rawEmail);
     const user = await this.db.select().from(users).where(eq(users.email, email)).get();
     if (!user || !user.isActive) throw new Error(PASSKEY_SIGN_IN_FAILED);
@@ -1777,63 +2206,21 @@ export class Auth {
       throw new Error("Account is temporarily locked");
     }
 
-    // The passkey must be this account's own. Looked up by its id alone, any
-    // valid passkey on the site — the attacker's own — would sign them in as
-    // whichever email they typed.
-    const pass = await this.db
-      .select()
-      .from(credentials)
-      .where(and(eq(credentials.credentialId, response.id), eq(credentials.userId, user.id)))
-      .get();
-
-    if (!pass) throw new Error(PASSKEY_SIGN_IN_FAILED);
-
-    let verification;
-    try {
-      verification = await verifyAuthenticationResponse({
-        response,
-        expectedChallenge,
-        expectedOrigin: this.c.env.ORIGIN,
-        expectedRPID: this.c.env.RP_ID,
-        credential: {
-          id: pass.credentialId,
-          publicKey: isoBase64URL.toBuffer(pass.publicKey),
-          counter: pass.counter,
-          transports: pass.transports as AuthenticatorTransportFuture[],
-        },
-      });
-    } catch (error) {
-      console.error(error);
-      throw new Error("Verification calculation failed.");
-    }
-
-    if (!verification.verified) throw new Error("Verification failed.");
-    this.signInMethod = verification.authenticationInfo.userVerified
-      ? "passkey"
-      : "passkey-unverified";
-
-    await this.db
-      .update(credentials)
-      .set({
-        counter: verification.authenticationInfo.newCounter,
-        lastUsedAt: new Date().toISOString(),
-      })
-      .where(eq(credentials.id, pass.id));
-    await this.db
-      .update(users)
-      .set({ failedLoginAttempts: 0, lockedUntil: null, lastLoginAt: new Date().toISOString() })
-      .where(eq(users.id, user.id));
-
+    const { pass, userVerified } = await this.verifyAssertion(user.id, response, challengeId, [
+      "passkey",
+    ]);
     await this.logAuthEvent({
       userId: user.id,
-      event: "login",
+      event: "passkey_used",
       method: "passkey",
       metadata: JSON.stringify({ credentialId: pass.credentialId }),
     });
 
-    const safeUser = await this.toSafeUser(user);
-    this.user = safeUser;
-    return { user: safeUser };
+    // With the face, fingerprint or device PIN checked, a passkey is two
+    // factors on its own. Without, it is only possession, and the account's
+    // extra security applies as after a password.
+    if (userVerified) return this.finishSignIn(user, "passkey");
+    return this.completeSignIn(user, "passkey-unverified");
   }
 
   // ==========================================

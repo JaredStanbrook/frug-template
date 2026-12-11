@@ -144,8 +144,8 @@ adding page-level scripts.
 
 A Lit element is justified when state cannot live on the server. Existing ones:
 `<theme-provider>` and the theme toggle (`localStorage`), `<app-toaster>`
-(transient queue), `<auth-login>` / `<auth-register>` / `<totp-setup-button>` /
-`<totp-verify-modal>` (WebAuthn and multi-step flows), `<nav-user-menu>`,
+(transient queue), `<auth-login>` / `<auth-register>` / `<totp-setup-button>`
+(WebAuthn and multi-step flows), `<nav-user-menu>`,
 `<profile-islands>`.
 
 ```ts

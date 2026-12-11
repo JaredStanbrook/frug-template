@@ -1,5 +1,5 @@
 // worker/schema/session.schema.ts
-import { sqliteTable, text, index } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, index, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { relations, sql } from "drizzle-orm";
 import { createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -92,3 +92,34 @@ export const sessionSummarySchema = selectSessionSchema
 
 export type Session = z.infer<typeof selectSessionSchema>;
 export type SessionSummary = z.infer<typeof sessionSummarySchema>;
+
+/**
+ * The browsers an account has signed in on, one row per account and browser.
+ *
+ * A browser is known by a random id in an httpOnly cookie (`device_id`),
+ * stored here hashed. A row that is new for an account that already had one
+ * means a sign-in from a new device, and the owner is emailed about it.
+ * `trustedUntil` is "don't ask for a second step on this device": set when
+ * the owner ticks it at their second step, for TRUSTED_DEVICE_DAYS.
+ */
+export const userDevices = sqliteTable(
+  "user_devices",
+  {
+    id: text("id").primaryKey().$defaultFn(genId),
+    userId: text("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    deviceHash: text("device_hash").notNull(),
+    userAgent: text("user_agent"),
+    trustedUntil: text("trusted_until"),
+    createdAt: text("created_at")
+      .default(sql`(current_timestamp)`)
+      .notNull(),
+    lastSeenAt: text("last_seen_at")
+      .default(sql`(current_timestamp)`)
+      .notNull(),
+  },
+  (table) => [uniqueIndex("user_devices_user_device_idx").on(table.userId, table.deviceHash)],
+);
+
+export type UserDevice = typeof userDevices.$inferSelect;

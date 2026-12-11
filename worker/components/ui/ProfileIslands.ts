@@ -225,9 +225,11 @@ export class ProfilePasswordModal extends LitElement {
   }
 }
 
-// --- 3. Add a passkey, to an account made either way ---
+// --- 3. Add a passkey, to an account made either way; with kind="security_key",
+// a security key for the second step instead ---
 @customElement("profile-passkey-button")
 export class ProfilePasskeyButton extends LitElement {
+  @property({ type: String }) kind: "passkey" | "security_key" = "passkey";
   @state() private isLoading = false;
 
   createRenderRoot() {
@@ -235,28 +237,35 @@ export class ProfilePasskeyButton extends LitElement {
   }
 
   async add() {
+    const key = this.kind === "security_key";
+    const calls = key ? api.auth["security-keys"] : api.auth.passkey.add;
+    const noun = key ? "security key" : "passkey";
     this.isLoading = true;
     try {
-      const optRes = await api.auth.passkey.add.options.$post();
+      const optRes = await calls.options.$post();
       if (!optRes.ok) throw new Error(await getErrorMessage(optRes));
-      const { challengeId, ...options } = await optRes.json();
+      const { challengeId, ...options } = (await optRes.json()) as any;
 
-      // The device makes it: face, fingerprint or screen lock.
-      const response = await startRegistration({ optionsJSON: options as any });
+      // The device makes it: face, fingerprint, screen lock or a touch of the key.
+      const response = await startRegistration({ optionsJSON: options });
 
-      const verRes = await api.auth.passkey.add.verify.$post({
+      const verRes = await calls.verify.$post({
         json: { challengeId, response: response as any },
       });
       if (!verRes.ok) throw new Error(await getErrorMessage(verRes));
-      redirectWithToast("/profile", "Passkey added", "Sign in with it next time.");
+      redirectWithToast(
+        "/profile",
+        key ? "Security key added" : "Passkey added",
+        key ? "You'll be asked for it after you sign in." : "Sign in with it next time.",
+      );
     } catch (error: any) {
       toast(
-        "No passkey added",
+        `No ${noun} added`,
         error?.name === "NotAllowedError"
           ? // The browser says the same for cancelled, timed out and refused.
             "It was cancelled or timed out. Try again when you're ready."
           : error?.name === "InvalidStateError"
-            ? "This device already has a passkey for your account."
+            ? `This ${noun} is already on your account.`
             : error?.message || "Something went wrong. Try again.",
         "error",
       );
@@ -268,9 +277,90 @@ export class ProfilePasskeyButton extends LitElement {
     return html`<button
       @click=${this.add}
       ?disabled=${this.isLoading}
-      class="inline-flex items-center justify-center rounded-lg text-sm font-medium border border-base-content/50 bg-base-200 hover:bg-base-300 hover:text-base-content h-11 px-4 disabled:opacity-50"
+      class="inline-flex shrink-0 items-center justify-center rounded-lg text-sm font-medium border border-base-content/50 bg-base-200 hover:bg-base-300 hover:text-base-content h-11 px-4 disabled:opacity-50"
     >
-      ${this.isLoading ? "Waiting for your device..." : "Add a passkey"}
+      ${
+        this.isLoading
+          ? "Waiting for your device..."
+          : this.kind === "security_key"
+            ? "Add a security key"
+            : "Add a passkey"
+      }
+    </button>`;
+  }
+}
+
+// --- 3b. Text-message codes as a second step: on or off ---
+@customElement("profile-sms-2fa")
+export class ProfileSms2fa extends LitElement {
+  @property({ type: Boolean }) enabled = false;
+  @state() private isLoading = false;
+
+  createRenderRoot() {
+    return this;
+  }
+
+  async toggle() {
+    this.isLoading = true;
+    try {
+      const res = await api.auth["sms-2fa"].$post({ json: { enabled: !this.enabled } });
+      if (!res.ok) throw new Error(await getErrorMessage(res));
+      redirectWithToast(
+        "/profile",
+        this.enabled ? "Text codes off" : "Text codes on",
+        this.enabled ? "We won't text you a code at sign-in." : "We'll text you a code at sign-in.",
+      );
+    } catch (error: any) {
+      toast("Not changed", error?.message || "Try again.", "error");
+      this.isLoading = false;
+    }
+  }
+
+  render() {
+    return html`<button
+      @click=${this.toggle}
+      ?disabled=${this.isLoading}
+      class="inline-flex shrink-0 items-center justify-center rounded-lg text-sm font-medium border border-base-content/50 bg-base-200 hover:bg-base-300 h-11 px-4 disabled:opacity-50"
+    >
+      ${this.enabled ? "Turn off" : "Turn on"}
+    </button>`;
+  }
+}
+
+// --- 3c. Remove one thing (a security key, a trusted device) by its API path ---
+@customElement("profile-remove-button")
+export class ProfileRemoveButton extends LitElement {
+  /** Same-origin API path answered by DELETE, e.g. /api/auth/security-keys/<id>. */
+  @property({ type: String }) url = "";
+  @property({ type: String }) label = "Remove";
+  @property({ type: String }) confirm = "";
+  @property({ type: String }) done = "Removed";
+  @state() private isLoading = false;
+
+  createRenderRoot() {
+    return this;
+  }
+
+  async run() {
+    if (this.confirm && !window.confirm(this.confirm)) return;
+    this.isLoading = true;
+    try {
+      const res = await fetch(this.url, { method: "DELETE", credentials: "same-origin" });
+      if (!res.ok) throw new Error(await getErrorMessage(res));
+      redirectWithToast("/profile", this.done, "");
+    } catch (error: any) {
+      toast("Not removed", error?.message || "Try again.", "error");
+      this.isLoading = false;
+    }
+  }
+
+  render() {
+    return html`<button
+      @click=${this.run}
+      ?disabled=${this.isLoading}
+      class="inline-flex shrink-0 items-center justify-center rounded-lg text-sm font-medium border border-base-content/50 bg-base-200 hover:bg-base-300 h-11 px-4 disabled:opacity-50"
+    >
+      ${this.label}
     </button>`;
   }
 }

@@ -1,8 +1,8 @@
 /**
- * Six-digit codes sent by text: for signing in, confirming a mobile number,
- * and a guest's second step. Stored hashed in verification_codes; ten
- * minutes, one use, at most one a minute per person and purpose, and gone
- * after CODE_TRIES wrong guesses.
+ * One-time codes: six digits, sent by text or email, for signing in, a
+ * second step, confirming a mobile number, and a guest's link. Stored hashed
+ * in verification_codes; five minutes, one use, at most one a minute per
+ * person and purpose, and gone after CODE_TRIES wrong guesses.
  */
 
 import { and, eq, gt, sql } from "drizzle-orm";
@@ -13,9 +13,10 @@ import { hashToken } from "@server/lib/crypto";
 
 type Db = DrizzleD1Database<any>;
 
-export type CodePurpose = "sms_login" | "phone_verify" | "guest_code";
+export type CodePurpose =
+  "sms_login" | "email_login" | "sms_2fa" | "phone_verify" | "guest_code" | "recovery_sms";
 
-const CODE_TTL = 10 * 60_000;
+export const CODE_TTL = 5 * 60_000;
 /** One code a minute, so nobody can flood a phone with texts. */
 const CODE_COOLDOWN = 60_000;
 export const CODE_TRIES = 5;

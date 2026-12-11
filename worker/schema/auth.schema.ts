@@ -35,6 +35,8 @@ export const users = sqliteTable("users", {
   pin: text("pin"),
   totpSecret: text("totp_secret"),
   totpEnabled: integer("totp_enabled", { mode: "boolean" }).default(false),
+  /** A texted code as the second step after signing in (needs a confirmed mobile). */
+  sms2faEnabled: integer("sms_2fa_enabled", { mode: "boolean" }).default(false),
 
   // Account management (SQLite uses integer 0/1 for booleans)
   isActive: integer("is_active", { mode: "boolean" }).default(true).notNull(),
@@ -69,6 +71,11 @@ export const credentials = sqliteTable("credentials", {
   counter: integer("counter").notNull(),
   deviceName: text("device_name"),
   transports: text("transports", { mode: "json" }).$type<string[]>(),
+  /**
+   * "passkey" signs in on its own; "security_key" is only ever a second step
+   * after another way of signing in (Profile, Additional security).
+   */
+  kind: text("kind").$type<"passkey" | "security_key">().notNull().default("passkey"),
   createdAt: text("created_at")
     .default(sql`(current_timestamp)`)
     .notNull(),

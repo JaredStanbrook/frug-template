@@ -27,7 +27,7 @@ it.
 | -------------- | -------- | -------------------------------------------------------------------- |
 | `name`         | yes      | 2–31 lower-case letters or digits; not a core path (`admin`, `api`…) |
 | `version`      | yes      | `1.0.0`                                                              |
-| `frug`         | yes      | Template versions it works with, e.g. `>=3.4.0 <4.0.0`               |
+| `frug`         | yes      | Template versions it works with, e.g. `>=4.0.0 <5.0.0`               |
 | `routePrefix`  | yes      | Exactly `/<name>`                                                    |
 | `description`  |          | Text                                                                 |
 | `dependencies` |          | npm packages, as in `package.json`                                   |
@@ -80,7 +80,7 @@ a site must do something by hand to upgrade. `frug` is the range of template
 releases the kit is tested on (CI installs it on the oldest and newest release
 in that range). The contract in this page only changes in a template **major**
 release, which may need a kit release; kits should keep the upper bound at the
-next major (`<4.0.0`).
+next major (`<5.0.0` while the template is on 4.x).
 
 ## Installing: `npm run kit`
 

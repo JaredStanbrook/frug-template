@@ -10,6 +10,45 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [4.0.0] - 2026-12-11
+
+Sign-in methods and additional security are now two settings, shown apart on
+the profile. See `docs/sign-in.md`.
+
+### Breaking
+
+- **Usernames no longer sign in.** Password and PIN sign-in take the email
+  address only. Tell any users who signed in with a username.
+- **The authenticator app moved to `AUTH_SECOND_FACTORS`.** A site that keeps
+  `totp` in `AUTH_METHODS` and never sets `AUTH_SECOND_FACTORS` behaves as
+  before. Signing in with an authenticator code alone, with no password, is
+  gone.
+- **The second step is held on the server.** A sign-in that needs it answers
+  `403 { requireSecondFactor, factors, requireTotp }` and sets an httpOnly
+  `mfa_pending` cookie; `POST /api/auth/2fa/verify` finishes it. Sending the
+  password again with `totpCode` still works. The `<totp-verify-modal>`
+  island is removed; custom sign-in pages must use the new step.
+- **Codes last five minutes**, not ten (texted and emailed).
+- `worker/services/phone-code.service.ts` is now `otp.service.ts`.
+
+### Added
+
+- `email` sign-in method: a six-digit code emailed to the account.
+- `AUTH_SECOND_FACTORS` (`totp,sms,security_key`): text-message codes and
+  FIDO2 security keys as extra security, beside the authenticator app.
+- Trusted devices (`TRUSTED_DEVICE_DAYS`, default 30, `0` off), listed and
+  forgotten on the profile; a password change or reset forgets them all.
+- An email to the owner when an account signs in from a new device.
+- New defaults in `wrangler.jsonc`: `AUTH_METHODS "password,passkey,email"`.
+
+### Upgrading
+
+1. Run `npm run gen` for the migration (`user_devices`, `credentials.kind`,
+   `users.sms_2fa_enabled`), then deploy as usual.
+2. Add `AUTH_SECOND_FACTORS` and `TRUSTED_DEVICE_DAYS` to your
+   `wrangler.jsonc` vars, or leave them out to keep the old behaviour.
+3. `email` sign-in needs email sending (`EMAIL` binding and `EMAIL_FROM`).
+
 ## [3.9.0] - 2026-12-11
 
 ### Added

@@ -15,6 +15,7 @@ import { accessAdminRoute } from "./routes/admin/access.tsx";
 import { accessRoute } from "./routes/access.tsx";
 import { guestRoute } from "./routes/guest.tsx";
 import { textFlowsAvailable } from "./services/sms.service";
+import { emailFlowsAvailable } from "./services/email.service";
 import { cookiesRoute } from "./routes/cookies";
 import { accessGate } from "./middleware/access-gate.middleware.ts";
 import { notesRoute } from "./routes/notes.tsx";
@@ -96,6 +97,9 @@ const app = new Hono<AppEnv>()
       apps: await listConnectedApps(c.env, user.id),
       signIn: await auth.signInMethods(user.id),
       texting: textFlowsAvailable(c.env),
+      emailing: emailFlowsAvailable(c.env),
+      securityKeys: await auth.securityKeys(user.id),
+      trustedDevices: await auth.trustedDevices(user.id),
     };
     return c.render(<ProfilePage {...props} />, {
       title: "Profile",

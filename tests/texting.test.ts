@@ -8,7 +8,7 @@ import { users, verificationCodes } from "../worker/schema/auth.schema";
 import { userRoles } from "../worker/schema/roles.schema";
 import { validateAuthConfig } from "../worker/config/auth.config";
 import { phoneForms, sendText, toE164 } from "../worker/services/sms.service";
-import { CODE_TRIES, checkPhoneCode, issuePhoneCode } from "../worker/services/phone-code.service";
+import { CODE_TRIES, checkPhoneCode, issuePhoneCode } from "../worker/services/otp.service";
 import { createRealDb } from "./utils/realDb";
 import { createSiteApp } from "./utils/siteApp";
 
@@ -213,22 +213,33 @@ describe("signing in by text", () => {
     expect((await row(id)).failedLoginAttempts).toBe(1);
   });
 
-  it("asks an authenticator account for its code too, without spending the text", async () => {
+  it("holds the sign-in for an authenticator code, then finishes it", async () => {
     const SECRET = "JBSWY3DPEHPK3PXP";
     await account({ phoneVerified: true, totpEnabled: true, totpSecret: SECRET });
     await send("0412345678");
-    const code = lastCode();
-    const first = await login("0412345678", code);
+    const first = await login("0412345678", lastCode());
     expect(first.status).toBe(403);
-    expect(await first.json()).toEqual({ requireTotp: true });
+    expect(await first.json()).toEqual({
+      requireSecondFactor: true,
+      requireTotp: true,
+      factors: ["totp"],
+    });
+    // Held, not signed in: no session, only the cookie naming the held sign-in.
+    expect(cookieOf(first)).toBeUndefined();
+    const pending = first.headers.get("set-cookie")?.match(/mfa_pending=[^;]+/)?.[0];
+    expect(pending).toBeTruthy();
     const totp = new OTPAuth.TOTP({
       algorithm: "SHA1",
       digits: 6,
       period: 30,
       secret: OTPAuth.Secret.fromBase32(SECRET),
     }).generate();
-    const res = await login("0412345678", code, totp);
+    const verify = (code: string) =>
+      call("/api/auth/2fa/verify", json({ factor: "totp", code }, { cookie: pending! }));
+    expect((await verify(totp === "000000" ? "111111" : "000000")).status).toBe(401);
+    const res = await verify(totp);
     expect(res.status).toBe(200);
+    expect(cookieOf(res)).toBeTruthy();
   });
 
   it("is hidden and refused while no text can be sent", async () => {
