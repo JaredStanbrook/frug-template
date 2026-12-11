@@ -6,6 +6,7 @@ Follow it in order; each step depends on the one before.
 ## Contents
 
 - [Is this still the template?](#is-this-still-the-template)
+- [As it is, with a starter kit](#as-it-is-with-a-starter-kit)
 - [Step 0 — Get the brief](#step-0--get-the-brief)
 - [Step 1 — Decide the storage](#step-1--decide-the-storage)
 - [Step 2 — Configure the repo](#step-2--configure-the-repo)
@@ -29,6 +30,27 @@ feature work and use the rest of the skill.
 
 Two other signals that the scaffolding is still in place: `worker/routes/notes.tsx`
 exists, and `APP_NAME` is still `"Frug"`.
+
+## As it is, with a starter kit
+
+When the owner wants the template as it comes, or with a starter kit and no
+changes of their own ("set this up with the CRM kit", "just get it live"),
+there is no domain to model, so skip the brief and Steps 3–5:
+
+1. Step 1 with the defaults: D1 and KV, no R2 unless a kit's README asks for
+   files. Ask for the ids, the site's name, a domain (or `workers.dev`) and
+   the admin email: nothing else.
+2. Step 2 without the RBAC edits: a kit brings its own permissions and grants.
+3. The kit. Its zip must be in the repo: ask the owner to upload it on
+   github.com (Add file → Upload files) to the branch you work on, then pull.
+   `npm run kit add <zip>`, then `git rm` the zip. Commit `kits/`,
+   `kits.lock.json`, the new migration in `drizzle/`, and `package.json`,
+   `package-lock.json` and `.dev.vars.example` if they changed. If the owner
+   uploads to the default branch without you, `.github/workflows/kit.yml`
+   installs it and pushes on its own; pull before your next change.
+4. `npm run build && npm run test`, push, and hand back (Step 6), adding any
+   settings `kit add` listed and the kit's README "First steps". The notes
+   example and the plain home page stay until the owner asks for more.
 
 ## Step 0 — Get the brief
 
@@ -274,4 +296,5 @@ Tell the user, concretely:
 - **Do not generate several migrations while modelling.** Get the schema right,
   then generate once.
 - **Do not skip the brief** because the request sounds simple. The schema is
-  the expensive thing to change.
+  the expensive thing to change. The one exception is a site run as it comes,
+  or with a starter kit and nothing else ([above](#as-it-is-with-a-starter-kit)).

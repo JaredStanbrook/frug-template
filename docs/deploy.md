@@ -188,6 +188,36 @@ A site that will never send email can delete the `send_email` block and
 
 ---
 
+## Add a starter kit
+
+A starter kit (a CRM, bookings, …) comes as a file named like
+`frug-kit-crm-1.0.0.zip`. To use one as it comes, with no changes:
+
+1. On your phone, download the zip from where you bought it.
+2. Open your site's repo on **github.com in the browser** (the GitHub app
+   cannot upload files) → **Add file → Upload files** → pick the zip →
+   **Commit changes** to your main branch.
+3. Open the **Actions** tab. **Install starter kit** checks the kit suits your
+   site, installs it, deletes the zip and pushes. Its summary page lists any
+   settings the kit needs (the kit's README says where each goes: non-secret
+   ones in `wrangler.jsonc`, secrets in **Variables and Secrets**).
+4. Cloudflare builds and deploys that push, creating the kit's tables. Open
+   the kit's page (`/crm`, `/booking`, …) on the live site.
+
+If the action fails, nothing changes on the site and the zip stays in the
+repo; the run's log says why (a kit made for another template version is the
+usual one: ask your agent to run `npm run template -- upgrade`). Delete the
+zip, or fix the cause and run the action again (**Run workflow**).
+
+With a cloud coding agent instead, upload the zip the same way and say
+"install the starter kit I uploaded"; it runs `npm run kit add` and pushes.
+
+Setting up a new site just to run a kit? Say so to the agent in Step 2
+("configure it as it comes, with the CRM kit"): it skips the brief and the
+design work, and leaves the template's own pages as they are.
+
+---
+
 ## Done
 
 Every push to the connected branch now builds, migrates and deploys. Ask the agent

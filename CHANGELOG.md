@@ -10,6 +10,31 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [4.4.0] - 2026-12-11
+
+### Added
+
+- **Install a starter kit from your phone.** Upload the kit's `.zip` to your
+  repo on github.com (Add file → Upload files) and the new **Install starter
+  kit** action (`.github/workflows/kit.yml`) runs `npm run kit add`, deletes
+  the zip and pushes; Cloudflare deploys it. A failed install pushes nothing.
+  Walkthrough in `docs/deploy.md` → "Add a starter kit".
+- Agents have a short setup path for a site run as it comes, or with a starter
+  kit and nothing else: no brief, no design work (the `frugal` skill,
+  `references/new-site.md`).
+
+### Changed
+
+- `npm run kit add` names where a kit's settings go on the live site
+  (`vars` in `wrangler.jsonc`, or a Secret in the Cloudflare dashboard), not
+  only `.dev.vars` and `wrangler secret put`.
+
+### What to do by hand
+
+- Nothing. The action needs GitHub Actions enabled on your repo (the default)
+  and may push to it as `github-actions[bot]`; delete the workflow if you do
+  not want that.
+
 ## [4.3.0] - 2026-12-11
 
 ### Changed

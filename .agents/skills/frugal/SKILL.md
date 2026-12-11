@@ -27,6 +27,10 @@ top. It covers getting a brief, choosing which of D1/KV/R2 the app needs,
 configuring the repo, modelling the domain in one migration, and stripping the
 example feature. Skipping it produces an app that builds locally and cannot
 deploy, because its bindings point at placeholders.
+An owner who wants the site as it comes, or with a starter kit, takes its
+short path ("As it is, with a starter kit"). A starter kit is a
+`frug-kit-<name>-<version>.zip`: install it with `npm run kit add`, never by
+copying files (`docs/kits.md`).
 
 **No hits** means this is a real site. Carry on with the rest of this file.
 

@@ -449,13 +449,18 @@ export async function addKit(ctx: KitContext, source: string, opts: AddOptions =
   }
   log(`  ${n++}. Run: npm run dev   then open http://localhost:3000${url}`);
   if (files.some((f) => f.path === "README.md")) log(`  ${n++}. Read kits/${name}/README.md.`);
-  const secrets = required.filter((v) => v.secret);
-  log(
-    `  ${n++}. To go live, commit and push: the deploy creates the tables.` +
-      (secrets.length
-        ? ` Set secrets first: ${secrets.map((v) => `npx wrangler secret put ${v.key}`).join("; ")}`
-        : ""),
-  );
+  log(`  ${n++}. To go live, commit and push: the deploy creates the tables.`);
+  // Said in dashboard terms as well, because a site run from a phone has no
+  // .dev.vars and no wrangler login: only wrangler.jsonc and the dashboard.
+  const secrets = required.filter((v) => v.secret).map((v) => v.key);
+  const vars = required.filter((v) => !v.secret).map((v) => v.key);
+  if (vars.length) log(`     Live settings go in "vars" in wrangler.jsonc: ${vars.join(", ")}.`);
+  if (secrets.length) {
+    log(
+      `     Live secrets go in the Cloudflare dashboard (your Worker → Settings → Variables and` +
+        ` Secrets, type Secret) or \`npx wrangler secret put\`: ${secrets.join(", ")}.`,
+    );
+  }
   return { manifest, changed: true };
 }
 

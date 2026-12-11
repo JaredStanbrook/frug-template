@@ -216,8 +216,15 @@ Then delete the notes files: `worker/schema/note.schema.ts`,
 ## Installing a starter kit
 
 A starter kit adds a whole feature (a CRM, bookings, invoicing) without
-editing any of your files. Download the kit's `.zip`, then from the site's
-folder:
+editing any of your files.
+
+**From your phone:** open your site's repo on github.com in the browser,
+**Add file → Upload files**, pick the kit's `.zip` and commit it to your main
+branch. The **Install starter kit** action installs it, deletes the zip and
+pushes; Cloudflare deploys it. Or ask your cloud coding agent to install it
+from the repo. Walkthrough: [docs/deploy.md](docs/deploy.md#add-a-starter-kit).
+
+With a terminal, download the kit's `.zip`, then from the site's folder:
 
 ```sh
 npm run kit add ./frug-kit-crm-1.0.0.zip --dry-run   # see what it will do
