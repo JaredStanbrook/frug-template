@@ -54,9 +54,32 @@ const swapCard = (action: string, cardId: string) => ({
 // ==========================================
 
 export type ForgotPasswordState =
-  | { step: "form"; error?: string; email?: string }
+  /** `byPhone`: texts work too, so offer the mobile instead. */
+  | { step: "form"; error?: string; email?: string; byPhone?: boolean }
   | { step: "sent"; email: string }
+  /** Starting from the mobile. `byEmail`: offer the email form instead. */
+  | { step: "phone"; error?: string; phone?: string; byEmail?: boolean }
+  | { step: "phone-code"; phone: string; error?: string }
+  | { step: "phone-emailed" }
   | { step: "unavailable" };
+
+const CODE_INPUT = `${AUTH_INPUT} font-mono tabular-nums tracking-widest`;
+
+/** A six-digit code field. */
+const CodeField = ({ id, label }: { id: string; label: string }) => (
+  <AuthField id={id} label={label}>
+    <input
+      id={id}
+      name="code"
+      inputmode="numeric"
+      autocomplete="one-time-code"
+      pattern="\d{6}"
+      maxlength={6}
+      required
+      class={CODE_INPUT}
+    />
+  </AuthField>
+);
 
 export const ForgotPasswordCard = (props: ForgotPasswordState) => (
   <div id="forgot-card" class={CARD}>
@@ -84,6 +107,77 @@ export const ForgotPasswordCard = (props: ForgotPasswordState) => (
             Email me a link
           </button>
         </form>
+        {props.byPhone && (
+          <p class="text-center text-sm text-base-content/70">
+            <a
+              href="/forgot-password?via=phone"
+              class={`inline-flex min-h-11 items-center ${LINK}`}
+            >
+              Use my mobile instead
+            </a>
+          </p>
+        )}
+      </>
+    )}
+
+    {props.step === "phone" && (
+      <>
+        <AuthHeading
+          title="Reset your password"
+          sub="We will text a code to the mobile confirmed on your account."
+        />
+        <FormAlert message={props.error} />
+        <form class="grid gap-4" {...swapCard("/forgot-password", "forgot-card")}>
+          <AuthField id="forgot-phone" label="Mobile number">
+            <input
+              id="forgot-phone"
+              name="phone"
+              type="tel"
+              required
+              autocomplete="tel"
+              value={props.phone}
+              class={AUTH_INPUT}
+            />
+          </AuthField>
+          <button type="submit" class={AUTH_BUTTON}>
+            Text me a code
+          </button>
+        </form>
+        {props.byEmail && (
+          <p class="text-center text-sm text-base-content/70">
+            <a href="/forgot-password" class={`inline-flex min-h-11 items-center ${LINK}`}>
+              Use my email instead
+            </a>
+          </p>
+        )}
+      </>
+    )}
+
+    {props.step === "phone-code" && (
+      <>
+        <AuthHeading title="Check your texts" sub={props.phone} />
+        <FormAlert message={props.error} />
+        <p class="text-sm text-base-content/70 text-pretty">
+          If this number is confirmed on an account, a code is on its way. It works for five
+          minutes.
+        </p>
+        <form class="grid gap-4" {...swapCard("/forgot-password", "forgot-card")}>
+          <input type="hidden" name="phone" value={props.phone} />
+          <CodeField id="forgot-code" label="Code" />
+          <button type="submit" class={AUTH_BUTTON}>
+            Continue
+          </button>
+        </form>
+      </>
+    )}
+
+    {props.step === "phone-emailed" && (
+      <>
+        <AuthHeading title="Check your email" sub="One more step" />
+        <p class="text-sm text-base-content/70 text-pretty">
+          That's your mobile confirmed. To make sure it's you, we've also emailed the address on the
+          account a link to choose a new password. It works once, within an hour.
+        </p>
       </>
     )}
 
@@ -120,7 +214,17 @@ export const ForgotPasswordCard = (props: ForgotPasswordState) => (
 // ==========================================
 
 export type ResetPasswordState =
-  { step: "form"; token: string; policy?: PasswordPolicy; error?: string } | { step: "done" };
+  | {
+      step: "form";
+      token: string;
+      policy?: PasswordPolicy;
+      error?: string;
+      /** The account's confirmed mobile: a texted code must come with the link. */
+      phoneEnding?: string;
+      /** The code has been texted (or the sending failed, with `error`). */
+      codeSent?: boolean;
+    }
+  | { step: "done" };
 
 export const ResetPasswordCard = (props: ResetPasswordState) => {
   if (props.step === "done") {
@@ -143,8 +247,27 @@ export const ResetPasswordCard = (props: ResetPasswordState) => {
     <div id="reset-card" class={CARD}>
       <AuthHeading title="Choose a new password" sub="Then sign in with it." />
       <FormAlert message={props.error} />
+      {props.phoneEnding && (
+        <div class="grid gap-3">
+          <p class="text-sm text-base-content/70 text-pretty">
+            To make sure it's you, we also need a code texted to your mobile ending{" "}
+            {props.phoneEnding}.
+            {props.codeSent ? " It's on its way and works for five minutes." : ""}
+          </p>
+          <form {...swapCard("/reset-password/code", "reset-card")}>
+            <input type="hidden" name="token" value={props.token} />
+            <button
+              type="submit"
+              class="inline-flex h-11 w-full items-center justify-center rounded-lg border border-base-content/50 bg-base-200 px-4 text-sm font-medium hover:bg-base-300"
+            >
+              {props.codeSent ? "Text me another code" : "Text me the code"}
+            </button>
+          </form>
+        </div>
+      )}
       <form class="grid gap-4" {...swapCard("/reset-password", "reset-card")}>
         <input type="hidden" name="token" value={props.token} />
+        {props.phoneEnding && <CodeField id="reset-code" label="Texted code" />}
         <AuthField id="new-password" label="New Password">
           <input
             id="new-password"

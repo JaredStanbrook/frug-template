@@ -20,6 +20,7 @@ import { revokeAllGrants } from "@server/mcp/oauth";
 import {
   EmailLinkPage,
   ForgotPasswordCard,
+  type ForgotPasswordState,
   ResetPasswordCard,
   VerifyEmailCard,
 } from "@server/views/pages/EmailLinks";
@@ -145,26 +146,62 @@ const field = (body: Record<string, unknown>, name: string) =>
 
 const forgotForm = z.object({ email: z.email("That email address does not look right") });
 
+// Recovery starts from the email or, where texts work, the confirmed mobile
+// (docs/sign-in.md, "Recovery"). Either way, every confirmed channel the
+// account has is checked before the password changes.
+const forgotStart = (c: Context<AppEnv>, via?: string): ForgotPasswordState => {
+  const emailing = emailFlowsAvailable(c.env);
+  const texting = textFlowsAvailable(c.env);
+  if (texting && (via === "phone" || !emailing)) return { step: "phone", byEmail: emailing };
+  return emailing ? { step: "form", byPhone: texting } : { step: "unavailable" };
+};
+
 webAuth.get("/forgot-password", (c) => {
   if (!c.var.authConfig.methods.has("password")) return c.redirect("/login");
-  const state = emailFlowsAvailable(c.env)
-    ? { step: "form" as const }
-    : { step: "unavailable" as const };
+  const state = forgotStart(c, c.req.query("via"));
   return card(c, "forgot-card", "Reset your password", <ForgotPasswordCard {...state} />);
 });
 
 webAuth.post("/forgot-password", authRateLimit, async (c) => {
   const { auth, authConfig } = c.var;
   if (!authConfig.methods.has("password")) return c.redirect("/login");
-  const show = (state: Parameters<typeof ForgotPasswordCard>[0]) =>
+  const show = (state: ForgotPasswordState) =>
     card(c, "forgot-card", "Reset your password", <ForgotPasswordCard {...state} />);
 
-  if (!emailFlowsAvailable(c.env)) return show({ step: "unavailable" });
-
   const body = await c.req.parseBody();
+  const phone = field(body, "phone").trim();
+
+  if (phone) {
+    if (!textFlowsAvailable(c.env)) return show(forgotStart(c));
+    const code = field(body, "code").trim();
+    if (!code) {
+      // The same answer for any number, the texting done after the response.
+      auth.afterResponse(auth.requestPhoneRecovery(phone));
+      return show({ step: "phone-code", phone });
+    }
+    try {
+      const result = await auth.confirmPhoneRecovery(phone, code);
+      if ("emailed" in result) return show({ step: "phone-emailed" });
+      const to = `/reset-password?token=${result.token}`;
+      return c.req.header("HX-Request") ? htmxRedirect(c, to) : c.redirect(to);
+    } catch (e) {
+      return show({
+        step: "phone-code",
+        phone,
+        error: logAndSanitise("auth.recover.phone", e, "That code didn't work."),
+      });
+    }
+  }
+
+  if (!emailFlowsAvailable(c.env)) return show(forgotStart(c));
   const parsed = forgotForm.safeParse({ email: field(body, "email").trim() });
   if (!parsed.success) {
-    return show({ step: "form", error: firstIssue(parsed.error), email: field(body, "email") });
+    return show({
+      step: "form",
+      error: firstIssue(parsed.error),
+      email: field(body, "email"),
+      byPhone: textFlowsAvailable(c.env),
+    });
   }
 
   // The same answer whether or not the address has an account, and the work
@@ -173,16 +210,44 @@ webAuth.post("/forgot-password", authRateLimit, async (c) => {
   return show({ step: "sent", email: parsed.data.email });
 });
 
-webAuth.get("/reset-password", (c) => {
-  const token = c.req.query("token");
-  if (!token || !c.var.authConfig.methods.has("password")) return c.redirect("/forgot-password");
-  hideToken(c);
+/** The reset form, with the texted-code step when the account needs one. */
+const resetForm = async (
+  c: Context<AppEnv>,
+  token: string,
+  extra: { error?: string; codeSent?: boolean } = {},
+) => {
+  const checks = await c.var.auth.resetChecks(token);
   return card(
     c,
     "reset-card",
     "Choose a new password",
-    <ResetPasswordCard step="form" token={token} policy={c.var.authConfig.password} />,
+    <ResetPasswordCard
+      step="form"
+      token={token}
+      policy={c.var.authConfig.password}
+      phoneEnding={checks?.phoneEnding}
+      {...extra}
+    />,
   );
+};
+
+webAuth.get("/reset-password", (c) => {
+  const token = c.req.query("token");
+  if (!token || !c.var.authConfig.methods.has("password")) return c.redirect("/forgot-password");
+  hideToken(c);
+  return resetForm(c, token);
+});
+
+webAuth.post("/reset-password/code", authRateLimit, async (c) => {
+  hideToken(c);
+  const token = field(await c.req.parseBody(), "token");
+  if (!token || !c.var.authConfig.methods.has("password")) return c.redirect("/forgot-password");
+  try {
+    await c.var.auth.sendResetCode(token);
+    return resetForm(c, token, { codeSent: true });
+  } catch (e) {
+    return resetForm(c, token, { error: logAndSanitise("auth.reset.code", e) });
+  }
 });
 
 webAuth.post("/reset-password", authRateLimit, async (c) => {
@@ -192,20 +257,14 @@ webAuth.post("/reset-password", authRateLimit, async (c) => {
   const token = field(body, "token");
   if (!token || !authConfig.methods.has("password")) return c.redirect("/forgot-password");
 
-  const again = (error: string) =>
-    card(
-      c,
-      "reset-card",
-      "Choose a new password",
-      <ResetPasswordCard step="form" token={token} policy={authConfig.password} error={error} />,
-    );
+  const again = (error: string) => resetForm(c, token, { error, codeSent: !!field(body, "code") });
 
   const password = field(body, "password");
   if (password !== field(body, "confirmPassword")) return again("The two passwords do not match.");
 
   let userId: string;
   try {
-    userId = await auth.resetPassword(token, password);
+    userId = await auth.resetPassword(token, password, field(body, "code").trim());
   } catch (e) {
     return again(logAndSanitise("auth.reset", e, "Could not change the password. Try again."));
   }

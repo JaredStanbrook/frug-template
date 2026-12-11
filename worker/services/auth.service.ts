@@ -67,7 +67,12 @@ const sessionNow = () => new Date().toISOString();
  * type. A reset link is short-lived because it is a password equivalent; a
  * confirmation link only proves a mailbox, so it can wait in an inbox a day.
  */
-type LinkTokenType = "password_reset" | "email_verify";
+/**
+ * "password_reset_phone": a reset link sent after the person has already
+ * proved the confirmed mobile, so the reset page doesn't ask for it again.
+ */
+type LinkTokenType = "password_reset" | "password_reset_phone" | "email_verify";
+const RESET_TYPES: LinkTokenType[] = ["password_reset", "password_reset_phone"];
 const RESET_LINK_TTL = 60 * 60 * 1000;
 const VERIFY_LINK_TTL = 24 * 60 * 60 * 1000;
 /** At most one link of each type per account per minute. See `issueLinkToken`. */
@@ -1736,12 +1741,15 @@ export class Auth {
     if (!token) return;
 
     await this.logAuthEvent({ userId: user.id, event: "password_reset_request", method: "email" });
+    await this.emailResetLink(user.email!, token);
+  }
 
+  private async emailResetLink(to: string, token: string) {
     const site = this.siteName();
     await sendEmail(
       this.c.env,
       linkEmail({
-        to: user.email,
+        to,
         subject: `Reset your ${site} password`,
         intro:
           `Someone asked to reset the password for your ${site} account. If it was you, ` +
@@ -1753,12 +1761,104 @@ export class Auth {
     );
   }
 
-  async resetPassword(token: string, newPassword: string) {
+  // ---------------------------------------------------------------------------
+  // RECOVERY
+  // Every confirmed way in is checked: an emailed link, and a texted code too
+  // where the account has a confirmed mobile, so one lost or stolen inbox or
+  // phone is not enough. Extra security (authenticator, security key) is
+  // still asked at the next sign-in: a reset changes the password only.
+  // ---------------------------------------------------------------------------
+
+  /**
+   * What a reset link still needs: `phoneEnding` when a texted code must come
+   * with it. Null when the link is no good.
+   */
+  async resetChecks(token: string) {
+    const row = await this.peekLinkToken(token, RESET_TYPES);
+    if (!row?.userId) return null;
+    if (row.type === "password_reset_phone") return { user: row.userId };
+    const user = await this.db.select().from(users).where(eq(users.id, row.userId)).get();
+    if (!user) return null;
+    const phone =
+      user.phoneVerified && user.phoneNumber && textFlowsAvailable(this.c.env)
+        ? phoneEnding(user.phoneNumber)
+        : undefined;
+    return { user: user.id, phoneEnding: phone, phoneNumber: user.phoneNumber as string };
+  }
+
+  /** Text the code a reset link needs (resetChecks says when). */
+  async sendResetCode(token: string) {
+    const checks = await this.resetChecks(token);
+    if (!checks?.phoneEnding) throw new Error("This link doesn't need a texted code.");
+    const code = await issuePhoneCode(this.db, checks.user, "recovery_sms");
+    if (!code)
+      throw new Error("A code went out less than a minute ago. Give it a moment to arrive.");
+    const sent = await sendText(this.c.env, {
+      to: checks.phoneNumber!,
+      body: `Your ${this.siteName()} code to reset your password is ${code}. It works for 5 minutes. Don't share it.`,
+    });
+    if (!sent) throw new Error("We couldn't text you a code just now. Try again in a minute.");
+    return checks.phoneEnding;
+  }
+
+  /**
+   * Recovery that starts with the mobile: a texted code to a confirmed
+   * number. Says nothing either way, like the email form.
+   */
+  async requestPhoneRecovery(phone: string) {
+    if (!this.isMethodEnabled("password") || !textFlowsAvailable(this.c.env)) return;
+    const user = await this.confirmedOwnerOf(phone);
+    if (!user?.isActive) return;
+    const code = await issuePhoneCode(this.db, user.id, "recovery_sms");
+    if (!code) return;
+    await this.logAuthEvent({ userId: user.id, event: "password_reset_request", method: "sms" });
+    await sendText(this.c.env, {
+      to: user.phoneNumber,
+      body: `Your ${this.siteName()} code to reset your password is ${code}. It works for 5 minutes. Don't share it.`,
+    });
+  }
+
+  /**
+   * The texted code from requestPhoneRecovery. With email working, the reset
+   * link then goes to the account's email (the second check) and this says
+   * so; without, the link is returned to follow straight away.
+   */
+  async confirmPhoneRecovery(
+    phone: string,
+    code: string,
+  ): Promise<{ emailed: true } | { token: string }> {
+    if (!this.isMethodEnabled("password")) throw new Error("Passwords aren't used on this site.");
+    const user = await this.confirmedOwnerOf(phone);
+    if (!user?.isActive) throw new Error(codeProblem("wrong"));
+    const result = await checkPhoneCode(this.db, user.id, "recovery_sms", code);
+    if (result !== "ok") {
+      await this.handleFailedLogin(user.id, "recovery_sms");
+      throw new Error(codeProblem(result));
+    }
+    const emailing = !!user.email && emailFlowsAvailable(this.c.env);
+    const token = await this.issueLinkToken(user.id, "password_reset_phone", RESET_LINK_TTL);
+    if (!token) {
+      if (emailing) return { emailed: true }; // one went out a moment ago
+      throw new Error("A link was made less than a minute ago. Try again in a minute.");
+    }
+    if (!emailing) return { token };
+    await this.emailResetLink(user.email!, token);
+    return { emailed: true };
+  }
+
+  async resetPassword(token: string, newPassword: string, code?: string) {
     // Before the link is spent, so a password the policy refuses does not
     // cost the user their link.
     this.assertPasswordPolicy(newPassword);
 
-    const spent = await this.consumeLinkToken(token, "password_reset");
+    // The texted code first, also before the link is spent.
+    const checks = await this.resetChecks(token);
+    if (checks?.phoneEnding) {
+      const result = await checkPhoneCode(this.db, checks.user, "recovery_sms", code ?? "");
+      if (result !== "ok") throw new Error(codeProblem(result));
+    }
+
+    const spent = await this.consumeLinkToken(token, RESET_TYPES);
     if (!spent?.userId) {
       throw new Error(
         "This reset link is not valid: it may have expired or been used. Ask for a new one.",
@@ -1788,10 +1888,32 @@ export class Auth {
     await this.logAuthEvent({
       userId: spent.userId,
       event: "password_reset",
-      method: "password",
+      method: checks?.phoneEnding ? "email+sms" : "link",
     });
+    this.afterResponse(this.notifyPasswordReset(spent.userId));
     // The caller revokes what this service cannot reach (MCP grants in KV).
     return spent.userId;
+  }
+
+  /** Tell the owner, on every confirmed channel, that the password was reset. */
+  private async notifyPasswordReset(userId: string) {
+    const user = await this.db.select().from(users).where(eq(users.id, userId)).get();
+    if (!user) return;
+    const site = this.siteName();
+    const message =
+      `The password for your ${site} account was just reset, and every device was signed ` +
+      "out. If that wasn't you, reset it again straight away.";
+    if (user.email) {
+      await sendEmail(this.c.env, {
+        to: user.email,
+        subject: `Your ${site} password was reset`,
+        text: `${message}\n`,
+        html: `<p>${escapeHtml(message)}</p>`,
+      });
+    }
+    if (user.phoneVerified && user.phoneNumber) {
+      await sendText(this.c.env, { to: user.phoneNumber, body: message });
+    }
   }
 
   async changePassword(userId: string, data: z.infer<typeof changePasswordRequestSchema>) {
@@ -2414,18 +2536,33 @@ export class Auth {
    * Spend a link token. The row is deleted in the same statement that finds
    * it, so a link works once even when two tabs race to use it.
    */
-  private async consumeLinkToken(token: string, type: LinkTokenType) {
+  private async consumeLinkToken(token: string, type: LinkTokenType | LinkTokenType[]) {
     const [row] = await this.db
       .delete(verificationCodes)
       .where(
         and(
           eq(verificationCodes.code, await hashToken(token)),
-          eq(verificationCodes.type, type),
+          inArray(verificationCodes.type, ([] as LinkTokenType[]).concat(type)),
           gt(verificationCodes.expiresAt, new Date().toISOString()),
         ),
       )
       .returning({ userId: verificationCodes.userId });
     return row as { userId: string | null } | undefined;
+  }
+
+  /** A live link token, left unspent: to see what it still needs. */
+  private async peekLinkToken(token: string, types: LinkTokenType[]) {
+    const [row] = await this.db
+      .select({ userId: verificationCodes.userId, type: verificationCodes.type })
+      .from(verificationCodes)
+      .where(
+        and(
+          eq(verificationCodes.code, await hashToken(token)),
+          inArray(verificationCodes.type, types),
+          gt(verificationCodes.expiresAt, new Date().toISOString()),
+        ),
+      );
+    return row as { userId: string | null; type: LinkTokenType } | undefined;
   }
 
   /**

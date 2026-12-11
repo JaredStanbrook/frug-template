@@ -89,6 +89,7 @@ const createTestApp = (
       signInMethods: async () => signIn,
       securityKeys: async () => [],
       trustedDevices: async () => [],
+      resetChecks: async () => null,
     } as any);
     c.set("isMethodEnabled", () => true);
     await next();
@@ -121,6 +122,7 @@ describe("UI pages load", () => {
       "/register",
       "/cookies",
       "/forgot-password",
+      "/forgot-password?via=phone",
       "/reset-password?token=abc",
       "/verify-email?token=abc",
     ]) {

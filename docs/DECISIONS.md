@@ -62,3 +62,6 @@ decisions are marked (owner).
 - 2026-12-11 — Reauth window 5 minutes, per session (`sessions.reauth_at`); the sign-in itself counts. Matches the code lifetime.
 - 2026-12-11 — Reauth guards changes that add or remove a way in (passkeys, keys, password set, TOTP, text codes, mobile number) and account deletion. Not change-password (asks for the current one already), not forgetting devices or signing out (they only remove access).
 - 2026-12-11 — Email or texted codes reauthenticate only accounts with no password, passkey, security key or authenticator (spec: SMS must never bypass stronger methods; email treated the same).
+- 2026-12-11 — Recovery needs every confirmed channel (email link + texted code when both exist); losing one means asking the site owner. Chosen over a waiting-period recovery: no scheduler needed, and stronger.
+- 2026-12-11 — A reset keeps second factors (TOTP, security keys): recovery replaces the password only, never extra security.
+- 2026-12-11 — Recovery by phone alone only where the site can't send email; otherwise the phone path ends in the emailed link.

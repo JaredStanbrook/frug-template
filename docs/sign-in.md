@@ -72,6 +72,24 @@ account that has nothing stronger, so someone holding the phone or inbox
 cannot get round the rest. A wrong answer counts toward the lockout. Changing
 the password already asks for the current one, so it is not asked twice.
 
+## Recovery
+
+"Forgot password?" starts from the email, or from the mobile where texts can
+be sent (`/forgot-password?via=phone`). Whichever it starts from, every
+confirmed way to reach the account is checked before the password changes:
+
+- **Email only:** the emailed link.
+- **Email and a confirmed mobile:** the emailed link and a texted code. From
+  the email, the reset page asks for the code; from the mobile, the code comes
+  first and the link is then emailed.
+- **A confirmed mobile, and a site that can't send email:** the texted code.
+
+A reset signs out every device, forgets trusted devices, ends MCP grants and
+tells the owner by email and text. It changes the password only: an
+authenticator app or security key is still asked for at the next sign-in, so
+recovery never gets round extra security. Someone who has lost the phone and
+the inbox, or their authenticator, needs the site's owner.
+
 ## Codes
 
 Emailed and texted codes are six digits, stored hashed, valid five minutes and

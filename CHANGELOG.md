@@ -10,6 +10,23 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [4.2.0] - 2026-12-11
+
+### Added
+
+- Recovery checks every confirmed way into the account. A reset link to an
+  account with a confirmed mobile now also needs a code texted to it.
+- "Use my mobile instead" on the forgot-password page (when texts can be
+  sent): a texted code to a confirmed mobile, then the reset link by email, or
+  straight to the new password when the site can't send email.
+- The owner is told by email and text when their password is reset.
+
+### Changed
+
+- People resetting the password on an account with a confirmed mobile need
+  that phone as well as the email. Nothing to do unless you have your own
+  reset page: it must send `code` with the new password (`docs/sign-in.md`).
+
 ## [4.1.0] - 2026-12-11
 
 ### Added

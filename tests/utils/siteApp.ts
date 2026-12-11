@@ -20,6 +20,8 @@ export const createSiteApp = (opts: { db: () => any; env: () => Record<string, u
       APP_NAME: "Test App",
       JWT_SECRET: "test-secret-not-a-real-one",
       KV: createMemoryKv(),
+      OAUTH_KV: createMemoryKv(),
+      MCP_SERVER_URL: "https://app.test/mcp",
       ASSETS: {},
       AUTH_METHODS: "password",
       ROLES_AVAILABLE: "user,admin",
