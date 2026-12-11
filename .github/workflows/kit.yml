@@ -1,0 +1,63 @@
+name: Install starter kit
+
+# Installs a starter kit with no terminal: upload its frug-kit-<name>-<version>.zip
+# to the repo on github.com (Add file -> Upload files) and this runs
+# `npm run kit add` on it, deletes the zip and pushes the result. Cloudflare's
+# Git integration then builds and deploys it, creating the kit's tables.
+# If the install fails, nothing is pushed and the zip stays; the run's log
+# says why. See docs/kits.md.
+
+on:
+  push:
+    paths:
+      - "**frug-kit-*.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kit-${{ github.ref }}
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Add each uploaded kit
+        shell: bash
+        run: |
+          mapfile -t zips < <(git ls-files '*frug-kit-*.zip')
+          if [ ${#zips[@]} -eq 0 ]; then
+            echo "No frug-kit-*.zip in the repo. Upload one on github.com: Add file -> Upload files."
+            exit 0
+          fi
+          for zip in "${zips[@]}"; do
+            # The summary is what a phone shows on the run's page, so the
+            # installer's next steps (settings to fill in) go there too.
+            { echo "### $zip"; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
+            status=0
+            npm run -s kit add "$zip" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY" || status=$?
+            echo '```' >>"$GITHUB_STEP_SUMMARY"
+            [ "$status" -eq 0 ] || exit "$status"
+            git rm -q "$zip"
+          done
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: install starter kit$(git diff --cached --name-only -- 'kits/*/kit.json' | sed -E 's|kits/([^/]+)/.*| \1|' | tr -d '\n')"
+          git push

@@ -102,6 +102,13 @@ to `.dev.vars.example`; rewrite `kits/index.ts`; `npm run typecheck`;
 (version, date, zip name, SHA-256, packages added). A failure after the plan
 puts every file back, and reinstalls packages if they changed.
 
+**Without a terminal**, `.github/workflows/kit.yml` does the same: a push
+that adds a `frug-kit-*.zip` anywhere in the repo (uploaded on github.com)
+runs `kit add` on each one, deletes the zip and pushes the result as
+`github-actions[bot]`, with the installer's output on the run's summary page.
+A failed install pushes nothing and leaves the zip. Run it by hand from the
+Actions tab (**Run workflow**) to retry.
+
 `remove` keeps data by default: the kit's `schema/` and `kit.json` move to
 `kits/_retired/<name>/`, which `drizzle.config.ts` still reads, so no
 `DROP TABLE` is generated. Reinstalling picks the tables up again.

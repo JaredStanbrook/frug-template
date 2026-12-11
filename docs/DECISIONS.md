@@ -66,3 +66,5 @@ decisions are marked (owner).
 - 2026-12-11 — A reset keeps second factors (TOTP, security keys): recovery replaces the password only, never extra security.
 - 2026-12-11 — Recovery by phone alone only where the site can't send email; otherwise the phone path ends in the emailed link.
 - 2026-12-11 — Template unstyled (4.3.0): achromatic theme, system fonts, no ruler, mark or Archivo; status colours kept for meaning. Minor, not major: no API or kit contract changes, and the by-hand notes cover sites that import BrandMark or the removed utilities. Examples keep their own themes and fall back to the system font.
+- 2026-12-11 — Kits install without a terminal through a GitHub Action triggered by pushing a `frug-kit-*.zip`, not a `kit add <url>` or licence-key download. github.com in a phone's browser can upload a file; a cloud agent often cannot receive one, and a download URL would need the sales platform's hosts allowed in every agent's network.
+- 2026-12-11 — A site run as it comes, or with only a starter kit, skips the brief in `new-site.md`. There is no domain to model, so the brief's reason (the schema is expensive to change) does not apply.
