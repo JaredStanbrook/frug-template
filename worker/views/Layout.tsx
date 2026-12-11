@@ -9,6 +9,7 @@ import { CookieConsent } from "./components/CookieConsent";
 import type { OptionalCategory } from "@server/config/cookies.config";
 import { CONSENT_SCRIPT, type Consent } from "@server/lib/consent";
 import { MOTION_SCRIPT } from "@server/lib/motion";
+import { THEME_SCRIPT } from "@server/lib/theme";
 
 interface LayoutProps {
   meta: ResolvedMeta;
@@ -89,6 +90,10 @@ export const Layout: FC<LayoutProps> = (props) => {
         )}
 
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <!-- Before the stylesheet and first paint: light or dark (worker/lib/theme.ts). -->
+        <script>
+          ${raw(THEME_SCRIPT)};
+        </script>
         ${
           isProd
             ? html`<link rel="stylesheet" href="/static/main.css?v=${props.assetVersion}" />`

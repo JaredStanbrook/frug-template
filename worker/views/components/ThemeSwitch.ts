@@ -41,8 +41,8 @@ export const ThemeSwitch = () => html`
       const STORAGE_KEY = "vite-ui-theme";
       const root = document.documentElement;
 
-      let currentTheme = localStorage.getItem(STORAGE_KEY) || "system";
-      if (!THEMES.includes(currentTheme)) currentTheme = "system";
+      // Chosen and applied before first paint by the head script (worker/lib/theme.ts).
+      let currentTheme = THEMES.includes(window.__theme) ? window.__theme : "system";
 
       function applyTheme(theme) {
         root.classList.remove(...THEMES);
@@ -65,13 +65,13 @@ export const ThemeSwitch = () => html`
         if (window.cookieConsent && window.cookieConsent.allows("functional")) {
           localStorage.setItem(STORAGE_KEY, theme);
         }
-        currentTheme = theme;
+        currentTheme = window.__theme = theme;
         applyTheme(theme);
         markPressed(theme);
       }
 
       document.addEventListener("DOMContentLoaded", () => {
-        setTheme(currentTheme);
+        markPressed(currentTheme);
 
         // Delegated, so a switch swapped in later works without rebinding.
         document.addEventListener("click", (e) => {
@@ -80,13 +80,8 @@ export const ThemeSwitch = () => html`
         });
       });
 
-      // A boosted navigation swaps the body: the footer comes back unpressed,
-      // and <theme-provider> reconnects and applies only the stored choice,
-      // which is none without consent. Re-apply this page's choice over both.
-      document.addEventListener("htmx:afterSettle", () => {
-        applyTheme(currentTheme);
-        markPressed(currentTheme);
-      });
+      // A boosted navigation swaps the body: the footer comes back unpressed.
+      document.addEventListener("htmx:afterSettle", () => markPressed(currentTheme));
 
       window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
         if (currentTheme === "system") applyTheme("system");

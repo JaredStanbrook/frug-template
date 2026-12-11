@@ -10,6 +10,26 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [4.4.1] - 2026-12-11
+
+### Fixed
+
+- **No light flash before dark mode.** A small script in the page head
+  (`worker/lib/theme.ts`) now puts `light` or `dark` on `<html>` before the
+  stylesheet loads, so the first paint is already in the visitor's theme.
+  The theme used to come from the client bundle and the footer switch, both
+  of which ran after the page had painted.
+- **No flicker on page changes.** `<theme-provider>` and the footer switch
+  share the visit's choice through `window.__theme` instead of re-reading
+  storage, which is empty without cookie consent, so a boosted navigation no
+  longer flips a chosen theme back for a moment.
+
+### What to do by hand
+
+- Nothing, unless your site reads or sets the `light`/`dark` class itself:
+  read and update `window.__theme` too, or call `setTheme()` from
+  `worker/components/ui/ThemeProvider.ts`.
+
 ## [4.4.0] - 2026-12-11
 
 ### Added

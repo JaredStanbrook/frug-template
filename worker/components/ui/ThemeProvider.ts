@@ -17,8 +17,13 @@ export class ThemeProvider extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
-    const stored = (localStorage.getItem(this.storageKey) as Theme) || this.defaultTheme;
-    this.setTheme(stored);
+    // The head script (worker/lib/theme.ts) already chose and applied this
+    // visit's theme; reading storage here instead would undo a choice made
+    // without consent (nothing stored) each time a boosted navigation
+    // reconnects this element.
+    const stored = localStorage.getItem(this.storageKey) as Theme | null;
+    this.theme = window.__theme ?? stored ?? this.defaultTheme;
+    this.applyThemeToDocument(this.theme);
 
     window.addEventListener("theme-change", this.handleThemeEvent as EventListener);
 
@@ -41,13 +46,15 @@ export class ThemeProvider extends LitElement {
   };
 
   private handleSystemChange = () => {
-    if (this.theme === "system") {
+    // The footer switch sets window.__theme without telling this element.
+    if ((window.__theme ?? this.theme) === "system") {
       this.applyThemeToDocument("system");
     }
   };
 
   public setTheme(theme: Theme) {
     this.theme = theme;
+    window.__theme = theme;
     // Remembering it is functional storage: only with the visitor's consent.
     if (window.cookieConsent?.allows("functional")) localStorage.setItem(this.storageKey, theme);
     this.applyThemeToDocument(theme);
@@ -71,6 +78,13 @@ export class ThemeProvider extends LitElement {
 
   render() {
     return html`<div style="display: none;" aria-hidden="true"></div>`;
+  }
+}
+
+declare global {
+  interface Window {
+    /** This visit's theme choice, set first by the head script (worker/lib/theme.ts). */
+    __theme?: Theme;
   }
 }
 
