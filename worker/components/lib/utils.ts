@@ -102,3 +102,21 @@ export function getFlashToast() {
  */
 export const nextPath = (): string =>
   safeNextPath(new URLSearchParams(window.location.search).get("next"));
+
+/**
+ * Run an API call that changes sign-in settings. When the server asks the
+ * person to confirm it's them (403 `requireReauth`, requireRecentAuth), show
+ * the reauth dialog, then run the call again. Cancelled, it returns the 403.
+ */
+export async function withReauth<T extends ErrorResponse>(call: () => Promise<T>): Promise<T> {
+  const res = await call();
+  if (res.status !== 403) return res;
+  // A copy, so a caller that gets the 403 back can still read it.
+  const body = (await (res as unknown as Response)
+    .clone()
+    .json()
+    .catch(() => null)) as { requireReauth?: boolean; methods?: string[] } | null;
+  if (!body?.requireReauth) return res;
+  const { askToReauth } = await import("../auth/ReauthDialog");
+  return (await askToReauth(body.methods ?? [])) ? call() : res;
+}

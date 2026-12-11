@@ -61,6 +61,13 @@ export const sessions = sqliteTable(
      */
     authMethod: text("auth_method"),
 
+    /**
+     * When the person last proved it was them again on this session
+     * (Auth.reauthenticate). Changing sign-in settings needs this, or the
+     * sign-in itself, within REAUTH_WINDOW.
+     */
+    reauthAt: text("reauth_at"),
+
     createdAt: text("created_at")
       .default(sql`(current_timestamp)`)
       .notNull(),

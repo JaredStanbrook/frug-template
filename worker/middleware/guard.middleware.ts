@@ -117,3 +117,25 @@ export const requirePermission = (requiredPermission: string) =>
 
     await next();
   });
+
+/**
+ * Changing how an account signs in: only within REAUTH_WINDOW of signing in or
+ * of proving it's them again (POST /api/auth/reauth). Otherwise 403 with the
+ * ways this account can do that, which the client's `withReauth` asks for and
+ * then retries. JSON APIs only.
+ */
+export const requireRecentAuth = createMiddleware<AppEnv>(async (c, next) => {
+  const { auth } = c.var;
+  if (!auth.user) return c.json({ error: "Unauthorized" }, 401);
+  if (!auth.recentlyVerified()) {
+    return c.json(
+      {
+        error: "Confirm it's you to change this.",
+        requireReauth: true as const,
+        methods: await auth.reauthMethods(),
+      },
+      403,
+    );
+  }
+  await next();
+});

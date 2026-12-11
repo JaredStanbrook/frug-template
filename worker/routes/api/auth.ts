@@ -21,6 +21,7 @@ import type { Context } from "hono";
 import { SecondFactorRequired } from "@server/services/auth.service";
 import { logAndSanitise } from "@server/lib/errors";
 import { authRateLimit } from "@server/middleware/rate-limit.middleware";
+import { requireRecentAuth } from "@server/middleware/guard.middleware";
 import { revokeAllGrants } from "@server/mcp/oauth";
 
 /**
@@ -108,7 +109,7 @@ export const passkey = new Hono<AppEnv>()
   })
 
   // Another passkey, on the account that's signed in (made with a password, say).
-  .post("/add/options", async (c) => {
+  .post("/add/options", requireRecentAuth, async (c) => {
     if (!c.var.auth.user) return c.json({ error: "Unauthorized" }, 401);
     try {
       const result = await c.var.auth.generatePasskeyAddOptions();
@@ -122,6 +123,7 @@ export const passkey = new Hono<AppEnv>()
   })
   .post(
     "/add/verify",
+    requireRecentAuth,
     zValidator("json", registerPasskeyVerifySchema.pick({ response: true, challengeId: true })),
     async (c) => {
       if (!c.var.auth.user) return c.json({ error: "Unauthorized" }, 401);
@@ -197,7 +199,7 @@ export const totp = new Hono<AppEnv>()
       return c.json({ error: logAndSanitise("totp.setup", error) }, 400);
     }
   })
-  .post("/enable", zValidator("json", verifyTotpSchema), async (c) => {
+  .post("/enable", requireRecentAuth, zValidator("json", verifyTotpSchema), async (c) => {
     const { auth } = c.var;
     const { secret, code } = c.req.valid("json");
     try {
@@ -208,7 +210,7 @@ export const totp = new Hono<AppEnv>()
     }
   })
 
-  .delete("/disable", async (c) => {
+  .delete("/disable", requireRecentAuth, async (c) => {
     const { auth } = c.var;
 
     try {
@@ -314,6 +316,12 @@ export const apiAuth = new Hono<AppEnv>()
 
     const payload = c.req.valid("json");
     const { auth } = c.var;
+    // The mobile is a way in (texted codes): changing it is changing how the
+    // account signs in. A display name is not.
+    if (payload.phoneNumber !== undefined && payload.phoneNumber !== user.phoneNumber) {
+      const blocked = await requireRecentAuth(c, async () => {});
+      if (blocked) return blocked;
+    }
 
     try {
       await auth.updateProfile(user.id, payload);
@@ -322,7 +330,7 @@ export const apiAuth = new Hono<AppEnv>()
       return c.json({ error: e.message }, 400);
     }
   })
-  .delete("/me", async (c) => {
+  .delete("/me", requireRecentAuth, async (c) => {
     const user = c.var.auth.user;
     if (!user) return c.json({ error: "Unauthorized" }, 401);
 
@@ -354,6 +362,50 @@ export const apiAuth = new Hono<AppEnv>()
       return c.json({ error: e.message }, 400);
     }
   })
+  // Proving it's them again, before changing sign-in settings (requireRecentAuth).
+  .post(
+    "/reauth/send",
+    zValidator("json", z.object({ via: z.enum(["email", "sms"]) })),
+    async (c) => {
+      if (!c.var.auth.user) return c.json({ error: "Unauthorized" }, 401);
+      try {
+        return c.json(await c.var.auth.sendReauthCode(c.req.valid("json").via));
+      } catch (e) {
+        return c.json({ error: logAndSanitise("auth.reauth.send", e) }, 400);
+      }
+    },
+  )
+  .post("/reauth/options", async (c) => {
+    if (!c.var.auth.user) return c.json({ error: "Unauthorized" }, 401);
+    try {
+      const { options, challengeId } = await c.var.auth.reauthOptions();
+      return c.json({ ...options, challengeId });
+    } catch (e) {
+      return c.json({ error: logAndSanitise("auth.reauth.options", e) }, 400);
+    }
+  })
+  .post(
+    "/reauth",
+    zValidator(
+      "json",
+      z.object({
+        method: z.enum(["password", "passkey", "totp", "email", "sms"]),
+        password: z.string().max(200).optional(),
+        code: z.string().trim().max(10).optional(),
+        response: z.any().optional(),
+        challengeId: z.string().optional(),
+      }),
+    ),
+    async (c) => {
+      if (!c.var.auth.user) return c.json({ error: "Unauthorized" }, 401);
+      const { method, ...proof } = c.req.valid("json");
+      try {
+        return c.json(await c.var.auth.reauthenticate(method, proof));
+      } catch (e) {
+        return c.json({ error: logAndSanitise("auth.reauth", e, "That didn't match.") }, 401);
+      }
+    },
+  )
   // Signing in with a code texted to a confirmed mobile ("sms" in AUTH_METHODS).
   // Sending always answers the same, so the form says nothing about whose
   // number it is.
@@ -466,7 +518,7 @@ export const apiAuth = new Hono<AppEnv>()
   )
   // Additional security on the profile: security keys, a texted second step,
   // and the devices that skip it.
-  .post("/security-keys/options", async (c) => {
+  .post("/security-keys/options", requireRecentAuth, async (c) => {
     if (!c.var.auth.user) return c.json({ error: "Unauthorized" }, 401);
     try {
       const { options, challengeId } = await c.var.auth.generatePasskeyAddOptions("security_key");
@@ -477,6 +529,7 @@ export const apiAuth = new Hono<AppEnv>()
   })
   .post(
     "/security-keys/verify",
+    requireRecentAuth,
     zValidator("json", registerPasskeyVerifySchema.pick({ response: true, challengeId: true })),
     async (c) => {
       if (!c.var.auth.user) return c.json({ error: "Unauthorized" }, 401);
@@ -489,7 +542,7 @@ export const apiAuth = new Hono<AppEnv>()
       }
     },
   )
-  .delete("/security-keys/:id", async (c) => {
+  .delete("/security-keys/:id", requireRecentAuth, async (c) => {
     if (!c.var.auth.user) return c.json({ error: "Unauthorized" }, 401);
     try {
       await c.var.auth.removeSecurityKey(c.req.param("id"));
@@ -498,15 +551,20 @@ export const apiAuth = new Hono<AppEnv>()
       return c.json({ error: logAndSanitise("auth.key.remove", e) }, 400);
     }
   })
-  .post("/sms-2fa", zValidator("json", z.object({ enabled: z.boolean() })), async (c) => {
-    if (!c.var.auth.user) return c.json({ error: "Unauthorized" }, 401);
-    try {
-      await c.var.auth.setSms2fa(c.req.valid("json").enabled);
-      return c.json({ success: true });
-    } catch (e) {
-      return c.json({ error: logAndSanitise("auth.sms2fa", e) }, 400);
-    }
-  })
+  .post(
+    "/sms-2fa",
+    requireRecentAuth,
+    zValidator("json", z.object({ enabled: z.boolean() })),
+    async (c) => {
+      if (!c.var.auth.user) return c.json({ error: "Unauthorized" }, 401);
+      try {
+        await c.var.auth.setSms2fa(c.req.valid("json").enabled);
+        return c.json({ success: true });
+      } catch (e) {
+        return c.json({ error: logAndSanitise("auth.sms2fa", e) }, 400);
+      }
+    },
+  )
   .delete("/devices/trusted/:id?", async (c) => {
     const { auth } = c.var;
     if (!auth.user) return c.json({ error: "Unauthorized" }, 401);
@@ -538,6 +596,7 @@ export const apiAuth = new Hono<AppEnv>()
   // A first password, for an account made with a passkey.
   .post(
     "/set-password",
+    requireRecentAuth,
     zValidator("json", changePasswordRequestSchema.pick({ newPassword: true })),
     async (c) => {
       const { auth } = c.var;

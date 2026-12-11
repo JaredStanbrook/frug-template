@@ -55,6 +55,23 @@ Every session notes its device. When an account that has signed in before
 signs in from a device it has not seen, the owner is emailed the browser,
 system and country, with a link to the profile.
 
+## Confirming it's you before changing sign-in settings
+
+Adding or removing a passkey, security key, password or authenticator app,
+turning text codes on or off, changing the mobile number, and deleting the
+account all need a sign-in from the last five minutes (`REAUTH_WINDOW`). After
+that, the API answers 403 with `requireReauth` and the `methods` this account
+may use; the profile's `withReauth()` (`worker/components/lib/utils.ts`) shows a
+"Confirm it's you" dialog and then repeats the change. `POST /api/auth/reauth`
+takes the proof; guard your own routes with `requireRecentAuth`
+(`worker/middleware/guard.middleware.ts`).
+
+An account with a password, passkey, security key or authenticator app must
+confirm with one of those. An emailed or texted code is accepted only from an
+account that has nothing stronger, so someone holding the phone or inbox
+cannot get round the rest. A wrong answer counts toward the lockout. Changing
+the password already asks for the current one, so it is not asked twice.
+
 ## Codes
 
 Emailed and texted codes are six digits, stored hashed, valid five minutes and

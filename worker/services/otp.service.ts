@@ -14,7 +14,13 @@ import { hashToken } from "@server/lib/crypto";
 type Db = DrizzleD1Database<any>;
 
 export type CodePurpose =
-  "sms_login" | "email_login" | "sms_2fa" | "phone_verify" | "guest_code" | "recovery_sms";
+  | "sms_login"
+  | "email_login"
+  | "sms_2fa"
+  | "phone_verify"
+  | "guest_code"
+  | "recovery_sms"
+  | "reauth";
 
 export const CODE_TTL = 5 * 60_000;
 /** One code a minute, so nobody can flood a phone with texts. */

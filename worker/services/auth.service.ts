@@ -113,6 +113,10 @@ export class SecondFactorRequired extends Error {
   }
 }
 
+/** How long a sign-in, or proving it again, lets a session change sign-in settings. */
+export const REAUTH_WINDOW = 5 * 60_000;
+export type ReauthMethod = "password" | "passkey" | "totp" | "email" | "sms";
+
 /** Names the sign-in waiting for its second step (Auth.holdForSecondFactor). */
 const PENDING_COOKIE = "mfa_pending";
 /** This browser's id, for trusted devices and new-device emails (user_devices). */
@@ -130,7 +134,12 @@ export class Auth {
   private roleService: RoleService;
 
   public user: SafeUser | null = null;
-  public session: { id: string; authMethod?: string | null } | null = null;
+  public session: {
+    id: string;
+    authMethod?: string | null;
+    /** When this session was signed in, or last reauthenticated (ISO). */
+    verifiedAt?: string;
+  } | null = null;
 
   /**
    * How the current request signed in, set by the login and registration
@@ -410,7 +419,11 @@ export class Auth {
       const { roles, permissions } = this.roleService.resolve(activeRoles, directPerms);
       const safeUser = this.safeUserFrom(user, roles, permissions);
       this.user = safeUser;
-      this.session = { id: session.id, authMethod: session.authMethod };
+      this.session = {
+        id: session.id,
+        authMethod: session.authMethod,
+        verifiedAt: session.reauthAt ?? session.createdAt,
+      };
 
       return { user: safeUser };
     } catch (e) {
@@ -522,7 +535,11 @@ export class Auth {
       maxAge: Math.floor(duration / 1000),
     });
 
-    this.session = { id: session.id, authMethod: this.signInMethod };
+    this.session = {
+      id: session.id,
+      authMethod: this.signInMethod,
+      verifiedAt: new Date().toISOString(),
+    };
     return { token, user, sessionId: session.id };
   }
 
@@ -1228,6 +1245,118 @@ export class Auth {
           "profile straight away.",
       }),
     );
+  }
+
+  // ---------------------------------------------------------------------------
+  // REAUTHENTICATION
+  // Changing how an account signs in needs proof from the last few minutes:
+  // the sign-in itself, or proving it again. A session left open on a shared
+  // computer must not be enough to add a passkey or turn security off.
+  // ---------------------------------------------------------------------------
+
+  /** Signed in, or reauthenticated, within REAUTH_WINDOW. */
+  recentlyVerified() {
+    const at = this.session?.verifiedAt;
+    return !!at && Date.now() - new Date(at).getTime() < REAUTH_WINDOW;
+  }
+
+  /**
+   * How this account can prove it's them again. A texted or emailed code
+   * only when it has nothing stronger: someone holding the phone or inbox
+   * must not get round a password, passkey or authenticator.
+   */
+  async reauthMethods(): Promise<ReauthMethod[]> {
+    if (!this.user) return [];
+    const user = await this.db.select().from(users).where(eq(users.id, this.user.id)).get();
+    if (!user) return [];
+    const strong: ReauthMethod[] = [];
+    if (user.passwordHash) strong.push("password");
+    const [cred] = await this.db
+      .select({ id: credentials.id })
+      .from(credentials)
+      .where(eq(credentials.userId, user.id))
+      .limit(1);
+    if (cred) strong.push("passkey");
+    if (user.totpEnabled && user.totpSecret) strong.push("totp");
+    if (strong.length) return strong;
+    const weak: ReauthMethod[] = [];
+    if (user.email && emailFlowsAvailable(this.c.env)) weak.push("email");
+    if (user.phoneVerified && user.phoneNumber && textFlowsAvailable(this.c.env)) weak.push("sms");
+    return weak;
+  }
+
+  private async requireReauthMethod(method: ReauthMethod) {
+    if (!this.user || !this.session) throw new Error("Unauthorized");
+    if (!(await this.reauthMethods()).includes(method)) {
+      throw new Error("That way of confirming isn't available for this account.");
+    }
+    return this.db.select().from(users).where(eq(users.id, this.user.id)).get();
+  }
+
+  /** Email or text a code for reauthenticating, where the account may use one. */
+  async sendReauthCode(via: "email" | "sms") {
+    const user = await this.requireReauthMethod(via);
+    const code = await issuePhoneCode(this.db, user.id, "reauth");
+    if (!code)
+      throw new Error("A code went out less than a minute ago. Give it a moment to arrive.");
+    const site = this.siteName();
+    const body = `Your ${site} code to confirm it's you is ${code}. It works for 5 minutes.`;
+    const sent =
+      via === "sms"
+        ? await sendText(this.c.env, { to: user.phoneNumber, body: `${body} Don't share it.` })
+        : await sendEmail(this.c.env, {
+            to: user.email,
+            subject: `Your ${site} code: ${code}`,
+            text: `${body}\n\nIf you didn't ask for it, change your password.\n`,
+            html: `<p>${escapeHtml(body)}</p><p>If you didn't ask for it, change your password.</p>`,
+          });
+    if (!sent) throw new Error("We couldn't send a code just now. Try again in a minute.");
+    return via === "sms" ? { ending: phoneEnding(user.phoneNumber) } : { email: user.email };
+  }
+
+  /** WebAuthn options for reauthenticating with any passkey or security key. */
+  async reauthOptions() {
+    const user = await this.requireReauthMethod("passkey");
+    return this.assertionOptions(user.id, ["passkey", "security_key"]);
+  }
+
+  /** Prove it's them again; this session then counts as fresh for REAUTH_WINDOW. */
+  async reauthenticate(
+    method: ReauthMethod,
+    proof: {
+      password?: string;
+      code?: string;
+      response?: AuthenticationResponseJSON;
+      challengeId?: string;
+    },
+  ) {
+    const user = await this.requireReauthMethod(method);
+    let ok = false;
+    if (method === "password") {
+      ok = !!user.passwordHash && (await verifyPassword(proof.password ?? "", user.passwordHash));
+    } else if (method === "totp") {
+      ok = this.verifyTotpCode(user.totpSecret, proof.code ?? "");
+    } else if (method === "passkey") {
+      ok =
+        !!proof.response &&
+        !!proof.challengeId &&
+        !!(await this.verifyAssertion(user.id, proof.response, proof.challengeId, [
+          "passkey",
+          "security_key",
+        ]).catch(() => null));
+    } else {
+      ok = (await checkPhoneCode(this.db, user.id, "reauth", proof.code ?? "")) === "ok";
+    }
+    if (!ok) {
+      // Counted like a failed sign-in, so a session can't guess a password.
+      await this.handleFailedLogin(user.id, `reauth:${method}`);
+      throw new Error("That didn't match. Try again.");
+    }
+    const now = new Date().toISOString();
+    await this.db.update(sessions).set({ reauthAt: now }).where(eq(sessions.id, this.session!.id));
+    this.session!.verifiedAt = now;
+    await this.logAuthEvent({ userId: user.id, event: "reauthenticated", method });
+    return { success: true };
   }
 
   /**

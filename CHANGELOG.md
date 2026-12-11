@@ -10,6 +10,25 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [4.1.0] - 2026-12-11
+
+### Added
+
+- "Confirm it's you" before changing how an account signs in: adding or
+  removing a passkey, security key, password or authenticator app, text-code
+  changes, a new mobile number and deleting the account need a sign-in from the
+  last five minutes, or the dialog that asks again. Accounts with a password,
+  passkey or authenticator can't use a texted or emailed code for it. See
+  `docs/sign-in.md`.
+- `requireRecentAuth` middleware for your own sensitive JSON routes, and
+  `withReauth()` for the client calls that hit them.
+
+### Upgrading
+
+- Run `npm run gen` for the migration (`sessions.reauth_at`).
+- If you call these endpoints from your own pages, wrap the call in
+  `withReauth()`, or handle the new 403 `{ requireReauth, methods }`.
+
 ## [4.0.0] - 2026-12-11
 
 Sign-in methods and additional security are now two settings, shown apart on

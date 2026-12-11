@@ -1,7 +1,7 @@
 import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import QRCode from "qrcode";
-import { api, toast } from "../lib/utils";
+import { api, toast, withReauth } from "../lib/utils";
 
 const QR_BACKING = "bg-white p-2 rounded-lg shadow-sm"; // theme-exempt: scanners need a white quiet zone
 
@@ -75,9 +75,11 @@ export class TotpSetupButton extends LitElement {
     this.isLoading = true;
 
     try {
-      const res = await api.auth.totp.enable.$post({
-        json: { secret: this.secretData.secret, code: this.code },
-      });
+      const res = await withReauth(() =>
+        api.auth.totp.enable.$post({
+          json: { secret: this.secretData!.secret, code: this.code },
+        }),
+      );
 
       if (!res.ok) throw new Error("Invalid code");
 
@@ -103,7 +105,7 @@ export class TotpSetupButton extends LitElement {
     this.isLoading = true;
 
     try {
-      const res = await api.auth.totp.disable.$delete();
+      const res = await withReauth(() => api.auth.totp.disable.$delete());
       if (!res.ok) throw new Error();
 
       toast("Disabled", "Two-factor authentication removed", "info");

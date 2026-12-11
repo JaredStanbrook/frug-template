@@ -59,3 +59,6 @@ decisions are marked (owner).
 - 2026-12-11 — Trusted devices: 30 days default, httpOnly random cookie stored hashed, forgotten on any password change or reset.
 - 2026-12-11 — New-device email only when the account already had a device on record, so a first sign-in doesn't email.
 - 2026-12-11 — 4.0.0 is a major (removes username sign-in and the TOTP modal), so kit ranges widen to `<5.0.0`: fixture here, booking and crm in frug-starters as patch releases. The kit contract (worker/lib/kits.ts) is unchanged and no kit uses the removed auth code.
+- 2026-12-11 — Reauth window 5 minutes, per session (`sessions.reauth_at`); the sign-in itself counts. Matches the code lifetime.
+- 2026-12-11 — Reauth guards changes that add or remove a way in (passkeys, keys, password set, TOTP, text codes, mobile number) and account deletion. Not change-password (asks for the current one already), not forgetting devices or signing out (they only remove access).
+- 2026-12-11 — Email or texted codes reauthenticate only accounts with no password, passkey, security key or authenticator (spec: SMS must never bypass stronger methods; email treated the same).

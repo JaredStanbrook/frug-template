@@ -1,7 +1,7 @@
 import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { startRegistration } from "@simplewebauthn/browser";
-import { api, getErrorMessage, redirectWithToast, toast } from "../lib/utils";
+import { api, getErrorMessage, redirectWithToast, toast, withReauth } from "../lib/utils";
 
 // --- 1. Editable Display Name (and, with field="phoneNumber", the mobile) ---
 @customElement("profile-editable-name")
@@ -29,7 +29,9 @@ export class ProfileEditableName extends LitElement {
     this.isLoading = true;
 
     try {
-      const res = await api.auth.me.$patch({ json: { [this.field]: this.draftValue.trim() } });
+      const res = await withReauth(() =>
+        api.auth.me.$patch({ json: { [this.field]: this.draftValue.trim() } }),
+      );
 
       if (!res.ok) throw new Error(await getErrorMessage(res));
 
@@ -113,7 +115,9 @@ export class ProfilePasswordModal extends LitElement {
       const json = Object.fromEntries(formData) as { currentPassword: string; newPassword: string };
       const res = this.hasPassword
         ? await api.auth["change-password"].$post({ json })
-        : await api.auth["set-password"].$post({ json: { newPassword: json.newPassword } });
+        : await withReauth(() =>
+            api.auth["set-password"].$post({ json: { newPassword: json.newPassword } }),
+          );
 
       if (!res.ok) throw new Error(await getErrorMessage(res));
 
@@ -242,7 +246,7 @@ export class ProfilePasskeyButton extends LitElement {
     const noun = key ? "security key" : "passkey";
     this.isLoading = true;
     try {
-      const optRes = await calls.options.$post();
+      const optRes = await withReauth(() => calls.options.$post());
       if (!optRes.ok) throw new Error(await getErrorMessage(optRes));
       const { challengeId, ...options } = (await optRes.json()) as any;
 
@@ -303,7 +307,9 @@ export class ProfileSms2fa extends LitElement {
   async toggle() {
     this.isLoading = true;
     try {
-      const res = await api.auth["sms-2fa"].$post({ json: { enabled: !this.enabled } });
+      const res = await withReauth(() =>
+        api.auth["sms-2fa"].$post({ json: { enabled: !this.enabled } }),
+      );
       if (!res.ok) throw new Error(await getErrorMessage(res));
       redirectWithToast(
         "/profile",
@@ -345,7 +351,9 @@ export class ProfileRemoveButton extends LitElement {
     if (this.confirm && !window.confirm(this.confirm)) return;
     this.isLoading = true;
     try {
-      const res = await fetch(this.url, { method: "DELETE", credentials: "same-origin" });
+      const res = await withReauth(() =>
+        fetch(this.url, { method: "DELETE", credentials: "same-origin" }),
+      );
       if (!res.ok) throw new Error(await getErrorMessage(res));
       redirectWithToast("/profile", this.done, "");
     } catch (error: any) {
@@ -451,10 +459,11 @@ export class ProfileDeleteModal extends LitElement {
     this.isLoading = true;
 
     try {
-      await api.auth.me.$delete();
+      const res = await withReauth(() => api.auth.me.$delete());
+      if (!res.ok) throw new Error(await getErrorMessage(res));
       window.location.href = "/register";
-    } catch {
-      toast("Error", "Could not delete account", "error");
+    } catch (error: any) {
+      toast("Account not deleted", error?.message || "Try again.", "error");
       this.isLoading = false;
     }
   }
