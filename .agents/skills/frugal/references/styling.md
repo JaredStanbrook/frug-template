@@ -62,8 +62,8 @@ Using a matched pair guarantees contrast in both modes.
 | `base-300` | Quiet fills, and the hover on interactive rows |
 | `base-content` | Text on any base surface |
 | `primary` / `primary-content` | The main action, links and focus. One action per view, ideally |
-| `secondary` / `secondary-content` | A quieter action or a chip (here a cobalt wash) |
-| `accent` / `accent-content` | A mark that is neither the action nor ink (here signal orange) |
+| `secondary` / `secondary-content` | A quieter action or a chip |
+| `accent` / `accent-content` | A mark that is neither the action nor text |
 | `neutral` / `neutral-content` | An ink-coloured surface: a dark button, a banner |
 | `info`, `success`, `warning`, `error` (and `-content`) | Status. `error` is delete and irreversible actions too |
 
@@ -116,35 +116,24 @@ Opacity modifiers stay theme-correct and are the idiomatic way to get a tint:
   panels; `rounded-full` for avatars and pills. Change `--radius-field` to
   make the whole app rounder or sharper, and daisyUI's `--radius-box` (its
   cards and dialogs) and `--radius-selector` (checkboxes, badges) with it.
-- **Fonts** — one variable face, Archivo (weights 100–900, widths 62–125%),
-  for both `font-sans` (body) and `font-display`. Every `h1` and anything with
-  `font-display` gets the display cut from a base rule: `font-stretch: 72%`
-  and weight 800, condensed and heavy like the lettering on a drawing's title
-  block. `font-serif` and `font-mono` are system stacks; mono carries labels,
-  step numbers and code. The face is self-hosted woff2 in `public/fonts/`,
-  declared with `@font-face` in `index.css` and cached for a year by
-  `public/_headers`, so a changed font needs a new file name. Numbers are
-  tabular everywhere (`font-variant-numeric` on `body`).
+- **Fonts** — the system stacks, no font file: `font-sans` (body, and
+  `font-display`, which points at it until a site picks a display face),
+  `font-serif` and `font-mono`. A site that self-hosts a face puts the woff2
+  in `public/fonts/`, declares it with `@font-face` in `index.css` and adds a
+  year-long cache entry in `public/_headers`, so a changed font needs a new
+  file name. Figures that line up (tables, counts, codes) take
+  `tabular-nums`.
 - **Shadows** — `shadow-2xs` … `shadow-2xl` are short, faint and tinted with
   `--shadow-ink`, a token with its own light and dark value. Cards use
   `shadow-sm`; floating surfaces `shadow-md`. Always pair a shadow with a
   `border`: in dark mode the ink is close to the page and the border is what
   keeps the edge.
-- **The theme, "Ink and cobalt"** — near-black ink on white, and one saturated
-  cobalt (`primary`) for the action, links, focus and the parts of a
-  diagram that matter. Everything else is ink, ink hairlines and `base-300`
-  fills, so the cobalt is never competing. `chart-2` and `accent` (signal
-  orange) mark things inside graphics only, such as the guarded lines in
-  the home page's code; they are never text.
-  - `ruler` is the theme's one ornament: a rule with tick marks every 0.5rem
-    and a longer one every 4rem, drawn at hairline and field-edge strength. It sits
-    under the header, above the footer and between the home page's bands.
-    Give it a height (`h-2`); it is page chrome, not something to put on
-    every card.
-  - `BrandMark()` (`worker/views/components/BrandMark.ts`) is the mark in the
-    header and footer: an F cut out of a `primary` square, in
-    `currentColor`. `public/favicon.svg` is the same drawing with fixed
-    colours. A site replaces both with its own logo.
+- **The theme: none on purpose.** The template ships greys, the system font,
+  4px corners and no ornament or logo, so nothing in it anchors a site's
+  design; the `design` skill gives a site its look, and `DESIGN.md` holds the
+  approved tokens that replace these values. The only hues are the status
+  roles (`success`, `warning`, `error`). `public/favicon.svg` is a grey
+  placeholder, and the header and footer show the site's name as text.
   - Section components for marketing pages go in
     `worker/views/components/sections/`, ported from the design sandbox
     or adapted from component libraries with `npm run find`
@@ -367,13 +356,12 @@ page, after any HTMX swap.
 
 The rules it keeps, and a new effect should too:
 
-- **Every effect has a job:** showing order (a walkthrough's steps), showing
-  that something worked (Copied, a deploy's last line), answering the
-  pointer. Things enter once and settle. No loops, no bouncing, no parallax;
-  the terminal caret blinks four times and then holds, because anything that
+- **Every effect has a job:** showing order, showing that something worked,
+  answering the pointer. The template plays nothing by default; a site's
+  motion comes from its `DESIGN.md`. No loops or bouncing, and anything that
   blinks for longer than five seconds needs a way to stop it.
 - **Only opacity, translate, scale and clip-path move.** They never shift
-  the layout. The one height animation is the FAQ's `<details>`.
+  the layout. The one height animation is `accordion`'s `<details>`.
 - **Hidden only under `html[data-motion]`.** `MOTION_SCRIPT`
   (`worker/lib/motion.ts`) sets it before the first paint, and only for
   visitors who have not asked for reduced motion; it comes off again if the
@@ -390,11 +378,9 @@ The rules it keeps, and a new effect should too:
 | `--motion-fast`      | 160ms                        | hover feedback                |
 | `--motion-press`     | 200ms                        | buttons                       |
 | `--motion-reveal`    | 560ms                        | content entering              |
-| `--motion-draw`      | 720ms                        | a line or an icon drawing     |
 | `--motion-stagger`   | 70ms (50ms on a phone)       | between items in turn         |
 | `--motion-accordion` | 300ms                        | an answer opening             |
 | `--motion-page`      | 220ms                        | page to page                  |
-| `--motion-type`      | 28ms                         | one typed character           |
 | `--motion-rise`      | 12px (8px on a phone)        | how far entering content goes |
 | `ease-enter`         | `cubic-bezier(0.16, 1, 0.3, 1)` | anything entering          |
 
@@ -403,11 +389,6 @@ The rules it keeps, and a new effect should too:
 | `data-reveal`          | Watched; gets `data-revealed` once it scrolls into view              |
 | `reveal`               | Fades and rises when its `data-reveal` (itself or an ancestor) plays  |
 | `stagger`              | The same for each of its children, in turn                           |
-| `draw-y`, `draw-x`     | A line draws down, or wipes across (a ruler)                         |
-| `draw-icon`            | An icon's strokes draw; render it with `<Icon pathLength={1}>`        |
-| `type-in`, `wipe-in`   | Text types itself (`--chars` is its length), or is written in one go |
-| `caret`                | A terminal's block caret                                             |
-| `settle`               | A cobalt wash that fades from a line that just finished              |
 | `enter`                | Rises in as the page loads, no observer (a hero)                     |
 | `accordion`            | A `<details>` opens and closes smoothly                              |
 

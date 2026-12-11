@@ -244,7 +244,7 @@ export const NoteListPage = ({
 }: NotePageProps) => (
   // <main> already clears the fixed header (pt-14), so the page adds only
   // its own breathing room; px-4 lines the title up with the logo.
-  <div class="mx-auto max-w-6xl space-y-6 px-4 pt-8 pb-12 md:pt-12 animate-in fade-in duration-500">
+  <div class="mx-auto max-w-6xl space-y-6 px-4 pt-8 pb-12 md:pt-12">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="space-y-1">
         <h1 class="text-4xl">Notes</h1>

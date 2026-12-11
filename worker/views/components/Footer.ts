@@ -2,7 +2,6 @@
 // Adapted from HyperUI marketing/footers #6 (MIT) https://hyperui.dev/components/marketing/footers
 import { html, raw } from "hono/html";
 import type { PropsUser } from "@server/schema/auth.schema";
-import { BrandMark } from "./BrandMark";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { getMenuItems } from "./NavBar";
 
@@ -54,16 +53,15 @@ export const Footer = ({ appName, tagline, user, cookieChoice }: FooterProps) =>
   const pages = getMenuItems(user);
 
   return html`
-    <footer class="mt-20">
-      <div class="ruler h-2" aria-hidden="true"></div>
+    <footer class="mt-20 border-t">
       <div class="mx-auto max-w-6xl px-4 pt-10 pb-8">
         <div class="grid gap-8 lg:grid-cols-3">
           <div class="space-y-1">
             <a
               href="/"
-              class="inline-flex min-h-11 items-center gap-2.5 rounded-lg font-display text-xl leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              class="inline-flex min-h-11 items-center rounded-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              ${BrandMark({ class: "h-6 w-6" })} ${appName}
+              ${appName}
             </a>
             ${tagline ? html`<p class="max-w-xs text-sm text-base-content/70">${tagline}</p>` : ""}
           </div>

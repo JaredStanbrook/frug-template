@@ -65,3 +65,4 @@ decisions are marked (owner).
 - 2026-12-11 — Recovery needs every confirmed channel (email link + texted code when both exist); losing one means asking the site owner. Chosen over a waiting-period recovery: no scheduler needed, and stronger.
 - 2026-12-11 — A reset keeps second factors (TOTP, security keys): recovery replaces the password only, never extra security.
 - 2026-12-11 — Recovery by phone alone only where the site can't send email; otherwise the phone path ends in the emailed link.
+- 2026-12-11 — Template unstyled (4.3.0): achromatic theme, system fonts, no ruler, mark or Archivo; status colours kept for meaning. Minor, not major: no API or kit contract changes, and the by-hand notes cover sites that import BrandMark or the removed utilities. Examples keep their own themes and fall back to the system font.

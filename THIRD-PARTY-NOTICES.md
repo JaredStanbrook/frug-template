@@ -13,8 +13,6 @@ first line:
 listed here. Keep this file when a site is made from the template: the
 licences require their notices to travel with the code.
 
-The template's font has its own licence, in `public/fonts/OFL-Archivo.txt`.
-
 ## HyperUI
 
 https://github.com/markmead/hyperui

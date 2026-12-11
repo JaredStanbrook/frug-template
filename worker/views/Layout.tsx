@@ -5,7 +5,6 @@ import type { AppConfig } from "@server/config/app.config";
 import { jsonLdScript, type ResolvedMeta } from "@server/lib/seo";
 import { NavBar } from "./components/NavBar";
 import { Footer } from "./components/Footer";
-import { BrandMark } from "./components/BrandMark";
 import { CookieConsent } from "./components/CookieConsent";
 import type { OptionalCategory } from "@server/config/cookies.config";
 import { CONSENT_SCRIPT, type Consent } from "@server/lib/consent";
@@ -90,16 +89,6 @@ export const Layout: FC<LayoutProps> = (props) => {
         )}
 
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <!-- The one font file (every weight and width). Without a preload the
-             browser only discovers it after parsing the stylesheet, and the
-             headline visibly swaps. crossorigin is required even same-origin. -->
-        <link
-          rel="preload"
-          href="/fonts/archivo-variable.woff2"
-          as="font"
-          type="font/woff2"
-          crossorigin
-        />
         ${
           isProd
             ? html`<link rel="stylesheet" href="/static/main.css?v=${props.assetVersion}" />`
@@ -129,13 +118,10 @@ export const Layout: FC<LayoutProps> = (props) => {
           props.meta.standalone
             ? ""
             : props.meta.bare
-              ? html`<header>
-                  <div
-                    class="mx-auto flex h-14 max-w-6xl items-center gap-2.5 px-4 font-display text-xl leading-none"
-                  >
-                    ${BrandMark()} ${props.app.name}
+              ? html`<header class="border-b">
+                  <div class="mx-auto flex h-16 max-w-6xl items-center px-4 font-semibold">
+                    ${props.app.name}
                   </div>
-                  <div class="ruler h-2" aria-hidden="true"></div>
                 </header>`
               : NavBar({
                   appName: props.app.name,

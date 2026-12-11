@@ -6,7 +6,7 @@ interface IconProps {
   size?: number | string;
   color?: string;
   strokeWidth?: number | string;
-  /** Set on every shape; `pathLength={1}` lets the `draw-icon` utility draw it. */
+  /** Set on every shape; `pathLength={1}` normalises a stroke for dash animations. */
   pathLength?: number;
 }
 

@@ -9,8 +9,8 @@
 # hash in their names. client.js is deliberately absent: it keeps one URL (the
 # chunks import it by that URL) and falls back to the default revalidation.
 #
-# Self-hosted fonts added later belong here too, with the same year-long
-# cache, provided a changed font gets a new file name.
+# Self-hosted fonts (none ship with the template) belong here too, with the
+# same year-long cache, provided a changed font gets a new file name.
 
 /static/main.css
   Cache-Control: public, max-age=31536000, immutable

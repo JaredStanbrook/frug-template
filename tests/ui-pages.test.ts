@@ -142,7 +142,7 @@ describe("UI pages load", () => {
       expect(body, site.slug).toContain(`data-example="${site.slug}"`);
       // Standalone: the template's own header and footer stay out.
       expect(body, site.slug).not.toContain("mobile-menu-toggle");
-      expect(body, site.slug).not.toContain('class="ruler');
+      expect(body, site.slug).not.toContain('id="mobile-menu"');
     }
     expect((await get(testApp, "/examples/nope")).status).toBe(404);
   });

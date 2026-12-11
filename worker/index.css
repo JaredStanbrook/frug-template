@@ -42,26 +42,12 @@
    on a light-mode machine, and dark for someone who chose light. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* THEME: "Ink and cobalt"
-   A technical drawing: near-black ink on white, one saturated electric
-   cobalt for the action, links and focus, and a ruler's tick marks as the
-   one ornament (`ruler`, under the header and over the footer). Square-ish
-   corners, hairlines, little shadow. Dark mode keeps the same contrast:
-   blue-black ground, the cobalt lifted so it still reads as the action. */
-
-/* Self-hosted (SIL OFL 1.1, public/fonts/OFL-Archivo.txt): no font CDN, no
-   third party on first paint. One variable file carries every weight and
-   width, so the condensed display face and the body are the same family:
-   headings set narrow and heavy; text at normal
-   width. Renaming the file busts its year-long cache. */
-@font-face {
-  font-family: "Archivo";
-  src: url("/fonts/archivo-variable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
-  font-style: normal;
-  font-display: swap;
-}
+/* THEME: none on purpose.
+   The template ships plain: greys, the system font, small corners, no
+   ornament, so a site's design starts from its own product (the `design`
+   skill) instead of from this one. Replace these values with the approved
+   tokens in DESIGN.md. Every colour is a role, never a hue: change the value,
+   not the class names in the markup. */
 
 :root {
   /* Tells the browser to render native controls (checkboxes, radios,
@@ -71,56 +57,53 @@
 
   /* Surfaces, as daisyUI orders them, and the text on them. base-100 is a
      raised surface (a card, a menu, a dialog), base-200 the page and the
-     fields on it, base-300 a quiet fill and the hover. The rest is the ink
-     at a strength: secondary text at 70% (`text-base-content/70`, 7.1:1 on
-     paper), a field's edge at 50% (`border-base-content/50`, 3.6:1, over the
-     3:1 an edge needs) and hairlines at 12% (the `border` default). */
+     fields on it, base-300 a quiet fill and the hover. The rest is the text
+     at a strength: secondary text at 70% (`text-base-content/70`), a field's
+     edge at 50% (`border-base-content/50`, over the 3:1 an edge needs) and
+     hairlines at 12% (the `border` default). */
   --color-base-100: oklch(1 0 0);
-  --color-base-200: oklch(0.99 0.002 265); /* Drawing paper #FBFCFD */
-  --color-base-300: oklch(0.965 0.005 265);
-  --color-base-content: oklch(0.17 0.02 268); /* Ink #0C0F18, 18.6:1 */
+  --color-base-200: oklch(1 0 0);
+  --color-base-300: oklch(0.95 0 0);
+  --color-base-content: oklch(0.2 0 0);
 
-  --color-primary: oklch(0.48 0.25 266); /* Cobalt #1D40E7, white on it 7.1:1 */
+  --color-primary: oklch(0.3 0 0); /* white on it 13:1 */
   --color-primary-content: oklch(1 0 0);
-  --color-secondary: oklch(0.95 0.025 266); /* Cobalt wash: a quiet button, a chip */
-  --color-secondary-content: oklch(0.42 0.2 266);
-  --color-accent: oklch(0.68 0.2 42); /* Signal orange: a mark, never text (3:1) */
-  --color-accent-content: oklch(0.17 0.02 268);
-  --color-neutral: oklch(0.17 0.02 268); /* Ink: a dark button */
-  --color-neutral-content: oklch(0.99 0.002 265);
+  --color-secondary: oklch(0.94 0 0);
+  --color-secondary-content: oklch(0.2 0 0);
+  --color-accent: oklch(0.55 0 0);
+  --color-accent-content: oklch(1 0 0);
+  --color-neutral: oklch(0.2 0 0);
+  --color-neutral-content: oklch(1 0 0);
 
-  /* Status roles, so a feature never has to reach for a raw palette colour.
-     `bg-emerald-100 text-emerald-800` and friends have no dark counterpart —
-     they render dark-on-dark the moment the theme flips — and that is exactly
-     what happens when the theme offers no semantic token for "this went well"
-     or "this needs attention". */
-  --color-info: oklch(0.48 0.25 266);
+  /* Status roles, so a feature never has to reach for a raw palette colour
+     (`bg-emerald-100` has no dark counterpart). The only hues in the theme:
+     they carry meaning, not a look. */
+  --color-info: oklch(0.3 0 0);
   --color-info-content: oklch(1 0 0);
-  --color-success: oklch(0.52 0.14 155);
+  --color-success: oklch(0.5 0.13 150);
   --color-success-content: oklch(1 0 0);
-  --color-warning: oklch(0.82 0.16 80);
-  --color-warning-content: oklch(0.3 0.06 70);
-  --color-error: oklch(0.55 0.22 27); /* Signal red, white on it 5.4:1 */
+  --color-warning: oklch(0.82 0.15 85);
+  --color-warning-content: oklch(0.25 0 0);
+  --color-error: oklch(0.55 0.2 27);
   --color-error-content: oklch(1 0 0);
 
-  /* Charts and drawings, the one set daisyUI has no names for. chart-2 is the
-     signal orange: lines and marks in a diagram, never text (3:1 on paper). */
-  --color-chart-1: oklch(0.48 0.25 266); /* Cobalt */
-  --color-chart-2: oklch(0.68 0.2 42); /* Signal orange */
-  --color-chart-3: oklch(0.62 0.13 200); /* Cyan */
-  --color-chart-4: oklch(0.58 0.22 340); /* Magenta */
-  --color-chart-5: oklch(0.8 0.16 85); /* Amber */
+  /* Charts and markers, the one set daisyUI has no names for: steps of grey
+     until a site chooses its own. */
+  --color-chart-1: oklch(0.3 0 0);
+  --color-chart-2: oklch(0.45 0 0);
+  --color-chart-3: oklch(0.6 0 0);
+  --color-chart-4: oklch(0.72 0 0);
+  --color-chart-5: oklch(0.84 0 0);
 
-  /* Drawn corners: square, just softened. `field` is a button or input (and
-     Tailwind's `rounded-lg`, the scale below), `box` a card or dialog,
-     `selector` a checkbox or badge. */
+  /* `field` is a button or input (and Tailwind's `rounded-lg`, the scale
+     below), `box` a card or dialog, `selector` a checkbox or badge. */
   --radius-field: 0.25rem;
   --radius-box: 0.25rem;
   --radius-selector: 0.25rem;
 
   /* A field is 44px tall (10 × 0.275rem), the template's touch target.
-     `--border` is daisyUI's border width. `--depth: 0` keeps daisyUI's raised
-     look off, as the theme draws edges with hairlines rather than shadows. */
+     `--border` is daisyUI's border width; `--depth: 0` keeps its raised look
+     off. */
   --size-field: 0.275rem;
   --size-selector: 0.25rem;
   --border: 1px;
@@ -128,15 +111,13 @@
   --noise: 0;
 
   /* Shadows only lift a floating layer (a menu, a dialog) off the page. */
-  --shadow-ink: oklch(0.17 0.02 268 / 0.12);
+  --shadow-ink: oklch(0 0 0 / 0.12);
 
-  /* Named face first, then the system stack it falls back to while the
-     woff2 loads (`font-display: swap`) or if it never does. The display
-     face is the same family; h1 and `font-display` set it narrow. */
+  /* The system's own faces: no font file, no third party. */
   --font-sans:
-    "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
-  --font-display: "Archivo", "Arial Narrow", var(--font-sans);
+  --font-display: var(--font-sans);
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono:
     ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
@@ -151,42 +132,41 @@
   --shadow-2xl: 0 24px 48px -12px var(--shadow-ink);
 }
 
-/* Blue-black ground, never pure black, with the cobalt lifted (and dark text
-   on it) so it still reads as the one action. */
+/* The same roles, inverted. */
 .dark {
   color-scheme: dark;
 
-  --color-base-100: oklch(0.19 0.018 268);
-  --color-base-200: oklch(0.15 0.015 268); /* #080B12 */
-  --color-base-300: oklch(0.21 0.015 268);
-  --color-base-content: oklch(0.96 0.005 265); /* 17.5:1 */
+  --color-base-100: oklch(0.21 0 0);
+  --color-base-200: oklch(0.18 0 0);
+  --color-base-300: oklch(0.26 0 0);
+  --color-base-content: oklch(0.95 0 0);
 
-  --color-primary: oklch(0.64 0.19 266); /* #5583FE, 5.7:1 with the ground as its text */
-  --color-primary-content: oklch(0.15 0.015 268);
-  --color-secondary: oklch(0.26 0.06 268);
-  --color-secondary-content: oklch(0.85 0.08 268);
-  --color-accent: oklch(0.74 0.17 48);
-  --color-accent-content: oklch(0.15 0.015 268);
-  --color-neutral: oklch(0.96 0.005 265);
-  --color-neutral-content: oklch(0.15 0.015 268);
+  --color-primary: oklch(0.92 0 0);
+  --color-primary-content: oklch(0.18 0 0);
+  --color-secondary: oklch(0.28 0 0);
+  --color-secondary-content: oklch(0.95 0 0);
+  --color-accent: oklch(0.7 0 0);
+  --color-accent-content: oklch(0.18 0 0);
+  --color-neutral: oklch(0.95 0 0);
+  --color-neutral-content: oklch(0.18 0 0);
 
   /* Brighter, so each still clears 4.5:1 against a dark field. */
-  --color-info: oklch(0.64 0.19 266);
-  --color-info-content: oklch(0.15 0.015 268);
-  --color-success: oklch(0.7 0.15 155);
-  --color-success-content: oklch(0.15 0.015 268);
-  --color-warning: oklch(0.84 0.15 82);
-  --color-warning-content: oklch(0.15 0.015 268);
-  --color-error: oklch(0.65 0.2 27);
-  --color-error-content: oklch(0.15 0.015 268);
+  --color-info: oklch(0.92 0 0);
+  --color-info-content: oklch(0.18 0 0);
+  --color-success: oklch(0.72 0.15 150);
+  --color-success-content: oklch(0.18 0 0);
+  --color-warning: oklch(0.84 0.15 85);
+  --color-warning-content: oklch(0.18 0 0);
+  --color-error: oklch(0.68 0.19 27);
+  --color-error-content: oklch(0.18 0 0);
 
-  --color-chart-1: oklch(0.64 0.19 266);
-  --color-chart-2: oklch(0.74 0.17 48);
-  --color-chart-3: oklch(0.75 0.12 200);
-  --color-chart-4: oklch(0.7 0.18 340);
-  --color-chart-5: oklch(0.85 0.15 85);
+  --color-chart-1: oklch(0.92 0 0);
+  --color-chart-2: oklch(0.78 0 0);
+  --color-chart-3: oklch(0.64 0 0);
+  --color-chart-4: oklch(0.5 0 0);
+  --color-chart-5: oklch(0.38 0 0);
 
-  --shadow-ink: oklch(0.05 0.01 268 / 0.6);
+  --shadow-ink: oklch(0 0 0 / 0.6);
 }
 
 /* daisyUI adds its colour classes itself. The chart colours are registered
@@ -241,96 +221,35 @@
     border-color: color-mix(in oklab, var(--color-base-content) 12%, transparent);
   }
 
-  /* Page titles take the display face everywhere, so a new page gets it
-     without remembering a class: the same family, narrow and heavy.
-     `font-display` on anything else sets the same width. */
-  h1,
-  .font-display {
-    font-family: var(--font-display);
-    font-stretch: 72%;
-    font-weight: 800;
-    letter-spacing: -0.005em;
+  /* Preflight sets headings to the body weight; a page title stands out. */
+  h1 {
+    font-weight: 600;
   }
-
-  /* Figures line up in tables and counts. */
-  body {
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-/* A ruler's edge: a hairline with a minor tick every 8px and a major one
-   every 64px, all from theme tokens. It marks the edges of the page chrome,
-   under the header and over the footer. Give it a height: `h-2`. */
-@utility ruler {
-  background-image:
-    linear-gradient(
-      color-mix(in oklab, var(--color-base-content) 12%, transparent),
-      color-mix(in oklab, var(--color-base-content) 12%, transparent)
-    ),
-    repeating-linear-gradient(
-      to right,
-      color-mix(in oklab, var(--color-base-content) 50%, transparent) 0 1px,
-      transparent 1px 4rem
-    ),
-    repeating-linear-gradient(
-      to right,
-      color-mix(in oklab, var(--color-base-content) 12%, transparent) 0 1px,
-      transparent 1px 0.5rem
-    );
-  background-size:
-    100% 1px,
-    100% 100%,
-    100% 50%;
-  background-repeat: no-repeat, repeat-x, repeat-x;
 }
 
 /* MOTION
-   Things draw and settle, once: a step's line draws down to the next, its
-   text rises into place, a command types itself, a build log prints. Nothing
-   loops and nothing bounces, and each effect has a job: showing order,
-   showing that something worked, answering the pointer.
+   Plain and optional: nothing here plays unless markup asks for it, and
+   reduced motion always gets the page settled.
 
-   Two rules keep it safe:
    - Anything hidden until it animates is hidden only under
      `html[data-motion]`. MOTION_SCRIPT (worker/lib/motion.ts) sets it before
      the first paint, only for visitors who have not asked for reduced
      motion, and takes it off again if the client script never starts.
-     Without it the page renders settled: reduced motion, no script and
-     `npm run shots` all see every word at once.
-   - Only opacity, translate, scale and clip-path move, so nothing shifts the
-     layout and the browser can run it off the main thread.
-
-   The hooks, in markup:
-   - `data-reveal` on an element: worker/components/lib/motion.ts watches it
-     and adds `data-revealed` once it scrolls into view.
-   - `reveal`: fades and rises when its `data-reveal` element (itself or an
-     ancestor) is revealed. `stagger` does that for each of its children in
-     turn.
-   - `draw-y`: a line draws itself downwards. `draw-x`: across.
-   - `draw-icon`: an icon's strokes draw, as a pen would (give its shapes
-     pathLength="1"; `<Icon pathLength={1}>` does).
-   - `type-in`: text types itself; `--chars` is its length. `wipe-in`: text
-     is written in one stroke.
-   - `caret`: a terminal's block caret. Blinks four times, then holds:
-     anything that blinks longer than five seconds needs a pause button.
-   - `settle`: a soft cobalt wash that fades from a line that just finished.
-   - `enter`: rises in as the page loads, with no observer (the hero).
-   - `accordion`: a <details> opens and closes smoothly, where the browser
-     can animate to `auto` (elsewhere it opens at once, as before).
-   Timing: `--i` (a position in a sequence, times --motion-stagger) plus
-   `--d` (a time), set inline: `style="--i: 2"`. Keyframes here are named
-   `motion-*`: tw-animate-css already defines `enter` and `caret-blink`, and
-   a second keyframes rule of the same name silently replaces the first. */
+   - `data-reveal` on an element: worker/components/lib/motion.ts adds
+     `data-revealed` once it scrolls into view. `reveal` fades it in;
+     `stagger` does that for each child in turn. `enter` fades in on load.
+   - `accordion`: a <details> opens and closes smoothly where the browser can
+     animate to `auto`.
+   Timing: `--i` (a position in a sequence) and `--d` (a delay), set inline.
+   Keyframes are named `motion-*`: tw-animate-css already defines `enter`. */
 
 :root {
   --motion-fast: 160ms; /* hover feedback */
   --motion-press: 200ms; /* buttons */
   --motion-reveal: 560ms; /* content entering */
-  --motion-draw: 720ms; /* a line or an icon drawing */
   --motion-stagger: 70ms; /* between items in turn */
   --motion-accordion: 300ms;
   --motion-page: 220ms; /* page to page */
-  --motion-type: 28ms; /* a typed character; CodeWindow's TYPE_MS matches it */
   --motion-rise: 12px; /* how far entering content travels */
 }
 
@@ -342,8 +261,7 @@
   }
 }
 
-/* Entering things decelerate hard and land softly (`ease-enter` in markup).
-   Hover and press feedback uses Tailwind's `ease-in-out`, the rest `ease-out`. */
+/* Entering things decelerate (`ease-enter` in markup). */
 @theme {
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -412,111 +330,6 @@
   }
   & > :nth-child(n + 9) {
     --i: 8;
-  }
-}
-
-@utility draw-y {
-  transform-origin: top;
-  html[data-motion] & {
-    transition: scale var(--motion-draw) var(--ease-enter);
-    transition-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--motion-stagger));
-  }
-  html[data-motion] [data-reveal]:not([data-revealed]) &,
-  html[data-motion] &[data-reveal]:not([data-revealed]) {
-    scale: 1 0;
-  }
-}
-
-/* A wipe rather than a scale, so a ruler's ticks are never squeezed. */
-@utility draw-x {
-  html[data-motion] & {
-    transition: clip-path var(--motion-draw) var(--ease-enter);
-    transition-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--motion-stagger));
-  }
-  html[data-motion] [data-reveal]:not([data-revealed]) &,
-  html[data-motion] &[data-reveal]:not([data-revealed]) {
-    clip-path: inset(0 100% 0 0);
-  }
-}
-
-/* A dash as long as the path (pathLength="1"), slid in from beyond its end.
-   The gap of 2 and offset of 1.1 keep a round cap from dotting the start. */
-@utility draw-icon {
-  html[data-motion] & :is(path, circle, rect, line, polyline, polygon, ellipse) {
-    stroke-dasharray: 1 2;
-    transition: stroke-dashoffset var(--motion-draw) var(--ease-enter);
-    transition-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--motion-stagger) + 120ms);
-  }
-  html[data-motion]
-    [data-reveal]:not([data-revealed])
-    &
-    :is(path, circle, rect, line, polyline, polygon, ellipse) {
-    stroke-dashoffset: 1.1;
-  }
-}
-
-@utility type-in {
-  display: inline-block;
-  vertical-align: top;
-  html[data-motion] [data-reveal]:not([data-revealed]) & {
-    clip-path: inset(0 100% 0 0);
-  }
-  html[data-motion] [data-revealed] & {
-    animation: motion-write calc(var(--chars, 12) * var(--motion-type)) steps(var(--chars, 12), end)
-      backwards;
-    animation-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--motion-stagger));
-  }
-}
-
-@utility wipe-in {
-  display: inline-block;
-  vertical-align: top;
-  html[data-motion] [data-reveal]:not([data-revealed]) & {
-    clip-path: inset(0 100% 0 0);
-  }
-  html[data-motion] [data-revealed] & {
-    animation: motion-write 300ms var(--ease-enter) backwards;
-    animation-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--motion-stagger));
-  }
-}
-
-@keyframes motion-write {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@utility caret {
-  display: inline-block;
-  width: 0.55em;
-  height: 1.15em;
-  vertical-align: text-bottom;
-  background-color: currentColor;
-  html[data-motion] [data-revealed] & {
-    animation: motion-blink 1s steps(1, end) 4;
-    animation-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--motion-stagger));
-  }
-}
-
-@keyframes motion-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-@utility settle {
-  html[data-motion] [data-revealed] & {
-    animation: motion-settle 1.6s ease-out backwards;
-    animation-delay: calc(var(--d, 0ms) + var(--i, 0) * var(--motion-stagger) + 200ms);
-  }
-}
-
-@keyframes motion-settle {
-  from {
-    background-color: color-mix(in oklab, var(--color-primary) 10%, transparent);
   }
 }
 

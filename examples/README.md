@@ -61,8 +61,9 @@ Kestrel's warm rounded cards, Millrace's cool square ones and Kiln's plain
 link cards; the same `CardGallery` is Kiln's community apps and Basalt's
 templates.
 
-All five use the template's one font file, Archivo, at different widths and
-weights. Millrace's headings use the system monospace stack.
+All five use the system font stack (`--font-sans`) at different widths and
+weights; the template ships no font file. Millrace's headings use the system
+monospace stack.
 
 A site can add tokens of its own the same way: Kestrel's `--paint-*` fields,
 Kiln's `--glow-*` (read by `ui/Glow`, falling back to the primary). For a band

@@ -83,7 +83,7 @@ export const ProfilePage: FC<ProfileProps> = (props) => {
   // the right, a rule between sections.
   const Row = ({ title, children }: { title: string; children: any }) => (
     <section class="grid gap-x-10 gap-y-5 border-t py-8 md:grid-cols-[11rem_1fr] md:py-10">
-      <h2 class="font-display text-2xl leading-none">{title}</h2>
+      <h2 class="text-xl font-semibold">{title}</h2>
       <div class="min-w-0">{children}</div>
     </section>
   );

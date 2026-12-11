@@ -7,35 +7,18 @@ rewritten on every run.
 
 ## Voice
 
-Plain and exact, Australian English (colour, licence), sentence case, second
-person. Short sentences that name the real thing: a file, a command, a price
-("$0", `npm run configure`, `worker/routes/`). No hype, no exclamation marks,
-no emoji, no "simply" or "just". A developer reading it should be able to act
-on each sentence.
+Plain and exact, sentence case, second person. Short sentences that name the
+real thing. Replace this with the site's own voice from `PRODUCT.md`.
 
 ## Rules
 
-- Cobalt (`primary`) is for the one action in view, links, focus and the
-  marks in a drawing that matter. Nothing else is blue.
-- Signal orange (`accent`, `chart-2`) marks things inside drawings and code.
-  It never carries text: 3:1 on paper.
-- Everything else is ink on paper: `base-content` at full strength, at 70%
-  for secondary text, and hairlines. Edges are drawn with lines, not
-  shadows; a shadow only lifts something floating (a menu, a dialog).
-- The ruler (`ruler`) is the one ornament, and it belongs to the page
-  chrome: under the header, over the footer, between a page's bands.
-- One primary button in view. Corners are drawn, barely softened (4px).
-- Code and commands appear as they really are, in mono, and copy exactly.
-- The mark is the F cut from a cobalt square (`BrandMark`), on paper or ink.
-- Motion draws and settles, once: lines draw, text rises a few pixels,
-  commands type, a log prints. It shows order or confirms an action; it
-  never loops, bounces or decorates, and reduced motion gets the page
-  settled.
+None yet. The template is deliberately unstyled (greys, the system font, no
+logo or ornament) so it does not steer a new design. A site's rules come
+from its approved `DESIGN.md`; write them here after the port.
 
 ## Density
 
-Balanced: generous space between bands, tight inside them, like a
-technical drawing's sheet.
+Not chosen yet.
 
 ## Default theme
 
@@ -53,39 +36,39 @@ Change the source, not this block.
 
 - Name: Frug — A Cloudflare Workers starter with batteries included.
 - Logo and icons: public/favicon.svg
-- Fonts (self-hosted): Archivo 100–900
-- Components: BrandMark.ts, ConfirmationDialog.ts, CookieConsent.tsx, Icon.tsx, NavBar.tsx, SelectionDialog.ts, ThemeSwitch.ts, sections
+- Fonts (self-hosted): none; system fonts
+- Components: ConfirmationDialog.ts, CookieConsent.tsx, Footer.ts, Icon.tsx, NavBar.tsx, SelectionDialog.ts, ThemeSwitch.ts, button.ts
 
 ### Colour tokens
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| `--color-base-100` | `oklch(1 0 0)` | `oklch(0.19 0.018 268)` |
-| `--color-base-200` | `oklch(0.99 0.002 265)` | `oklch(0.15 0.015 268)` |
-| `--color-base-300` | `oklch(0.965 0.005 265)` | `oklch(0.21 0.015 268)` |
-| `--color-base-content` | `oklch(0.17 0.02 268)` | `oklch(0.96 0.005 265)` |
-| `--color-primary` | `oklch(0.48 0.25 266)` | `oklch(0.64 0.19 266)` |
-| `--color-primary-content` | `oklch(1 0 0)` | `oklch(0.15 0.015 268)` |
-| `--color-secondary` | `oklch(0.95 0.025 266)` | `oklch(0.26 0.06 268)` |
-| `--color-secondary-content` | `oklch(0.42 0.2 266)` | `oklch(0.85 0.08 268)` |
-| `--color-accent` | `oklch(0.68 0.2 42)` | `oklch(0.74 0.17 48)` |
-| `--color-accent-content` | `oklch(0.17 0.02 268)` | `oklch(0.15 0.015 268)` |
-| `--color-neutral` | `oklch(0.17 0.02 268)` | `oklch(0.96 0.005 265)` |
-| `--color-neutral-content` | `oklch(0.99 0.002 265)` | `oklch(0.15 0.015 268)` |
-| `--color-info` | `oklch(0.48 0.25 266)` | `oklch(0.64 0.19 266)` |
-| `--color-info-content` | `oklch(1 0 0)` | `oklch(0.15 0.015 268)` |
-| `--color-success` | `oklch(0.52 0.14 155)` | `oklch(0.7 0.15 155)` |
-| `--color-success-content` | `oklch(1 0 0)` | `oklch(0.15 0.015 268)` |
-| `--color-warning` | `oklch(0.82 0.16 80)` | `oklch(0.84 0.15 82)` |
-| `--color-warning-content` | `oklch(0.3 0.06 70)` | `oklch(0.15 0.015 268)` |
-| `--color-error` | `oklch(0.55 0.22 27)` | `oklch(0.65 0.2 27)` |
-| `--color-error-content` | `oklch(1 0 0)` | `oklch(0.15 0.015 268)` |
-| `--color-chart-1` | `oklch(0.48 0.25 266)` | `oklch(0.64 0.19 266)` |
-| `--color-chart-2` | `oklch(0.68 0.2 42)` | `oklch(0.74 0.17 48)` |
-| `--color-chart-3` | `oklch(0.62 0.13 200)` | `oklch(0.75 0.12 200)` |
-| `--color-chart-4` | `oklch(0.58 0.22 340)` | `oklch(0.7 0.18 340)` |
-| `--color-chart-5` | `oklch(0.8 0.16 85)` | `oklch(0.85 0.15 85)` |
-| `--shadow-ink` | `oklch(0.17 0.02 268 / 0.12)` | `oklch(0.05 0.01 268 / 0.6)` |
+| `--color-base-100` | `oklch(1 0 0)` | `oklch(0.21 0 0)` |
+| `--color-base-200` | `oklch(1 0 0)` | `oklch(0.18 0 0)` |
+| `--color-base-300` | `oklch(0.95 0 0)` | `oklch(0.26 0 0)` |
+| `--color-base-content` | `oklch(0.2 0 0)` | `oklch(0.95 0 0)` |
+| `--color-primary` | `oklch(0.3 0 0)` | `oklch(0.92 0 0)` |
+| `--color-primary-content` | `oklch(1 0 0)` | `oklch(0.18 0 0)` |
+| `--color-secondary` | `oklch(0.94 0 0)` | `oklch(0.28 0 0)` |
+| `--color-secondary-content` | `oklch(0.2 0 0)` | `oklch(0.95 0 0)` |
+| `--color-accent` | `oklch(0.55 0 0)` | `oklch(0.7 0 0)` |
+| `--color-accent-content` | `oklch(1 0 0)` | `oklch(0.18 0 0)` |
+| `--color-neutral` | `oklch(0.2 0 0)` | `oklch(0.95 0 0)` |
+| `--color-neutral-content` | `oklch(1 0 0)` | `oklch(0.18 0 0)` |
+| `--color-info` | `oklch(0.3 0 0)` | `oklch(0.92 0 0)` |
+| `--color-info-content` | `oklch(1 0 0)` | `oklch(0.18 0 0)` |
+| `--color-success` | `oklch(0.5 0.13 150)` | `oklch(0.72 0.15 150)` |
+| `--color-success-content` | `oklch(1 0 0)` | `oklch(0.18 0 0)` |
+| `--color-warning` | `oklch(0.82 0.15 85)` | `oklch(0.84 0.15 85)` |
+| `--color-warning-content` | `oklch(0.25 0 0)` | `oklch(0.18 0 0)` |
+| `--color-error` | `oklch(0.55 0.2 27)` | `oklch(0.68 0.19 27)` |
+| `--color-error-content` | `oklch(1 0 0)` | `oklch(0.18 0 0)` |
+| `--color-chart-1` | `oklch(0.3 0 0)` | `oklch(0.92 0 0)` |
+| `--color-chart-2` | `oklch(0.45 0 0)` | `oklch(0.78 0 0)` |
+| `--color-chart-3` | `oklch(0.6 0 0)` | `oklch(0.64 0 0)` |
+| `--color-chart-4` | `oklch(0.72 0 0)` | `oklch(0.5 0 0)` |
+| `--color-chart-5` | `oklch(0.84 0 0)` | `oklch(0.38 0 0)` |
+| `--shadow-ink` | `oklch(0 0 0 / 0.12)` | `oklch(0 0 0 / 0.6)` |
 
 ### Type, shape and depth
 
@@ -99,16 +82,23 @@ Change the source, not this block.
 | `--border` | `1px` |
 | `--depth` | `0` |
 | `--noise` | `0` |
-| `--font-sans` | `"Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji"` |
-| `--font-display` | `"Archivo", "Arial Narrow", "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji"` ← `"Archivo", "Arial Narrow", var(--font-sans)` |
+| `--font-sans` | `ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji"` |
+| `--font-display` | `ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji"` ← `var(--font-sans)` |
 | `--font-serif` | `ui-serif, Georgia, Cambria, "Times New Roman", Times, serif` |
 | `--font-mono` | `ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace` |
-| `--shadow-2xs` | `0 1px 0 0 oklch(0.17 0.02 268 / 0.12)` ← `0 1px 0 0 var(--shadow-ink)` |
-| `--shadow-xs` | `0 1px 1px 0 oklch(0.17 0.02 268 / 0.12)` ← `0 1px 1px 0 var(--shadow-ink)` |
-| `--shadow-sm` | `0 1px 2px 0 oklch(0.17 0.02 268 / 0.12)` ← `0 1px 2px 0 var(--shadow-ink)` |
-| `--shadow` | `0 1px 3px 0 oklch(0.17 0.02 268 / 0.12)` ← `0 1px 3px 0 var(--shadow-ink)` |
-| `--shadow-md` | `0 4px 10px -4px oklch(0.17 0.02 268 / 0.12)` ← `0 4px 10px -4px var(--shadow-ink)` |
-| `--shadow-lg` | `0 10px 24px -8px oklch(0.17 0.02 268 / 0.12)` ← `0 10px 24px -8px var(--shadow-ink)` |
-| `--shadow-xl` | `0 16px 32px -10px oklch(0.17 0.02 268 / 0.12)` ← `0 16px 32px -10px var(--shadow-ink)` |
-| `--shadow-2xl` | `0 24px 48px -12px oklch(0.17 0.02 268 / 0.12)` ← `0 24px 48px -12px var(--shadow-ink)` |
+| `--shadow-2xs` | `0 1px 0 0 oklch(0 0 0 / 0.12)` ← `0 1px 0 0 var(--shadow-ink)` |
+| `--shadow-xs` | `0 1px 1px 0 oklch(0 0 0 / 0.12)` ← `0 1px 1px 0 var(--shadow-ink)` |
+| `--shadow-sm` | `0 1px 2px 0 oklch(0 0 0 / 0.12)` ← `0 1px 2px 0 var(--shadow-ink)` |
+| `--shadow` | `0 1px 3px 0 oklch(0 0 0 / 0.12)` ← `0 1px 3px 0 var(--shadow-ink)` |
+| `--shadow-md` | `0 4px 10px -4px oklch(0 0 0 / 0.12)` ← `0 4px 10px -4px var(--shadow-ink)` |
+| `--shadow-lg` | `0 10px 24px -8px oklch(0 0 0 / 0.12)` ← `0 10px 24px -8px var(--shadow-ink)` |
+| `--shadow-xl` | `0 16px 32px -10px oklch(0 0 0 / 0.12)` ← `0 16px 32px -10px var(--shadow-ink)` |
+| `--shadow-2xl` | `0 24px 48px -12px oklch(0 0 0 / 0.12)` ← `0 24px 48px -12px var(--shadow-ink)` |
+| `--motion-fast` | `160ms` |
+| `--motion-press` | `200ms` |
+| `--motion-reveal` | `560ms` |
+| `--motion-stagger` | `70ms` |
+| `--motion-accordion` | `300ms` |
+| `--motion-page` | `220ms` |
+| `--motion-rise` | `12px` |
 <!-- /brand:generated -->

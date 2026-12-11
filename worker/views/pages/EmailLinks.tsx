@@ -17,7 +17,7 @@ import {
 
 const CARD =
   "mx-auto flex w-full flex-col justify-center gap-6 sm:w-[400px] p-8 border rounded-lg " +
-  "shadow-xl bg-base-100 text-base-content";
+  "bg-base-100 text-base-content";
 
 const LINK = "font-medium underline underline-offset-4 hover:text-primary";
 

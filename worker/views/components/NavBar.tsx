@@ -3,7 +3,6 @@
 // Adapted from daisyUI dropdown #1 (MIT) https://daisyui.com/components/dropdown/
 import { html } from "hono/html";
 import { PropsUser } from "@server/schema/auth.schema";
-import { BrandMark } from "./BrandMark";
 import { button } from "./button";
 import { kits } from "@server/kits";
 
@@ -145,17 +144,15 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
   const onAuthPage = (path: string) => currentPath?.startsWith(path) ?? false;
 
   return html`
-    <header
-      class="fixed inset-x-0 top-0 z-40 bg-base-200/95 backdrop-blur supports-[backdrop-filter]:bg-base-200/75"
-    >
-      <!-- h-14 plus the 8px ruler below: 4rem in all, which main's pt-16 clears. -->
-      <div class="d-navbar mx-auto h-14 min-h-14 max-w-6xl gap-4 px-4 py-0">
+    <header class="fixed inset-x-0 top-0 z-40 border-b bg-base-200">
+      <!-- h-16 (4rem), which main's pt-16 clears. -->
+      <div class="d-navbar mx-auto h-16 min-h-16 max-w-6xl gap-4 px-4 py-0">
         <div class="d-navbar-start w-auto flex-1 gap-8">
           <a
             href="/"
-            class="flex h-11 items-center gap-2.5 rounded-lg font-display text-xl leading-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+            class="flex h-11 items-center rounded-lg font-semibold focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
           >
-            ${BrandMark()} ${appName}
+            ${appName}
           </a>
           ${
             menuItems.length
@@ -237,8 +234,6 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
           </button>
         </div>
       </div>
-      <div class="ruler h-2" aria-hidden="true"></div>
-
       <nav
         id="mobile-menu"
         popover

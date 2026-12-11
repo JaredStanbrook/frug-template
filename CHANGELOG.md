@@ -10,6 +10,36 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [4.3.0] - 2026-12-11
+
+### Changed
+
+- **The template ships unstyled.** So the `design` workflow starts from a
+  site's own product rather than the template's look, the remaining house
+  style is gone: greys instead of the "Ink and cobalt" theme (the status
+  colours stay), the system font instead of Archivo, a plain border instead
+  of the ruler under the header and over the footer, the site name as text
+  instead of the F mark, a grey placeholder favicon, and plain-weight page
+  titles. `design/brand.md` no longer describes a brand. Every component works
+  as before.
+
+### Removed
+
+- `public/fonts/` (Archivo) and its preload, `BrandMark`
+  (`worker/views/components/BrandMark.ts`), and the `ruler`, `draw-y`,
+  `draw-x`, `draw-icon`, `type-in`, `wipe-in`, `caret` and `settle`
+  utilities. `reveal`, `stagger`, `enter` and `accordion` remain.
+
+### What to do by hand
+
+- **If your site kept the template's look** (you never ran `/design`), the
+  upgrade turns it grey. To keep it, restore `worker/index.css`,
+  `public/fonts/`, `BrandMark.ts` and `public/favicon.svg` from v4.2.0, or
+  run `/design` for your own.
+- **If you import `BrandMark` or use one of the removed utilities**, the build
+  fails or the class does nothing: copy them back from v4.2.0.
+- `design/brand.md` is not applied by upgrades; yours is unchanged.
+
 ## [4.2.0] - 2026-12-11
 
 ### Added
