@@ -9,3 +9,6 @@ export function dollarsToCents(input: string): number {
   if (Number.isNaN(num)) return 0;
   return Math.round(num * 100);
 }
+
+/** Text with any guest link's token (/m/<token>, services/guest.service.ts) taken out. */
+export const redactLinks = (text: string) => text.replace(/\/m\/[0-9a-f]{32}/g, "/m/[link]");

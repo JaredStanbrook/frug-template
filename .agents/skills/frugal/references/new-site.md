@@ -243,6 +243,9 @@ Tell the user, concretely:
   public sign-up.
 - That `SINGLE_ACCOUNT` = `"true"` makes a one-owner site: only
   `BOOTSTRAP_ADMIN_EMAIL` can register, once, and sign-up then closes for good.
+- That `GUESTS_ENABLED` = `"true"` lets people use the site with only a name
+  and a mobile number (a booking or checkout flow), if the brief wants that.
+  Off by default; see `docs/guests.md`.
 - For a public site, the search steps only they can take:
   - turn on **Always Use HTTPS** in Cloudflare;
   - verify the domain in **Google Search Console** with a DNS TXT record, and

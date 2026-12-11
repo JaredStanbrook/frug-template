@@ -163,6 +163,12 @@ export async function hashSecret(secret: string): Promise<Uint8Array> {
   return new Uint8Array(hashBuffer);
 }
 
+/** A token as hex SHA-256, for storing tokens that work like a password. */
+export const hashToken = async (token: string) =>
+  Array.from(await hashSecret(token))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+
 /**
  * Constant-time string comparison to prevent timing attacks
  */

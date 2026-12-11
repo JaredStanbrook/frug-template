@@ -87,22 +87,35 @@ export const ProfilePage: FC<ProfileProps> = (props) => {
             width and pushed the page into a horizontal scroll on a phone,
             with `truncate` unable to do anything about it. */}
         <dl class="grid gap-x-10 gap-y-6 sm:grid-cols-2">
-          <Fact label="Email">
-            <div class="flex min-w-0 items-center gap-2">
-              <span class="truncate">{props.user.email}</span>
-              {props.user.emailVerified
-                ? StatusBadge("verified", styles)
-                : StatusBadge("unverified", styles)}
-            </div>
-            {!props.user.emailVerified && (
+          {props.user.email ? (
+            <Fact label="Email">
+              <div class="flex min-w-0 items-center gap-2">
+                <span class="truncate">{props.user.email}</span>
+                {props.user.emailVerified
+                  ? StatusBadge("verified", styles)
+                  : StatusBadge("unverified", styles)}
+              </div>
+              {!props.user.emailVerified && (
+                <a
+                  href="/verify-email"
+                  class="inline-flex min-h-11 items-center text-sm text-base-content/70 underline underline-offset-4 hover:text-primary"
+                >
+                  Confirm your email
+                </a>
+              )}
+            </Fact>
+          ) : (
+            // A guest (GUESTS_ENABLED): a name and a mobile, no email yet.
+            <Fact label="Account">
+              <p>Guest</p>
               <a
-                href="/verify-email"
+                href="/register"
                 class="inline-flex min-h-11 items-center text-sm text-base-content/70 underline underline-offset-4 hover:text-primary"
               >
-                Confirm your email
+                Create an account
               </a>
-            )}
-          </Fact>
+            </Fact>
+          )}
 
           <Fact label="Display name">
             <profile-editable-name value={props.user.displayName || ""}></profile-editable-name>
@@ -128,60 +141,62 @@ export const ProfilePage: FC<ProfileProps> = (props) => {
         </dl>
       </Row>
 
-      {(methods.includes("totp") ||
-        methods.includes("password") ||
-        methods.includes("passkey")) && (
-        <Row title="Sign-in">
-          <div class="divide-y">
-            {methods.includes("totp") && (
-              <div class="flex flex-col gap-4 pb-6 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
-                <div class="space-y-1">
-                  <h3 class="flex items-center gap-2 font-semibold">
-                    Authenticator app
-                    {props.user.totpEnabled && StatusBadge("on", { on: styles.verified })}
-                  </h3>
-                  <p class="text-base-content/70">
-                    A six-digit code from an app like Google Authenticator or Authy, after your
-                    password.
-                  </p>
+      {/* A guest has nothing to sign in with until they make an account. */}
+      {props.user.email &&
+        (methods.includes("totp") ||
+          methods.includes("password") ||
+          methods.includes("passkey")) && (
+          <Row title="Sign-in">
+            <div class="divide-y">
+              {methods.includes("totp") && (
+                <div class="flex flex-col gap-4 pb-6 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+                  <div class="space-y-1">
+                    <h3 class="flex items-center gap-2 font-semibold">
+                      Authenticator app
+                      {props.user.totpEnabled && StatusBadge("on", { on: styles.verified })}
+                    </h3>
+                    <p class="text-base-content/70">
+                      A six-digit code from an app like Google Authenticator or Authy, after your
+                      password.
+                    </p>
+                  </div>
+                  <totp-setup-button
+                    enabled={props.user.totpEnabled ? true : undefined}
+                  ></totp-setup-button>
                 </div>
-                <totp-setup-button
-                  enabled={props.user.totpEnabled ? true : undefined}
-                ></totp-setup-button>
-              </div>
-            )}
-            {methods.includes("password") && (
-              <div class="flex flex-col gap-4 py-6 last:pb-0 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
-                <div class="space-y-1">
-                  <h3 class="font-semibold">Password</h3>
-                  <p class="text-base-content/70">
-                    {hasPassword
-                      ? "Change the password you sign in with."
-                      : "None yet: you sign in with a passkey. Set one to sign in with your email too."}
-                  </p>
+              )}
+              {methods.includes("password") && (
+                <div class="flex flex-col gap-4 py-6 last:pb-0 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
+                  <div class="space-y-1">
+                    <h3 class="font-semibold">Password</h3>
+                    <p class="text-base-content/70">
+                      {hasPassword
+                        ? "Change the password you sign in with."
+                        : "None yet: you sign in with a passkey. Set one to sign in with your email too."}
+                    </p>
+                  </div>
+                  {/* Interactive Lit Component */}
+                  <profile-password-modal
+                    has-password={hasPassword ? true : undefined}
+                  ></profile-password-modal>
                 </div>
-                {/* Interactive Lit Component */}
-                <profile-password-modal
-                  has-password={hasPassword ? true : undefined}
-                ></profile-password-modal>
-              </div>
-            )}
-            {methods.includes("passkey") && (
-              <div class="flex flex-col gap-4 py-6 last:pb-0 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
-                <div class="space-y-1">
-                  <h3 class="font-semibold">Passkeys</h3>
-                  <p class="text-base-content/70">
-                    {passkeys
-                      ? `${passkeys} saved. Add one for each device you use.`
-                      : "Sign in with your face, fingerprint or screen lock."}
-                  </p>
+              )}
+              {methods.includes("passkey") && (
+                <div class="flex flex-col gap-4 py-6 last:pb-0 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
+                  <div class="space-y-1">
+                    <h3 class="font-semibold">Passkeys</h3>
+                    <p class="text-base-content/70">
+                      {passkeys
+                        ? `${passkeys} saved. Add one for each device you use.`
+                        : "Sign in with your face, fingerprint or screen lock."}
+                    </p>
+                  </div>
+                  <profile-passkey-button></profile-passkey-button>
                 </div>
-                <profile-passkey-button></profile-passkey-button>
-              </div>
-            )}
-          </div>
-        </Row>
-      )}
+              )}
+            </div>
+          </Row>
+        )}
 
       <Row title="Connected apps">
         {props.apps?.length ? (

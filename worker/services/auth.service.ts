@@ -32,6 +32,7 @@ import { sign } from "hono/jwt";
 import { setCookie, deleteCookie } from "hono/cookie";
 import * as OTPAuth from "otpauth";
 import { emailFlowsAvailable, linkEmail, sendEmail } from "./email.service";
+import { cleanPhone, endGuestLinks, whoHasNumber } from "./guest.service";
 
 /**
  * Signing algorithm for the session JWT. `sign` defaults to HS256; `verify`
@@ -638,6 +639,121 @@ export class Auth {
   }
 
   // ==========================================
+  // GUESTS (GUESTS_ENABLED; services/guest.service.ts says what a guest is)
+  // ==========================================
+
+  /**
+   * Whether someone may use the site as a guest. Only with GUESTS_ENABLED,
+   * and never on a single-account site or while every account must confirm an
+   * email: a guest has no email to confirm, and the guards would hold them at
+   * /verify-email.
+   */
+  async guestsAllowed(): Promise<boolean> {
+    const { guests, singleAccount, requireEmailVerification } = this.authConfig.security;
+    return (
+      !!guests && !singleAccount && !requireEmailVerification && (await this.isRegistrationOpen())
+    );
+  }
+
+  /**
+   * The guest with this name and mobile number, for a site's own form.
+   *
+   * A new number makes a guest and signs them in for this browser's session.
+   * A number that already has a guest returns that guest, so one person is one
+   * row, but is NOT signed in: anyone can type a number, and signing them in
+   * would show them that person's things. Their way back in is their link
+   * (`guestLink()`). A number that belongs to an account is refused.
+   *
+   * No email, deliberately: a guest cannot collide with an account on the
+   * unique email index, and nobody becomes a guest by knowing an address.
+   */
+  async createGuest(data: {
+    displayName: string;
+    phoneNumber: string;
+  }): Promise<{ user: SafeUser; signedIn: boolean }> {
+    if (!(await this.guestsAllowed())) {
+      throw new Error("You need an account for this. Sign up, or sign in.");
+    }
+    const known = await whoHasNumber(this.db, data.phoneNumber);
+    if (known?.kind === "account") {
+      throw new Error("There's an account with this mobile number. Sign in to carry on.");
+    }
+    if (known) {
+      const [row] = await this.db.select().from(users).where(eq(users.id, known.id));
+      return { user: await this.toSafeUser(row), signedIn: false };
+    }
+
+    const [row] = await this.db
+      .insert(users)
+      .values({
+        displayName: data.displayName,
+        phoneNumber: cleanPhone(data.phoneNumber),
+        isActive: true,
+        updatedAt: new Date().toISOString(),
+      })
+      .returning();
+    await this.roleService.assignRole(row.id, this.authConfig.roles.default, undefined, undefined);
+    const guest = await this.toSafeUser(row);
+    await this.createSession(guest);
+    await this.logAuthEvent({ userId: row.id, event: "registration", method: "guest" });
+    this.user = guest;
+    return { user: guest, signedIn: true };
+  }
+
+  /**
+   * Refuses a sign-up with a guest's mobile number: a second account beside
+   * the guest would split what they have. Their way is their link, then
+   * "Create an account", which makes the guest itself the account.
+   */
+  private async refuseGuestNumber(phone: string | undefined) {
+    if (!phone || !this.authConfig.security.guests) return;
+    if ((await whoHasNumber(this.db, phone))?.kind !== "guest") return;
+    throw new Error(
+      "This mobile number is already used by a guest. Open your guest link and choose " +
+        "Create an account there, so everything comes with you.",
+    );
+  }
+
+  /**
+   * A signed-in guest makes their guest an account: an email and a password
+   * on the same row, so everything they did comes with them. Their links stop
+   * working; from now on they sign in like anyone else.
+   */
+  async upgradeGuest(rawEmail: string, password: string) {
+    const guest = this.user;
+    if (!guest || guest.email) throw new Error("Only a guest can be made into an account.");
+    if (!this.isMethodEnabled("password")) {
+      throw new Error("Accounts with a password aren't open here.");
+    }
+
+    const email = this.normaliseEmail(rawEmail);
+    this.validateRegistrationEligibility(email);
+    this.assertPasswordPolicy(password);
+    const [taken] = await this.db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, email));
+    if (taken) throw new Error("That email already has an account. Sign in with it instead.");
+
+    const [row] = await this.db
+      .update(users)
+      .set({
+        email,
+        passwordHash: await hashPassword(password, this.authConfig.security.hashIterations),
+        updatedAt: new Date().toISOString(),
+      })
+      .where(and(eq(users.id, guest.id), isNull(users.email)))
+      .returning();
+    if (!row) throw new Error("Only a guest can be made into an account.");
+
+    await endGuestLinks(this.db, guest.id);
+    await this.logAuthEvent({ userId: guest.id, event: "registration", method: "guest_upgrade" });
+    this.afterResponse(this.sendEmailVerification(row));
+    this.user = await this.toSafeUser(row);
+    return this.user;
+  }
+
+  // ==========================================
   // REGISTRATION
   // ==========================================
 
@@ -645,6 +761,7 @@ export class Auth {
     const email = this.normaliseEmail(data.email);
     this.validateRegistrationEligibility(email);
     await this.assertRegistrationOpen(email);
+    await this.refuseGuestNumber(data.phoneNumber);
 
     if (data.password && this.isMethodEnabled("password")) {
       this.assertPasswordPolicy(data.password);

@@ -20,7 +20,9 @@ and test rules that reach outside `worker/` are in the root `AGENTS.md`.
   `.returning()` so a write that matched nothing is reported, not swapped.
 - **Auth.** Never return a raw `users` row (`Auth.toSafeUser()`). Await
   anything that revokes a session. Roles and permissions come from D1 on every
-  request, and are data in `wrangler.jsonc` vars, not code.
+  request, and are data in `wrangler.jsonc` vars, not code. `user.email` can
+  be null: a guest (`GUESTS_ENABLED`, `docs/guests.md`) has only a name and a
+  mobile number.
 - **MCP tools** (`worker/mcp/tools/`): schemas derived from the feature's
   drizzle-zod schemas, queries from its service (shared with the route),
   `scope` `<feature>:read` or `:write`, `permission` from

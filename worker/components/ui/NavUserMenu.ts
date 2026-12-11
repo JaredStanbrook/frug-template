@@ -84,7 +84,7 @@ export class NavUserMenu extends LitElement {
                     <div class="flex flex-col space-y-1">
                       <p class="leading-none">${this.user.displayName || this.user.firstName}</p>
                       <p class="text-xs leading-none text-base-content/70 font-normal">
-                        ${this.user.email}
+                        ${this.user.email ?? "Guest"}
                       </p>
                     </div>
                   </div>

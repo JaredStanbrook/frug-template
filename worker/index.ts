@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { logger } from "hono/logger";
+import { redactLinks } from "./lib/utils";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 
@@ -20,7 +21,11 @@ const worker = new Hono<AppEnv>();
 // ---------------------------------------------------------
 // GLOBAL MIDDLEWARE
 // ---------------------------------------------------------
-worker.use("*", logger());
+// Guest links carry a token that signs someone in: never into the logs.
+worker.use(
+  "*",
+  logger((line, ...rest) => console.log(redactLinks(line), ...rest)),
+);
 
 // MCP and OAuth endpoints answer CORS themselves (any origin: they take a
 // bearer token, never a cookie), so the same-origin policy below skips them.

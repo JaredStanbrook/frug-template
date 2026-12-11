@@ -271,6 +271,16 @@ describe("UI pages load", () => {
     expect(html).toContain("1 saved. Add one for each device you use");
   });
 
+  it("shows a guest how to make an account, and no sign-in methods to add", async () => {
+    const guest = { ...createMockData().users[0], email: null, emailVerified: false };
+    const html = await (
+      await get(createTestApp(guest, ["password", "passkey"]), "/profile")
+    ).text();
+    expect(html).toContain('href="/register"');
+    expect(html).toContain("Create an account");
+    expect(html).not.toContain("<profile-passkey-button>");
+  });
+
   it("serves the notes list with search and filter params", async () => {
     const testApp = createTestApp(createMockData().users[0]);
 

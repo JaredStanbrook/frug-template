@@ -28,6 +28,12 @@ export interface AuthConfig {
      * that there is no way to register. See `Auth.isRegistrationOpen`.
      */
     singleAccount?: boolean;
+    /**
+     * GUESTS_ENABLED: people may use the site without an account, as a guest
+     * (a name and a mobile number, no email). Off by default. See
+     * `services/guest.service.ts`.
+     */
+    guests?: boolean;
     jwtSecret: string;
     jwtExpiry: number;
     /** PBKDF2 rounds for new password hashes — see DEFAULT_PBKDF2_ITERATIONS. */
@@ -135,6 +141,7 @@ export function parseAuthConfig(env: any): AuthConfig {
       requirePhoneVerification,
       allowedEmails,
       singleAccount: env.SINGLE_ACCOUNT === "true",
+      guests: env.GUESTS_ENABLED === "true",
       // No fallback on purpose. A default here signs real sessions with a
       // value published in this template's source; `requireSecrets` stops the
       // app before an empty one can be used.

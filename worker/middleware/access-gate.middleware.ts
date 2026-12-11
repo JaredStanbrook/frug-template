@@ -17,7 +17,8 @@ import { kits } from "@server/kits";
  * and favicon are what the "nothing to see here" page itself needs. Add a
  * path here only if a locked-out visitor must reach it.
  */
-const OPEN_PREFIXES = ["/api/", "/static/", "/fonts/", "/web/auth/", "/a/"];
+// "/m/": a guest's link, which like an emailed link may open in a browser the gate has never seen.
+const OPEN_PREFIXES = ["/api/", "/static/", "/fonts/", "/web/auth/", "/a/", "/m/"];
 const OPEN_PATHS = [
   "/gone",
   "/login",

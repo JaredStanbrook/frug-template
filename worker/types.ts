@@ -40,6 +40,8 @@ export type Vars = {
   BOOTSTRAP_ADMIN_EMAIL: string;
   /** "true" closes sign-up for good once the owner's account exists. */
   SINGLE_ACCOUNT: string;
+  /** "true" lets site code sign people in as guests (services/guest.service.ts). */
+  GUESTS_ENABLED?: string;
   /**
    * The access gate: "off" (or unset) leaves the site open; "session" or
    * "link" locks it to visitors holding an invitation link from

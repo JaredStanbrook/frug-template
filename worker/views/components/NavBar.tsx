@@ -107,7 +107,7 @@ const menuClass =
 const accountItems = (user: PropsUser, size = "text-sm") => html`
   <div class="px-3 py-2 ${size}">
     <p class="truncate font-medium">${user.displayName || "Your account"}</p>
-    <p class="truncate text-base-content/70">${user.email}</p>
+    <p class="truncate text-base-content/70">${user.email ?? "Guest"}</p>
   </div>
   <ul class="${menuClass} ${size} border-t pt-1">
     <li>

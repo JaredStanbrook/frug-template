@@ -13,6 +13,7 @@ import { logsRoute } from "./routes/admin/logs";
 import { analyticsAdminRoute } from "./routes/admin/analytics";
 import { accessAdminRoute } from "./routes/admin/access.tsx";
 import { accessRoute } from "./routes/access.tsx";
+import { guestRoute } from "./routes/guest.tsx";
 import { cookiesRoute } from "./routes/cookies";
 import { accessGate } from "./middleware/access-gate.middleware.ts";
 import { notesRoute } from "./routes/notes.tsx";
@@ -70,6 +71,9 @@ const app = new Hono<AppEnv>()
 
   // Public pages: home, login, register, logout.
   .route("/", webAuth)
+
+  // Guests' links back in, and guest to account (GUESTS_ENABLED; 404 when off).
+  .route("/m", guestRoute)
 
   // Example feature. Delete once you have a real one.
   .route("/notes", notesRoute)

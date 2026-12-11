@@ -15,6 +15,7 @@ import type { AppEnv } from "../types";
 import { analyticsEvent, type AnalyticsKind } from "../schema/analytics.schema";
 import { users } from "../schema/auth.schema";
 import { randomBase64Url } from "../lib/crypto";
+import { redactLinks } from "../lib/utils";
 
 export const VISITOR_COOKIE = "_fa_vid";
 export const SESSION_COOKIE = "_fa_sid";
@@ -64,10 +65,14 @@ export function summariseUserAgent(ua: string) {
   return { device, browser, os };
 }
 
-/** A path on this site, without its query or fragment, or null if it is not one. */
+/**
+ * A path on this site, without its query or fragment, or null if it is not
+ * one. A guest's link (/m/<token>) keeps its shape but not its token: the
+ * token signs someone in, and analytics is read by more than its owner.
+ */
 export function cleanPath(raw: unknown): string | null {
   if (typeof raw !== "string" || !raw.startsWith("/") || raw.startsWith("//")) return null;
-  const path = raw.split(/[?#]/)[0];
+  const path = redactLinks(raw.split(/[?#]/)[0]);
   return path.length <= 300 ? path : path.slice(0, 300);
 }
 

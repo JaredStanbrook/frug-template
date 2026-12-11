@@ -42,3 +42,7 @@ decisions are marked (owner).
 - 2026-12-10 — The installer runs `npx wrangler types` before typecheck only when `worker-configuration.d.ts` is missing: the file is generated, not committed, and a fresh site may never have built.
 - 2026-12-10 — MCP tool context gains `app` (the parsed AppConfig), not just a time zone: one generic hook, and kits need locale, currency and origin too. Owner approved the contract addition (3.6.0).
 - 2026-12-10 — Ported "add sign-in methods to an existing account" from a site into the template (3.7.0). Left out guest accounts: the template has none, so the guard is "account has an email".
+- 2026-12-11 — Ported guest accounts from a site into the template behind `GUESTS_ENABLED` (default "false", 3.8.0). Kept: the guest row, `/m/<token>` link sign-in, guest-to-account at /register, the link's guards and log redaction. Left out: the site's Twilio code step and texts (the template has no SMS; the site delivers the link and can add a second step) and its booking UI (the template has no guest form; site code calls `auth.createGuest`).
+- 2026-12-11 — A guest's link is open through ACCESS_GATE (`/m/` in OPEN_PREFIXES), like emailed links: it may open in a browser the gate has never seen.
+- 2026-12-11 — Guest phone matching strips spaces, brackets, dots and dashes only; no country-code rewriting (the site's `+61` handling was Australian).
+- 2026-12-11 — `m` joins RESERVED_SEGMENTS (guest links). No shipped kit uses it, so no kit changes.

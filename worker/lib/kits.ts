@@ -65,6 +65,7 @@ export const RESERVED_SEGMENTS = [
   ".well-known",
   "oauth",
   "a",
+  "m",
   "gone",
   "cookies",
   "admin",

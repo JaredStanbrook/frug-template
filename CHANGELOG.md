@@ -10,6 +10,26 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [3.8.0] - 2026-12-11
+
+### Added
+
+- Guest accounts, off by default. Set `GUESTS_ENABLED` to `"true"` and your
+  own form (a booking, a checkout) can call `auth.createGuest()` to sign
+  someone in with only a name and a mobile number. They come back through a
+  private link you send them (`guestLink()`, served at `/m/<token>`), and turn
+  the guest into a full account at `/register`, keeping everything they did.
+  See `docs/guests.md`. With the var off (the default) nothing changes, and
+  `/m/` answers 404.
+- Upgrading: add `"GUESTS_ENABLED": "false"` to `vars` in your
+  `wrangler.jsonc` if the merge did not, then `npm run gen`. No migration.
+
+### Changed
+
+- A sign-up with a mobile number that a guest already has is refused, but
+  only while guests are on.
+- Request logs and analytics drop the token from any `/m/<token>` path.
+
 ## [3.7.0] - 2026-12-10
 
 ### Added

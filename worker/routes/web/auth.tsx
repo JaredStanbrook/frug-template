@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Home } from "@server/views/pages/Home";
 import { Login } from "@server/views/pages/Login";
 import { Register } from "@server/views/pages/Register";
+import { GuestAccount } from "@server/views/pages/Guest";
 import type { AppEnv } from "../../types";
 import { flashToast, htmxRedirect } from "@server/lib/htmx-helpers";
 import { websiteSchema } from "@server/lib/structured-data";
@@ -43,6 +44,20 @@ webAuth.get("/register", async (c) => {
   const { auth, authConfig } = c.var;
   // `?next=`: the page that sent them here, to return to once they are in.
   const next = safeNextPath(c.req.query("next"));
+  // A guest (no email) signed in from their link: their own sign-up, which
+  // makes the guest the account and keeps everything they did.
+  if (auth.user && !auth.user.email && authConfig.security.guests) {
+    if (!authConfig.methods.has("password")) return c.redirect(next);
+    return c.render(
+      <GuestAccount
+        name={auth.user.displayName}
+        phone={auth.user.phoneNumber}
+        passwordPolicy={authConfig.password}
+        next={next}
+      />,
+      { title: "Create an account", noindex: true },
+    );
+  }
   if (auth.user) return c.redirect(next);
 
   // With SINGLE_ACCOUNT on, the form only exists until the owner has signed

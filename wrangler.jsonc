@@ -221,6 +221,13 @@
     // can ever register. Leave "false" for sites with open sign-up.
     "SINGLE_ACCOUNT": "false",
 
+    // Guest accounts: "true" lets your own code (a booking or checkout form)
+    // call `auth.createGuest()` to sign someone in with just a name and a
+    // mobile number, no email. They come back through a private link you send
+    // them (`guestLink()`), and can turn the guest into a full account at
+    // /register. Ignored with SINGLE_ACCOUNT or REQUIRE_EMAIL_VERIFICATION on.
+    "GUESTS_ENABLED": "false",
+
     // First-run admin, so you never need a terminal to get one. Register
     // normally with this exact email and that account becomes an admin — but
     // ONLY while no admin exists yet, so it disarms itself the moment it
