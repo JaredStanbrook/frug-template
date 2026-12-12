@@ -10,6 +10,19 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [4.4.2] - 2026-12-12
+
+### Fixed
+
+- **Smaller gap above the footer.** The footer's top margin drops from
+  `mt-20` to `mt-10` (`worker/views/components/Footer.ts`): pages already
+  pad their own bottom, so the two stacked into a large empty band.
+- **`#modal-container` and `<app-toaster>` moved below the footer**
+  (`worker/views/Layout.tsx`). Between `<main>` and the footer they were
+  flex items in the page column; a site that gives that column a `gap`
+  got one extra gap above the footer for each. Nothing to do by hand; a site
+  that customised its Layout may need to move the two lines itself.
+
 ## [4.4.1] - 2026-12-11
 
 ### Fixed

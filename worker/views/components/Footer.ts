@@ -53,7 +53,7 @@ export const Footer = ({ appName, tagline, user, cookieChoice }: FooterProps) =>
   const pages = getMenuItems(user);
 
   return html`
-    <footer class="mt-20 border-t">
+    <footer class="mt-10 border-t">
       <div class="mx-auto max-w-6xl px-4 pt-10 pb-8">
         <div class="grid gap-8 lg:grid-cols-3">
           <div class="space-y-1">

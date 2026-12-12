@@ -146,9 +146,6 @@ export const Layout: FC<LayoutProps> = (props) => {
         >
           ${props.children}
         </main>
-        <div id="modal-container"></div>
-
-        <app-toaster></app-toaster>
         ${
           props.meta.bare || props.meta.standalone
             ? ""
@@ -164,6 +161,10 @@ export const Layout: FC<LayoutProps> = (props) => {
             ? ""
             : CookieConsent(props.cookies)
         }
+        <!-- After the footer, not between it and <main>: in a column with a gap,
+             these empty elements would each add one above the footer. -->
+        <div id="modal-container"></div>
+        <app-toaster></app-toaster>
       </body>
     </html>
   `;
