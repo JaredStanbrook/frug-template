@@ -54,6 +54,35 @@ const loadIslands = (root: ParentNode = document) => {
   }
 };
 
+/**
+ * A form inside an island is sent by the island's own handler. Until the
+ * island's module arrives (the sign-in islands are a large chunk) there is no
+ * handler, and the browser would send the form itself: a full page POST that
+ * lands back where it started, with what was typed lost. So hold the submit,
+ * load the island, and send the same form again once its handler is there.
+ * Capture phase on document, so it runs before HTMX's boost on the form.
+ */
+document.addEventListener(
+  "submit",
+  (event) => {
+    const form = event.target as HTMLFormElement;
+    const island = form.closest?.(Object.keys(ISLANDS).join(","));
+    if (!island || customElements.get(island.localName)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const submitter = (event as SubmitEvent).submitter;
+    loadIslands();
+    customElements.whenDefined(island.localName).then(() =>
+      // After the upgrade, which is where the island attaches its handlers.
+      setTimeout(() => {
+        if (!form.isConnected) return;
+        form.requestSubmit(submitter && submitter.closest("form") === form ? submitter : null);
+      }),
+    );
+  },
+  true,
+);
+
 declare global {
   interface Window {
     /**

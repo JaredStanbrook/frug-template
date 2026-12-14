@@ -113,7 +113,7 @@ export const Login: FC<LoginProps> = (props) => {
           {/* Password tab content */}
           {hasPassword && (
             <div data-content="password" class="space-y-4">
-              <form id="login-form" class="grid gap-4">
+              <form id="login-form" method="post" class="grid gap-4">
                 {csrfToken && <input type="hidden" name="_csrf" value={csrfToken} />}
 
                 <AuthField id="email" label="Email">
@@ -159,7 +159,7 @@ export const Login: FC<LoginProps> = (props) => {
           {/* PIN tab content */}
           {hasPin && (
             <div data-content="pin" class="space-y-4 hidden">
-              <form id="pin-login-form" class="grid gap-4">
+              <form id="pin-login-form" method="post" class="grid gap-4">
                 {csrfToken && <input type="hidden" name="_csrf" value={csrfToken} />}
 
                 <AuthField id="pin-email" label="Email">
@@ -199,7 +199,7 @@ export const Login: FC<LoginProps> = (props) => {
             <div data-content="passkey" class="space-y-4 hidden">
               <AuthNote icon="key-round">Use your passkey to sign in securely.</AuthNote>
 
-              <form id="passkey-login-form" class="grid gap-4">
+              <form id="passkey-login-form" method="post" class="grid gap-4">
                 {csrfToken && <input type="hidden" name="_csrf" value={csrfToken} />}
 
                 <AuthField id="pk-email" label="Email">
@@ -226,7 +226,7 @@ export const Login: FC<LoginProps> = (props) => {
                 We'll email you a code to sign in with. No password needed.
               </AuthNote>
 
-              <form id="email-code-form" class="grid gap-4">
+              <form id="email-code-form" method="post" class="grid gap-4">
                 {csrfToken && <input type="hidden" name="_csrf" value={csrfToken} />}
 
                 <AuthField id="ec-email" label="Email">
@@ -269,7 +269,7 @@ export const Login: FC<LoginProps> = (props) => {
                 We'll text a code to the mobile number you've confirmed on your profile.
               </AuthNote>
 
-              <form id="sms-login-form" class="grid gap-4">
+              <form id="sms-login-form" method="post" class="grid gap-4">
                 {csrfToken && <input type="hidden" name="_csrf" value={csrfToken} />}
 
                 <AuthField id="sms-phone" label="Mobile number">
@@ -324,7 +324,7 @@ export const Login: FC<LoginProps> = (props) => {
                 Use my security key
               </button>
             </div>
-            <form id="second-step-form" class="grid gap-4 hidden">
+            <form id="second-step-form" method="post" class="grid gap-4 hidden">
               <AuthField id="second-step-code" label="Code">
                 <input
                   id="second-step-code"
