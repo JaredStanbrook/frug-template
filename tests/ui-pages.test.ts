@@ -187,6 +187,35 @@ describe("UI pages load", () => {
     expect(html).toContain('hx-post="/verify-email"');
   });
 
+  /**
+   * The sign-in and sign-up forms are sent by their islands, which load
+   * after the page. A form with no method that is sent before then goes by
+   * GET, and the password with it into the URL, the history and the logs.
+   */
+  it("never sends a sign-in or sign-up form by GET", async () => {
+    const methods = ["password", "pin", "passkey", "email", "sms"];
+    for (const path of ["/login", "/register"]) {
+      const html = await (await get(createTestApp(null, methods), path)).text();
+      const forms = html.match(/<form\b[^>]*>/g) ?? [];
+      expect(forms.length, path).toBeGreaterThan(1);
+      // `dialog` is the cookie dialog's close button, which sends nothing.
+      for (const form of forms) expect(form, path).toMatch(/method="(post|dialog)"/);
+    }
+
+    // Sent before the island loads: back to the form, `?next=` kept.
+    for (const path of ["/login?next=%2Fnotes", "/register"]) {
+      const res = await createTestApp(null).fetch(
+        new Request(`http://localhost${path}`, {
+          method: "POST",
+          body: new URLSearchParams({ email: "a@example.com", password: "secret" }),
+        }),
+        env,
+      );
+      expect(res.status, path).toBe(303);
+      expect(res.headers.get("location"), path).toBe(path);
+    }
+  });
+
   it("offers a password reset only where email can be sent", async () => {
     // The test env's ORIGIN is localhost, where emails are printed instead.
     const local = await (await get(createTestApp(null), "/login")).text();

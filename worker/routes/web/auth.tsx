@@ -27,6 +27,18 @@ export const webAuth = new Hono<AppEnv>();
 
 // The home page is in routes/bubbles.tsx.
 
+// The sign-in and sign-up forms are sent by their islands (auth-login,
+// auth-register) through the JSON API. A form sent before the page's script
+// has run would otherwise go by GET, and its password into the URL, history
+// and logs; the forms say method="post", and this sends such a stray POST
+// back to the page, `?next=` and all, with nothing read from its body.
+const backToForm = (c: Context) => {
+  const url = new URL(c.req.url);
+  return c.redirect(url.pathname + url.search, 303);
+};
+webAuth.post("/login", backToForm);
+webAuth.post("/register", backToForm);
+
 webAuth.get("/register", async (c) => {
   const { auth, authConfig } = c.var;
   // `?next=`: the page that sent them here, to return to once they are in.

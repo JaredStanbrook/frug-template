@@ -10,6 +10,32 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [4.4.3] - 2026-12-14
+
+### Security
+
+- **A password could end up in the URL.** The sign-in and sign-up forms
+  (`worker/views/pages/Login.tsx`, `Register.tsx`) are sent by their
+  islands, which load after the page. A form sent before its island arrived
+  (a slow connection, a quick Enter) went by GET, so the email and password
+  landed in the address bar, the browser history and the server's request
+  log. Now:
+  - every one of those forms says `method="post"`;
+  - `worker/components/main.ts` holds a submit from any island that has not
+    loaded yet, loads it, and sends the form again through the island once
+    it is there, so nothing typed is lost;
+  - `POST /login` and `POST /register` (a form sent before any script ran)
+    answer with a redirect back to the form, `?next=` kept, and read nothing
+    from the body.
+
+### What to do by hand
+
+- Nothing, unless your site has its own form inside a lazily loaded island
+  without a `method`: give it `method="post"`.
+- Request logs from before this release may hold passwords in `/login?…` or
+  `/register?…` lines. Check your Workers logs and delete any you find; ask
+  the people affected to change their password.
+
 ## [4.4.2] - 2026-12-12
 
 ### Fixed

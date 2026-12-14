@@ -100,7 +100,7 @@ export const Register: FC<RegisterProps> = (props) => {
           {/* Password tab content */}
           {hasPassword && (
             <div data-content="password" class="space-y-4">
-              <form id="register-form" class="grid gap-4">
+              <form id="register-form" method="post" class="grid gap-4">
                 {csrfToken && <input type="hidden" name="_csrf" value={csrfToken} />}
 
                 <AuthField id="email" label="Email">
@@ -165,7 +165,7 @@ export const Register: FC<RegisterProps> = (props) => {
           {/* PIN tab content */}
           {hasPin && (
             <div data-content="pin" class="space-y-4 hidden">
-              <form id="pin-form" class="grid gap-4">
+              <form id="pin-form" method="post" class="grid gap-4">
                 {csrfToken && <input type="hidden" name="_csrf" value={csrfToken} />}
 
                 <AuthField id="pin-email" label="Email">
@@ -232,7 +232,7 @@ export const Register: FC<RegisterProps> = (props) => {
                 Passkeys verify your identity using your fingerprint, face, or device PIN.
               </AuthNote>
 
-              <form id="passkey-form" class="grid gap-4">
+              <form id="passkey-form" method="post" class="grid gap-4">
                 {csrfToken && <input type="hidden" name="_csrf" value={csrfToken} />}
 
                 <AuthField id="pk-email" label="Email">
