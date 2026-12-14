@@ -3,7 +3,6 @@
 // Adapted from daisyUI dropdown #1 (MIT) https://daisyui.com/components/dropdown/
 import { html } from "hono/html";
 import { PropsUser } from "@server/schema/auth.schema";
-import { button } from "./button";
 import { kits } from "@server/kits";
 
 // --- CONFIGURATION ---
@@ -14,10 +13,11 @@ import { kits } from "@server/kits";
  * This is the main thing to edit when you add a feature area to a new site.
  */
 const menuConfig: Record<string, Array<{ to: string; name: string }>> = {
-  default: [],
-  user: [{ to: "/notes", name: "Notes" }],
+  default: [{ to: "/studio", name: "Studio" }],
+  user: [{ to: "/studio", name: "Studio" }],
   admin: [
-    { to: "/notes", name: "Notes" },
+    { to: "/studio", name: "Studio" },
+    { to: "/admin/settings", name: "Settings" },
     { to: "/admin/access", name: "Access links" },
     { to: "/admin/logs", name: "System logs" },
     { to: "/admin/analytics", name: "Analytics" },
@@ -78,6 +78,42 @@ const userIcon = svg(
   "size-4",
 );
 const logoutIcon = svg("M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3", "size-4");
+
+/** Three bubbles, the site's mark. Fixed colours: it is a logo, the same in both themes. */
+const brandMark = html`<svg
+  viewBox="0 0 32 32"
+  class="size-8 shrink-0 transition-transform duration-300 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:rotate-6"
+  aria-hidden="true"
+>
+  <circle
+    cx="13"
+    cy="18"
+    r="10"
+    fill="#ff7eb6"
+    fill-opacity="0.35"
+    stroke="#ff4d8d"
+    stroke-width="1.6"
+  />
+  <circle
+    cx="24"
+    cy="9"
+    r="5.5"
+    fill="#7cdcff"
+    fill-opacity="0.35"
+    stroke="#3a86ff"
+    stroke-width="1.4"
+  />
+  <circle
+    cx="25"
+    cy="23"
+    r="3.5"
+    fill="#ffe66d"
+    fill-opacity="0.45"
+    stroke="#f2a900"
+    stroke-width="1.2"
+  />
+  <ellipse cx="9.5" cy="13.5" rx="2.6" ry="1.4" transform="rotate(-35 9.5 13.5)" fill="#fff" />
+</svg>`;
 
 // --- PARTS ---
 
@@ -141,7 +177,6 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
     return currentPath?.startsWith(to) ?? false;
   };
   const current = (to: string) => (isActive(to) ? html`aria-current="page"` : "");
-  const onAuthPage = (path: string) => currentPath?.startsWith(path) ?? false;
 
   return html`
     <header class="fixed inset-x-0 top-0 z-40 border-b bg-base-200">
@@ -150,9 +185,9 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
         <div class="d-navbar-start w-auto flex-1 gap-8">
           <a
             href="/"
-            class="flex h-11 items-center rounded-lg font-semibold focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+            class="group flex h-11 items-center gap-2 rounded-full pr-2 font-display text-xl font-bold focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
           >
-            ${appName}
+            ${brandMark} ${appName}
           </a>
           ${
             menuItems.length
@@ -203,22 +238,9 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
                     ${accountItems(user)}
                   </div>
                 `
-              : html`
-                  <div class="hidden items-center gap-2 lg:flex">
-                    ${
-                      onAuthPage("/login")
-                        ? ""
-                        : html`<a href="/login" class="${button("ghost", "square")}">Sign in</a>`
-                    }
-                    ${
-                      onAuthPage("/register")
-                        ? ""
-                        : html`<a href="/register" class="${button("outline", "square")}"
-                            >Create account</a
-                          >`
-                    }
-                  </div>
-                `
+              : // The site has one account and keeps its way in out of sight:
+                // the owner signs in at /login directly (SINGLE_ACCOUNT).
+                ""
           }
 
           <button
@@ -255,20 +277,7 @@ export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
             ? html`<div class="${menuItems.length ? "mt-4 border-t pt-2" : ""}">
                 ${accountItems(user, "text-base")}
               </div>`
-            : html`<div class="${menuItems.length ? "mt-4 border-t pt-4" : ""} flex gap-2">
-                ${
-                  onAuthPage("/login")
-                    ? ""
-                    : html`<a href="/login" class="${button("ghost", "square")} flex-1">Sign in</a>`
-                }
-                ${
-                  onAuthPage("/register")
-                    ? ""
-                    : html`<a href="/register" class="${button("outline", "square")} flex-1"
-                        >Create account</a
-                      >`
-                }
-              </div>`
+            : ""
         }
       </nav>
 

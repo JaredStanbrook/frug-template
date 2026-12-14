@@ -3,13 +3,11 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { z } from "zod";
 
-import { Home } from "@server/views/pages/Home";
 import { Login } from "@server/views/pages/Login";
 import { Register } from "@server/views/pages/Register";
 import { GuestAccount } from "@server/views/pages/Guest";
 import type { AppEnv } from "../../types";
 import { flashToast, htmxRedirect } from "@server/lib/htmx-helpers";
-import { websiteSchema } from "@server/lib/structured-data";
 import { firstIssue } from "@server/lib/validator";
 import { logAndSanitise } from "@server/lib/errors";
 import { authRateLimit } from "@server/middleware/rate-limit.middleware";
@@ -27,20 +25,7 @@ import {
 
 export const webAuth = new Hono<AppEnv>();
 
-webAuth.get("/", (c) => {
-  const { app } = c.var;
-
-  return c.render(<Home name={app.name} tagline={app.tagline} />, {
-    // The home page is the site's own entry in search results. The site name
-    // alone tells a searcher who has never heard of it nothing, so the title
-    // says what the site is — "{tagline} · {name}" — and the tagline doubles
-    // as the description. A real site should write both for its home page.
-    title: app.tagline || undefined,
-    description: app.tagline,
-    type: "website",
-    jsonLd: [websiteSchema(app)],
-  });
-});
+// The home page is in routes/bubbles.tsx.
 
 webAuth.get("/register", async (c) => {
   const { auth, authConfig } = c.var;

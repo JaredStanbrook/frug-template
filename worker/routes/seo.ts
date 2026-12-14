@@ -19,6 +19,7 @@ export const seoRoute = new Hono<AppEnv>();
  */
 const STATIC_ROUTES: SitemapEntry[] = [
   { loc: "/", changefreq: "weekly", priority: 1.0 },
+  { loc: "/studio", changefreq: "monthly", priority: 0.8 },
   { loc: "/cookies", changefreq: "yearly", priority: 0.1 },
 ];
 

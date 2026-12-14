@@ -59,7 +59,7 @@ export const Footer = ({ appName, tagline, user, cookieChoice }: FooterProps) =>
           <div class="space-y-1">
             <a
               href="/"
-              class="inline-flex min-h-11 items-center rounded-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              class="inline-flex min-h-11 items-center rounded-lg font-display text-lg font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               ${appName}
             </a>
@@ -80,16 +80,18 @@ export const Footer = ({ appName, tagline, user, cookieChoice }: FooterProps) =>
                   )
                 : ""
             }
-            ${column(
-              "Account",
+            ${
+              // Signed out: no way in shown. The one account signs in at /login.
               user
-                ? html`<li><a href="/profile" class="${link}">Profile</a></li>
-                    <li>
-                      <button hx-post="/web/auth/logout" class="${link}">Log out</button>
-                    </li>`
-                : html`<li><a href="/login" class="${link}">Sign in</a></li>
-                    <li><a href="/register" class="${link}">Create account</a></li>`,
-            )}
+                ? column(
+                    "Account",
+                    html`<li><a href="/profile" class="${link}">Profile</a></li>
+                      <li>
+                        <button hx-post="/web/auth/logout" class="${link}">Log out</button>
+                      </li>`,
+                  )
+                : ""
+            }
           </nav>
         </div>
       </div>

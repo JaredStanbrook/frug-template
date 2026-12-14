@@ -168,12 +168,12 @@
     // reject them, and switches for each. List only what the site really
     // sets (worker/config/cookies.config.ts lists every cookie). Empty: only
     // strictly necessary cookies, which need no consent, and no banner.
-    "COOKIE_CATEGORIES": "functional,performance,targeting",
+    "COOKIE_CATEGORIES": "functional,performance",
 
     // --- BRANDING ---
     // CHANGE_ME — how the site names itself in the title, nav and footer.
-    "APP_NAME": "Frug",
-    "APP_TAGLINE": "A Cloudflare Workers starter with batteries included.",
+    "APP_NAME": "Bubbles",
+    "APP_TAGLINE": "Pop them, draw your own, and watch them float.",
     "APP_LOCALE": "en-AU",
     "APP_CURRENCY": "AUD",
     // IANA zone, e.g. "Australia/Perth". Decides what "today" means when a
@@ -228,7 +228,7 @@
     // BOOTSTRAP_ADMIN_EMAIL, and only while no account exists; after that
     // /register is gone for good. Needs BOOTSTRAP_ADMIN_EMAIL set, or nobody
     // can ever register. Leave "false" for sites with open sign-up.
-    "SINGLE_ACCOUNT": "false",
+    "SINGLE_ACCOUNT": "true",
 
     // Guest accounts: "true" lets your own code (a booking or checkout form)
     // call `auth.createGuest()` to sign someone in with just a name and a
@@ -241,7 +241,7 @@
     // normally with this exact email and that account becomes an admin — but
     // ONLY while no admin exists yet, so it disarms itself the moment it
     // works. Safe to leave set; tidier to clear afterwards.
-    "BOOTSTRAP_ADMIN_EMAIL": "",
+    "BOOTSTRAP_ADMIN_EMAIL": "Jared@stanbrook.me",
 
     // --- EMAIL ---
     // CHANGE_ME — the From address for password resets and email
@@ -272,14 +272,14 @@
     // Roles that cannot be self-assigned at registration. Get your first
     // admin with BOOTSTRAP_ADMIN_EMAIL below — no terminal needed.
     "ROLES_RESTRICTED": "admin",
-    "PERMISSIONS_AVAILABLE": "notes.read,notes.create,notes.update,notes.delete,notes.update.any,notes.delete.any,access.read,access.create,access.update",
+    "PERMISSIONS_AVAILABLE": "notes.read,notes.create,notes.update,notes.delete,notes.update.any,notes.delete.any,access.read,access.create,access.update,settings.read,settings.update",
     "ROLES_INHERENT": "user:notes.read,notes.create,notes.update,notes.delete;admin:*",
 
     // --- PASSKEY / WEBAUTHN ---
     // CHANGE_ME — these MUST match the deployed domain or passkeys fail
     // with no useful error. RP_ID is the bare hostname (no scheme, no
     // port); ORIGIN is the full origin users load the site from.
-    "RP_NAME": "Frug",
+    "RP_NAME": "Bubbles",
     "RP_ID": "frugal.stanbrook.me",
     "ORIGIN": "https://frugal.stanbrook.me",
 
@@ -317,7 +317,7 @@
 
     // --- TOTP CONFIG ---
     // TOTP_ISSUER is the name shown in the user's authenticator app.
-    "TOTP_ISSUER": "Frug",
+    "TOTP_ISSUER": "Bubbles",
     "TOTP_ALGORITHM": "SHA1",
     "TOTP_DIGITS": "6",
     "TOTP_PERIOD": "30",

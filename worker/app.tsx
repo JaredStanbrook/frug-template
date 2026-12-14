@@ -12,6 +12,9 @@ import { webAuth } from "./routes/web/auth";
 import { logsRoute } from "./routes/admin/logs";
 import { analyticsAdminRoute } from "./routes/admin/analytics";
 import { accessAdminRoute } from "./routes/admin/access.tsx";
+import { settingsAdminRoute } from "./routes/admin/settings.tsx";
+import { bubblesRoute } from "./routes/bubbles.tsx";
+import { siteSettings } from "./middleware/settings.middleware.ts";
 import { accessRoute } from "./routes/access.tsx";
 import { guestRoute } from "./routes/guest.tsx";
 import { textFlowsAvailable } from "./services/sms.service";
@@ -37,6 +40,7 @@ admin.use("*", requireRole("admin"));
 admin.route("/logs", logsRoute);
 admin.route("/analytics", analyticsAdminRoute);
 admin.route("/access", accessAdminRoute);
+admin.route("/settings", settingsAdminRoute);
 
 // ==========================================
 // 2. MAIN APP
@@ -51,6 +55,10 @@ const app = new Hono<AppEnv>()
   // MCP: /mcp, OAuth discovery, registration and tokens. Machine endpoints,
   // so before the renderer and the access gate. See worker/mcp/.
   .route("/", mcpProtocolRoutes)
+
+  // The admin's site settings (/admin/settings): the name, and the floating
+  // bubbles' config that Layout hands to the browser.
+  .use("*", siteSettings)
 
   // Global renderer (wraps SSR responses in Layout).
   .use("*", globalRenderer)
@@ -71,7 +79,10 @@ const app = new Hono<AppEnv>()
   // MCP sign-in and consent (two factors required). See worker/mcp/routes.tsx.
   .route("/", authorizeRoutes)
 
-  // Public pages: home, login, register, logout.
+  // Home and the bubble studio.
+  .route("/", bubblesRoute)
+
+  // Public pages: login, register, logout.
   .route("/", webAuth)
 
   // Guests' links back in, and guest to account (GUESTS_ENABLED; 404 when off).

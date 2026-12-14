@@ -12,6 +12,7 @@ import { userRoles, rolePermissions, userPermissions } from "../schema/roles.sch
 import { note } from "../schema/note.schema";
 import { kits } from "../kits";
 import { accessLink } from "../schema/access.schema";
+import { siteSetting } from "../schema/settings.schema";
 import { analyticsEvent } from "../schema/analytics.schema";
 import { requireRole } from "../middleware/guard.middleware";
 import { AppEnv } from "@server/types";
@@ -54,6 +55,7 @@ devRouter.get("/", async (c) => {
 
     // Feature tables — add yours here.
     fetchTableData(db, note, "note"),
+    fetchTableData(db, siteSetting, "site_setting"),
     ...kits.tables.map(({ name, table }) => fetchTableData(db, table, name)),
     fetchTableData(db, accessLink, "access_link"),
     fetchTableData(db, analyticsEvent, "analytics_event"),
@@ -360,6 +362,7 @@ devRouter.get("/json", async (c) => {
     fetchTableData(db, rolePermissions, "role_permissions"),
     fetchTableData(db, userPermissions, "user_permissions"),
     fetchTableData(db, note, "note"),
+    fetchTableData(db, siteSetting, "site_setting"),
     ...kits.tables.map(({ name, table }) => fetchTableData(db, table, name)),
     fetchTableData(db, accessLink, "access_link"),
   ]);

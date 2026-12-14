@@ -10,6 +10,7 @@ import type { OptionalCategory } from "@server/config/cookies.config";
 import { CONSENT_SCRIPT, type Consent } from "@server/lib/consent";
 import { MOTION_SCRIPT } from "@server/lib/motion";
 import { THEME_SCRIPT } from "@server/lib/theme";
+import type { FieldConfig } from "@server/schema/settings.schema";
 
 interface LayoutProps {
   meta: ResolvedMeta;
@@ -34,6 +35,8 @@ interface LayoutProps {
    * and the second run fails to re-register its custom elements.
    */
   assetVersion: string;
+  /** The floating bubbles' config, from /admin/settings. Null: no bubbles. */
+  bubbles?: FieldConfig | null;
 }
 
 export const Layout: FC<LayoutProps> = (props) => {
@@ -118,7 +121,18 @@ export const Layout: FC<LayoutProps> = (props) => {
         class="bg-base-200 text-base-content antialiased min-h-screen font-sans flex flex-col"
       >
         <theme-provider defaultTheme="system"></theme-provider>
-
+        ${
+          props.bubbles && !props.meta.bare && !props.meta.standalone
+            ? html`<!-- The floating bubbles (worker/components/bubbles/field.ts). hx-preserve
+                   keeps the same element, and the bubbles on it, across boosted
+                   page changes; the config beside it is swapped, so a saved
+                   setting reaches a page that is already open. -->
+                <script type="application/json" id="bubble-config">
+                  ${raw(JSON.stringify(props.bubbles).replace(/</g, "\\u003c"))}
+                </script>
+                <bubble-field id="bubble-field" hx-preserve="true"></bubble-field>`
+            : ""
+        }
         ${
           props.meta.standalone
             ? ""

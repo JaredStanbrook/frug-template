@@ -72,6 +72,14 @@ export const COOKIES: CookieEntry[] = [
     duration: "6 months",
   },
   {
+    // Strictly necessary as "user input": the visitor asks the site to keep
+    // what they drew, and this is where it is kept. Nothing else reads them.
+    name: "bub0 … bub5",
+    category: "necessary",
+    purpose: "Keep the bubbles you draw in the studio, so they float on every page.",
+    duration: "1 year, or until you pop them",
+  },
+  {
     name: "_fa_vid",
     category: "performance",
     purpose: "A random id that tells this site's analytics your visits apart from other people's.",

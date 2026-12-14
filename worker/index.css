@@ -42,131 +42,200 @@
    on a light-mode machine, and dark for someone who chose light. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* THEME: none on purpose.
-   The template ships plain: greys, the system font, small corners, no
-   ornament, so a site's design starts from its own product (the `design`
-   skill) instead of from this one. Replace these values with the approved
-   tokens in DESIGN.md. Every colour is a role, never a hue: change the value,
-   not the class names in the markup. */
+/* THEME: "Bubble bath". Soft periwinkle pages, white cards that float, a
+   grape ink, bubblegum pink for the one main action, round everything, and
+   Fredoka, a rounded face, for all of it. Every pair below was checked: text
+   on each surface clears 4.5:1, secondary text (/70) clears 4.5:1 and a
+   field's edge (/50) clears 3:1, in both modes. Change the values, not the
+   class names in the markup. */
+
+@font-face {
+  font-family: "Fredoka";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  /* A new file name whenever the font changes: /fonts/* is cached a year. */
+  src: url("/fonts/fredoka-latin-wght-v1.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 :root {
   /* Tells the browser to render native controls (checkboxes, radios,
-     scrollbars, date pickers) in the matching scheme. Without it a native
-     checkbox stays light-on-dark and looks pasted on. */
+     scrollbars, date pickers) in the matching scheme. */
   color-scheme: light;
 
-  /* Surfaces, as daisyUI orders them, and the text on them. base-100 is a
-     raised surface (a card, a menu, a dialog), base-200 the page and the
-     fields on it, base-300 a quiet fill and the hover. The rest is the text
-     at a strength: secondary text at 70% (`text-base-content/70`), a field's
-     edge at 50% (`border-base-content/50`, over the 3:1 an edge needs) and
-     hairlines at 12% (the `border` default). */
-  --color-base-100: oklch(1 0 0);
-  --color-base-200: oklch(1 0 0);
-  --color-base-300: oklch(0.95 0 0);
-  --color-base-content: oklch(0.2 0 0);
+  /* base-100 is a raised surface (a card, a menu, a dialog), base-200 the
+     page and the fields on it, base-300 a quiet fill and the hover. */
+  --color-base-100: oklch(0.995 0.006 300);
+  --color-base-200: oklch(0.965 0.022 275);
+  --color-base-300: oklch(0.925 0.04 280);
+  --color-base-content: oklch(0.26 0.08 290);
 
-  --color-primary: oklch(0.3 0 0); /* white on it 13:1 */
+  --color-primary: oklch(0.55 0.21 355); /* bubblegum; white on it 5.5:1 */
   --color-primary-content: oklch(1 0 0);
-  --color-secondary: oklch(0.94 0 0);
-  --color-secondary-content: oklch(0.2 0 0);
-  --color-accent: oklch(0.55 0 0);
-  --color-accent-content: oklch(1 0 0);
-  --color-neutral: oklch(0.2 0 0);
+  --color-secondary: oklch(0.88 0.07 200); /* lagoon */
+  --color-secondary-content: oklch(0.26 0.08 290);
+  --color-accent: oklch(0.87 0.13 90); /* lemon */
+  --color-accent-content: oklch(0.26 0.08 290);
+  --color-neutral: oklch(0.26 0.08 290);
   --color-neutral-content: oklch(1 0 0);
 
-  /* Status roles, so a feature never has to reach for a raw palette colour
-     (`bg-emerald-100` has no dark counterpart). The only hues in the theme:
-     they carry meaning, not a look. */
-  --color-info: oklch(0.3 0 0);
+  --color-info: oklch(0.5 0.15 255);
   --color-info-content: oklch(1 0 0);
-  --color-success: oklch(0.5 0.13 150);
+  --color-success: oklch(0.5 0.13 155);
   --color-success-content: oklch(1 0 0);
-  --color-warning: oklch(0.82 0.15 85);
-  --color-warning-content: oklch(0.25 0 0);
-  --color-error: oklch(0.55 0.2 27);
+  --color-warning: oklch(0.83 0.15 80);
+  --color-warning-content: oklch(0.26 0.08 290);
+  --color-error: oklch(0.54 0.2 25);
   --color-error-content: oklch(1 0 0);
 
-  /* Charts and markers, the one set daisyUI has no names for: steps of grey
-     until a site chooses its own. */
-  --color-chart-1: oklch(0.3 0 0);
-  --color-chart-2: oklch(0.45 0 0);
-  --color-chart-3: oklch(0.6 0 0);
-  --color-chart-4: oklch(0.72 0 0);
-  --color-chart-5: oklch(0.84 0 0);
+  --color-chart-1: oklch(0.62 0.2 355);
+  --color-chart-2: oklch(0.65 0.12 200);
+  --color-chart-3: oklch(0.75 0.15 85);
+  --color-chart-4: oklch(0.55 0.18 300);
+  --color-chart-5: oklch(0.68 0.14 155);
 
-  /* `field` is a button or input (and Tailwind's `rounded-lg`, the scale
-     below), `box` a card or dialog, `selector` a checkbox or badge. */
-  --radius-field: 0.25rem;
-  --radius-box: 0.25rem;
-  --radius-selector: 0.25rem;
+  /* Round: a field is a pill at 44px, a card a soft blob. */
+  --radius-field: 1.375rem;
+  --radius-box: 1.75rem;
+  --radius-selector: 0.75rem;
 
-  /* A field is 44px tall (10 × 0.275rem), the template's touch target.
-     `--border` is daisyUI's border width; `--depth: 0` keeps its raised look
-     off. */
   --size-field: 0.275rem;
   --size-selector: 0.25rem;
   --border: 1px;
   --depth: 0;
   --noise: 0;
 
-  /* Shadows only lift a floating layer (a menu, a dialog) off the page. */
-  --shadow-ink: oklch(0 0 0 / 0.12);
+  /* Shadows are tinted with the ink, so cards float rather than smudge. */
+  --shadow-ink: oklch(0.35 0.1 290 / 0.14);
 
-  /* The system's own faces: no font file, no third party. */
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    "Fredoka", ui-rounded, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   --font-display: var(--font-sans);
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono:
     ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
   --shadow-2xs: 0 1px 0 0 var(--shadow-ink);
-  --shadow-xs: 0 1px 1px 0 var(--shadow-ink);
-  --shadow-sm: 0 1px 2px 0 var(--shadow-ink);
-  --shadow: 0 1px 3px 0 var(--shadow-ink);
-  --shadow-md: 0 4px 10px -4px var(--shadow-ink);
-  --shadow-lg: 0 10px 24px -8px var(--shadow-ink);
-  --shadow-xl: 0 16px 32px -10px var(--shadow-ink);
-  --shadow-2xl: 0 24px 48px -12px var(--shadow-ink);
+  --shadow-xs: 0 1px 2px 0 var(--shadow-ink);
+  --shadow-sm: 0 2px 8px -2px var(--shadow-ink);
+  --shadow: 0 3px 10px -2px var(--shadow-ink);
+  --shadow-md: 0 8px 20px -8px var(--shadow-ink);
+  --shadow-lg: 0 14px 30px -10px var(--shadow-ink);
+  --shadow-xl: 0 22px 44px -14px var(--shadow-ink);
+  --shadow-2xl: 0 30px 60px -18px var(--shadow-ink);
 }
 
-/* The same roles, inverted. */
+/* Night swim: the same roles on a deep grape. */
 .dark {
   color-scheme: dark;
 
-  --color-base-100: oklch(0.21 0 0);
-  --color-base-200: oklch(0.18 0 0);
-  --color-base-300: oklch(0.26 0 0);
-  --color-base-content: oklch(0.95 0 0);
+  --color-base-100: oklch(0.27 0.06 290);
+  --color-base-200: oklch(0.205 0.05 288);
+  --color-base-300: oklch(0.34 0.07 290);
+  --color-base-content: oklch(0.95 0.02 300);
 
-  --color-primary: oklch(0.92 0 0);
-  --color-primary-content: oklch(0.18 0 0);
-  --color-secondary: oklch(0.28 0 0);
-  --color-secondary-content: oklch(0.95 0 0);
-  --color-accent: oklch(0.7 0 0);
-  --color-accent-content: oklch(0.18 0 0);
-  --color-neutral: oklch(0.95 0 0);
-  --color-neutral-content: oklch(0.18 0 0);
+  --color-primary: oklch(0.78 0.15 355);
+  --color-primary-content: oklch(0.2 0.05 290);
+  --color-secondary: oklch(0.42 0.08 215);
+  --color-secondary-content: oklch(0.95 0.02 300);
+  --color-accent: oklch(0.86 0.13 90);
+  --color-accent-content: oklch(0.2 0.05 290);
+  --color-neutral: oklch(0.95 0.02 300);
+  --color-neutral-content: oklch(0.2 0.05 290);
 
-  /* Brighter, so each still clears 4.5:1 against a dark field. */
-  --color-info: oklch(0.92 0 0);
-  --color-info-content: oklch(0.18 0 0);
-  --color-success: oklch(0.72 0.15 150);
-  --color-success-content: oklch(0.18 0 0);
-  --color-warning: oklch(0.84 0.15 85);
-  --color-warning-content: oklch(0.18 0 0);
-  --color-error: oklch(0.68 0.19 27);
-  --color-error-content: oklch(0.18 0 0);
+  --color-info: oklch(0.78 0.12 250);
+  --color-info-content: oklch(0.2 0.05 290);
+  --color-success: oklch(0.74 0.15 155);
+  --color-success-content: oklch(0.2 0.05 290);
+  --color-warning: oklch(0.85 0.15 85);
+  --color-warning-content: oklch(0.2 0.05 290);
+  --color-error: oklch(0.7 0.18 25);
+  --color-error-content: oklch(0.2 0.05 290);
 
-  --color-chart-1: oklch(0.92 0 0);
-  --color-chart-2: oklch(0.78 0 0);
-  --color-chart-3: oklch(0.64 0 0);
-  --color-chart-4: oklch(0.5 0 0);
-  --color-chart-5: oklch(0.38 0 0);
+  --color-chart-1: oklch(0.78 0.15 355);
+  --color-chart-2: oklch(0.78 0.1 200);
+  --color-chart-3: oklch(0.86 0.13 90);
+  --color-chart-4: oklch(0.72 0.14 300);
+  --color-chart-5: oklch(0.78 0.13 155);
 
-  --shadow-ink: oklch(0 0 0 / 0.6);
+  --shadow-ink: oklch(0 0 0 / 0.5);
+}
+
+/* The page: soft blobs of colour behind everything, fixed so they do not
+   scroll (and cost nothing per frame). */
+@layer base {
+  body {
+    background-image:
+      radial-gradient(
+        48rem 32rem at 8% -6%,
+        color-mix(in oklab, var(--color-primary) 13%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        40rem 30rem at 96% 12%,
+        color-mix(in oklab, var(--color-secondary) 55%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        44rem 30rem at 60% 108%,
+        color-mix(in oklab, var(--color-accent) 30%, transparent),
+        transparent 70%
+      );
+    background-attachment: fixed;
+  }
+}
+
+/* BUBBLES */
+
+/* The floating field keeps its own live picture through a page change; the
+   cross-fade would otherwise ghost a frozen copy of it. */
+::view-transition-old(bubble-field) {
+  display: none;
+}
+::view-transition-new(bubble-field) {
+  animation: none;
+}
+
+/* A saved bubble bobs gently on its shelf. `--i` staggers them. */
+@utility bubble-bob {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: bubble-bob 4.2s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * -0.7s);
+  }
+}
+@keyframes bubble-bob {
+  50% {
+    translate: 0 -6px;
+    rotate: 2deg;
+  }
+}
+
+/* The home page's name: each letter a bubble that bobs on its own beat, in
+   the primary colour with a glossy rim of the page behind it. */
+@utility bubble-letters {
+  & > span {
+    display: inline-block;
+    color: var(--color-primary);
+    text-shadow:
+      0 0.06em 0 color-mix(in oklab, var(--color-primary) 35%, var(--color-base-content)),
+      0 0.14em 0.3em color-mix(in oklab, var(--color-primary) 30%, transparent);
+  }
+  & > span:nth-child(3n + 2) {
+    color: color-mix(in oklab, var(--color-primary) 55%, var(--color-chart-4));
+  }
+  & > span:nth-child(3n) {
+    color: color-mix(in oklab, var(--color-primary) 50%, var(--color-info));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & > span {
+      animation: bubble-bob 3.2s ease-in-out infinite;
+      animation-delay: calc(var(--i, 0) * -0.37s);
+    }
+  }
 }
 
 /* daisyUI adds its colour classes itself. The chart colours are registered

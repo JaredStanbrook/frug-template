@@ -5,6 +5,7 @@ import { readConsent } from "../lib/consent";
 import { resolveMeta, type PageMeta } from "../lib/seo";
 import { assetVersion } from "../lib/asset-version";
 import { isGateEnabled, isGatedPath } from "../services/access-gate.service";
+import { fieldConfig } from "../schema/settings.schema";
 
 declare module "hono" {
   interface ContextRenderer {
@@ -50,6 +51,7 @@ export const globalRenderer = jsxRenderer(
         currentPath={c.req.path}
         kit={c.var.kit}
         assetVersion={assetVersion(c)}
+        bubbles={c.var.settings?.bubblesEnabled ? fieldConfig(c.var.settings) : null}
         cookies={{ offered: offeredCategories(c.env), consent: readConsent(c) }}
       >
         {children}

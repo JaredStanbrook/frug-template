@@ -118,6 +118,7 @@ describe("UI pages load", () => {
 
     for (const path of [
       "/",
+      "/studio",
       "/login",
       "/register",
       "/cookies",
@@ -237,7 +238,7 @@ describe("UI pages load", () => {
   it("redirects signed-out visitors away from protected pages", async () => {
     const testApp = createTestApp(null);
 
-    for (const path of ["/profile", "/notes", "/admin/logs"]) {
+    for (const path of ["/profile", "/notes", "/admin/logs", "/admin/settings"]) {
       const res = await get(testApp, path);
       expect(res.status, `GET ${path}`).toBe(302);
       expect(res.headers.get("location"), `GET ${path}`).toBe("/login");
@@ -255,6 +256,7 @@ describe("UI pages load", () => {
       "/notes/1/edit",
       "/admin/logs",
       "/admin/analytics",
+      "/admin/settings",
     ]) {
       const res = await get(testApp, path);
       expect(res.status, `GET ${path}`).toBe(200);
@@ -342,6 +344,8 @@ describe("UI pages load", () => {
 
     const pages: [Hono<AppEnv>, string][] = [
       [signedOut, "/"],
+      [signedOut, "/studio"],
+      [signedIn, "/admin/settings"],
       [signedOut, "/login"],
       [signedOut, "/register"],
       [multiMethod, "/login"],

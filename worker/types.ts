@@ -125,6 +125,8 @@ export type Variables = {
   accessLink?: import("./schema/access.schema").SelectAccessLink;
   /** The starter kit serving this request, if any. See worker/kits.ts. */
   kit?: string;
+  /** The admin's site settings (/admin/settings). Set before the renderer. */
+  settings?: import("./schema/settings.schema").SiteSettings;
 };
 
 export type AppEnv = {

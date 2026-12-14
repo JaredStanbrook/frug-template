@@ -19,6 +19,8 @@ import "./ui/ThemeToggle";
 import "./ui/NavUserMenu";
 // First-party analytics: idle until the visitor allows performance cookies.
 import "./analytics";
+// The floating bubbles, on every page (Layout renders <bubble-field>).
+import "./bubbles/field";
 
 /**
  * Components only some pages use — sign-in, registration, the profile —
@@ -44,6 +46,7 @@ const ISLANDS: Record<string, () => Promise<unknown>> = {
   "profile-sms-2fa": () => import("./ui/ProfileIslands"),
   "profile-remove-button": () => import("./ui/ProfileIslands"),
   "profile-delete-modal": () => import("./ui/ProfileIslands"),
+  "bubble-studio": () => import("./bubbles/studio"),
 };
 
 const loadIslands = (root: ParentNode = document) => {

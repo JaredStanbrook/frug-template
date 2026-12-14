@@ -79,6 +79,7 @@ export const RESERVED_SEGMENTS = [
   "reset-password",
   "verify-email",
   "notes",
+  "studio",
   "examples",
   "api",
   "static",

@@ -9,7 +9,7 @@ import type { SafeUser } from "../schema/auth.schema";
  */
 // Add your objects to the union. Starter kits pass their own name (e.g. "crm"),
 // checked against `<kit>.<action>` permissions the same way.
-type Resource = "notes" | "access" | (string & {});
+type Resource = "notes" | "access" | "settings" | (string & {});
 type Action = "read" | "create" | "update" | "delete";
 
 export class AccessControl {
