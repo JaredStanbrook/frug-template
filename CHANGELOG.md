@@ -10,6 +10,35 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [4.4.4] - 2026-12-15
+
+### Fixed
+
+Two ways `npm run template -- upgrade` (`scripts/template.ts`) failed on a
+site several releases behind. Both turned up upgrading a real site from
+0.4.0.
+
+- **One edited file blocked the whole upgrade.** When the template removed a
+  file the site had edited, the removal no longer matched and `git apply`
+  refused the entire patch, so nothing was applied. 3.3.0, which turned
+  `.claude/skills/frugal/` into a link to `.agents/skills/frugal/`, hit every
+  site that had touched the frugal skill. Such a file is now removed with the
+  rest, and listed with `git diff <old release> HEAD -- <file>`, which shows
+  the site's edits so they can be moved to where the template keeps the file
+  now.
+- **A site upgrading across 3.4.0 did not build.** Upgrades leave `kits/` to
+  the site, so `kits/index.ts`, which the template's code imports, never
+  arrived. When a site has none, the upgrade now adds the template's empty
+  registry. An existing one is left alone.
+
+### What to do by hand
+
+- An upgrade runs the site's own copy of the script. To upgrade from a
+  release before this one with the fix, take this release's script first:
+  `git show frugal/v4.4.4:scripts/template.ts > scripts/template.ts` (after
+  `npm run template`, which fetches the tags), commit it, then run
+  `npm run template -- upgrade`.
+
 ## [4.4.3] - 2026-12-14
 
 ### Security

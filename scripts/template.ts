@@ -28,13 +28,19 @@
  *   - CHANGELOG.md and frugal.json: the site's own. The template's changelog
  *     is printed instead, and frugal.json is set to the new version.
  *   - design/brand.md: the site's own brand. The template's is its own site's.
+ *   - kits/: the site's installed kits. Only kits/index.ts, the registry, is
+ *     brought over, and only when the site has none yet (an upgrade across
+ *     3.4.0, which introduced it): the template's is the empty one.
  *   - files this repo has deleted (the notes example, say): listed, skipped.
+ * A file the template removes (or turns into a link) that this repo had
+ * edited is removed too, or the patch would not apply at all: the edits stay
+ * in git history, and the files are listed with the command that shows them.
  * Everything else is a three-way merge. Conflicts are left as markers in the
  * files, exactly as `git merge` leaves them.
  */
 
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const FILE = "frugal.json";
 const DEFAULT_TEMPLATE = "https://github.com/JaredStanbrook/frug-template";
@@ -160,6 +166,20 @@ const upgrade = (record: TemplateRecord, target?: string) => {
   );
   const skip = [...NOT_PATCHED, ...deletedHere.map((f) => f.path)];
 
+  // A deletion applies only to the exact text it removes, and one that fails
+  // makes `git apply` refuse the whole patch, so a removed file this repo had
+  // edited blocked every other change. (Turning a file into a symlink is a
+  // removal too.) Reset each to its old template text so the removal applies;
+  // the edits stay in HEAD.
+  const removedEdited = changed
+    .filter(({ kind }) => kind === "D" || kind === "T")
+    .map(({ path }) => path)
+    .filter((path) => {
+      const here = tryGit(["rev-parse", `HEAD:${path}`]);
+      return here !== null && here !== tryGit(["rev-parse", `${range[0]}:${path}`]);
+    });
+  if (removedEdited.length) git(["checkout", range[0], "--", ...removedEdited]);
+
   const patch = gitRaw([
     "diff",
     "--binary",
@@ -179,6 +199,17 @@ const upgrade = (record: TemplateRecord, target?: string) => {
     }
   }
 
+  // kits/ is the site's, but the template's code imports kits/index.ts, so a
+  // site upgrading across 3.4.0 needs the (empty) registry to build.
+  const registry = "kits/index.ts";
+  const theirs = tryGit(["cat-file", "-e", `${tag(to!)}:${registry}`]) !== null;
+  const addedRegistry = theirs && !existsSync(registry);
+  if (addedRegistry) {
+    mkdirSync("kits", { recursive: true });
+    writeFileSync(registry, gitRaw(["show", `${tag(to!)}:${registry}`]));
+    git(["add", registry]);
+  }
+
   writeRecord({ ...record, version: to! });
   git(["add", FILE]);
 
@@ -189,6 +220,12 @@ const upgrade = (record: TemplateRecord, target?: string) => {
     console.log("Skipped, because this repo deleted them (port by hand if still wanted):");
     for (const f of deletedHere) console.log(`  ${f.path}`);
   }
+  if (removedEdited.length) {
+    console.log("Removed or replaced by the template, though this repo had edited them.");
+    console.log("Move any edit you still want to where the template now keeps it:");
+    for (const path of removedEdited) console.log(`  git diff ${range[0]} HEAD -- ${path}`);
+  }
+  if (addedRegistry) console.log(`Added ${registry}, the starter kit registry (empty).`);
   if (changed.some(({ path }) => path.startsWith("worker/schema/"))) {
     console.log("The schema changed: run `npm run gen` to write this repo's migration.");
   }
