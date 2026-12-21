@@ -339,6 +339,11 @@ export const checkKitSet = (manifests: KitManifest[], frugVersion: string): stri
 
 export type Kit = {
   manifest: KitManifest;
+  /** Runs on every Cron Trigger configured by the site. Await all work. */
+  scheduled?: (
+    event: Pick<ScheduledController, "cron" | "scheduledTime">,
+    env: AppEnv["Bindings"],
+  ) => Promise<void>;
   /** Mounted at manifest.routePrefix. */
   routes?: Hono<AppEnv>;
   /** Registered on /mcp alongside the template's own tools. */

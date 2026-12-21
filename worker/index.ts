@@ -7,6 +7,7 @@ import { HTTPException } from "hono/http-exception";
 import type { AppEnv } from "./types";
 
 import routes from "./app";
+import { kits } from "./kits";
 
 import { requireSecrets } from "./middleware/secrets.middleware";
 import { configMiddleware } from "./middleware/config.middleware";
@@ -113,4 +114,4 @@ worker.notFound(async (c) => {
   return response.status === 404 && wantsPage ? renderNotFound(c) : response;
 });
 
-export default worker;
+export default Object.assign(worker, { scheduled: kits.scheduled });

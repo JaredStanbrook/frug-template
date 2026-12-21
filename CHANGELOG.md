@@ -10,6 +10,14 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [4.5.0] - 2026-12-21
+
+### Added
+
+- Kits can run scheduled tasks on the same Cloudflare Worker as the site.
+  Existing sites need no changes. For a kit that requires a schedule, add
+  its Cron Trigger to `wrangler.jsonc` and redeploy. See `docs/kits.md`.
+
 ## [4.4.4] - 2026-12-15
 
 ### Fixed

@@ -126,7 +126,20 @@ export const loadKits = (kits: Kit[], frugVersion: string) => {
     };
   };
 
-  return { kits, router, nav, tools, publicPaths, tables, withKitAuth };
+  const scheduled: NonNullable<Kit["scheduled"]> = async (event, env) => {
+    const results = await Promise.allSettled(kits.map(async (kit) => kit.scheduled?.(event, env)));
+    const failures = results.flatMap((result, i) =>
+      result.status === "rejected" ? [kits[i].manifest.name] : [],
+    );
+    if (failures.length) {
+      throw new AggregateError(
+        results.flatMap((result) => (result.status === "rejected" ? [result.reason] : [])),
+        `Scheduled kits failed: ${failures.join(", ")}`,
+      );
+    }
+  };
+
+  return { kits, scheduled, router, nav, tools, publicPaths, tables, withKitAuth };
 };
 
 export const kits = loadKits(KITS, frugal.version);

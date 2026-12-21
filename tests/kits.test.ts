@@ -166,3 +166,45 @@ describe("loading kits", () => {
     expect(() => loadKits([example], "9.0.0")).toThrow(/A starter kit cannot load/);
   });
 });
+
+describe("scheduled kits", () => {
+  const tick = { cron: "* * * * *", scheduledTime: 180000 };
+  const env = {} as import("../worker/types").Bindings;
+  const manifest = (name: string) => ({
+    name,
+    routePrefix: "/" + name,
+    version: "1.0.0",
+    frug: ">=4.5.0 <5.0.0",
+  });
+
+  it("accepts a tick without installed kits", async () => {
+    const { default: worker } = await import("../worker/index");
+    expect(worker.fetch).toBeTypeOf("function");
+    await worker.scheduled(tick, env);
+  });
+
+  it("awaits other kits even when a handler throws synchronously", async () => {
+    const done = vi.fn();
+    const registry = loadKits(
+      [
+        {
+          manifest: manifest("broken"),
+          scheduled() {
+            throw new Error("failed");
+          },
+        },
+        { manifest: manifest("plain") },
+        {
+          manifest: manifest("working"),
+          async scheduled(event, bindings) {
+            await new Promise((resolve) => setTimeout(resolve, 5));
+            done(event, bindings);
+          },
+        },
+      ],
+      frugal.version,
+    );
+    await expect(registry.scheduled(tick, env)).rejects.toThrow("broken");
+    expect(done).toHaveBeenCalledExactlyOnceWith(tick, env);
+  });
+});

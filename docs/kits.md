@@ -9,7 +9,7 @@ file. This page is the contract and the installer.
 ```
 kits/<name>/
   kit.json      manifest (below)
-  index.ts      default-exports defineKit({ manifest, routes, tools, tables })
+  index.ts      default-exports defineKit({ manifest, routes, tools, tables, scheduled })
   routes/       a Hono router, mounted at /<name>
   views/        Hono JSX, bare semantic HTML
   mcp/          tools made with defineTool
@@ -58,6 +58,40 @@ rule fails, and says which.
   settings (`timezone`, `locale`, `currency`, `origin`), as in `c.var.app`.
   Added in 3.6.0: a kit that uses it needs `"frug": ">=3.6.0 …"`.
 - A console warning once per isolate for each missing required env var.
+
+## Scheduled work (4.5.0 and later)
+
+A site can use [Cloudflare Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/)
+on its existing Worker. No trigger is enabled by default. Add a top-level
+entry to the site's `wrangler.jsonc` and redeploy. For example, to run every
+minute, merge this schedule with any existing crons.
+
+```json
+{ "triggers": { "crons": ["* * * * *"] } }
+```
+
+Kits that depend on this hook should require `>=4.5.0 <5.0.0` in `kit.json`
+and document their cadence in the kit README. The installer leaves site
+schedules alone. Several kits can share one trigger.
+
+```ts
+export default defineKit({
+  manifest,
+  async scheduled({ cron, scheduledTime }, env) {
+    if (cron !== "* * * * *") return;
+    await runDueJobs(env.DB, scheduledTime);
+  },
+});
+```
+
+Every configured trigger invokes every installed hook. Times are UTC and
+`scheduledTime` is milliseconds since the Unix epoch. Hooks receive raw
+bindings without HTTP middleware or a signed-in user. Await all work.
+The Worker waits for all hooks and reports failed kit names if any throw.
+
+The kit owns durable job state. Claim a bounded batch of due jobs atomically,
+make side effects idempotent, and recover expired claims on later ticks.
+Remove a trigger when no installed kit or site task needs it.
 
 ## UI rules
 
