@@ -10,6 +10,11 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [4.9.0] - 2026-12-22
+
+- The menu and footer group administrator links in a separate column. Kits
+  can mark their own administration links for this group.
+
 ## [4.8.0] - 2026-12-22
 
 - Kits using template accounts share the standard header and footer and can

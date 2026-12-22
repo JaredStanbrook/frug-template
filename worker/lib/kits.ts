@@ -25,6 +25,8 @@ export type KitNavItem = {
   href: string;
   /** Roles that see it. Unset: every signed-in user. */
   roles?: string[];
+  /** Show in the Administration group for site admins. */
+  admin?: boolean;
 };
 
 export type KitManifest = {
@@ -254,6 +256,8 @@ export const manifestErrors = (raw: unknown): string[] => {
         if (!under(n.href, prefix)) err(`nav "${n.label}" links to ${n.href}, outside ${prefix}.`);
         if (n.roles !== undefined && !isStringArray(n.roles))
           err(`nav "${n.label}": "roles" must be a list of role names.`);
+        if (n.admin !== undefined && typeof n.admin !== "boolean")
+          err(`nav "${n.label}": "admin" must be true or false.`);
       });
   }
 

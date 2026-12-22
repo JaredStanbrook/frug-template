@@ -60,7 +60,9 @@ export const Footer = ({
   accessGateEnabled,
   kitNavigation,
 }: FooterProps) => {
-  const pages = getMenuItems(user, accessGateEnabled, kitNavigation);
+  const items = getMenuItems(user, accessGateEnabled, kitNavigation);
+  const pages = items.filter((item) => !item.admin);
+  const adminLinks = items.filter((item) => item.admin);
 
   return html`
     <footer class="mt-10 border-t">
@@ -77,13 +79,24 @@ export const Footer = ({
           </div>
           <nav
             aria-label="Footer"
-            class="flex flex-wrap gap-x-16 gap-y-8 lg:col-span-2 lg:justify-end"
+            class="flex flex-col flex-wrap gap-x-16 gap-y-8 sm:flex-row lg:col-span-2 lg:justify-end"
           >
             ${
               pages.length
                 ? column(
                     "Pages",
                     pages.map(
+                      (item) =>
+                        html`<li><a href="${item.to}" class="${link}">${item.name}</a></li>`,
+                    ),
+                  )
+                : ""
+            }
+            ${
+              adminLinks.length
+                ? column(
+                    "Administration",
+                    adminLinks.map(
                       (item) =>
                         html`<li><a href="${item.to}" class="${link}">${item.name}</a></li>`,
                     ),

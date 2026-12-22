@@ -15,14 +15,16 @@ import { kits } from "@server/kits";
  *
  * This is the main thing to edit when you add a feature area to a new site.
  */
-const menuConfig: Record<string, Array<{ to: string; name: string }>> = {
+type MenuLink = { to: string; name: string; admin?: boolean };
+
+const menuConfig: Record<string, MenuLink[]> = {
   default: [],
   user: [{ to: "/notes", name: "Notes" }],
   admin: [
     { to: "/notes", name: "Notes" },
-    { to: "/admin/access", name: "Access links" },
-    { to: "/admin/logs", name: "System logs" },
-    { to: "/admin/analytics", name: "Analytics" },
+    { to: "/admin/access", name: "Access links", admin: true },
+    { to: "/admin/logs", name: "System logs", admin: true },
+    { to: "/admin/analytics", name: "Analytics", admin: true },
   ],
 };
 
@@ -32,7 +34,7 @@ export const getMenuItems = (
   accessGateEnabled = false,
   kitNavigation: KitNavItem[] = [],
 ) => {
-  const items: { to: string; name: string }[] = [];
+  const items: MenuLink[] = [];
   const seen = new Set<string>();
 
   const roles = user?.roles ?? [];
@@ -52,9 +54,9 @@ export const getMenuItems = (
     const show = item.roles
       ? item.roles.some((r) => roles.includes(r) || (r === "default" && !user))
       : !!user;
-    if (!show || seen.has(item.href)) continue;
+    if (!show || (item.admin && !roles.includes("admin")) || seen.has(item.href)) continue;
     seen.add(item.href);
-    items.push({ to: item.href, name: item.label });
+    items.push({ to: item.href, name: item.label, admin: item.admin });
   }
 
   return items.length > 0 ? items : menuConfig.default;
@@ -107,6 +109,19 @@ const menuClass =
   "d-menu w-full p-0 [--d-menu-active-bg:var(--color-base-300)] [--d-menu-active-fg:var(--color-base-content)] " +
   "[&_li>*]:min-h-11 [&_li>*]:content-center [&_[aria-current]]:font-semibold";
 
+const menuSection = (
+  heading: string,
+  links: MenuLink[],
+  current: (to: string) => ReturnType<typeof html> | "",
+) => html`
+  <section aria-label="${heading}">
+    <h2 class="px-3 py-2 text-sm font-semibold">${heading}</h2>
+    <ul class="${menuClass} text-base">
+      ${links.map((item) => html`<li><a href="${item.to}" ${current(item.to)}>${item.name}</a></li>`)}
+    </ul>
+  </section>
+`;
+
 /**
  * Name and email, then Profile and Log out. Shared by the dropdown (`text-sm`)
  * and the phone panel (`text-base`, to match its links).
@@ -151,7 +166,9 @@ export const NavBar = ({
   kitNavigation,
 }: NavBarProps) => {
   const menuItems = getMenuItems(user, accessGateEnabled, kitNavigation);
-  const compact = menuItems.length > 5;
+  const adminLinks = menuItems.filter((item) => item.admin);
+  const pages = menuItems.filter((item) => !item.admin);
+  const compact = menuItems.length > 5 || adminLinks.length > 0;
   const mobileOnly = compact ? "" : "lg:hidden";
 
   const isActive = (to: string) => {
@@ -260,17 +277,12 @@ export const NavBar = ({
         aria-label="${compact ? "Main" : "Mobile"}"
         class="inset-x-0 top-16 bottom-auto m-0 max-h-[calc(100dvh-4rem)] w-full border-0 border-b bg-base-200 p-4 text-base-content shadow-md transition-[opacity,translate,display,overlay] transition-discrete duration-150 not-open:-translate-y-1 not-open:opacity-0 starting:open:-translate-y-1 starting:open:opacity-0 motion-reduce:transition-none ${mobileOnly}"
       >
-        ${
-          menuItems.length
-            ? html`<ul class="${menuClass} text-base">
-                ${menuItems.map(
-                  (item) =>
-                    html`<li><a href="${item.to}" ${current(item.to)}>${item.name}</a></li>`,
-                )}
-              </ul>`
-            : ""
-        }
-        ${
+        <div class="mx-auto max-w-6xl">
+          <div class="grid gap-4 ${adminLinks.length && pages.length ? "sm:grid-cols-2" : ""}">
+            ${pages.length ? menuSection("Pages", pages, current) : ""}
+            ${adminLinks.length ? menuSection("Administration", adminLinks, current) : ""}
+          </div>
+          ${
           user
             ? html`<div class="${menuItems.length ? "mt-4 border-t pt-2" : ""}">
                 ${accountItems(user, "text-base")}
@@ -290,6 +302,7 @@ export const NavBar = ({
                 }
               </div>`
         }
+        </div>
       </nav>
 
       <script>

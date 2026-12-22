@@ -11,6 +11,7 @@ vi.mock("../kits/index", async () => ({
         return user.id === "u1"
           ? [
               { label: "Member tools", href: "/example/member" },
+              { label: "Manage example", href: "/example/manage", admin: true },
               { label: "Outside the kit", href: "/example/../admin" },
             ]
           : [];
@@ -105,6 +106,22 @@ describe("template with the example kit installed", () => {
       env(),
     );
     expect(await other.text()).not.toContain("Member tools");
+  });
+
+  it("puts site and kit admin links in an Administration group", async () => {
+    const admin = { ...member, roles: ["admin"] };
+    const page = await createTestApp(admin).fetch(new Request("http://localhost/example"), env());
+    const html = await page.text();
+    expect(html.match(/>Administration<\/h2>/g)).toHaveLength(2);
+    expect(html).toContain('href="/admin/logs"');
+    expect(html).toContain('href="/example/manage"');
+    const regular = await createTestApp(member).fetch(
+      new Request("http://localhost/example"),
+      env(),
+    );
+    const regularHtml = await regular.text();
+    expect(regularHtml).not.toContain('href="/example/manage"');
+    expect(regularHtml).not.toContain(">Administration</h2>");
   });
 
   it("returns only the fragment to an HTMX request", async () => {
