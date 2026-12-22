@@ -128,6 +128,7 @@ const app = new Hono<AppEnv>()
       signIn: await auth.signInMethods(user.id),
       texting: textFlowsAvailable(c.env),
       locale: c.var.app.locale,
+      sections: await Promise.all(kits.kits.map((kit) => kit.profileSection?.(c.var.db, user))),
       smsCallingCode: c.env.SMS_COUNTRY_CODE,
       emailing: emailFlowsAvailable(c.env),
       securityKeys: await auth.securityKeys(user.id),

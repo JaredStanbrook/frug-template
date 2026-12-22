@@ -23,6 +23,7 @@ const styles: Record<string, string> = {
   default: "bg-base-300 text-base-content/70 border-base-content/12",
 };
 export interface ProfileProps {
+  sections?: ({ title: string; content: import("hono/jsx").Child } | null | undefined)[];
   user: SafeUser;
   config: AuthConfig;
   /** MCP clients holding a grant on this account. */
@@ -207,6 +208,10 @@ export const ProfilePage: FC<ProfileProps> = (props) => {
           </Fact>
         </dl>
       </Row>
+
+      {props.sections?.map(
+        (section) => section && <Row title={section.title}>{section.content}</Row>,
+      )}
 
       {/* Two categories, kept apart: the ways to sign in, then what is asked
           after. A guest has nothing to sign in with until they make an account. */}

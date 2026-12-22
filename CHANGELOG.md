@@ -10,6 +10,10 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [4.10.0] - 2026-12-22
+
+- Installed kits can add account-specific form sections to the shared profile page.
+
 ## [4.9.1] - 2026-12-22
 
 - The account profile mobile editor has a country calling-code picker and

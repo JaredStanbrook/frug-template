@@ -348,6 +348,11 @@ export type Kit = {
   accountRegistration?: string;
   /** Keep the template's sign-in and registration pages for this kit. */
   usesHostAuth?: boolean;
+  /** Render account-specific fields on /profile. Return null when the kit does not apply. */
+  profileSection?: (
+    db: AppEnv["Variables"]["db"],
+    user: SafeUser,
+  ) => Promise<{ title: string; content: import("hono/jsx").Child } | null>;
   /** Additional menu links for the authenticated user, within the kit prefix. */
   navigation?: (db: AppEnv["Variables"]["db"], user: SafeUser) => Promise<KitNavItem[]>;
   /** Clean up kit data before the authenticated account is deleted. */

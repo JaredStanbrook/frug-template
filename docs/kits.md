@@ -185,3 +185,10 @@ Administration group, visible only to site admins.
 An optional `beforeAccountDeletion(db, userId)` hook runs after template
 reauthentication and before identity deletion. A returned message prevents
 deletion. Keep cleanup idempotent so the user can retry after a failure.
+
+### Account profile fields
+
+Implement the optional async `profileSection(db, user)` hook to return
+`{ title, content }` for the signed-in account, or `null` when it does not apply.
+Render a form in `content` that posts to your kit route. Authorize the user and
+validate the submitted fields there, then redirect browser saves to `/profile`.
