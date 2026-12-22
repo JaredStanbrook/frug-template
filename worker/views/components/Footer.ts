@@ -3,6 +3,7 @@
 import { html, raw } from "hono/html";
 import type { PropsUser } from "@server/schema/auth.schema";
 import { ThemeSwitch } from "./ThemeSwitch";
+import type { KitNavItem } from "@server/lib/kits";
 import { getMenuItems } from "./NavBar";
 
 interface FooterProps {
@@ -10,6 +11,7 @@ interface FooterProps {
   tagline?: string;
   user?: PropsUser | null;
   accessGateEnabled?: boolean;
+  kitNavigation?: KitNavItem[];
   /** True when the site offers optional cookies: the link then reopens the choice. */
   cookieChoice?: boolean;
 }
@@ -56,8 +58,9 @@ export const Footer = ({
   user,
   cookieChoice,
   accessGateEnabled,
+  kitNavigation,
 }: FooterProps) => {
-  const pages = getMenuItems(user, accessGateEnabled);
+  const pages = getMenuItems(user, accessGateEnabled, kitNavigation);
 
   return html`
     <footer class="mt-10 border-t">

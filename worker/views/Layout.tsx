@@ -11,6 +11,8 @@ import { CONSENT_SCRIPT, type Consent } from "@server/lib/consent";
 import { MOTION_SCRIPT } from "@server/lib/motion";
 import { THEME_SCRIPT } from "@server/lib/theme";
 
+import type { KitNavItem } from "@server/lib/kits";
+
 interface LayoutProps {
   meta: ResolvedMeta;
   children?: Child;
@@ -18,6 +20,7 @@ interface LayoutProps {
   user?: PropsUser | null;
   currentPath?: string;
   accountHome?: string;
+  kitNavigation?: KitNavItem[];
   accessGateEnabled?: boolean;
   /** Set on a starter kit's pages: styles its bare HTML (worker/index.css). */
   kit?: string;
@@ -139,6 +142,7 @@ export const Layout: FC<LayoutProps> = (props) => {
                   user: props.user,
                   currentPath: props.currentPath,
                   accessGateEnabled: props.accessGateEnabled,
+                  kitNavigation: props.kitNavigation,
                 })
         }
 
@@ -162,6 +166,7 @@ export const Layout: FC<LayoutProps> = (props) => {
                 user: props.user,
                 cookieChoice: !!props.cookies?.offered.length,
                 accessGateEnabled: props.accessGateEnabled,
+                kitNavigation: props.kitNavigation,
               })
         }
         ${

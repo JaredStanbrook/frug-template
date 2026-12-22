@@ -10,6 +10,11 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [4.8.0] - 2026-12-22
+
+- Kits using template accounts share the standard header and footer and can
+  add links to them based on the signed-in user's access.
+
 ## [4.7.1] - 2026-12-22
 
 - Installing a kit removes the shipped Notes example pages and tools. The

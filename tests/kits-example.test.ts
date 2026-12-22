@@ -4,7 +4,19 @@ import { Hono } from "hono";
 // The app as a site would run it with the example kit installed: the registry
 // installer-written kits/index.ts would hold, swapped in before anything loads.
 vi.mock("../kits/index", async () => ({
-  KITS: [(await import("./fixtures/kits/example")).default],
+  KITS: [
+    {
+      ...(await import("./fixtures/kits/example")).default,
+      async navigation(_db: unknown, user: { id: string }) {
+        return user.id === "u1"
+          ? [
+              { label: "Member tools", href: "/example/member" },
+              { label: "Outside the kit", href: "/example/../admin" },
+            ]
+          : [];
+      },
+    },
+  ],
 }));
 
 import app from "../worker/app";
@@ -78,6 +90,21 @@ describe("template with the example kit installed", () => {
     expect(html).toContain('data-kit="example"');
     expect(html).toContain("<h1>Example kit</h1>");
     expect(html).toContain('href="/example"'); // its nav item
+  });
+
+  it("merges safe per-user kit links into the standard header and footer", async () => {
+    const rendered = await createTestApp(member).fetch(
+      new Request("http://localhost/example"),
+      env(),
+    );
+    const html = await rendered.text();
+    expect(html.match(/href="\/example\/member"/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(html).not.toContain("Outside the kit");
+    const other = await createTestApp({ ...member, id: "u2" }).fetch(
+      new Request("http://localhost/example"),
+      env(),
+    );
+    expect(await other.text()).not.toContain("Member tools");
   });
 
   it("returns only the fragment to an HTMX request", async () => {

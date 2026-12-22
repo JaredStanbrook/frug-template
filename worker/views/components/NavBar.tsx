@@ -5,6 +5,7 @@ import { html } from "hono/html";
 import { PropsUser } from "@server/schema/auth.schema";
 import { button } from "./button";
 import { notesExample } from "@server/notes-example";
+import type { KitNavItem } from "@server/lib/kits";
 import { kits } from "@server/kits";
 
 // --- CONFIGURATION ---
@@ -26,7 +27,11 @@ const menuConfig: Record<string, Array<{ to: string; name: string }>> = {
 };
 
 /** The links a user sees: the nav's, and the footer's Pages column. */
-export const getMenuItems = (user: PropsUser | null | undefined, accessGateEnabled = false) => {
+export const getMenuItems = (
+  user: PropsUser | null | undefined,
+  accessGateEnabled = false,
+  kitNavigation: KitNavItem[] = [],
+) => {
   const items: { to: string; name: string }[] = [];
   const seen = new Set<string>();
 
@@ -43,7 +48,7 @@ export const getMenuItems = (user: PropsUser | null | undefined, accessGateEnabl
 
   // Installed starter kits' links (kit.json "nav"): every signed-in user's
   // unless the item names roles; "default" in its roles shows it signed out.
-  for (const item of kits.nav) {
+  for (const item of [...kits.nav, ...kitNavigation]) {
     const show = item.roles
       ? item.roles.some((r) => roles.includes(r) || (r === "default" && !user))
       : !!user;
@@ -128,6 +133,7 @@ interface NavBarProps {
   user?: PropsUser | null;
   currentPath?: string;
   accessGateEnabled?: boolean;
+  kitNavigation?: KitNavItem[];
 }
 
 /**
@@ -137,8 +143,16 @@ interface NavBarProps {
  * closes them. Where the browser cannot anchor a popover to its button yet,
  * daisyUI opens the account menu in the middle of the screen instead.
  */
-export const NavBar = ({ appName, user, currentPath, accessGateEnabled }: NavBarProps) => {
-  const menuItems = getMenuItems(user, accessGateEnabled);
+export const NavBar = ({
+  appName,
+  user,
+  currentPath,
+  accessGateEnabled,
+  kitNavigation,
+}: NavBarProps) => {
+  const menuItems = getMenuItems(user, accessGateEnabled, kitNavigation);
+  const compact = menuItems.length > 5;
+  const mobileOnly = compact ? "" : "lg:hidden";
 
   const isActive = (to: string) => {
     if (to === "/") return currentPath === to;
@@ -159,7 +173,7 @@ export const NavBar = ({ appName, user, currentPath, accessGateEnabled }: NavBar
             ${appName}
           </a>
           ${
-            menuItems.length
+            menuItems.length && !compact
               ? html`<nav aria-label="Main" class="hidden lg:block">
                   <ul class="flex items-center gap-1">
                     ${menuItems.map(
@@ -183,30 +197,32 @@ export const NavBar = ({ appName, user, currentPath, accessGateEnabled }: NavBar
         <div class="d-navbar-end w-auto gap-2">
           ${
             user
-              ? html`
-                  <button
-                    type="button"
-                    popovertarget="account-menu"
-                    aria-expanded="false"
-                    style="anchor-name: --account-menu"
-                    class="-mr-1 hidden size-11 items-center justify-center rounded-lg transition-colors hover:bg-base-300 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none lg:inline-flex"
-                  >
-                    <span class="sr-only">Account menu</span>
-                    <span
-                      class="flex size-9 items-center justify-center rounded-lg border bg-base-100 text-xs font-semibold"
-                      aria-hidden="true"
-                      >${initials(user)}</span
+              ? compact
+                ? ""
+                : html`
+                    <button
+                      type="button"
+                      popovertarget="account-menu"
+                      aria-expanded="false"
+                      style="anchor-name: --account-menu"
+                      class="-mr-1 hidden size-11 items-center justify-center rounded-lg transition-colors hover:bg-base-300 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none lg:inline-flex"
                     >
-                  </button>
-                  <div
-                    id="account-menu"
-                    popover
-                    style="position-anchor: --account-menu"
-                    class="d-dropdown d-dropdown-end w-64 rounded-lg border bg-base-100 p-1 shadow-md supports-[position-area:bottom]:mt-3.5"
-                  >
-                    ${accountItems(user)}
-                  </div>
-                `
+                      <span class="sr-only">Account menu</span>
+                      <span
+                        class="flex size-9 items-center justify-center rounded-lg border bg-base-100 text-xs font-semibold"
+                        aria-hidden="true"
+                        >${initials(user)}</span
+                      >
+                    </button>
+                    <div
+                      id="account-menu"
+                      popover
+                      style="position-anchor: --account-menu"
+                      class="d-dropdown d-dropdown-end w-64 rounded-lg border bg-base-100 p-1 shadow-md supports-[position-area:bottom]:mt-3.5"
+                    >
+                      ${accountItems(user)}
+                    </div>
+                  `
               : html`
                   <div class="hidden items-center gap-2 lg:flex">
                     ${
@@ -231,7 +247,7 @@ export const NavBar = ({ appName, user, currentPath, accessGateEnabled }: NavBar
             popovertarget="mobile-menu"
             aria-expanded="false"
             aria-controls="mobile-menu"
-            class="group -mr-3 inline-flex size-11 items-center justify-center rounded-lg transition-colors hover:bg-base-300 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none lg:hidden"
+            class="group -mr-3 inline-flex size-11 items-center justify-center rounded-lg transition-colors hover:bg-base-300 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none ${mobileOnly}"
           >
             <span class="sr-only">Menu</span>
             ${menuIcon} ${closeIcon}
@@ -241,8 +257,8 @@ export const NavBar = ({ appName, user, currentPath, accessGateEnabled }: NavBar
       <nav
         id="mobile-menu"
         popover
-        aria-label="Mobile"
-        class="inset-x-0 top-16 bottom-auto m-0 max-h-[calc(100dvh-4rem)] w-full border-0 border-b bg-base-200 p-4 text-base-content shadow-md transition-[opacity,translate,display,overlay] transition-discrete duration-150 not-open:-translate-y-1 not-open:opacity-0 starting:open:-translate-y-1 starting:open:opacity-0 motion-reduce:transition-none lg:hidden"
+        aria-label="${compact ? "Main" : "Mobile"}"
+        class="inset-x-0 top-16 bottom-auto m-0 max-h-[calc(100dvh-4rem)] w-full border-0 border-b bg-base-200 p-4 text-base-content shadow-md transition-[opacity,translate,display,overlay] transition-discrete duration-150 not-open:-translate-y-1 not-open:opacity-0 starting:open:-translate-y-1 starting:open:opacity-0 motion-reduce:transition-none ${mobileOnly}"
       >
         ${
           menuItems.length

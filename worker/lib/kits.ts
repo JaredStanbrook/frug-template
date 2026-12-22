@@ -6,6 +6,7 @@
 
 import type { Hono } from "hono";
 import type { SQLiteTable } from "drizzle-orm/sqlite-core";
+import type { SafeUser } from "../schema/auth.schema";
 import type { AppEnv } from "../types";
 import type { McpTool } from "../mcp/tools/define";
 
@@ -343,6 +344,8 @@ export type Kit = {
   accountRegistration?: string;
   /** Keep the template's sign-in and registration pages for this kit. */
   usesHostAuth?: boolean;
+  /** Additional menu links for the authenticated user, within the kit prefix. */
+  navigation?: (db: AppEnv["Variables"]["db"], user: SafeUser) => Promise<KitNavItem[]>;
   /** Clean up kit data before the authenticated account is deleted. */
   beforeAccountDeletion?: (db: AppEnv["Variables"]["db"], userId: string) => Promise<string | void>;
   /** Runs on every Cron Trigger configured by the site. Await all work. */

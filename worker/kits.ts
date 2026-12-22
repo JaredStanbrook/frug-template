@@ -110,6 +110,32 @@ export const loadKits = (kits: Kit[], frugVersion: string) => {
   }
 
   const nav: KitNavItem[] = kits.flatMap((k) => k.manifest.nav ?? []);
+  const navigationFor = async (
+    db: AppEnv["Variables"]["db"],
+    user: NonNullable<AppEnv["Variables"]["auth"]["user"]>,
+  ): Promise<KitNavItem[]> => {
+    const groups = await Promise.all(
+      kits.map(async (kit) => {
+        if (!kit.navigation) return [];
+        try {
+          const prefix = kit.manifest.routePrefix;
+          const origin = "https://kit.invalid";
+          return (await kit.navigation(db, user)).filter(({ href }) => {
+            const url = URL.parse(href, origin);
+            return (
+              href.startsWith(prefix) &&
+              url?.origin === origin &&
+              (url.pathname === prefix || url.pathname.startsWith(prefix + "/"))
+            );
+          });
+        } catch {
+          console.warn(`[kits] Could not load navigation for ${kit.manifest.name}.`);
+          return [];
+        }
+      }),
+    );
+    return groups.flat();
+  };
   const tools: McpTool<any, any>[] = kits.flatMap((k) => k.tools ?? []);
   const publicPaths = kits.flatMap((k) => k.manifest.public ?? []);
   const tables = kits.flatMap((k) =>
@@ -157,6 +183,7 @@ export const loadKits = (kits: Kit[], frugVersion: string) => {
     scheduled,
     router,
     nav,
+    navigationFor,
     tools,
     publicPaths,
     tables,

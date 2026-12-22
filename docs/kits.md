@@ -176,6 +176,11 @@ Template administrators can still sign in at `/login?account=admin`.
 A kit that uses template accounts can export `usesHostAuth: true` with its
 `accountRegistration` URL. Its own routes read the authenticated user from
 `c.var.auth.user`. The kit remains responsible for domain-level authorization.
+The standard header and footer combine manifest `nav` links with optional
+links returned by `navigation(db, user)` for signed-in users. Return links
+within the kit's route prefix and continue to authorize each destination in
+the kit's routes.
+
 An optional `beforeAccountDeletion(db, userId)` hook runs after template
 reauthentication and before identity deletion. A returned message prevents
 deletion. Keep cleanup idempotent so the user can retry after a failure.

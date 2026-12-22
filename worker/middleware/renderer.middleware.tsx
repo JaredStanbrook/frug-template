@@ -30,9 +30,9 @@ export const globalRenderer = jsxRenderer(
     const app = c.var.app;
     const user = c.var.auth?.user || null;
     const meta = resolveMeta(pageMeta as PageMeta, app, new URL(c.req.url));
-    const accountHome = kits.accountKits.find((kit) => kit.manifest.name === c.var.kit)?.manifest
-      .routePrefix;
-    if (accountHome) meta.bare = true;
+    const accountKit = kits.accountKits.find((kit) => kit.manifest.name === c.var.kit);
+    const accountHome = accountKit?.manifest.routePrefix;
+    if (accountKit && !accountKit.usesHostAuth) meta.bare = true;
     // A visitor the access gate has not let in (on /gone, /login, /register)
     // gets no nav and no tagline or share image in the head: each would
     // describe the site being kept private. Only on gated paths: with
@@ -46,10 +46,13 @@ export const globalRenderer = jsxRenderer(
       meta.jsonLd = [];
     }
 
+    const kitNavigation =
+      user && !meta.bare && !meta.standalone ? await kits.navigationFor(c.var.db, user) : undefined;
     return (
       <Layout
         meta={meta}
         accountHome={accountHome}
+        kitNavigation={kitNavigation}
         accessGateEnabled={isGateEnabled(c.env)}
         app={app}
         user={user}
