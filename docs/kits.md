@@ -43,6 +43,10 @@ Unknown fields are an error. MCP tool scopes must start `<name>:`, and a tool's
 `permission` must be one the kit declares. The worker refuses to start if any
 rule fails, and says which.
 
+Installing a kit removes the shipped Notes example folder and its routes,
+menu links and MCP tools. The schema remains to preserve existing Notes
+rows. Removing a kit does not restore the example.
+
 ## What a kit gets
 
 - Its router at `/<name>`, after the site layout and the access gate. Guard
@@ -50,7 +54,7 @@ rule fails, and says which.
   `AccessControl.authorize(user, "<name>", action, ownerId)`.
 - `c.render()` and `htmxResponse()` as any page. `hx-boost` sends `HX-Request`
   on ordinary links, so pick fragment responses by `HX-Target`, as
-  `worker/routes/notes.tsx` does.
+  `examples/notes-demo/routes.tsx` does before kit installation.
 - Its pages inside `<main data-kit="<name>">`, which `worker/index.css` styles
   from the theme tokens.
 - Its nav items, tools, permissions, grants and tables (in `/dev`).

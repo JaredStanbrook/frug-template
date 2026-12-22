@@ -80,6 +80,13 @@ beforeEach(() => {
   for (const f of ["frugal.json", "package.json", "drizzle/0000_init.sql"]) {
     cpSync(join(REPO, f), join(root, f), { recursive: true });
   }
+  mkdirSync(join(root, "worker"), { recursive: true });
+  mkdirSync(join(root, "examples", "notes-demo"), { recursive: true });
+  writeFileSync(join(root, "examples", "notes-demo", "routes.tsx"), "// Notes example");
+  writeFileSync(
+    join(root, "worker", "notes-example.ts"),
+    'import "../examples/notes-demo/routes";',
+  );
   writeFileSync(join(root, ".dev.vars.example"), DEV_VARS);
   mkdirSync(join(root, "kits"));
   writeFileSync(join(root, "kits/index.ts"), registrySource([]));
@@ -164,6 +171,14 @@ describe("kit add", () => {
     expect(lock.kits.example.sha256).toMatch(/^[0-9a-f]{64}$/);
     expect(output.join("\n")).toMatch(
       /Installed example 1\.0\.0[\s\S]*EXAMPLE_TOKEN[\s\S]*\/example/,
+    );
+  });
+
+  it("removes the Notes example from the installed copy", async () => {
+    await addKit(ctx, "example.zip");
+    expect(existsSync(join(root, "examples", "notes-demo"))).toBe(false);
+    expect(readFileSync(join(root, "worker", "notes-example.ts"), "utf8")).toContain(
+      "enabled: false",
     );
   });
 

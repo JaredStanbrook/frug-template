@@ -1,12 +1,12 @@
-// worker/services/notes.service.ts
+// examples/notes-demo/service.ts
 //
 // EXAMPLE FEATURE — the notes queries, shared by the HTMX routes
-// (worker/routes/notes.tsx) and the MCP tools (worker/mcp/tools/notes.ts), so
+// and MCP tools in this folder, so
 // both answer from the same `where` clause. Delete with the rest of notes.
 
 import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
-import type { Variables } from "../types";
-import { note, type NoteAccent } from "../schema/note.schema";
+import type { Variables } from "@server/types";
+import { note, type NoteAccent } from "@server/schema/note.schema";
 
 type Db = Variables["db"];
 

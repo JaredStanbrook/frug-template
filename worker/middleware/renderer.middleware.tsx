@@ -50,6 +50,7 @@ export const globalRenderer = jsxRenderer(
       <Layout
         meta={meta}
         accountHome={accountHome}
+        accessGateEnabled={isGateEnabled(c.env)}
         app={app}
         user={user}
         currentPath={c.req.path}

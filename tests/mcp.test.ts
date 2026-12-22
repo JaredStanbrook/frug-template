@@ -1,3 +1,4 @@
+import { notesExample } from "../worker/notes-example";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
 // Exact tool and scope lists: the template's own, whatever kits this site has
@@ -199,12 +200,14 @@ describe("discovery", () => {
     const meta = (await (await call("/.well-known/oauth-protected-resource/mcp")).json()) as any;
     expect(meta.resource).toBe(MCP);
     expect(meta.authorization_servers).toEqual([ORIGIN]);
-    expect(meta.scopes_supported).toEqual(["notes:read"]);
+    expect(meta.scopes_supported ?? []).toEqual(notesExample.enabled ? ["notes:read"] : []);
 
     const as = (await (await call("/.well-known/oauth-authorization-server")).json()) as any;
     expect(as.authorization_endpoint).toBe(`${ORIGIN}/authorize`);
     expect(as.registration_endpoint).toBe(`${ORIGIN}/oauth/register`);
-    expect(as.scopes_supported).toEqual(["notes:read", "notes:write"]);
+    expect(as.scopes_supported ?? []).toEqual(
+      notesExample.enabled ? ["notes:read", "notes:write"] : [],
+    );
   });
 });
 
@@ -247,7 +250,7 @@ describe("/authorize", () => {
   });
 });
 
-describe("tools", () => {
+describe.skipIf(!notesExample.enabled)("tools", () => {
   it("lists only the tools the user's permissions allow", async () => {
     const viewer = await addUser("viewer@example.test", "viewer");
     expect(await toolNames(await connect(viewer, ["notes:read"]))).toEqual([
@@ -256,16 +259,14 @@ describe("tools", () => {
     ]);
 
     const user = await addUser("user@example.test", "user");
-    expect(await toolNames(await connect(user, ["notes:read"]))).toEqual([
-      "whoami",
-      "list_notes",
-      "create_note",
-    ]);
+    expect(
+      await toolNames(await connect(user, notesExample.enabled ? ["notes:read"] : [])),
+    ).toEqual(["whoami", "list_notes", "create_note"]);
   });
 
   it("answers a write without its scope with 403 insufficient_scope", async () => {
     const user = await addUser("user@example.test", "user");
-    const token = await connect(user, ["notes:read"]);
+    const token = await connect(user, notesExample.enabled ? ["notes:read"] : []);
     const res = await rpc(token, "tools/call", {
       name: "create_note",
       arguments: { title: "Nope" },
@@ -306,7 +307,7 @@ describe("tools", () => {
 
   it("applies a revoked role on the next request, not the next token", async () => {
     const user = await addUser("user@example.test", "user");
-    const token = await connect(user, ["notes:read"]);
+    const token = await connect(user, notesExample.enabled ? ["notes:read"] : []);
     await db.delete(userRoles).where(eq(userRoles.userId, user.id));
     expect(await toolNames(token)).toEqual(["whoami"]);
 
@@ -326,7 +327,7 @@ describe("connected apps", () => {
 
   it("lists a grant on the profile and disconnects it, killing its token", async () => {
     const user = await addUser("user@example.test", "user");
-    const token = await connect(user, ["notes:read"]);
+    const token = await connect(user, notesExample.enabled ? ["notes:read"] : []);
 
     const page = await (await call("/profile", {}, signedIn(user))).text();
     expect(page).toContain("Test agent");
@@ -344,7 +345,7 @@ describe("connected apps", () => {
 
   it("signing out everywhere disconnects every app", async () => {
     const user = await addUser("user@example.test", "user");
-    const token = await connect(user, ["notes:read"]);
+    const token = await connect(user, notesExample.enabled ? ["notes:read"] : []);
     const res = await call(
       "/api/auth/sessions/revoke-all",
       { method: "POST", headers: { origin: ORIGIN } },
@@ -370,7 +371,10 @@ describe("CORS", () => {
     );
 
     // The real request, too: the Origin check would otherwise answer 403.
-    const token = await connect(await addUser("user@example.test", "user"), ["notes:read"]);
+    const token = await connect(
+      await addUser("user@example.test", "user"),
+      notesExample.enabled ? ["notes:read"] : [],
+    );
     const listed = await call("/mcp", {
       method: "POST",
       headers: {

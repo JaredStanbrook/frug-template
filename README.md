@@ -191,25 +191,24 @@ never delete code to turn one off.
 ## Adding a feature
 
 The `notes` feature is a complete worked example — schema, validation,
-guarded routes, ownership checks, HTMX fragments and soft deletes — in four
-small files. To build your own, copy its shape:
+guarded routes, ownership checks, HTMX fragments and soft deletes — in
+`examples/notes-demo/`. To build your own, copy its shape:
 
 1. **Schema** — `worker/schema/note.schema.ts`. Define the Drizzle table,
    spread `ownershipColumns` for `userId` + timestamps, and derive Zod
    schemas with `drizzle-zod`.
 2. **Migration** — `npm run gen`. Cloudflare applies it on the next deploy.
-3. **Views** — `worker/views/notes/NoteComponents.tsx`. Pure functions of
+3. **Views** — `examples/notes-demo/NoteComponents.tsx`. Pure functions of
    props; no data access. Give every HTMX-swappable fragment a stable `id`.
-4. **Routes** — `worker/routes/notes.tsx`. Guard with `requireUser`, validate
+4. **Routes** — `examples/notes-demo/routes.tsx`. Guard with `requireUser`, validate
    with `zValidator`, authorize with `AccessControl`, respond with
    `htmxResponse`.
 5. **Mount** — add the router in `worker/app.tsx` and a nav link in `NavBar.tsx`.
 6. **Permissions** — add the strings to `PERMISSIONS_AVAILABLE` and the
    resource to the `Resource` type.
 
-Then delete the notes files: `worker/schema/note.schema.ts`,
-`worker/routes/notes.tsx`, `worker/views/notes/`, and its references in
-`worker/app.tsx`, `worker/routes/dev.tsx` and `NavBar.tsx`.
+Installing a starter kit removes the Notes example pages and tools. The
+schema remains so migration generation preserves existing Notes data.
 
 ---
 

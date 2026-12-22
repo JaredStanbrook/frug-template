@@ -106,7 +106,7 @@ export const flashToast = (
 };
 
 /**
- * These helpers are meant to be used together. `worker/routes/notes.tsx` is a
+ * These helpers are meant to be used together. `examples/notes-demo/routes.tsx` is a
  * complete worked example, but the shape is:
  *
  *   // List: fragment for HTMX, full page for a direct visit or hx-boost.

@@ -10,6 +10,7 @@ import { users, credentials, verificationCodes, authLogs } from "../schema/auth.
 import { userDevices } from "../schema/session.schema";
 import { userRoles, rolePermissions, userPermissions } from "../schema/roles.schema";
 import { note } from "../schema/note.schema";
+import { notesExample } from "../notes-example";
 import { kits } from "../kits";
 import { accessLink } from "../schema/access.schema";
 import { analyticsEvent } from "../schema/analytics.schema";
@@ -53,7 +54,7 @@ devRouter.get("/", async (c) => {
     fetchTableData(db, userPermissions, "user_permissions"),
 
     // Feature tables — add yours here.
-    fetchTableData(db, note, "note"),
+    ...(notesExample.enabled ? [fetchTableData(db, note, "note")] : []),
     ...kits.tables.map(({ name, table }) => fetchTableData(db, table, name)),
     fetchTableData(db, accessLink, "access_link"),
     fetchTableData(db, analyticsEvent, "analytics_event"),

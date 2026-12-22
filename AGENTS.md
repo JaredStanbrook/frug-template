@@ -202,8 +202,9 @@ a generic extension point instead. Contract: `worker/lib/kits.ts`, wiring:
 `worker/kits.ts`, test kit: `tests/fixtures/kits/example`. `kits/index.ts` is
 generated; do not edit it.
 
-The notes feature (`worker/schema/note.schema.ts`, `worker/routes/notes.tsx`,
-`worker/views/notes/`) is the worked example; copy its shape.
+The Notes feature in `examples/notes-demo/` and `worker/schema/note.schema.ts`
+is the worked example. Kit installation removes the example implementation
+and retains the schema to preserve data.
 
 ## Security
 

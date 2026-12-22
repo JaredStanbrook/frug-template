@@ -4,6 +4,7 @@
 import { html } from "hono/html";
 import { PropsUser } from "@server/schema/auth.schema";
 import { button } from "./button";
+import { notesExample } from "@server/notes-example";
 import { kits } from "@server/kits";
 
 // --- CONFIGURATION ---
@@ -25,13 +26,15 @@ const menuConfig: Record<string, Array<{ to: string; name: string }>> = {
 };
 
 /** The links a user sees: the nav's, and the footer's Pages column. */
-export const getMenuItems = (user: PropsUser | null | undefined) => {
+export const getMenuItems = (user: PropsUser | null | undefined, accessGateEnabled = false) => {
   const items: { to: string; name: string }[] = [];
   const seen = new Set<string>();
 
   const roles = user?.roles ?? [];
   for (const role of roles) {
     for (const item of menuConfig[role] ?? []) {
+      if (!accessGateEnabled && item.to === "/admin/access") continue;
+      if (!notesExample.enabled && item.to === "/notes") continue;
       if (seen.has(item.to)) continue;
       seen.add(item.to);
       items.push(item);
@@ -124,6 +127,7 @@ interface NavBarProps {
   appName: string;
   user?: PropsUser | null;
   currentPath?: string;
+  accessGateEnabled?: boolean;
 }
 
 /**
@@ -133,8 +137,8 @@ interface NavBarProps {
  * closes them. Where the browser cannot anchor a popover to its button yet,
  * daisyUI opens the account menu in the middle of the screen instead.
  */
-export const NavBar = ({ appName, user, currentPath }: NavBarProps) => {
-  const menuItems = getMenuItems(user);
+export const NavBar = ({ appName, user, currentPath, accessGateEnabled }: NavBarProps) => {
+  const menuItems = getMenuItems(user, accessGateEnabled);
 
   const isActive = (to: string) => {
     if (to === "/") return currentPath === to;

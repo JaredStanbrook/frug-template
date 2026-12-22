@@ -18,7 +18,8 @@ import { textFlowsAvailable } from "./services/sms.service";
 import { emailFlowsAvailable } from "./services/email.service";
 import { cookiesRoute } from "./routes/cookies";
 import { accessGate } from "./middleware/access-gate.middleware.ts";
-import { notesRoute } from "./routes/notes.tsx";
+import { notesExample } from "./notes-example";
+import { isGateEnabled } from "./services/access-gate.service";
 import { seoRoute } from "./routes/seo";
 import devRouter from "./routes/dev.tsx";
 import { authorizeRoutes, mcpProtocolRoutes } from "./mcp/routes.tsx";
@@ -33,6 +34,12 @@ import type { AppEnv } from "./types";
 // Everything mounted here is admin-only. Add feature routers below rather
 // than re-declaring the role check on each one.
 const admin = new Hono<AppEnv>();
+admin.use("*", async (c, next) => {
+  const path = c.req.path;
+  if ((path === "/admin/access" || path.startsWith("/admin/access/")) && !isGateEnabled(c.env))
+    return c.notFound();
+  await next();
+});
 admin.use("*", requireRole("admin"));
 admin.route("/logs", logsRoute);
 admin.route("/analytics", analyticsAdminRoute);
@@ -100,8 +107,8 @@ const app = new Hono<AppEnv>()
   // Guests' links back in, and guest to account (GUESTS_ENABLED; 404 when off).
   .route("/m", guestRoute)
 
-  // Example feature. Delete once you have a real one.
-  .route("/notes", notesRoute)
+  // Empty once the starter-kit installer removes the example.
+  .route("/notes", notesExample.routes)
 
   // Installed starter kits (kits/index.ts), each under its own prefix. Behind
   // the renderer and the access gate like any page; paths a kit lists as

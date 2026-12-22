@@ -9,6 +9,7 @@ interface FooterProps {
   appName: string;
   tagline?: string;
   user?: PropsUser | null;
+  accessGateEnabled?: boolean;
   /** True when the site offers optional cookies: the link then reopens the choice. */
   cookieChoice?: boolean;
 }
@@ -49,8 +50,14 @@ const chevronUp = html`<svg
  * here for anything the nav does not carry (a contact address, a status page,
  * the source); columns size to their content and wrap on a phone.
  */
-export const Footer = ({ appName, tagline, user, cookieChoice }: FooterProps) => {
-  const pages = getMenuItems(user);
+export const Footer = ({
+  appName,
+  tagline,
+  user,
+  cookieChoice,
+  accessGateEnabled,
+}: FooterProps) => {
+  const pages = getMenuItems(user, accessGateEnabled);
 
   return html`
     <footer class="mt-10 border-t">

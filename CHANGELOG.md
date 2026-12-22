@@ -10,6 +10,13 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [4.7.1] - 2026-12-22
+
+- Installing a kit removes the shipped Notes example pages and tools. The
+  Notes database schema is retained so existing rows are preserved.
+- Access-link administration is hidden and returns 404 when the access gate
+  is disabled.
+
 ## [4.7.0] - 2026-12-22
 
 - Kits can use the template account pages and handle their own data cleanup

@@ -18,6 +18,7 @@ interface LayoutProps {
   user?: PropsUser | null;
   currentPath?: string;
   accountHome?: string;
+  accessGateEnabled?: boolean;
   /** Set on a starter kit's pages: styles its bare HTML (worker/index.css). */
   kit?: string;
   headExtra?: Child;
@@ -137,6 +138,7 @@ export const Layout: FC<LayoutProps> = (props) => {
                   appName: props.app.name,
                   user: props.user,
                   currentPath: props.currentPath,
+                  accessGateEnabled: props.accessGateEnabled,
                 })
         }
 
@@ -159,6 +161,7 @@ export const Layout: FC<LayoutProps> = (props) => {
                 tagline: props.app.tagline,
                 user: props.user,
                 cookieChoice: !!props.cookies?.offered.length,
+                accessGateEnabled: props.accessGateEnabled,
               })
         }
         ${

@@ -6,6 +6,7 @@ vi.mock("../kits/index", () => ({ KITS: [] }));
 import app from "../worker/app";
 import { kits } from "../worker/kits";
 import { loadKits } from "../worker/kits";
+import { notesExample } from "../worker/notes-example";
 import { TOOLS } from "../worker/mcp/tools";
 import {
   RESERVED_SEGMENTS,
@@ -29,7 +30,9 @@ describe("template with no kits", () => {
   it("ships an empty registry", () => {
     expect(kits.kits).toEqual([]);
     expect(kits.nav).toEqual([]);
-    expect(TOOLS.map((t) => t.name)).toEqual(["whoami", "list_notes", "create_note"]);
+    expect(TOOLS.map((t) => t.name)).toEqual(
+      notesExample.enabled ? ["whoami", "list_notes", "create_note"] : ["whoami"],
+    );
   });
 
   it("reserves every first path segment the template serves", () => {

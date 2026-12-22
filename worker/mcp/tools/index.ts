@@ -14,15 +14,14 @@ import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { authLogs } from "@server/schema/auth.schema";
 import type { McpProps, McpTool, ToolContext } from "./define";
 import { whoami } from "./whoami";
-import { listNotesTool, createNoteTool } from "./notes";
+import { notesExample } from "../../notes-example";
 import { kits } from "../../kits";
 
 export type { McpProps, McpTool, ToolContext } from "./define";
 
 export const TOOLS: McpTool<any, any>[] = [
   whoami,
-  listNotesTool,
-  createNoteTool,
+  ...notesExample.tools,
   // Installed starter kits' tools, named and scoped `<kit>_` / `<kit>:`.
   ...kits.tools,
 ];

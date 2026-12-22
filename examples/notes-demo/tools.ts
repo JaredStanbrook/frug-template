@@ -2,8 +2,8 @@
 import { z } from "zod";
 import { insertNoteSchema, noteFilterSchema, selectNoteSchema } from "@server/schema/note.schema";
 import { AccessControl } from "@server/services/access.service";
-import { createNote, listNotes } from "@server/services/notes.service";
-import { defineTool } from "./define";
+import { createNote, listNotes } from "./service";
+import { defineTool } from "@server/mcp/tools/define";
 
 const access = new AccessControl();
 const user = (p: { userId: string; roles: string[]; permissions: string[] }) => ({

@@ -1,5 +1,8 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { Hono } from "hono";
+
+// These assertions cover the template pages independently of installed kits.
+vi.mock("../kits/index", () => ({ KITS: [] }));
 
 import app from "../worker/app";
 import type { AppEnv } from "../worker/types";

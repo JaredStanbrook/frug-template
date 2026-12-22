@@ -1,8 +1,8 @@
 // worker/schema/note.schema.ts
 //
 // ---------------------------------------------------------------------------
-// EXAMPLE FEATURE — delete this file (and routes/notes.tsx, views/notes/) once
-// you have a real domain. It exists to show the shape every feature follows:
+// EXAMPLE FEATURE — kept after kit installation to preserve existing rows.
+// The Notes implementation lives in examples/notes-demo. This schema shows:
 //
 //   1. A Drizzle table, owned by a user via `ownershipColumns`.
 //   2. Zod schemas derived from that table with drizzle-zod.

@@ -1,5 +1,9 @@
-import { describe, it, expect } from "vitest";
+import { notesExample } from "../worker/notes-example";
+import { describe, it, expect, vi } from "vitest";
 import { Hono } from "hono";
+
+// These assertions cover the template pages independently of installed kits.
+vi.mock("../kits/index", () => ({ KITS: [] }));
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -231,7 +235,7 @@ describe("UI pages load", () => {
     const unconfirmed = { ...createMockData().users[0], emailVerified: false };
     const strict = createTestApp(unconfirmed, undefined, true, true);
 
-    for (const path of ["/profile", "/notes", "/admin/logs"]) {
+    for (const path of ["/profile", ...(notesExample.enabled ? ["/notes"] : []), "/admin/logs"]) {
       const res = await get(strict, path);
       expect(res.status, path).toBe(302);
       expect(res.headers.get("location"), path).toBe("/verify-email");
@@ -266,7 +270,7 @@ describe("UI pages load", () => {
   it("redirects signed-out visitors away from protected pages", async () => {
     const testApp = createTestApp(null);
 
-    for (const path of ["/profile", "/notes", "/admin/logs"]) {
+    for (const path of ["/profile", ...(notesExample.enabled ? ["/notes"] : []), "/admin/logs"]) {
       const res = await get(testApp, path);
       expect(res.status, `GET ${path}`).toBe(302);
       expect(res.headers.get("location"), `GET ${path}`).toBe("/login");
@@ -279,9 +283,7 @@ describe("UI pages load", () => {
     for (const path of [
       "/",
       "/profile",
-      "/notes",
-      "/notes/new",
-      "/notes/1/edit",
+      ...(notesExample.enabled ? ["/notes", "/notes/new", "/notes/1/edit"] : []),
       "/admin/logs",
       "/admin/analytics",
     ]) {
@@ -333,21 +335,24 @@ describe("UI pages load", () => {
     expect(html).toContain('value="0412345678"');
   });
 
-  it("serves the notes list with search and filter params", async () => {
-    const testApp = createTestApp(createMockData().users[0]);
+  it.skipIf(!notesExample.enabled)(
+    "serves the notes list with search and filter params",
+    async () => {
+      const testApp = createTestApp(createMockData().users[0]);
 
-    // A literal % must not be treated as a LIKE wildcard, and an unknown
-    // accent must not break rendering — both are easy to regress.
-    for (const path of [
-      "/notes?q=first",
-      "/notes?q=100%25",
-      "/notes?pinned=1",
-      "/notes?q=x&pinned=1",
-    ]) {
-      const res = await get(testApp, path);
-      expect(res.status, `GET ${path}`).toBe(200);
-    }
-  });
+      // A literal % must not be treated as a LIKE wildcard, and an unknown
+      // accent must not break rendering — both are easy to regress.
+      for (const path of [
+        "/notes?q=first",
+        "/notes?q=100%25",
+        "/notes?pinned=1",
+        "/notes?q=x&pinned=1",
+      ]) {
+        const res = await get(testApp, path);
+        expect(res.status, `GET ${path}`).toBe(200);
+      }
+    },
+  );
 
   /**
    * `class="grid-cols-${n}"` in a plain JSX attribute is not interpolation —
@@ -376,8 +381,12 @@ describe("UI pages load", () => {
       [multiMethod, "/login"],
       [multiMethod, "/register"],
       [signedIn, "/profile"],
-      [signedIn, "/notes"],
-      [signedIn, "/notes/new"],
+      ...(notesExample.enabled
+        ? ([
+            [signedIn, "/notes"],
+            [signedIn, "/notes/new"],
+          ] as [Hono<AppEnv>, string][])
+        : []),
       [signedIn, "/admin/logs"],
       [signedOut, "/forgot-password"],
       [signedOut, "/reset-password?token=abc"],
@@ -423,21 +432,24 @@ describe("UI pages load", () => {
     }
   });
 
-  it("returns only the grid fragment when HTMX targets it", async () => {
-    const testApp = createTestApp(createMockData().users[0]);
+  it.skipIf(!notesExample.enabled)(
+    "returns only the grid fragment when HTMX targets it",
+    async () => {
+      const testApp = createTestApp(createMockData().users[0]);
 
-    const res = await testApp.fetch(
-      new Request("http://localhost/notes?q=first", {
-        headers: { "HX-Request": "true", "HX-Target": "note-grid" },
-      }),
-      env,
-    );
-    const html = await res.text();
+      const res = await testApp.fetch(
+        new Request("http://localhost/notes?q=first", {
+          headers: { "HX-Request": "true", "HX-Target": "note-grid" },
+        }),
+        env,
+      );
+      const html = await res.text();
 
-    expect(res.status).toBe(200);
-    expect(html).toContain('id="note-grid"');
-    // A fragment, not a page — hx-boost navigations still get the full layout.
-    expect(html).not.toContain("<!DOCTYPE html>");
-    expect(html).not.toContain("<title>");
-  });
+      expect(res.status).toBe(200);
+      expect(html).toContain('id="note-grid"');
+      // A fragment, not a page — hx-boost navigations still get the full layout.
+      expect(html).not.toContain("<!DOCTYPE html>");
+      expect(html).not.toContain("<title>");
+    },
+  );
 });

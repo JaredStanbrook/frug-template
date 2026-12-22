@@ -1,5 +1,9 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { notesExample } from "../worker/notes-example";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { Hono } from "hono";
+
+// These assertions cover the template pages independently of installed kits.
+vi.mock("../kits/index", () => ({ KITS: [] }));
 
 import app from "../worker/app";
 import type { AppEnv } from "../worker/types";
@@ -38,9 +42,9 @@ const makeApp = (user: any = null) => {
 
 const fetchAs = (
   path: string,
-  { gate = "session", cookie = "", user = null as any, paths = "" } = {},
+  { gate = "session", cookie = "", user = null as any, paths = "", method = "GET" } = {},
 ) =>
-  makeApp(user).fetch(new Request(`http://localhost${path}`, { headers: { cookie } }), {
+  makeApp(user).fetch(new Request(`http://localhost${path}`, { method, headers: { cookie } }), {
     ASSETS: {},
     ACCESS_GATE: gate,
     ACCESS_GATE_PATHS: paths,
@@ -185,6 +189,23 @@ describe("the gate", () => {
     expect((await fetchAs("/admin/access", { user: admin })).status).toBe(200);
   });
 
+  it("hides access administration routes and menu links while the gate is off", async () => {
+    const admin = { id: "u1", roles: ["admin"], permissions: [] };
+    for (const user of [null, admin]) {
+      for (const path of ["/admin/access", "/admin/access/1/revoke"])
+        expect((await fetchAs(path, { gate: "off", user })).status).toBe(404);
+    }
+    expect(
+      (await fetchAs("/admin/access", { gate: "off", user: admin, method: "POST" })).status,
+    ).toBe(404);
+    expect(await (await fetchAs("/", { gate: "off", user: admin })).text()).not.toContain(
+      'href="/admin/access"',
+    );
+    expect(await (await fetchAs("/", { gate: "session", user: admin })).text()).toContain(
+      'href="/admin/access"',
+    );
+  });
+
   it("shows a locked-out visitor no nav and no tagline", async () => {
     for (const path of ["/gone", "/login"]) {
       const html = await (await fetchAs(path)).text();
@@ -231,6 +252,8 @@ describe("ACCESS_GATE_PATHS", () => {
     expect(open.headers.get("location")).toBe("/notes");
     const cookie = cookieFrom(open);
     // Past the gate; the notes route itself then wants a signed-in user.
-    expect((await fetchAs("/notes", { paths, cookie })).headers.get("location")).toBe("/login");
+    const response = await fetchAs("/notes", { paths, cookie });
+    if (notesExample.enabled) expect(response.headers.get("location")).toBe("/login");
+    else expect(response.status).toBe(404);
   });
 });

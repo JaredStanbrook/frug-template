@@ -14,9 +14,9 @@ import type { AppEnv } from "@server/types";
 import { note, noteFormSchema, noteFilterSchema } from "@server/schema/note.schema";
 import { requireUser } from "@server/middleware/guard.middleware";
 import { AccessControl } from "@server/services/access.service";
-import { createNote, listNotes, ownedBy } from "@server/services/notes.service";
+import { createNote, listNotes, ownedBy } from "./service";
 import { htmxResponse, htmxToast, flashToast } from "@server/lib/htmx-helpers";
-import { NoteListPage, NoteGrid, NoteFormPage } from "@views/notes/NoteComponents";
+import { NoteListPage, NoteGrid, NoteFormPage } from "./NoteComponents";
 
 export const notesRoute = new Hono<AppEnv>();
 
