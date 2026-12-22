@@ -35,6 +35,8 @@ export interface ProfileProps {
   signIn?: { password: boolean; passkeys: number };
   /** Texts can be sent here (Twilio, or local development): offer to confirm the mobile. */
   texting?: boolean;
+  locale?: string;
+  smsCallingCode?: string;
   /** Email can be sent here: emailed sign-in codes work. */
   emailing?: boolean;
   /** Security keys for the second step (Auth.securityKeys). */
@@ -167,6 +169,8 @@ export const ProfilePage: FC<ProfileProps> = (props) => {
             <profile-editable-name
               field="phoneNumber"
               label="Mobile number"
+              locale={props.locale}
+              calling-code={props.smsCallingCode}
               value={props.user.phoneNumber || ""}
             ></profile-editable-name>
             {props.user.phoneNumber &&

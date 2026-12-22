@@ -1,3 +1,5 @@
+import type { CountryCode } from "libphonenumber-js/min";
+import { internationalMobile, mobileCountries, mobileDraft } from "../lib/profile-mobile";
 import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { startRegistration } from "@simplewebauthn/browser";
@@ -11,6 +13,10 @@ export class ProfileEditableName extends LitElement {
   @property() field: "displayName" | "phoneNumber" = "displayName";
   /** The field's name, for the input's label. */
   @property() label = "Display name";
+  @property() locale = "en";
+  @property({ attribute: "calling-code" }) callingCode = "";
+  @state() private country?: CountryCode;
+  @state() private mobileError = "";
   @state() private isEditing = false;
   @state() private isLoading = false;
   @state() private draftValue = "";
@@ -20,18 +26,34 @@ export class ProfileEditableName extends LitElement {
   }
 
   startEdit() {
-    this.draftValue = this.value;
+    if (this.field === "phoneNumber") {
+      const draft = mobileDraft(this.value, this.locale, this.callingCode);
+      this.country = draft.country;
+      this.draftValue = draft.number;
+      this.mobileError = "";
+    } else {
+      this.draftValue = this.value;
+    }
     this.isEditing = true;
   }
 
   async save() {
-    if (!this.draftValue.trim()) return;
+    const draft = this.draftValue.trim();
+    if (!draft) {
+      if (this.field === "phoneNumber") this.mobileError = "Enter your mobile number.";
+      return;
+    }
+    const value = this.field === "phoneNumber" ? internationalMobile(draft, this.country) : draft;
+    if (!value) {
+      this.mobileError =
+        "Choose a country and enter a valid mobile number, or paste its full international number.";
+      return;
+    }
+    this.mobileError = "";
     this.isLoading = true;
 
     try {
-      const res = await withReauth(() =>
-        api.auth.me.$patch({ json: { [this.field]: this.draftValue.trim() } }),
-      );
+      const res = await withReauth(() => api.auth.me.$patch({ json: { [this.field]: value } }));
 
       if (!res.ok) throw new Error(await getErrorMessage(res));
 
@@ -53,14 +75,47 @@ export class ProfileEditableName extends LitElement {
   render() {
     if (this.isEditing) {
       return html`
-        <div class="flex items-center gap-2 max-w-sm animate-in fade-in zoom-in-95">
+        <div class="flex flex-wrap items-center gap-2 max-w-sm animate-in fade-in zoom-in-95">
+          ${
+            this.field === "phoneNumber"
+              ? html`
+                  <label class="w-full text-sm font-medium">
+                    Country calling code
+                    <select
+                      autocomplete="tel-country-code"
+                      .value=${this.country ?? ""}
+                      @change=${(event: Event) => {
+                        this.country = ((event.target as HTMLSelectElement).value || undefined) as
+                          CountryCode | undefined;
+                        this.mobileError = "";
+                      }}
+                      class="mt-1 block h-11 w-full rounded-lg border border-base-content/50 bg-base-100 px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                    >
+                      <option value="">Choose a country</option>
+                      ${mobileCountries(this.locale).map(
+                        ({ country, name, code }) => html`
+                          <option value=${country} ?selected=${this.country === country}>
+                            ${name} (+${code})
+                          </option>
+                        `,
+                      )}
+                    </select>
+                  </label>
+                `
+              : nothing
+          }
           <input
             type=${this.field === "phoneNumber" ? "tel" : "text"}
-            autocomplete=${this.field === "phoneNumber" ? "tel" : "name"}
+            autocomplete=${this.field === "phoneNumber" ? "tel-national" : "name"}
             aria-label=${this.label}
+            placeholder=${this.field === "phoneNumber" ? "Mobile number" : nothing}
+            aria-invalid=${this.mobileError ? "true" : nothing}
             .value=${this.draftValue}
-            @input=${(e: Event) => (this.draftValue = (e.target as HTMLInputElement).value)}
-            class="flex h-11 w-full rounded-lg border border-base-content/50 bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+            @input=${(e: Event) => {
+              this.draftValue = (e.target as HTMLInputElement).value;
+              this.mobileError = "";
+            }}
+            class="flex h-11 min-w-28 flex-1 rounded-lg border border-base-content/50 bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
           />
           <button
             @click=${this.save}
@@ -75,6 +130,7 @@ export class ProfileEditableName extends LitElement {
           >
             Cancel
           </button>
+          ${this.mobileError ? html`<p role="alert" class="w-full text-sm text-error">${this.mobileError}</p>` : nothing}
         </div>
       `;
     }
@@ -84,6 +140,7 @@ export class ProfileEditableName extends LitElement {
         <span class="font-medium">${this.value || "Not set"}</span>
         <button
           @click=${this.startEdit}
+          aria-label=${"Edit " + this.label.toLowerCase()}
           class="inline-flex h-11 shrink-0 items-center rounded-lg border border-base-content/50 bg-base-200 -my-2 px-3 text-sm font-medium hover:bg-base-300 hover:text-base-content"
         >
           Edit

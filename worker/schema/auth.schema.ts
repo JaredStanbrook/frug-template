@@ -242,7 +242,7 @@ export const propsUserSchema = selectUserSchema.extend({
 
 export const updateUserProfileSchema = z.object({
   displayName: z.string().min(2).max(50).optional(),
-  phoneNumber: z.string().min(10).max(15).optional(), // Simple validation
+  phoneNumber: z.string().min(8).max(16).optional(), // Simple validation
 });
 
 export const changePasswordRequestSchema = z.object({

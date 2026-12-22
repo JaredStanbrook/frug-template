@@ -158,3 +158,9 @@ The author reserves the right to terminate the rights granted under this Fair Us
 - Users who believe that the terms of this Fair Use License have been violated are encouraged to report the violation to the author.
 - The author reserves the right to take legal action to enforce compliance with this Fair Use License.
 ```
+
+## libphonenumber-js
+
+Used in the account profile mobile picker.
+[MIT license](docs/licenses/libphonenumber-js-MIT.txt) and
+[Apache 2.0 license for the upstream library](docs/licenses/libphonenumber-js-Apache-2.0.txt).

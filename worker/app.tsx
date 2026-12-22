@@ -127,6 +127,8 @@ const app = new Hono<AppEnv>()
       apps: await listConnectedApps(c.env, user.id),
       signIn: await auth.signInMethods(user.id),
       texting: textFlowsAvailable(c.env),
+      locale: c.var.app.locale,
+      smsCallingCode: c.env.SMS_COUNTRY_CODE,
       emailing: emailFlowsAvailable(c.env),
       securityKeys: await auth.securityKeys(user.id),
       trustedDevices: await auth.trustedDevices(user.id),

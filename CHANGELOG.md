@@ -10,6 +10,11 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [4.9.1] - 2026-12-22
+
+- The account profile mobile editor has a country calling-code picker and
+  saves the number in international format.
+
 ## [4.9.0] - 2026-12-22
 
 - The menu and footer group administrator links in a separate column. Kits
