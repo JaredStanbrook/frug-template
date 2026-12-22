@@ -383,9 +383,13 @@ export class Auth {
   // ==========================================
 
   async validateSession(token: string) {
+    // JWT verification errors can include the raw cookie value.
+    const payload = await verify(token, this.authConfig.security.jwtSecret, JWT_ALG).catch(
+      () => null,
+    );
+    if (!payload) return { user: null };
+
     try {
-      // 1. The signature proves the token is ours and unexpired.
-      const payload = await verify(token, this.authConfig.security.jwtSecret, JWT_ALG);
       const userId = payload.sub as string;
       const sessionId = payload.jti as string | undefined;
 
@@ -431,13 +435,9 @@ export class Auth {
       };
 
       return { user: safeUser };
-    } catch (e) {
-      // An expired token is the normal end of a session, not a fault. Logging
-      // it at error level fills the log with routine events and teaches you to
-      // scroll past the line that does matter.
-      const expired = e instanceof Error && /expired/i.test(e.name + e.message);
-      if (!expired) console.error("Session validation failed", e);
-      return { user: null };
+    } catch {
+      console.error("Could not load the session from storage.");
+      return { user: null, storageUnavailable: true };
     }
   }
 
@@ -634,14 +634,18 @@ export class Auth {
       await this.revokeSession(this.session.id, "logout");
     }
 
+    this.clearSessionCookie();
+    this.session = null;
+    this.user = null;
+  }
+
+  clearSessionCookie() {
     const isHttps =
       this.c.req.url.startsWith("https://") || this.c.req.header("x-forwarded-proto") === "https";
     deleteCookie(this.c, "auth_token", {
       path: "/",
       secure: isHttps,
     });
-    this.session = null;
-    this.user = null;
   }
 
   // ==========================================

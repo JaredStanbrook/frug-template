@@ -145,6 +145,26 @@ describe("loading kits", () => {
     expect(loaded.publicPaths).toEqual(["/example/hook"]);
   });
 
+  it("uses a kit's public accounts only when it is the sole installed kit", () => {
+    const accounts = { ...example, accountRegistration: "/example?view=register" };
+    const other = {
+      manifest: { name: "other", routePrefix: "/other", version: "1.0.0", frug: "*" },
+    };
+    expect(loadKits([accounts], frugal.version).primaryAccountKit).toBe(accounts);
+    const multiple = loadKits([accounts, other], frugal.version);
+    expect(multiple.accountKits).toEqual([accounts]);
+    expect(multiple.primaryAccountKit).toBeUndefined();
+  });
+
+  it.each(["//kit.invalid/example", "/other", "/example/../other"])(
+    "rejects account registration outside the kit: %s",
+    (accountRegistration) => {
+      expect(() => loadKits([{ ...example, accountRegistration }], frugal.version)).toThrow(
+        /accountRegistration must point to a route inside the kit/,
+      );
+    },
+  );
+
   it("adds kit permissions and grants to the auth config", () => {
     const { withKitAuth } = loadKits([example], frugal.version);
     const config = withKitAuth({

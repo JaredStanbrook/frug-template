@@ -71,6 +71,29 @@ const app = new Hono<AppEnv>()
   // MCP sign-in and consent (two factors required). See worker/mcp/routes.tsx.
   .route("/", authorizeRoutes)
 
+  // A standalone kit can supply the public account flow. Template admins use
+  // the explicit sign-in URL and keep their existing account and profile.
+  .get("/", (c, next) => {
+    const kit = kits.primaryAccountKit;
+    return kit ? c.redirect(kit.manifest.routePrefix) : next();
+  })
+  .get("/login", (c, next) => {
+    const kit = kits.primaryAccountKit;
+    return kit && !kit.usesHostAuth && c.req.query("account") !== "admin"
+      ? c.redirect(kit.manifest.routePrefix)
+      : next();
+  })
+  .get("/register", (c, next) => {
+    const registration = kits.primaryAccountKit?.accountRegistration;
+    return registration && !kits.primaryAccountKit?.usesHostAuth
+      ? c.redirect(registration)
+      : next();
+  })
+  .get("/profile", (c, next) => {
+    const kit = kits.primaryAccountKit;
+    return kit && !c.var.auth.user ? c.redirect(kit.manifest.routePrefix) : next();
+  })
+
   // Public pages: home, login, register, logout.
   .route("/", webAuth)
 

@@ -15,7 +15,8 @@ export const authMiddleware = createMiddleware<AppEnv>(async (c, next) => {
   const token = getCookie(c, "auth_token");
 
   if (token) {
-    await auth.validateSession(token);
+    const { user, storageUnavailable } = await auth.validateSession(token);
+    if (!user && !storageUnavailable) auth.clearSessionCookie();
   }
 
   c.set("auth", auth);

@@ -21,6 +21,7 @@ import type { Context } from "hono";
 import { SecondFactorRequired } from "@server/services/auth.service";
 import { logAndSanitise } from "@server/lib/errors";
 import { authRateLimit } from "@server/middleware/rate-limit.middleware";
+import { kits } from "@server/kits";
 import { requireRecentAuth } from "@server/middleware/guard.middleware";
 import { revokeAllGrants } from "@server/mcp/oauth";
 
@@ -337,6 +338,10 @@ export const apiAuth = new Hono<AppEnv>()
     const { auth } = c.var;
 
     try {
+      for (const kit of kits.kits) {
+        const reason = await kit.beforeAccountDeletion?.(c.var.db, user.id);
+        if (reason) return c.json({ error: reason }, 409);
+      }
       await auth.deleteAccount(user.id);
 
       // Awaited, like logout: un-awaited, the cookie is cleared after the

@@ -157,3 +157,21 @@ Schema files must stand alone: they may import each other, `drizzle-orm` and
 
 npm treats `--dry-run` as its own flag unless you write `--` first; the
 installer reads it either way.
+
+### Kits with their own accounts
+
+A kit that handles its own accounts can export `accountRegistration` alongside
+its normal kit definition. Set it to the registration page within the kit's
+route prefix. Its root page must provide sign-in. The template hides its own
+account links on that kit's pages.
+
+When it is the only installed kit, the site root and public sign-in point to
+the kit root, and public registration points to the kit registration page.
+Template administrators can still sign in at `/login?account=admin`.
+
+A kit that uses template accounts can export `usesHostAuth: true` with its
+`accountRegistration` URL. Its own routes read the authenticated user from
+`c.var.auth.user`. The kit remains responsible for domain-level authorization.
+An optional `beforeAccountDeletion(db, userId)` hook runs after template
+reauthentication and before identity deletion. A returned message prevents
+deletion. Keep cleanup idempotent so the user can retry after a failure.

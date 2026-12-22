@@ -339,6 +339,12 @@ export const checkKitSet = (manifests: KitManifest[], frugVersion: string): stri
 
 export type Kit = {
   manifest: KitManifest;
+  /** Registration URL for a kit with its own public account flow. */
+  accountRegistration?: string;
+  /** Keep the template's sign-in and registration pages for this kit. */
+  usesHostAuth?: boolean;
+  /** Clean up kit data before the authenticated account is deleted. */
+  beforeAccountDeletion?: (db: AppEnv["Variables"]["db"], userId: string) => Promise<string | void>;
   /** Runs on every Cron Trigger configured by the site. Await all work. */
   scheduled?: (
     event: Pick<ScheduledController, "cron" | "scheduledTime">,

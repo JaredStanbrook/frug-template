@@ -17,6 +17,7 @@ interface LayoutProps {
   app: AppConfig;
   user?: PropsUser | null;
   currentPath?: string;
+  accountHome?: string;
   /** Set on a starter kit's pages: styles its bare HTML (worker/index.css). */
   kit?: string;
   headExtra?: Child;
@@ -125,7 +126,11 @@ export const Layout: FC<LayoutProps> = (props) => {
             : props.meta.bare
               ? html`<header class="border-b">
                   <div class="mx-auto flex h-16 max-w-6xl items-center px-4 font-semibold">
-                    ${props.app.name}
+                    ${
+                      props.accountHome
+                        ? html`<a href="${props.accountHome}">${props.app.name}</a>`
+                        : props.app.name
+                    }
                   </div>
                 </header>`
               : NavBar({
@@ -139,7 +144,7 @@ export const Layout: FC<LayoutProps> = (props) => {
              page renders underneath the bar. A bare page has no NavBar, so it
              needs no offset. -->
         <main
-          hx-boost="true"
+          hx-boost="${props.accountHome ? "false" : "true"}"
           id="main-content"
           ${props.kit ? html`data-kit="${props.kit}"` : ""}
           class="relative flex-grow w-full ${props.meta.bare || props.meta.standalone ? "" : "pt-16"}"

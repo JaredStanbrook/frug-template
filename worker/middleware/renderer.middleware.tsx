@@ -1,4 +1,5 @@
 import { jsxRenderer } from "hono/jsx-renderer";
+import { kits } from "../kits";
 import { Layout } from "../views/Layout";
 import { offeredCategories } from "../config/cookies.config";
 import { readConsent } from "../lib/consent";
@@ -29,6 +30,9 @@ export const globalRenderer = jsxRenderer(
     const app = c.var.app;
     const user = c.var.auth?.user || null;
     const meta = resolveMeta(pageMeta as PageMeta, app, new URL(c.req.url));
+    const accountHome = kits.accountKits.find((kit) => kit.manifest.name === c.var.kit)?.manifest
+      .routePrefix;
+    if (accountHome) meta.bare = true;
     // A visitor the access gate has not let in (on /gone, /login, /register)
     // gets no nav and no tagline or share image in the head: each would
     // describe the site being kept private. Only on gated paths: with
@@ -45,6 +49,7 @@ export const globalRenderer = jsxRenderer(
     return (
       <Layout
         meta={meta}
+        accountHome={accountHome}
         app={app}
         user={user}
         currentPath={c.req.path}

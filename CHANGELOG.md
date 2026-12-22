@@ -10,6 +10,17 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [4.7.0] - 2026-12-22
+
+- Kits can use the template account pages and handle their own data cleanup
+  before a shared account is deleted.
+
+## [4.6.0] - 2026-12-22
+
+- A standalone kit can supply the site's homepage and public account routes. Template
+  administrators can still sign in at `/login?account=admin`. See `docs/kits.md`.
+- Invalid template session cookies are discarded without logging the token.
+
 ## [4.5.0] - 2026-12-21
 
 ### Added

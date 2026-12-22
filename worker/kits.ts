@@ -21,6 +21,17 @@ import type { AppEnv } from "./types";
 const codeErrors = (kit: Kit): string[] => {
   const { name, mcpTools = [], tables = [], permissions = [] } = kit.manifest;
   const errors: string[] = [];
+  if (kit.accountRegistration !== undefined) {
+    const registration = URL.parse(kit.accountRegistration, "https://kit.invalid");
+    const prefix = kit.manifest.routePrefix;
+    if (
+      !kit.routes ||
+      !kit.accountRegistration.startsWith(prefix) ||
+      registration?.origin !== "https://kit.invalid" ||
+      (registration.pathname !== prefix && !registration.pathname.startsWith(prefix + "/"))
+    )
+      errors.push(`${name}: accountRegistration must point to a route inside the kit.`);
+  }
   for (const tool of kit.tools ?? []) {
     if (!mcpTools.includes(tool.name)) {
       errors.push(`${name}: MCP tool "${tool.name}" is not listed in kit.json "mcpTools".`);
@@ -139,7 +150,20 @@ export const loadKits = (kits: Kit[], frugVersion: string) => {
     }
   };
 
-  return { kits, scheduled, router, nav, tools, publicPaths, tables, withKitAuth };
+  const accountKits = kits.filter((kit) => kit.accountRegistration !== undefined);
+  const primaryAccountKit = kits.length === 1 ? accountKits[0] : undefined;
+  return {
+    kits,
+    scheduled,
+    router,
+    nav,
+    tools,
+    publicPaths,
+    tables,
+    withKitAuth,
+    accountKits,
+    primaryAccountKit,
+  };
 };
 
 export const kits = loadKits(KITS, frugal.version);
