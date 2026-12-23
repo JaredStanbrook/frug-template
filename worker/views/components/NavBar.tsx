@@ -178,6 +178,25 @@ export const NavBar = ({
   const current = (to: string) => (isActive(to) ? html`aria-current="page"` : "");
   const onAuthPage = (path: string) => currentPath?.startsWith(path) ?? false;
 
+  const mobileAccountLinks = user
+    ? html`<div class="${menuItems.length ? "mt-4 border-t pt-2" : ""}">
+        ${accountItems(user, "text-base")}
+      </div>`
+    : html`<div class="${menuItems.length ? "mt-4 border-t pt-4" : ""} flex gap-2">
+        ${
+          onAuthPage("/login")
+            ? ""
+            : html`<a href="/login" class="${button("ghost", "square")} flex-1">Sign in</a>`
+        }
+        ${
+          onAuthPage("/register")
+            ? ""
+            : html`<a href="/register" class="${button("outline", "square")} flex-1"
+                >Create account</a
+              >`
+        }
+      </div>`;
+
   return html`
     <header class="fixed inset-x-0 top-0 z-40 border-b bg-base-200">
       <!-- h-16 (4rem), which main's pt-16 clears. -->
@@ -282,26 +301,7 @@ export const NavBar = ({
             ${pages.length ? menuSection("Pages", pages, current) : ""}
             ${adminLinks.length ? menuSection("Administration", adminLinks, current) : ""}
           </div>
-          ${
-          user
-            ? html`<div class="${menuItems.length ? "mt-4 border-t pt-2" : ""}">
-                ${accountItems(user, "text-base")}
-              </div>`
-            : html`<div class="${menuItems.length ? "mt-4 border-t pt-4" : ""} flex gap-2">
-                ${
-                  onAuthPage("/login")
-                    ? ""
-                    : html`<a href="/login" class="${button("ghost", "square")} flex-1">Sign in</a>`
-                }
-                ${
-                  onAuthPage("/register")
-                    ? ""
-                    : html`<a href="/register" class="${button("outline", "square")} flex-1"
-                        >Create account</a
-                      >`
-                }
-              </div>`
-        }
+          ${mobileAccountLinks}
         </div>
       </nav>
 
