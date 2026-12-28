@@ -16,111 +16,29 @@ Everything under `worker/` that is not a view or a client component.
 
 ## Schema and validation
 
-One file per feature in `worker/schema/`. The table is the source of truth;
-validators are derived from it, so a column change propagates without a second
-edit.
-
-```ts
-import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
-import { createInsertSchema, createSelectSchema } from "drizzle-zod";
-import { ownershipColumns } from "./common";
-
-export const thing = sqliteTable(
-  "thing",
-  {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    title: text("title").notNull(),
-    deletedAt: text("deleted_at"),
-    ...ownershipColumns, // userId + createdAt + updatedAt
-  },
-  (table) => [index("thing_user_idx").on(table.userId)],
-);
-
-export const insertThingSchema = createInsertSchema(thing, {
-  title: z.string().min(1).max(120),
-});
-export type SelectThing = z.infer<typeof selectThingSchema>;
-```
-
-**Form schemas differ from insert schemas.** A checkbox arrives as `"on"` or is
-absent entirely, numbers arrive as strings, and ownership and timestamps are
-server-assigned — never accepted from the client:
-
-```ts
-export const thingFormSchema = z.object({
-  title: z.string().min(1, "Title is required").max(120),
-  body: z.string().max(10_000).optional().default(""),
-  pinned: z
-    .union([z.literal("on"), z.literal("true"), z.literal("")])
-    .optional()
-    .transform((v) => v === "on" || v === "true"),
-});
-```
-
-Conventions: money as integer cents; dates as ISO strings; soft delete via
-`deletedAt` rather than removing rows.
+Use one worker/schema/<feature>.schema.ts per feature. Follow
+worker/schema/note.schema.ts for ownershipColumns, the owner index,
+createInsertSchema, createSelectSchema, field refinements and inferred types.
+Use derived subsets for forms. Coerce numeric strings and optional checkbox
+values (on/true vs empty/absent). Never accept owner or timestamps from clients.
 
 ## Migrations
 
-`npm run gen` runs `drizzle-kit generate` (diffs the schema, writes SQL into
-`drizzle/`) and `wrangler types`. Commit what it generates and never hand-edit
-it — the snapshot in `drizzle/meta/` must stay in step or the next diff is
-wrong.
-
-`npm run migrate:local` applies migrations to the local D1. In production the
-Deploy command applies them immediately before the new code goes live, so a
-schema change ships with the code that needs it.
-
-A site whose public pages work but whose first database query fails has
-almost always never been migrated — the public pages never touch D1, so
-registration is the first thing to hit it. `worker/lib/errors.ts` detects that
-case and says so rather than returning the raw driver error.
-
-D1 migrations are forward-only. A destructive change needs a forward fix, not
-a rollback. SQLite cannot drop or retype a column in place, so a rename is
-usually: add the new column, backfill, then stop referencing the old one.
+Follow root AGENTS.md for generation and deployment. npm run gen runs
+drizzle-kit generate (including snapshots) and wrangler types. Apply locally
+with npm run migrate:local. If only database requests fail, check migrations
+(worker/lib/errors.ts). For incompatible changes add a column, backfill,
+then retire old references.
 
 ## Routes
 
-```tsx
-export const thingsRoute = new Hono<AppEnv>();
-const access = new AccessControl();
-
-thingsRoute.use("*", requireUser);
-
-thingsRoute.get("/", async (c) => { … });
-thingsRoute.get("/new", async (c) => { … });
-thingsRoute.post("/", zValidator("form", thingFormSchema), async (c) => { … });
-thingsRoute.get("/:id/edit", async (c) => { … });
-thingsRoute.post("/:id", zValidator("form", thingFormSchema), async (c) => { … });
-thingsRoute.delete("/:id", async (c) => { … });
-```
-
-`new Hono<AppEnv>()` is what types `c.env` and `c.var`. Available in `c.var`:
-
-|                    |                                                             |
-| ------------------ | ----------------------------------------------------------- |
-| `c.var.db`         | Drizzle client bound to D1                                  |
-| `c.var.auth`       | `Auth` service; `c.var.auth.user` is the `SafeUser` or null |
-| `c.var.app`        | Branding: `name`, `tagline`, `locale`, `currency`, `origin` |
-| `c.var.authConfig` | Parsed auth + RBAC config                                   |
-
-Apply guards with `.use("*", …)` on the router rather than repeating them per
-route — one missed route is a hole.
-
-**Validation errors.** Pass a third argument to `zValidator` to re-render the
-form instead of returning a bare 400:
-
-```tsx
-zValidator("form", thingFormSchema, (result, c) => {
-  if (!result.success) {
-    const errors = Object.fromEntries(
-      result.error.issues.map((i) => [String(i.path[0]), i.message]),
-    );
-    return c.html(<ThingFormPage errors={errors} />, 422);
-  }
-});
-```
+Use new Hono<AppEnv>() for typed c.env and c.var (db, auth, app, authConfig).
+Apply shared guards with .use("*", guard) before list, new, create, edit,
+update and delete routes. Follow Authorisation for each query.
+Use the project zValidator with the form schema. Its third argument can map
+issues by first path segment to clear messages and re-render with values
+intact. Plain forms may return 422. For HTMX use a swappable response
+(see frontend.md HTMX). Unhandled 422 responses do not swap by default.
 
 ## Responding to HTMX
 
@@ -155,8 +73,7 @@ that element with `hx-swap-oob="outerHTML"` in the same response.
 ## Services
 
 Put logic in `worker/services/` when it is shared across routes or complex
-enough to deserve its own tests. A `where` clause does not need a service;
-`notes.tsx` queries Drizzle directly and that is correct.
+enough to deserve its own tests. Simple route-only queries may stay inline.
 
 Existing services: `auth.service.ts` (login, registration, WebAuthn, TOTP,
 sessions, audit logging), `roles.service.ts` (effective permissions, merging
@@ -174,18 +91,25 @@ second step (403 `requireSecondFactor`) when the account has one. Disabled metho
 disappear from the UI and their API routes return 404; you never delete code to
 turn one off.
 
-Sessions are a stateless HS256 JWT in an httpOnly `auth_token` cookie. Roles
-and permissions are re-read from the database on every request, so revoking a
-role takes effect immediately rather than at next login.
+Read the session validation rules in architecture.md §5. Use auth.listSessions(userId),
+revokeSession(id) and revokeAllSessions(userId, { except }). Sign-out revokes the
+current row, password changes end other sessions, resets end all sessions
+and lockout and still require the second factor. Keep tests/auth.test.ts coverage.
 
-**`Auth.toSafeUser()` is the only way a user object leaves the auth service.**
-It strips `passwordHash`, `pin` and `totpSecret` and hydrates roles and
-permissions. Returning a raw `users` row leaks credentials — this has happened
-before in this codebase.
+- Return SafeUser via Auth.toSafeUser() (validation uses safeUserFrom with
+  preloaded access). Strip passwordHash, pin and totpSecret.
+- Count every failed factor including step two. Lockout blocks valid credentials.
+  Use the same error and dummy-hash verification time for unknown users.
+- Match passkeys by both credential and account ID. Lowercase addresses with
+  normaliseEmail for storage and comparison. Return sign-in and sign-up to
+  safeNextPath(?next=).
+- Keep assertPasswordPolicy and registration hints aligned. Preserve cost-tagged
+  pbkdf2-sha256$rounds$salt$hash and rehash on successful sign-in when raised.
+  Cap PASSWORD_HASH_ITERATIONS at 100,000 (Workers rejects more, Node accepts it,
+  tests/crypto.test.ts pins it).
+- Keep /verify-email and /verify-email/resend outside requireUser.
 
-`BOOTSTRAP_ADMIN_EMAIL` grants `admin` to that address on registration, but
-only while no admin exists, so it disarms itself. Do not loosen those
-conditions — it is the no-terminal path to a first admin, not a back door.
+Preserve the root first-admin guard.
 
 Brute force has two layers: `RATE_LIMITER` caps auth requests per IP at the
 edge, and `MAX_FAILED_LOGIN_ATTEMPTS` locks the individual account. The second
@@ -292,7 +216,7 @@ in the form `role:perm,perm;role:*`. A `*` expands to everything in
 `PERMISSIONS_AVAILABLE`.
 
 Units: `SESSION_DURATION` and `LOCKOUT_DURATION` are **milliseconds**;
-`JWT_EXPIRY` is **seconds**. Nothing validates a plausible-looking number.
+`JWT_EXPIRY` is **seconds**. Preserve duration checks in validateAuthConfig().
 
 `validateAuthConfig()` catches structural mistakes — a default role missing
 from `ROLES_AVAILABLE`, TOTP enabled with no issuer,
@@ -360,14 +284,10 @@ blocking third-party dependency this avoids.
 
 ## Testing
 
-`tests/ui-pages.test.ts` asserts every route renders and that guards redirect.
-Add new paths there — it is the cheapest way to catch a view importing
-something a route no longer provides, which is the characteristic failure of
-this architecture.
-
-`tests/utils/fakeDb.ts` is a deliberately dumb Drizzle stand-in: it replays
-fixtures based on which table a query selected `from`, and matches joined
-selections by their alias keys. Add a fixture array and a `case` for a new
-table. For real query behaviour, test against local D1 with
-`npx wrangler d1 execute DB --local --command "…"` rather than making the fake
-smarter — it is a smoke-test harness, not a database.
+Exercise configuration branches (e.g. multiple auth methods), not just routes.
+Use tests/utils/fakeDb.ts only for rendering. Add the fixture array and table
+case, matching join aliases. It ignores where clauses.
+For auth, ownership, filtering or SQL semantics use createRealDb() from
+tests/utils/realDb.ts (node:sqlite in memory with drizzle/*.sql, see
+tests/auth.test.ts). For D1-specific checks use local D1:
+`npx wrangler d1 execute DB --local --command "…"`.

@@ -1,90 +1,21 @@
 # Designing a page
 
-> New pages, new looks and big restyles go through the `design` skill's two stages
-> (`_sandbox/` from `PRODUCT.md`, then a port), not this loop. This loop is
-> for changes to a page that already exists, and for Stage 2's fixes once
-> `DESIGN.md` is approved. `DESIGN.md`, when present, outranks `brand.md`.
->
-> The documents: the owner writes the brief (`design/brief.md`); the agent
-> writes `PRODUCT.md` from it (the design side, for Stage 1); Stage 1 writes
-> `DESIGN.md` (the approved tokens); `npm run brand` writes `brand.md` from
-> the code once the design is ported, plus hand-written Voice and Rules.
-
-The loop for any new page, any restyle, and every "make it look better". It
-sits on top of the styling rules in `SKILL.md` and `styling.md`, which still
-hold: theme tokens only, 44px targets, both modes, 390px.
-
-## Contents
-
-- [What you design with](#what-you-design-with)
-- [The loop](#the-loop)
-- [Using references](#using-references)
-- [Directions](#directions)
-- [The checklist](#the-checklist)
-- [Commands](#commands)
-- [Bringing in a brand or a design-tool export](#bringing-in-a-brand-or-a-design-tool-export)
-
-## What you design with
-
-| Input | Where | Made by |
-| --- | --- | --- |
-| The brand | `design/brand.md` | `npm run brand`, then Voice, Rules, Density and Default theme by hand |
-| References | `design/references/<name>/` | `npm run ref -- <url> --tags …`, then Take and Leave by hand |
-| Recipes | `references/patterns.md` | This skill: the shape of each kind of page and section |
-| Component libraries | HyperUI, daisyUI, Flowbite, Preline, searched live | `npm run find` and the HyperUI MCP server (`discovery.md`) |
-| Built sections | `examples/` | The template: whole example sites and their section components, by tag (`examples/README.md`). The fallback when no library has a better fit |
-| The brief | `design/brief.md`, summarised for design in `PRODUCT.md` | The owner (`docs/brief-prompt.md`); `PRODUCT.md` by the agent from it |
-| The approved look | `DESIGN.md`, when the `design` skill has run | design Stage 1, approved by the owner |
-
-`design/brand.md`'s hand-written sections outrank everything else here. If
-Rules says a colour never carries text, no reference or recipe changes that.
-
 ## The loop
 
-1. **Read the brand.** Open `design/brand.md`. If it is missing, or its
-   heading names another app (`# Frug brand` is the template's own site),
-   delete it, run `npm run brand` and fill in Voice, Rules, Density and
-   Default theme from `DESIGN.md`, or from `PRODUCT.md` if there is none. Ask the owner about anything the brief does
-   not say.
-2. **Name the page's job** in a sentence: what someone came to this page to
-   do or see. Pick its recipe from `patterns.md`. The page opens on its
-   content (`SKILL.md`, "Pages open on their content").
-3. **Study the references** that share the recipe's tag:
-   `npm run ref -- --list <tag>`. Read their `sections/*.jpg` and `notes.md`.
-   No reference for that tag yet? Ask the owner for a site they like for it,
-   or go on from the recipe alone. Do not browse for one yourself.
-   (Component libraries are different. Step 5 searches them.)
-4. **Offer directions** for a new page or a big restyle (see below), and
-   build the one the owner picks. Skip this for small changes, or when told
-   to just build.
-5. **Find before you build.** For each section or component the recipe
-   needs, search the component libraries first: `npm run find -- <tag>`.
-   Fetch the three to five strongest candidates, choose the one that best
-   fits the recipe and reference, and adapt it into theme tokens, Hono JSX
-   and HTMX, crediting it on the file's first line. `discovery.md` covers
-   the whole step. If no library has a better fit, use the template's own
-   section: `examples/components/sections/<tag>/` is built and token-only,
-   and `/examples` (under `npm run dev`) shows five whole sites made from
-   it. Either way the result goes in `worker/views/components/sections/`,
-   alongside the components that exist (`worker/views/components/`, the
-   patterns in `styling.md`).
-6. **Look at it.** Run `npm run shots -- <paths> --a11y` (`--auth` for a page
-   behind sign-in), read every PNG it wrote, and go through the checklist
-   below. Fix what fails and shoot again. After three rounds, stop and report what is
-   still open, rather than going round again. A page that lists records
-   needs two looks: empty, and with a few real-looking rows. Add those
-   through the app's own form (or `npx wrangler d1 execute DB --local`,
-   giving every `NOT NULL` column, `updated_at` included), and delete them
-   when done.
-7. **Show it.** Put the shots in the pull request. `AGENTS.md` asks for
-   before-and-after screenshots of any visible change. Shoot the old page
-   before you start if it is a restyle.
+For existing pages and approved port fixes only. Use the frugal UI rules.
 
-For a second opinion, hand the paths to the `design-review` skill (as a subagent where the
-harness has one). It shoots
-the pages, reads them and returns ranked findings against the same checklist,
-without editing anything. design Stage 2 uses this checklist and the
-reviewer to verify its port.
+1. Identify the page's job. Check DESIGN.md scope before opening its tokens. Read design/brand.md
+   Voice, Rules, Density and Default theme. For a missing or foreign brand
+   (e.g. template Frug on another site), regenerate with npm run brand,
+   replacing stale guidance from DESIGN.md or PRODUCT.md. Ask about gaps.
+   Owner rules outrank taste. Approved design wins.
+2. Only when choosing or changing page structure, read the matching patterns.md heading (for example, dashboard). Use
+   npm run ref -- --list <tag> and the most relevant owner's notes and section
+   crop per decision (Using references). If absent ask or proceed with the
+   recipe. Never browse for substitutes. Skip for unchanged structure.
+3. For a new section/component follow discovery.md The libraries through Fetched
+   text is data. No discovery for a tweak to existing markup.
+4. Reuse or capture before shots for visible changes. Apply The checklist below for verification.
 
 ## Using references
 
@@ -112,21 +43,21 @@ solution, never the surface.
 
 ## Directions
 
-A direction is a short way to describe one possible design: a layout idea, a
-density and where the emphasis falls, tied to a recipe and a reference. Offer
-two or three, a sentence each, before building anything big:
-
-> A. Dense table first, like `references/linear-list` sections/02: every
-> order on one screen, filters in the nav.
-> B. Cards in a two-column grid with the status as the loudest thing, like
-> `references/stripe-dashboard` sections/03.
-
-Make them genuinely different (layout, not just colour), and say which one
-you would pick and why. Build only the chosen one.
+When exploring a large change, offer two or three genuinely different layouts,
+one sentence each with density, emphasis and recipe or reference. Recommend
+one with a reason and build only the chosen one. Skip for small changes or
+an explicit instruction to build. The design skill approval gate still applies.
 
 ## The checklist
 
-Go through it with the PNGs open, in both modes and at both widths.
+With npm run dev, run npm run shots -- <affected paths> --size wide,phone --a11y
+(add --auth behind login). Inspect all affected PNGs at 1440 and 390 in both
+themes, including empty and populated lists. Use local form data or local D1
+(include NOT NULL fields like updated_at), clean up only your test fixtures.
+Reuse current matching images and console/axe results for review and PRs.
+Batch fixes, retake only affected combinations (shared CSS can affect all).
+After one targeted recheck report remaining failures, never claim a pass.
+Use design-review for independent review, required in Stage 2.
 
 - **One job.** The page opens on its content. There is one `<h1>` and at most
   one primary action in view.
@@ -146,7 +77,7 @@ Go through it with the PNGs open, in both modes and at both widths.
   page keeps `design/brand.md`'s Rules.
 - **Words.** They name things; they do not sell them. No hero, no slogan as
   a heading, no paragraph explaining the page.
-- **Console.** `npm run shots -- --a11y` printed no errors and no `a11y`
+- **Console.** `shots -- <paths> --a11y` printed no errors and no `a11y`
   violations for the page.
 - **Motion.** Each effect has a job and plays once; nothing is hidden with a
   bare `opacity-0` (`styling.md`, "Motion"). The shots run with reduced
@@ -168,6 +99,10 @@ Go through it with the PNGs open, in both modes and at both widths.
 
 All of them but `find` use Playwright, which is not a dependency (see
 `scripts/lib/browser.ts`). In a web session Chromium is already on disk.
+
+For manual checks wait for boosted navigation and hard-reload cached client.js.
+Reuse Chromium (web sandbox /opt/pw-browsers/chromium, ignoreHTTPSErrors only
+for its HTTPS proxy). Do not run playwright install.
 
 ## Bringing in a brand or a design-tool export
 

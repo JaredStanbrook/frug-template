@@ -6,6 +6,12 @@ file. This page is the contract and the installer.
 
 ## Layout
 
+Keep kit-specific changes in their kit and generic extension points in the
+template. See `worker/lib/kits.ts` for the contract, `worker/kits.ts` for
+wiring and `tests/fixtures/kits/example` for a test kit. Install archives
+through `npm run kit add`, never copy files. Installation removes the Notes
+implementation but retains its schema to preserve data.
+
 ```
 kits/<name>/
   kit.json      manifest (below)
@@ -99,9 +105,15 @@ Remove a trigger when no installed kit or site task needs it.
 
 ## UI rules
 
-Semantic HTML and `hx-*` attributes only: no classes, inline styles, icons or
-scripts. Give every swap target a stable `id`, so a restyled UI can keep the
-same routes and ids.
+Use semantic HTML and HTMX attributes in portable kit views. Keep classes,
+inline styles, icons and scripts out of new kit markup. Keep site styling in the host.
+
+Keep stable IDs for swap targets and stable semantic hooks for host styles.
+Put site-specific kit styling in the host's `worker/index.css`, scoped to
+`[data-kit="<name>"]` and the relevant view. Removing and reinstalling a kit
+preserves that stylesheet, but replaces the kit markup. Check that the incoming
+kit retains the hooks used by the host. If it drops them, port the markup to
+the incoming kit or adapt the host rules before shipping the update.
 
 ## Namespacing
 

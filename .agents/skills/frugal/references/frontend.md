@@ -34,111 +34,28 @@ handler props. A view is a pure function of props that returns markup.
 
 ## Server views
 
-One folder per feature, e.g. `worker/views/notes/NoteComponents.tsx`, exporting
-several sizes of component: a full page, the table or list, and a single row.
-The row is exported separately so a route can re-render just that row.
-
-```tsx
-export const ThingRow = ({ thing, locale }: { thing: SelectThing; locale: string }) => (
-  <tr class="border-b transition-colors hover:bg-base-300/40" id={`thing-${thing.id}`}>
-    …
-  </tr>
-);
-```
-
-Rules that keep this workable:
-
-- **No data access.** The route fetches and passes props. A view that queries
-  the database cannot be reused as a fragment.
-- **Stable `id` on anything HTMX targets** — `id={`thing-${thing.id}`}` — so a
-  response can address it.
-- **`class`, not `className`.** Hono JSX uses the HTML attribute name.
-- **Pass `locale`/`currency` down** from `c.var.app` for formatting rather than
-  hardcoding.
-- Keep fragments small enough to return on their own.
-
-Pages live in `worker/views/pages/`, shared atoms in
-`worker/views/components/`, helpers in `worker/views/lib/utils.ts`.
-
-Some components use `html` from `hono/html` (tagged template literals) instead
-of JSX — `NavBar.tsx` does, because it embeds a `<script>`. Both produce the
-same output; follow whichever the file already uses. In `html` templates,
-interpolated values are escaped, and arrays of templates render in order.
+Group by feature. Export the page, list and individual rows separately
+for swaps. Use class, not className. Follow the file's
+JSX or hono/html style. Tagged html escapes values and renders arrays in order.
+Keep pages in worker/views/pages/, shared atoms in worker/views/components/
+and helpers in worker/views/lib/utils.ts. Follow frugal Where to work for
+props, formatting and swap IDs.
 
 ## HTMX
 
-HTMX turns ordinary attributes into AJAX. The server keeps returning HTML.
-
-| Attribute                          | Does                                                          |
-| ---------------------------------- | ------------------------------------------------------------- |
-| `hx-get` / `hx-post` / `hx-delete` | Issue the request                                             |
-| `hx-target="#thing-3"`             | Where the response goes (default: the element)                |
-| `hx-swap="outerHTML"`              | How — `innerHTML`, `outerHTML`, `none`, `beforeend`           |
-| `hx-confirm="Delete this?"`        | Native confirm before firing                                  |
-| `hx-vals='{"id": "3"}'`            | Extra values to send                                          |
-| `hx-boost="true"`                  | Turns ordinary links into swaps (set on `<main>`)             |
-| `hx-swap-oob="outerHTML"`          | On an element _in the response_, updates it wherever it lives |
-
-A delete that removes its own row:
-
-```tsx
-<button
-  hx-delete={`/things/${thing.id}`}
-  hx-target={`#thing-${thing.id}`}
-  hx-swap="outerHTML swap:200ms"
-  hx-confirm="Delete this thing?">
-```
-
-The route returns an empty body and the row is replaced with nothing.
-
-A form that replaces the page:
-
-```tsx
-<form hx-post="/things" hx-target="body" hx-swap="outerHTML">
-```
-
-**Telling a search swap from a boosted navigation.** `hx-boost` on `<main>`
-means an ordinary link click is *also* an HTMX request, so `HX-Request` alone
-cannot distinguish "the user typed in the search box" from "the user clicked
-Notes in the nav". Both would get the bare fragment, and the boosted
-navigation would render a page with no layout. Branch on the target instead —
-the search control names it, boosted navigation does not:
-
-```tsx
-const isGridSwap = c.req.header("HX-Target") === "note-grid";
-if (isGridSwap) return c.html(<NoteGrid {...props} />);
-return c.render(<NoteListPage {...props} />, { title: "Notes" });
-```
-
-**Put HTMX attributes on the control, not the form.** A trigger on the form
-needs `from:` selectors to know which child fired, which is fragile and fails
-silently. Give each control its own `hx-get` and `hx-trigger` plus
-`hx-include="closest form"`, so every control still submits the whole form and
-their states cannot diverge. Leave the `<form action method>` intact and the
-page keeps working with JavaScript off.
-
-**Everything the browser runs is in one bundle.** HTMX, Lucide and the app's
-own components are all imported by `worker/components/main.ts` and built into
-`/static/client.js`. Nothing is fetched from a third-party CDN at runtime, so
-the page needs no external request, works offline, and needs no `script-src`
-exception. Add a library as a dependency and import it there — do not add a
-`<script src="https://…">` to `Layout.tsx`.
-
-**Icons are registered, not global.** `worker/components/lib/icons.ts` imports
-the ~30 icons in use so the bundler can drop the other ~1600. Using
-`data-lucide="something"` that is not registered renders nothing;
-`tests/icons.test.ts` catches every name written as a literal and tells you
-the import to add, and `renderIcons()` warns in the console for names built at
-runtime. `window.renderIcons()` is exposed for the server-rendered inline
-scripts, which cannot import from the bundle.
-
-It already wires the global behaviour: Lucide icons are re-rendered after
-every swap, `409` responses are allowed to swap (so a
-conflict can render a form with errors), a generic error toast fires on
-unhandled failures, open `<details>` close on outside click (add `data-stay-open`
-to one that holds content, such as a list, rather than a menu), and the page
-scrolls to top after a `#main-content` swap. Extend that file rather than
-adding page-level scripts.
+- Keep action and method for no-JS forms. Put hx-get/hx-trigger on each
+  filter with hx-include="closest form". Use hx-post or hx-delete for mutations,
+  hx-vals for extras, hx-confirm before deletion and hx-target for the swap.
+  Use outerHTML plus an empty successful response to remove a row.
+  hx-swap-oob updates another element in the response.
+- Boosted links under main also send HX-Request. Check HX-Target for search
+  fragments, otherwise render the page. worker/components/main.ts allows 409
+  swaps and toasts unhandled errors. It refreshes icons after swaps, scrolls
+  after #main-content swaps and closes details on outside clicks unless
+  data-stay-open. Extend it instead of adding page scripts.
+- Bundle dependencies via main.ts, never CDN scripts in Layout. For inline
+  rendering use window.renderIcons(). tests/icons.test.ts checks literals,
+  renderIcons warns for unknown dynamic names.
 
 ## Client islands
 
@@ -270,6 +187,8 @@ reading `res.json()` inline — it handles non-JSON error bodies.
 `<main hx-boost="true" id="main-content">`, `<div id="modal-container">`,
 `<app-toaster>` and the footer, and links the stylesheet and client bundle.
 
+Keep Layout.tsx’s fixed-nav offset (pt-16) unless meta.bare or standalone removes the nav.
+
 Anything the shell needs on every page — the signed-in user, branding, a global
 count — is gathered once in `renderer.middleware.tsx` rather than threaded
 through each route.
@@ -303,51 +222,8 @@ Page titles: `c.render(view, { title: "Things" })` or the `title` argument to
 
 ## SEO
 
-Server rendering already gives you the hard half — a crawler gets complete HTML
-with no JavaScript step, and pages return real status codes. The metadata is
-handled by `worker/lib/seo.ts` and applied in `renderer.middleware.tsx`, so a
-route only states what differs:
-
-```tsx
-return c.render(<PostPage post={post} />, {
-  title: post.title,
-  description: post.summary,   // ~155 chars, about THIS page
-  image: post.coverUrl,        // link preview
-  type: "article",
-});
-```
-
-Everything else is derived: `<title>` gets the site name appended, the
-canonical URL is built from `ORIGIN` and the path, Open Graph and Twitter tags
-are filled in, and `<html lang>` comes from `APP_LOCALE`.
-
-Two defaults worth knowing, both overridable per page:
-
-- **A query string means `noindex`.** `?q=…`, `?page=2` and tracking params are
-  the same content reached differently, and the canonical points at the bare
-  path. Without this a filter UI quietly publishes thousands of thin pages.
-  Pass `noindex: false` if a filtered view really is its own page.
-- **`/login`, `/register`, `/admin`, `/api`, `/dev` are `noindex`.** They
-  compete with real content and offer a searcher nothing.
-
-**Adding a public page means adding it to the sitemap** — `STATIC_ROUTES` in
-`worker/routes/seo.ts`, or, for database-backed URLs, a query in that handler.
-Only list what a signed-out visitor can actually load; anything behind
-`requireUser` just produces redirects in Search Console.
-
-`robots.txt` disallows everything when `ENVIRONMENT` is not `production`, so a
-staging or `workers.dev` copy cannot be indexed alongside the real site — that
-failure splits a site's ranking and is invisible until it has happened.
-
-Give every page exactly one `<h1>`, and write the description for a human
-reading a search result rather than for a keyword.
-
-**Read `seo.md` before shipping a public site.** The template also 301s HTTP to
-HTTPS and strips trailing slashes, serves a real 404 page, emits JSON-LD
-(`jsonLd` on `c.render`) and a default share image (`APP_OG_IMAGE`), caches
-the stylesheet for a year, and lazy-loads staff-only components. `seo.md`
-covers how to use and extend each of these, the per-page checklist, and the
-traps that fail silently.
+For public pages, metadata and indexability use seo.md (Every public page
+through Traps). See worker/lib/seo.ts PageMeta for optional image and type.
 
 ## Formatting
 

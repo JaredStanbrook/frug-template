@@ -107,6 +107,11 @@ Opacity modifiers stay theme-correct and are the idiomatic way to get a tint:
 <div class="bg-primary/10 text-primary border border-primary/20">…</div>
 ```
 
+For destructive actions use text-error and hover:bg-error/10. Use border
+for dividers, border-base-content/50 for fields, focus:ring-2 focus:ring-primary
+for focus and chart-1 through chart-5 for series. Use rounded-lg for fields,
+shadow-sm and font-sans from tokens.
+
 ## Non-colour tokens
 
 - **Radius** — `--radius-field: 0.25rem` drives `rounded-sm` (0),

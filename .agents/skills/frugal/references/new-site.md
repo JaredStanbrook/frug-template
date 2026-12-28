@@ -18,18 +18,8 @@ Follow it in order; each step depends on the one before.
 
 ## Is this still the template?
 
-Check before anything else:
-
-```bash
-grep -in "change.me\|0000000\|frug-app\|frugal-template-db\|0d98fddd\|70192fe3\|frugal.stanbrook" wrangler.jsonc | grep -v "^\s*[0-9]*:\s*//"
-```
-
-Any hit outside a comment means the repo has never been configured, and Step 1
-onwards applies. No hits means it is already a real site — skip to ordinary
-feature work and use the rest of the skill.
-
-Two other signals that the scaffolding is still in place: `worker/routes/notes.tsx`
-exists, and `APP_NAME` is still `"Frug"`.
+Use the frugal Setup check once. Continue only in an unconfigured site copy.
+The installed example Notes routes and APP_NAME Frug are additional scaffolding signals.
 
 ## As it is, with a starter kit
 
@@ -201,51 +191,29 @@ than restyled after:
 - `npm run ref -- <url> --tags …` is for that loop: capture a reference site
   when a later change needs one. Stage 1 never reads captures.
 
-Now the ordinary loop from `SKILL.md`: views, routes, registration checklist,
-`npm run build && npm run test`, and `npm run shots` for each page you add. Build one feature end to end and confirm it
-works before starting the next — a half-finished vertical slice is easier to
-fix than four of them.
-
-Work through the brief's features in the order the user listed them, unless
-one clearly blocks another.
-
-Before handing back a site with public pages, make it presentable to search
-engines and link previews (`references/seo.md`):
-
-- Give the home page its own `title` and `description`, rather than the
-  tagline fallback, and every public page the same.
-- Put each public page in `STATIC_ROUTES` in `worker/routes/seo.ts`.
-- Generate a share image with `node scripts/og-image.mjs`, then set
-  `"APP_OG_IMAGE": "/og.png"`.
-- Replace the example links on `views/pages/NotFound.tsx` with the site's main
-  pages.
-- Set `COOKIE_CATEGORIES` to the optional cookie categories the site really
-  uses (`""` for none, which hides the banner), and list each of its own
-  cookies in `worker/config/cookies.config.ts`.
+Use the frugal Registration checklist. Complete and verify one feature at
+a time in brief order unless dependencies intervene. Reuse current page shots
+and checks. For public handoff follow seo.md Every public page through Traps,
+The share image (generate og.png and set APP_OG_IMAGE) and The 404 page
+(replace example links). Apply privacy.md Cookies and consent before handoff.
 
 ## Step 5 — Strip the scaffolding
 
-Once at least one real feature works, remove the example so it does not ship:
-
-- `worker/schema/note.schema.ts`
-- `worker/routes/notes.tsx`
-- `worker/views/notes/`
-- its entry in `worker/app.tsx`
-- its entry in `menuConfig` in `worker/views/components/NavBar.tsx`
-- its table in `worker/routes/dev.tsx`
-- `notes.*` from `PERMISSIONS_AVAILABLE` and `ROLES_INHERENT`
-- `"notes"` from the `Resource` union in `access.service.ts`
-- its paths in `tests/ui-pages.test.ts`
+After one real feature works, remove demo Notes wiring in new site copies.
+Check worker/notes-example.ts and examples/notes-demo first. Kit installation
+already removes the implementation and keeps its schema. Check app mounts,
+menuConfig, dev inspector, permission grants, Resource and UI test paths for
+remaining example references. Keep the kit registry contract.
 
 Also replace `worker/views/pages/Home.tsx` — a plain name and tagline,
 left blank on purpose — and `public/favicon.svg`. The new home page opens on
 the brief's **one thing** itself: the collection, the list, the dashboard.
 Not a heading, a sentence about the site and a button leading to it.
 
-Deleting the notes table needs a migration. Since nothing real depends on it,
-`npm run gen` produces the drop; check it only touches `note`.
-
-Then `npm run build && npm run test` again.
+Never assume the note table is empty. Keep worker/schema/note.schema.ts
+on kit installs. Only drop an unused example table with explicit approval,
+then run npm run gen and verify the generated migration touches only note.
+Run the root checks on the resulting tree.
 
 Keep `frugal.json` exactly as it came: it records the template release this
 site was made from, and is how the site upgrades later. Never edit it by hand;

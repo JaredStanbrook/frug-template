@@ -1,10 +1,7 @@
 # Search and sharing (SEO)
 
-How a site built on this template gets found, shared and ranked, and how to
-audit it. Everything here was done to a real site built from this template and
-checked on a production build, then built into the template. The traps section
-is what went wrong along the way. Read it before changing any of the pieces it
-names.
+Read the per-page checklist for routes, relevant traps before changing built-ins
+and the audit sections for a public launch.
 
 ## Contents
 
@@ -36,8 +33,8 @@ prerendering or "SSR for SEO": it's already the architecture.
 | Piece | Where | What it does |
 | --- | --- | --- |
 | Metadata | `worker/lib/seo.ts`, `renderer.middleware.tsx`, `Layout.tsx` | `<title>` as `"{title} · {APP_NAME}"`; a self-referencing canonical from `ORIGIN` (never the request host, and the query dropped); Open Graph and Twitter tags; `<html lang>` from `APP_LOCALE` |
-| `noindex` defaults | `seo.ts` → `NOINDEX_PATHS` | `/login`, `/register`, `/join`, `/admin`, `/dev`, `/api`, and any URL with a query string |
-| `robots.txt` | `worker/routes/seo.ts` | Production: disallows the paths above and names the sitemap. Anywhere else: `Disallow: /` |
+| `noindex` defaults | `seo.ts` → `NOINDEX_PATHS` | All paths in that constant (including recovery and verification), plus URLs with queries |
+| `robots.txt` | `worker/routes/seo.ts` | Ungated production excludes NOINDEX_PATHS and names the sitemap. Whole-site gate (sitemap 404) or nonproduction: `Disallow: /` |
 | `sitemap.xml` | `worker/routes/seo.ts` | `STATIC_ROUTES`, plus database-backed URLs queried in the handler |
 | One URL per page | `worker/middleware/canonical-url.middleware.ts` | HTTP → HTTPS and trailing slash → none, both 301s, plus HSTS |
 | 404 page | `worker/views/pages/NotFound.tsx` | A real page with status 404 and `noindex`, for any missed page request |
@@ -52,168 +49,52 @@ should write both for its home page.
 
 ## Every public page
 
-A page isn't finished until:
-
-- [ ] `c.render(view, { title, description })` sets both, following the next
-      section.
-- [ ] It has exactly **one `<h1>`** that says what the page is, and no
-      skipped heading levels.
-- [ ] It's in `STATIC_ROUTES` in `worker/routes/seo.ts` if a signed-out visitor
-      can load it, and **not** if they can't.
-- [ ] It's reachable by a link: `menuConfig` in `NavBar.tsx` (the footer's Pages column repeats it), a
-      column added to `Footer.ts`, or a
-      contextual link with descriptive anchor text ("compare plans", not "click
-      here"). A page only the sitemap knows about is an orphan.
-- [ ] Images that carry meaning have `alt` text describing them; decorative
-      ones have `alt=""`. Every `<img>` has `width` and `height`, so nothing
-      shifts while it loads.
-- [ ] It's in `tests/ui-pages.test.ts`.
+- Set title and description in c.render(view, { title, description }) for
+  each public page, including home. Defaults append APP_NAME to the title,
+  use APP_TAGLINE for missing copy and derive Open Graph, Twitter and language.
+- Link from role-appropriate menuConfig, footer or descriptive contextual text.
+  Avoid orphan pages and generic “click here”. Give images width and height,
+  meaningful alt or empty alt for decoration. Add route render tests.
+- Check the sections below. See What is built in for code locations.
 
 ## Titles and descriptions
 
-**A title names the page's subject in the words a searcher would use.**
-"Pricing · Acme" is weak; "Pricing: free plan, teams from $6 · Acme" tells a
-searcher what they'll find. Keep titles unique across the site, and under about
-60 characters including the site-name suffix, because longer ones are cut off.
-Don't give every page the same template ("X | Best Y Software | Acme"); each
-title should be written for its page.
-
-**A description is the snippet under the result**, written for a person
-deciding whether to click. Aim for 70–155 characters; longer ones are
-truncated. Say what the page contains and who it's for, make every description
-unique, and make no claims the page doesn't back up. When a route gives none,
-the layout falls back to `APP_TAGLINE`, which makes every such page look the
-same to a search engine, so set one per page.
-
-**Numbers in titles and descriptions come from data, not retyping.** A price in
-a meta description that disagrees with the pricing page is worse than no price.
-Compute it from the same constant the page renders:
-
-```ts
-const teamsFrom = (app: AppConfig) =>
-  formatCents(TIERS.find((t) => t.id === "team")!.monthlyCents, app.locale, app.currency);
-
-return c.render(<PricingPage app={c.var.app} />, {
-  title: `Pricing: free plan, teams from ${teamsFrom(c.var.app)}`,
-  description: `…`,
-});
-```
-
-**Test the rules so they stay true.** A render test that walks the public
-pages and asserts each title is unique and ≤ 65 characters, and each
-description is 70–160 characters, costs twenty lines and stops the next page
-from quietly regressing.
-
-**Don't write for keywords.** Use the terms a searcher would use where they
-fit naturally. Repeating them, or adding a paragraph to "target" a phrase,
-reads as spam to people and to search engines alike.
+Use unique natural search terms per page without stuffing or boilerplate.
+Name the subject in about 60 characters including suffix. Describe content
+and audience in 70–155 characters without unsupported claims. Derive numbers
+from the same data and locale/currency formatting as the page. Add render
+checks for uniqueness, title ≤65 and description 70–160.
 
 ## Headings
 
-One `<h1>` per page, then `<h2>` for sections and `<h3>` inside them, with no
-level skipped. The trap is card grids: a row of cards directly under the H1
-gets `<h3>` "because it looks right", and the outline jumps H1 → H3. The size
-comes from classes, so fix the level and keep the class:
-
-```tsx
-<h2 class="text-2xl">{tier.name}</h2>   // was <h3 class="text-2xl">
-```
-
-Don't use a heading element purely to get a style.
+Follow worker/views/AGENTS.md. Use h2 for sections, h3 beneath them.
+Use classes for size, never heading levels for styling.
 
 ## Canonicals, parameters and the sitemap
 
-**Every indexable page canonicalises to itself** without you doing anything.
-Override `canonical` only when a page genuinely duplicates another URL.
-
-**A parameter that only changes the UI, not the content, should be canonical
-only, not `noindex`.** The default of `noindex` for any query string is right
-for search results (`?q=`) and pagination. But `/contact?topic=sales`, which
-just highlights a card, would get *both* `noindex` and a canonical to
-`/contact`. Those are conflicting signals: `noindex` can win and lose the
-consolidation. On routes like that, pass `noindex: false`:
-
-```ts
-return c.render(<ContactPage topic={c.req.query("topic")} />, {
-  title: "Contact",
-  description: "…",
-  noindex: false, // ?topic= only highlights a card; the canonical consolidates it
-});
-```
-
-**The sitemap lists canonical, indexable URLs only**: no redirects, no
-`noindex` pages, nothing behind a guard. `sitemapXml` builds absolute HTTPS
-URLs from `ORIGIN`. Beyond 50,000 URLs, split the file with a sitemap index.
-
-**Set `lastmod` only where the date is real**: a post's `updatedAt`, or the
-version date of a legal page. Google ignores `lastmod` on sites where it's
-unreliable, so stamping the build date on every URL teaches it to ignore the
-field. `changefreq` and `priority` are ignored by Google; harmless, but don't
-spend time on them.
+- Default canonical is ORIGIN plus path without query. Override only for
+  genuine duplicates. NOINDEX_PATHS and queries default to noindex. Keep it
+  for search and pagination. Set noindex: false for purely visual parameters
+  to consolidate on the bare URL.
+- Add static pages to STATIC_ROUTES in worker/routes/seo.ts and query dynamic
+  URLs there. Only canonical indexable public HTTPS URLs, never redirects,
+  guarded or noindex pages. Whole-site access gates disallow all crawling
+  and return sitemap 404. Nonproduction robots disallows everything.
+- Split beyond 50,000 URLs with a sitemap index. Use real lastmod only,
+  never build dates. Skip changefreq and priority.
 
 ## Traps that produce no error
 
-Each of these built, passed the tests, and was wrong. The built-in pieces
-above exist because of them, so read the relevant one before changing that
-piece.
-
-**Cloudflare serves `http://` with a 200.** Unless the zone's "Always Use
-HTTPS" setting is on, every page is reachable at two addresses. The canonical
-tag says HTTPS, but crawlers still find and split signals across both. The
-middleware redirects; also turn the setting on (owner action).
-
-**`wrangler dev` rewrites the request host to the production domain** while
-serving plain HTTP on localhost. A redirect that trusts `new URL(c.req.url)`
-sees `http://yourdomain` and sends the local preview to itself forever. That's
-why the middleware reads the visitor's scheme from Cloudflare's `CF-Visitor`
-header: the edge always sets it and nothing local does. Don't "simplify" it to
-`url.protocol`.
-
-**A trailing slash was a 404.** Routes are declared without one, and the asset
-layer's `auto-trailing-slash` applies to files, not Worker routes. The
-middleware now redirects it.
-
-**The asset layer's 404 is an empty body**: correct for a crawler, but a dead
-end for a visitor. `worker.notFound` now renders the 404 page for page
-requests, and only for those.
-
-**A Vite `define` never reaches production.** `wrangler deploy` bundles
-`worker/index.ts` itself (it's `main` in `wrangler.jsonc`), so a value injected
-by `define` in `vite.config.ts` exists in `dist/` and nowhere that runs. Take
-per-deploy values from the runtime: the version on `main.css` comes from the
-`version_metadata` binding for exactly this reason.
-
-**Versioning `client.js` with `?v=` runs it twice.** The lazy chunks import
-shared code back from `/static/client.js` by that exact URL; a page that loaded
-`client.js?v=abc` holds a *different* module, so the bundle executes twice and
-the second run throws on `customElements.define` for an element that's already
-registered. `main.css` is versioned; `client.js` keeps one URL and revalidates.
-Don't version it and don't give it a long cache.
-
-**A fallback version must not be a constant.** Where `CF_VERSION_METADATA` is
-absent (tests, the Vite dev server), `assetVersion()` uses a per-isolate value.
-A constant such as `"dev"`, reaching production through a lost binding, would
-pin a stale stylesheet in every browser for a year.
-
-**Structured data that the page doesn't show is spam.** Google treats JSON-LD
-that disagrees with the visible content as a manual-action risk. That includes
-an `aggregateRating` nobody gave, a `review` that doesn't exist, or FAQ entries
-that aren't on the page. Generate it from the same data the page renders.
-
-**`JSON.stringify` inside `<script>` isn't safe.** A string containing
-`</script>` closes the element early. `jsonLdScript` escapes `<`; always go
-through it, which `Layout.tsx` does for `jsonLd`.
-
-**An `og:image` path must be absolute.** Previews fetch it from another origin,
-and a relative path renders nothing. `resolveMeta` resolves `image` and
-`APP_OG_IMAGE` against `ORIGIN`, so pass a path, not a hand-built URL.
-
-**A crawl of a Cloudflare site finds pages you never made.** URLs like
-`/cdn-cgi/content?id=…` about unrelated subjects are Cloudflare's *AI
-Labyrinth*: hidden `noindex, nofollow` decoys shown only to clients it suspects
-are unverified bots. A crawler that fakes a Googlebot user agent triggers it.
-Real, verified Googlebot doesn't see it. Exclude `/cdn-cgi/` from audits and
-don't "fix" it.
+- Preserve HTTP and trailing slash redirects, owner Always Use HTTPS and
+  page-only rendered 404s. Use CF-Visitor for scheme, since Wrangler rewrites
+  the host and local HTTP can loop.
+- Wrangler bundles worker/index.ts itself. Use runtime CF_VERSION_METADATA
+  for main.css with a per-isolate fallback, never a constant or Vite define.
+  Keep client.js unversioned and revalidating. Lazy chunks import its exact
+  URL and a second URL double-registers elements.
+- Derive JSON-LD only from visible content. Use Layout's jsonLdScript to
+  escape < and prevent closing the script tag. Pass image paths to resolveMeta
+  for absolute OG URLs against ORIGIN. Ignore Cloudflare /cdn-cgi/ crawler decoys.
 
 ## Using and extending the built-in pieces
 

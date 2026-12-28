@@ -17,6 +17,6 @@ cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/..}"
 npm install --no-audit --no-fund
 
 # Offline and idempotent; reads wrangler.jsonc, writes the ambient Env types.
-npx wrangler types >/dev/null
+WRANGLER_HIDE_BANNER=true WRANGLER_LOG=warn npx wrangler types
 
 echo "Ready: dependencies installed, worker types generated."

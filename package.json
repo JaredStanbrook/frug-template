@@ -6,9 +6,9 @@
   "scripts": {
     "dev": "vite",
     "// build": "Runs in Cloudflare's build container. `wrangler types` first because worker-configuration.d.ts is generated, not committed, and tsc needs it.",
-    "build": "wrangler types && npm run typecheck && npm run build:client && npm run build:server",
-    "build:client": "vite build --mode client",
-    "build:server": "vite build",
+    "build": "wrangler types && npm run --silent typecheck && npm run --silent build:client && npm run --silent build:server",
+    "build:client": "vite build --mode client --logLevel warn",
+    "build:server": "vite build --logLevel warn",
     "typecheck": "tsc -b",
     "// deploy": "The Deploy command to paste into the Cloudflare dashboard. Migrations run before the new code goes live.",
     "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
@@ -32,7 +32,7 @@
     "format": "prettier --check .",
     "format:write": "prettier --write .",
     "preview": "npm run build && wrangler dev",
-    "test": "vitest run"
+    "test": "vitest run --silent=passed-only"
   },
   "dependencies": {
     "@cloudflare/workers-oauth-provider": "^1.4.2",
