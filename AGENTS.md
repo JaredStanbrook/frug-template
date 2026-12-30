@@ -1,9 +1,8 @@
 # Frugal agent instructions
 
-Read applicable AGENTS.md files once before editing worker/, worker/views/
-or worker/components/. Search headings first. Read matching sections through
-the next peer or higher heading. References below are in
-`.agents/skills/frugal/references/`. Harnesses share these rules (docs/agents.md).
+Before worker edits read applicable AGENTS.md once in worker/, worker/views/
+and worker/components/. Search headings first. Read matching sections until the next
+peer or higher heading. References live in .agents/skills/frugal/references/.
 
 Use the frugal skill only for new sites, upgrades or major features (new
 tables, route groups or page sets). Before building, run `node scripts/checkout.ts` once
@@ -13,10 +12,9 @@ and repeat after origin or config changes. Follow [setup](.agents/skills/frugal/
 
 - Read affected files, callers and tests. Make the smallest complete change
   including fixtures and registration. Delegate independent research or review
-  when supported, otherwise do it sequentially. Keep model/provider choices
-  in the harness. Do not read sandbox artifacts.
-  Only the design workflow uses _sandbox/ and design/sandbox/ (port parity only
-  in Stage 2). New pages, looks and major restyles require the design skill.
+  where supported. Leave model choice to the harness. Only design may read
+  _sandbox/ and design/sandbox/ (Stage 2 parity only during port). Require
+  design for new pages, looks and major restyles.
 - TypeScript, two spaces, double quotes, semicolons, Prettier width 100.
   Match nearby naming and comments. Explain why. Keep PRs focused and use
   Conventional Commits (CONTRIBUTING.md). Include schema/migration notes
@@ -31,10 +29,10 @@ and repeat after origin or config changes. Follow [setup](.agents/skills/frugal/
 
 ## Task references
 
-- Fresh checkout or command help: [local verification](docs/agents.md#local-verification).
+- Fresh checkout: [local verification](docs/agents.md#local-verification).
 - Copy alone: respect scoped PRODUCT.md and DESIGN.md and brand voice.
   Keep content first, labels visible and descriptive, contrast AA and controls
-  reachable. Compare before/after `npm run shots -- <paths> --size wide,phone --a11y`
+  reachable. Check reduced motion. Compare before/after `npm run shots -- <paths> --size wide,phone --a11y`
   in both themes (add --auth behind login). Check wraps, clipping, focus,
   accessible names, 44px targets, console and axe. Report gaps.
 - Other UI work: [UI rules](.agents/skills/frugal/references/ui.md) and the
@@ -54,11 +52,8 @@ major required site changes. Name manual steps including new vars and backfills.
 
 ## All repositories
 
-Keep kits/index.ts generated. For kits read docs/kits.md Layout and the
-applicable section before editing. Upgrades omit drizzle/, kits/, CHANGELOG.md, frugal.json and design/brand.md.
-Sites apply the three-way release merge with npm run template -- upgrade
-and generate their own migrations. Document any manual migration step.
-See docs/template-versions.md for upgrade work.
+Keep kits/index.ts generated. For kits read docs/kits.md Layout and relevant
+sections before editing. For upgrades follow frugal and docs/template-versions.md.
 
 ## Safety
 

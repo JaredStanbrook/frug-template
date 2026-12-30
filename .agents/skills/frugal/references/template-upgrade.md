@@ -3,6 +3,10 @@
 Use this workflow in the site repository. Read [Template versions](../../../../docs/template-versions.md)
 for how the upgrade command handles release tags, conflicts and excluded paths.
 
+Use `npm run template -- upgrade` for the three-way release merge. It omits
+drizzle/, kits/, CHANGELOG.md, frugal.json and design/brand.md. Generate
+site migrations locally and document any manual migration step.
+
 ## Compare the releases and the site
 
 1. Read the site's instructions and `frugal.json`. Check `git status --short`

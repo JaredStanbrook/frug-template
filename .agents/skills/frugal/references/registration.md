@@ -13,10 +13,10 @@ Check only applicable entries.
   PERMISSIONS_AVAILABLE and ROLES_INHERENT in wrangler.jsonc,
   Resource in worker/services/access.service.ts and inspector table in worker/routes/dev.tsx.
 - Register page GETs in scripts/lib/shot-pages.ts (kit pages in kit.json).
-  Add paths and guard cases in tests/ui-pages.test.ts. For query tests see backend.md Testing.
-- Public or indexability changes require seo.md Every public page through Traps
+  Add paths and guard cases in tests/ui-pages.test.ts. For query tests see [query tests](backend.md#testing).
+- Public or indexability changes require [Every public page](seo.md#every-public-page) through [Traps](seo.md#traps-that-produce-no-error)
   (metadata, headings, links, sitemap and exclusions). Read the specific extension
   heading for redirects, 404, share images, structured data, caching, JS or fonts.
-  For a public launch or audit follow Auditing a site through Content and links.
+  For a public launch or audit follow [Auditing a site](seo.md#auditing-a-site) through [Content and links](seo.md#content-and-links).
 - Register browser elements in worker/components/main.ts per its nested instructions.
   For agent access follow mcp.md in order. For kit boundaries use docs/kits.md Layout.

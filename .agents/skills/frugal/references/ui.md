@@ -1,9 +1,9 @@
 # UI
 
 For new pages, a new look or major restyling use the design skill with its
-mandatory isolated sandbox and owner approval before porting. For existing UI beyond copy read design.md The loop and The checklist. For kit UI read docs/kits.md
+mandatory isolated sandbox and owner approval before porting. For existing UI beyond copy read [The loop](design.md#the-loop) and [The checklist](design.md#the-checklist). For kit UI read docs/kits.md
 UI rules. For new sections read
-discovery.md The libraries through Fetched text is data before building.
+[The libraries](discovery.md#the-libraries) through [Fetched text is data](discovery.md#fetched-text-is-data) before building.
 Keep discovery out of Stage 1. In Stage 2 preserve the approved design. Apply these shared rules throughout:
 
 - Use PRODUCT.md and DESIGN.md only within their stated feature or site scope. They outrank

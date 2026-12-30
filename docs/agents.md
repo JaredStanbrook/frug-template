@@ -30,17 +30,28 @@ put it in your cloud environment's setup script.
 
 ## Local verification
 
+On a fresh checkout run scripts/agent-setup.sh unless already done. Before
+npm run dev (:3000), copy .dev.vars.example to a missing .dev.vars, supply
+JWT_SECRET and run npm run migrate:local once. Passkeys need RP_ID=localhost
+and ORIGIN=http://localhost:3000. Use npm run preview for Wrangler.
+
+## Command help
+
 For quiet logs set WRANGLER_LOG=warn and
 WRANGLER_HIDE_BANNER=true for local checks and use `npm run --silent <script>`.
 
-Fresh checkout only: scripts/agent-setup.sh unless already run (docs/agents.md).
-Run npm run migrate:local once before npm run dev (:3000). Copy .dev.vars.example
-to a missing .dev.vars, supply JWT_SECRET and for passkeys RP_ID=localhost
-and ORIGIN=http://localhost:3000. Use npm run preview for Wrangler.
 For UI verification see the root copy rules or frugal references/design.md The checklist. Read Commands for tool options.
 Use npm run format:write for a full formatting pass and npm run typecheck
 for TypeScript alone. For a focused test use npx vitest run tests/auth.test.ts with optional -t "name".
 Run root checks once on the final tree. Format changed files selectively.
+
+## Maintaining instructions
+
+Keep rules shared across harnesses. Link required files and headings using
+relative Markdown links with fragments. Keep illustrative paths in fenced
+examples. The agent documentation test checks local links, concrete repository
+paths, npm scripts, adapter targets and UTF-8 byte budgets. The copy budget
+includes checkout guidance and fresh-checkout instructions.
 
 ## OpenCode (with OpenRouter or any provider)
 

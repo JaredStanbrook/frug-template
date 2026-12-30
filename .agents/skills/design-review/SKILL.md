@@ -12,8 +12,7 @@ the same rule.
 
 Input: the paths to review, and whether they need sign-in.
 
-1. Read the frugal skill's `references/design.md` (the checklist is under
-   "The checklist") and `design/brand.md` if it exists. Its Rules section
+1. Read [the design checklist](../frugal/references/design.md#the-checklist) and `design/brand.md` if it exists. Its Rules section
    outranks general taste. `DESIGN.md`, when present, outranks both.
 2. Check the dev server answers: `curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/`.
    If it does not, say so and stop. Starting it is the caller's job.

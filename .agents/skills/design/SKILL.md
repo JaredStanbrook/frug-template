@@ -73,7 +73,7 @@ redesign it.
 ### Verify
 
 1. For site-wide ports follow the inventory gate in the frugal
-   `references/design.md` checklist. For focused ports with `npm run dev` running, `npm run shots -- <paths> --size wide,phone
+   [design checklist](../frugal/references/design.md#the-checklist). For focused ports with `npm run dev` running, `npm run shots -- <paths> --size wide,phone
    --a11y` (`--auth` for signed-in pages) and compare each shot with its
    `design/sandbox/*.png` counterpart at the same width and theme. Fix any
    drift from the sandbox; do not take the chance to redesign.

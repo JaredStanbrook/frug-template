@@ -167,7 +167,7 @@ wayfinding, so pages need no "browse" buttons.
 Only on a marketing page that has nothing to show yet. One line naming what
 it is, one sentence, one action, and a real picture of the product rather
 than an illustration. Never on the home page of a site that has its content
-(`SKILL.md`).
+([content-first pages](../../../../worker/views/AGENTS.md#pages-open-on-their-content)).
 
 ### features
 

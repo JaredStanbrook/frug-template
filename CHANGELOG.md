@@ -12,6 +12,9 @@ See `docs/template-versions.md`.
 
 ## [6.0.0] - 2026-12-30
 
+- Run npm ci after upgrading. Lint now includes Markdown checks for agent
+  docs. Repair stale references and keep custom instructions within the
+  budgets in tests/agent-docs.test.ts.
 - The read-only checkout check compares origin with the template URL in
   frugal.json. Identify upstream contribution forks explicitly.
 - Frugal now loads for setup, upgrades and major features. Follow the root and
