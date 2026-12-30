@@ -35,6 +35,8 @@ it.
 | `version`      | yes      | `1.0.0`                                                              |
 | `frug`         | yes      | Template versions it works with, e.g. `>=4.0.0 <5.0.0`               |
 | `routePrefix`  | yes      | Exactly `/<name>`                                                    |
+| `pages`        | yes      | Screenshot cases for page GETs, or `[]` for a kit with no pages      |
+| `nonPageGets`  |          | GET paths serving data, fragments or redirects                       |
 | `description`  |          | Text                                                                 |
 | `dependencies` |          | npm packages, as in `package.json`                                   |
 | `env`          |          | `[{ key: "<NAME>_…", required, description, secret? }]`              |
@@ -44,6 +46,24 @@ it.
 | `public`       |          | Paths under the prefix the access gate leaves open                   |
 | `tables`       |          | Every `<name>_*` table in `schema/`                                  |
 | `mcpTools`     |          | Every `<name>_*` tool in `mcp/`                                      |
+
+Declare each page once in `kit.json`. Installation automatically adds these
+cases to `npm run shots -- --inventory --a11y`. Use full mounted paths and
+a `visitor`, `user` or `admin` session. For parameters give a concrete `path`
+with a synthetic local fixture. Never put secrets or live links in the manifest.
+
+```json
+{
+  "pages": [
+    { "route": "/example", "role": "user" },
+    { "route": "/example/items/:id", "path": "/example/items/1", "role": "admin" }
+  ],
+  "nonPageGets": ["/example/feed"]
+}
+```
+
+`tests/shot-pages.test.ts` compares the installed application's GET routes with
+the inventory. Missing, duplicate and stale page declarations fail the check.
 
 Unknown fields are an error. MCP tool scopes must start `<name>:`, and a tool's
 `permission` must be one the kit declares. The worker refuses to start if any

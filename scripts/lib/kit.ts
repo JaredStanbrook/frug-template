@@ -60,7 +60,7 @@ type Lock = { kits: Record<string, LockEntry> };
 // Reading the site
 // ---------------------------------------------------------------------------
 
-const at = (ctx: KitContext, ...parts: string[]) => join(ctx.root, ...parts);
+const at = (ctx: Pick<KitContext, "root">, ...parts: string[]) => join(ctx.root, ...parts);
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, "utf8")) as T;
 const writeJson = (path: string, value: unknown) =>
   writeFileSync(path, JSON.stringify(value, null, 2) + "\n");
@@ -72,7 +72,7 @@ const readLock = (ctx: KitContext): Lock =>
   existsSync(at(ctx, LOCK)) ? readJson<Lock>(at(ctx, LOCK)) : { kits: {} };
 
 /** Installed kit folders: kits/<name>/kit.json, skipping `_` and `.` folders. */
-export const installedKits = (ctx: KitContext): KitManifest[] => {
+export const installedKits = (ctx: Pick<KitContext, "root">): KitManifest[] => {
   const dir = at(ctx, "kits");
   if (!existsSync(dir)) return [];
   return readdirSync(dir)

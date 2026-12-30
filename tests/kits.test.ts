@@ -75,6 +75,9 @@ describe("manifest validation", () => {
   });
 
   it.each<[string, (m: any) => void, RegExp]>([
+    ["missing pages", (m) => delete m.pages, /"pages" must/],
+    ["a page outside the kit", (m) => (m.pages[0].route = "/example/../admin"), /route under/],
+    ["an invalid page role", (m) => (m.pages[0].role = "owner"), /role/],
     ["a bad name", (m) => (m.name = "My-CRM"), /"name" must be/],
     ["a reserved name", (m) => ((m.name = "admin"), (m.routePrefix = "/admin")), /taken by a page/],
     ["a prefix other than the name", (m) => (m.routePrefix = "/stuff"), /must be "\/example"/],
@@ -120,6 +123,7 @@ describe("manifest validation", () => {
       ...valid(),
       name: "other",
       routePrefix: "/other",
+      pages: [],
       env: [],
       nav: [],
       permissions: [],
@@ -151,7 +155,7 @@ describe("loading kits", () => {
   it("uses a kit's public accounts only when it is the sole installed kit", () => {
     const accounts = { ...example, accountRegistration: "/example?view=register" };
     const other = {
-      manifest: { name: "other", routePrefix: "/other", version: "1.0.0", frug: "*" },
+      manifest: { pages: [], name: "other", routePrefix: "/other", version: "1.0.0", frug: "*" },
     };
     expect(loadKits([accounts], frugal.version).primaryAccountKit).toBe(accounts);
     const multiple = loadKits([accounts, other], frugal.version);
@@ -196,6 +200,7 @@ describe("scheduled kits", () => {
   const manifest = (name: string) => ({
     name,
     routePrefix: "/" + name,
+    pages: [],
     version: "1.0.0",
     frug: ">=4.5.0 <7.0.0",
   });

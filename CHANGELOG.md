@@ -17,7 +17,11 @@ See `docs/template-versions.md`.
 - Port the shared shell and system pages before features. Record per-page
   screenshot evidence and identify which captures received visual review.
 - **Required on upgrade.** Match `scripts/lib/shot-pages.ts` to your mounted
-  pages before running tests. Classify non-page GETs in `tests/ui-pages.test.ts`.
+  host pages before running tests. Classify host non-page GETs in `tests/shot-pages.test.ts`.
+  Each kit must declare `pages` in `kit.json` and list any `nonPageGets` (see
+  `docs/kits.md`). The inventory reads installed manifests automatically.
+  With the access gate off, the expected response for `/admin/access` is 404.
+  The runner fills gaps in navbar and footer coverage across roles, themes and widths.
   Add local screenshot accounts and fixture IDs as described in
   `.agents/skills/frugal/references/design.md` before visual review.
   Check installed kits support 6.x before upgrading. Kits capped below 6

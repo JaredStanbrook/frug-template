@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "frug": ">=3.4.0 <7.0.0",
   "routePrefix": "/example",
+  "pages": [{ "route": "/example", "role": "user" }],
   "description": "The smallest kit that touches every extension point. Tests only.",
   "env": [
     { "key": "EXAMPLE_TOKEN", "required": true, "description": "Any value; tests the warning." }

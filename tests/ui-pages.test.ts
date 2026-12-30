@@ -1,4 +1,3 @@
-import { shotPages } from "../scripts/lib/shot-pages";
 import { notesExample } from "../worker/notes-example";
 import { describe, it, expect, vi } from "vitest";
 import { Hono } from "hono";
@@ -453,29 +452,4 @@ describe("UI pages load", () => {
       expect(html).not.toContain("<title>");
     },
   );
-});
-
-it("covers mounted page GETs in the design inventory", () => {
-  const excluded = new Set([
-    "/robots.txt",
-    "/sitemap.xml",
-    "/.well-known/oauth-protected-resource",
-    "/.well-known/oauth-protected-resource/*",
-    "/a/:token", // invitation redirect
-    "/dev",
-    "/dev/json",
-    "/examples/:site?", // development only
-  ]);
-  const routes = new Set(
-    app.routes
-      .filter(
-        ({ method, path }) => method === "GET" && !path.startsWith("/api/") && !excluded.has(path),
-      )
-      .map(({ path }) => path),
-  );
-  routes.add("/missing-page"); // Unmatched request exercises the real 404.
-  // Installed kit pages may also be inventoried, but this suite mocks kits out.
-  const inventory = shotPages(notesExample.enabled).map((page) => page.route);
-  expect(inventory).toEqual(expect.arrayContaining([...routes]));
-  expect(new Set(inventory).size).toBe(inventory.length);
 });

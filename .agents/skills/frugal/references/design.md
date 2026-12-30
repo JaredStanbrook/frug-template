@@ -51,10 +51,13 @@ an explicit instruction to build. The design skill approval gate still applies.
 ## The checklist
 
 For site-wide ports run `npm run shots -- --inventory --a11y` against local
-dev. Register each mounted page GET in `scripts/lib/shot-pages.ts`, including
-site kit pages. Use one representative capture per route across the set.
-The UI test checks host routes with kits mocked. Check installed kit routes
-separately. Adapt fixtures for conditional features and redirected home pages.
+dev. Register host pages in `scripts/lib/shot-pages.ts`. Installed kits supply
+their own `pages` and `nonPageGets` in `kit.json` (see `docs/kits.md`).
+The coverage test checks the mounted app including kits. The runner expects
+404 for `/admin/access` when the gate is off. It reuses page captures and
+fills missing navbar and footer combinations for signed-out visitors, users
+and admins in light and dark at both widths. Check the contact sheet labels.
+Adapt fixtures for conditional features and redirected home pages.
 Use local synthetic password accounts without MFA. Set SHOTS_EMAIL and
 SHOTS_PASSWORD for admin, SHOTS_USER_EMAIL and SHOTS_USER_PASSWORD for a
 regular member, SHOTS_USER_ID for their analytics detail and SHOTS_NOTE_ID

@@ -37,6 +37,8 @@ export type KitManifest = {
   frug: string;
   /** Always `/<name>`. */
   routePrefix: string;
+  pages: { route: string; role: string; path?: string }[];
+  nonPageGets?: string[];
   description?: string;
   /** npm packages the kit needs, merged into package.json on install. */
   dependencies?: Record<string, string>;
@@ -94,6 +96,8 @@ const KEYS = new Set([
   "version",
   "frug",
   "routePrefix",
+  "pages",
+  "nonPageGets",
   "description",
   "dependencies",
   "env",
@@ -291,6 +295,29 @@ export const manifestErrors = (raw: unknown): string[] => {
     if (!isStringArray(list)) return err(`"${field}" must be a list.`);
     for (const item of list) if (!check(item)) err(`${field}: "${item}" must ${rule}.`);
   };
+  const local = (path: string) => {
+    const url = URL.parse(path, "https://kit.invalid");
+    return under(path, prefix) && url?.pathname === path && !path.includes("%");
+  };
+  if (!Array.isArray(raw.pages)) err('"pages" must list the kit pages (empty for no pages).');
+  else
+    for (const page of raw.pages) {
+      if (
+        !isObject(page) ||
+        typeof page.route !== "string" ||
+        !local(page.route) ||
+        typeof page.role !== "string" ||
+        !["visitor", "user", "admin"].includes(page.role)
+      ) {
+        err(`Each page needs a route under ${prefix} and a visitor, user or admin role.`);
+        continue;
+      }
+      const path = page.path ?? page.route;
+      if (typeof path !== "string" || !local(path) || /[:*]/.test(path)) {
+        err(`Provide a concrete local screenshot path for ${page.route}.`);
+      }
+    }
+  prefixed("nonPageGets", raw.nonPageGets, (p) => under(p, prefix), `be under ${prefix}`);
   prefixed("public", raw.public, (p) => under(p, prefix), `be ${prefix} or a path under it`);
   prefixed("tables", raw.tables, (t) => t.startsWith(ns), `start with "${ns}"`);
   prefixed("mcpTools", raw.mcpTools, (t) => t.startsWith(ns), `start with "${ns}"`);

@@ -37,7 +37,9 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { launchChromium, SIZES, skipConsentBanner, type SizeName } from "./lib/browser";
 import { shotPages, type ShotRole } from "./lib/shot-pages";
-import { parseDevVars, slug, staticRoutes } from "./lib/design";
+import { installedKits } from "./lib/kit";
+import { isGateEnabled } from "../worker/services/access-gate.service";
+import { parseDevVars, slug, staticRoutes, wranglerVar } from "./lib/design";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const read = (file: string) => readFileSync(join(ROOT, file), "utf8");
@@ -90,18 +92,22 @@ if (
   fail("--inventory uses local fixtures and defines its own paths, sessions, sizes and themes.");
 }
 const inventory = values.inventory
-  ? shotPages(read("worker/notes-example.ts").includes("../examples/notes-demo/routes")).map(
-      (entry) => {
-        const path =
-          entry.path ??
-          entry.route.replace(":id", () =>
-            encodeURIComponent(
-              setting(entry.route.startsWith("/notes/") ? "SHOTS_NOTE_ID" : "SHOTS_USER_ID"),
-            ),
-          );
-        return { ...entry, path };
-      },
-    )
+  ? shotPages(
+      read("worker/notes-example.ts").includes("../examples/notes-demo/routes"),
+      isGateEnabled({
+        ACCESS_GATE: devVars.ACCESS_GATE ?? wranglerVar(read("wrangler.jsonc"), "ACCESS_GATE"),
+      }),
+      installedKits({ root: ROOT }),
+    ).map((entry) => {
+      const path =
+        entry.path ??
+        entry.route.replace(":id", () =>
+          encodeURIComponent(
+            setting(entry.route.startsWith("/notes/") ? "SHOTS_NOTE_ID" : "SHOTS_USER_ID"),
+          ),
+        );
+      return { ...entry, path };
+    })
   : undefined;
 const paths =
   inventory?.map((entry) => entry.path) ??
@@ -117,6 +123,7 @@ interface Shot {
   file: string;
   role?: ShotRole;
   expected?: number;
+  shell?: boolean;
   status: number;
   landedOn: string;
   errors: string[];
@@ -145,13 +152,13 @@ const escapeHtml = (s: string) =>
   s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
 
 function contactSheet(shots: Shot[]): string {
-  const rows = paths.map((path) => {
+  const rows = [...new Set(shots.map((s) => s.path))].map((path) => {
     const cells = shots
       .filter((s) => s.path === path)
       .map(
         (s) => `<figure class="${s.size}">
           <a href="${s.file}"><img src="${s.file}" alt="${escapeHtml(`${path}, ${s.theme}, ${s.size}`)}" loading="lazy" /></a>
-          <figcaption>${s.role ?? ""} ${s.status} · ${s.theme} · ${s.size}${s.landedOn !== path ? ` · landed on ${escapeHtml(s.landedOn)}` : ""}</figcaption>
+          <figcaption>${s.role ?? ""} ${s.status} · ${s.theme} · ${s.size}${s.shell ? " · navbar + footer" : ""}${s.landedOn !== path ? ` · landed on ${escapeHtml(s.landedOn)}` : ""}</figcaption>
           ${s.errors.length ? `<ul>${s.errors.map((e) => `<li>${escapeHtml(e)}</li>`).join("")}</ul>` : ""}
         </figure>`,
       )
@@ -259,12 +266,9 @@ async function visit(page: any, path: string) {
 for (const theme of themes) {
   for (const size of sizes) {
     const pages = new Map<ShotRole, any>();
-    for (const path of paths) {
-      const entry = inventory?.find((item) => item.path === path);
-      if (entry && (!!entry.dark !== (theme === "dark") || !!entry.phone !== (size === "phone")))
-        continue;
-      const role = entry?.role ?? "visitor";
-      const expectedError = entry?.status && entry.status >= 400;
+    const missing = new Set<ShotRole>(["visitor", "user", "admin"]);
+    async function capture(path: string, role: ShotRole, expected?: number) {
+      const expectedError = expected && expected >= 400;
       async function getPage(role: ShotRole) {
         if (expectedError)
           return openPage(theme, size, sessions.get(role), new URL(path, base).href);
@@ -278,12 +282,35 @@ for (const theme of themes) {
         result = await visit(page, path);
       }
       if (axeSource && result.status) errors.push(...(await a11yViolations(page)));
+      let shell = false;
+      if (inventory && result.status === 200 && result.landedOn === path) {
+        shell = await page.evaluate((role: string) => {
+          const header = document.querySelector("body > header");
+          const footer = document.querySelector("body > footer");
+          if (
+            !header?.checkVisibility() ||
+            !header.querySelector("nav") ||
+            !footer?.checkVisibility()
+          )
+            return false;
+          const signedIn = !!footer.querySelector('a[href="/profile"]');
+          const admin = !!footer.querySelector('a[href="/admin/logs"]');
+          return role === "visitor" ? !signedIn : signedIn && admin === (role === "admin");
+        }, role);
+        if (shell) missing.delete(role);
+        if (
+          (await page.evaluate(() => document.documentElement.classList.contains("dark"))) !==
+          (theme === "dark")
+        )
+          errors.push("Unexpected theme");
+      }
       const file = `${slug(path)}.${theme}.${size}.png`;
       await page.screenshot({ path: join(OUT, file), fullPage: true });
       shots.push({
         path,
-        role: entry?.role,
-        expected: entry && (entry.status ?? 200),
+        role: inventory ? role : undefined,
+        expected,
+        shell,
         theme,
         size,
         file,
@@ -291,6 +318,23 @@ for (const theme of themes) {
         errors,
       });
       if (expectedError) await page.context().close();
+    }
+    if (inventory) {
+      const selected = inventory.filter(
+        (entry) => !!entry.dark === (theme === "dark") && !!entry.phone === (size === "phone"),
+      );
+      for (const entry of selected) await capture(entry.path, entry.role, entry.status ?? 200);
+      const fallback = { visitor: "/", user: "/profile", admin: "/admin/analytics" };
+      for (const role of missing) {
+        const path = fallback[role];
+        if (!selected.some((entry) => entry.path === path)) await capture(path, role, 200);
+        if (missing.has(role)) {
+          console.error(`! Missing navbar and footer for ${role} [${theme}, ${size}]`);
+          process.exitCode = 1;
+        }
+      }
+    } else {
+      for (const path of paths) await capture(path, "visitor");
     }
     for (const page of pages.values()) await page.context().close();
   }
@@ -317,4 +361,4 @@ console.log(
     (problems.length ? ` (${problems.length} with problems, listed above).` : "."),
 );
 
-if (inventory && (problems.length || shots.length !== inventory.length)) process.exitCode = 1;
+if (inventory && (problems.length || shots.length < inventory.length)) process.exitCode = 1;
