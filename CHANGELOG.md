@@ -10,6 +10,11 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [4.10.2] - 2026-12-30
+
+- Updated ESLint to 10.17.0 and updated its JavaScript and TypeScript presets.
+  Site owners on the template’s pinned Node.js version have no manual upgrade steps.
+
 ## [4.10.1] - 2026-12-28
 
 - Shortened agent instructions and moved detailed guidance into task-specific references.
