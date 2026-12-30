@@ -6,8 +6,8 @@ the next peer or higher heading. References below are in
 `.agents/skills/frugal/references/`. Harnesses share these rules (docs/agents.md).
 
 Use the frugal skill only for new sites, upgrades or major features (new
-tables, route groups or page sets). Check [setup](.agents/skills/frugal/references/setup.md) once per checkout before
-building and after config changes.
+tables, route groups or page sets). Before building, run `node scripts/checkout.ts` once
+and repeat after origin or config changes. Follow [setup](.agents/skills/frugal/references/setup.md).
 
 ## Workflow
 
@@ -41,18 +41,21 @@ building and after config changes.
   applicable design workflow. Storage or tags require privacy.md Cookies and
   consent, invitations require Access gate. For bindings read bindings.md.
 
-## Template releases
+## Template releases (template work only)
 
 Keep template changes generic. Never run npm run configure here, replace
 wrangler.jsonc placeholders or introduce real IDs. Report unexpected IDs.
 CI checks the placeholders, including the demo D1 and KV IDs. Merging to
-main tags the release. Keep kits/index.ts generated. For kit changes read
-docs/kits.md Layout and the applicable section before editing.
+main tags the release.
 
 Every template change bumps frugal.json and adds a site-owner section
 `## [<version>] - <date>` to CHANGELOG.md. Patch fixes/docs, minor features,
 major required site changes. Name manual steps including new vars and backfills.
-Upgrades omit drizzle/, kits/, CHANGELOG.md, frugal.json and design/brand.md.
+
+## All repositories
+
+Keep kits/index.ts generated. For kits read docs/kits.md Layout and the
+applicable section before editing. Upgrades omit drizzle/, kits/, CHANGELOG.md, frugal.json and design/brand.md.
 Sites apply the three-way release merge with npm run template -- upgrade
 and generate their own migrations. Document any manual migration step.
 See docs/template-versions.md for upgrade work.

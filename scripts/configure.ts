@@ -32,15 +32,9 @@
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
-const CONFIG = "wrangler.jsonc";
+import { DEMO } from "./lib/checkout";
 
-/** The template's demo deployment. Replaced like any placeholder; see above. */
-const DEMO = {
-  d1Name: "frugal-template-db",
-  d1Id: "0d98fddd-9199-4c3f-81c1-d5180446c0b2",
-  kvId: "70192fe342234452b5bf9e741f89d368",
-  domain: "frugal.stanbrook.me",
-};
+const CONFIG = "wrangler.jsonc";
 
 /** Placeholder text and demo values: anything a configured site must not keep. */
 const UNSET = new RegExp(["change-me", "0000000", ...Object.values(DEMO)].join("|"), "i");

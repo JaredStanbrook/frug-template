@@ -1,15 +1,11 @@
-# Setup
+# Checkout
 
-Check once per checkout before building, and again if config changes.
+Compare origin with frugal.json's template host and full path (HTTPS or SSH).
 
-```bash
-grep -in "change.me\|0000000\|frug-app\|frugal-template-db\|0d98fddd\|70192fe3\|frugal.stanbrook" wrangler.jsonc | grep -v ":\s*//"
-```
-
-Ignore comments. Matches (including demo IDs and domain) are placeholders.
-In a new site copy, stop feature work and follow new-site.md from the top,
-including the short path for as-is or starter kits. Never ship a site on demo
-storage or sessions. In the template itself keep placeholders and work generically.
-Read new-site.md only when setting up a site copy.
-No matches means a configured site. For binding decisions or changes use bindings.md
-for the relevant store and verification.
+- `ask`: missing or ambiguous remote. Ask the owner before choosing a mode.
+- `template`: apply template release rules. Stop and report unexpected template IDs.
+- Other origins, including forks, are sites unless explicitly contributing
+  upstream. For upstream work apply template rules and preserve placeholders.
+- `site`: configured. `setup`: placeholders remain. Stop feature work and use
+  frugal [new-site.md](new-site.md) from the top, including the starter shortcut.
+  Never ship demo storage or sessions. Never auto-configure.

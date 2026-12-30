@@ -18,7 +18,7 @@ Follow it in order; each step depends on the one before.
 
 ## Is this still the template?
 
-Follow the root checkout check once. Continue only in an unconfigured site copy.
+Follow [checkout detection](setup.md). Continue only for a site needing setup.
 The installed example Notes routes and APP_NAME Frug are additional scaffolding signals.
 
 ## As it is, with a starter kit

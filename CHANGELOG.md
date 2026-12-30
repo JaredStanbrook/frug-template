@@ -12,6 +12,8 @@ See `docs/template-versions.md`.
 
 ## [6.0.0] - 2026-12-30
 
+- The read-only checkout check compares origin with the template URL in
+  frugal.json. Identify upstream contribution forks explicitly.
 - Frugal now loads for setup, upgrades and major features. Follow the root and
   Worker instructions for smaller edits. Update custom pointers to the new
   registration and UI references.
