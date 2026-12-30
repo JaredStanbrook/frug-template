@@ -12,7 +12,6 @@ import {
   changePinRequestSchema,
 } from "../schema/auth.schema";
 import type { RegisterUser, InsertUser, InsertAuthLog, SafeUser } from "../schema/auth.schema";
-import type { RegistrationResponseJSON, AuthenticationResponseJSON } from "@simplewebauthn/types";
 import { hashPassword, verifyPassword, randomString, needsRehash, hashToken } from "../lib/crypto";
 import { summariseUserAgent } from "./analytics.service";
 import {
@@ -20,8 +19,10 @@ import {
   verifyRegistrationResponse,
   generateAuthenticationOptions,
   verifyAuthenticationResponse,
+  type RegistrationResponseJSON,
+  type AuthenticationResponseJSON,
+  type AuthenticatorTransport,
 } from "@simplewebauthn/server";
-import type { AuthenticatorTransportFuture } from "@simplewebauthn/types";
 import { isoBase64URL, isoUint8Array } from "@simplewebauthn/server/helpers";
 import type { AuthConfig, SecondFactor } from "../config/auth.config";
 import { userRoles } from "../schema/roles.schema";
@@ -1381,14 +1382,13 @@ export class Auth {
       rpID: this.c.env.RP_ID,
       allowCredentials: creds.map((cred: any) => ({
         id: cred.credentialId,
-        transports: cred.transports
-          ? (cred.transports as AuthenticatorTransportFuture[])
-          : undefined,
+        transports: cred.transports ? (cred.transports as AuthenticatorTransport[]) : undefined,
       })),
       userVerification: "preferred",
     });
     const challengeId = await this.setChallenge(options.challenge);
-    return { options, challengeId };
+    // The service requests no authentication extensions, so omit their binary input types on the wire.
+    return { options: { ...options, extensions: undefined }, challengeId };
   }
 
   /**
@@ -1429,7 +1429,7 @@ export class Auth {
           id: pass.credentialId,
           publicKey: isoBase64URL.toBuffer(pass.publicKey),
           counter: pass.counter,
-          transports: pass.transports as AuthenticatorTransportFuture[],
+          transports: pass.transports as AuthenticatorTransport[],
         },
       });
     } catch (error) {
@@ -2134,7 +2134,7 @@ export class Auth {
       // A device that already holds one for this account is told so, not given two.
       excludeCredentials: existing.map((c: { credentialId: string; transports: unknown }) => ({
         id: c.credentialId,
-        transports: (c.transports ?? []) as AuthenticatorTransportFuture[],
+        transports: (c.transports ?? []) as AuthenticatorTransport[],
       })),
       authenticatorSelection:
         kind === "security_key"
@@ -2147,7 +2147,11 @@ export class Auth {
           : { residentKey: "preferred", userVerification: "preferred" },
     });
     const challengeId = await this.setChallenge(options.challenge);
-    return { options, challengeId };
+    // SimpleWebAuthn adds credProps by default. It is the only registration extension we send.
+    return {
+      options: { ...options, extensions: { credProps: options.extensions?.credProps } },
+      challengeId,
+    };
   }
 
   private assertKindEnabled(kind: "passkey" | "security_key") {
@@ -2309,7 +2313,10 @@ export class Auth {
     });
 
     const challengeId = await this.setChallenge(options.challenge);
-    return { options, challengeId };
+    return {
+      options: { ...options, extensions: { credProps: options.extensions?.credProps } },
+      challengeId,
+    };
   }
 
   async verifyPasskeyRegistration(

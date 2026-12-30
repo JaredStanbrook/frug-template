@@ -65,7 +65,7 @@ const fromBase64Url = (value: string) => {
   return bytes;
 };
 
-const derive = async (password: string, salt: Uint8Array, iterations: number) => {
+const derive = async (password: string, salt: Uint8Array<ArrayBuffer>, iterations: number) => {
   const key = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(password),
@@ -276,7 +276,7 @@ export async function verifyTotpCode(
 /**
  * Generate TOTP code for a given counter
  */
-async function generateTotpCode(key: Uint8Array, counter: number): Promise<string> {
+async function generateTotpCode(key: Uint8Array<ArrayBuffer>, counter: number): Promise<string> {
   // Convert counter to 8-byte buffer (big-endian)
   const buffer = new ArrayBuffer(8);
   const view = new DataView(buffer);

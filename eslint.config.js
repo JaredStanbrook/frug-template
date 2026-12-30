@@ -6,14 +6,7 @@ import prettier from "eslint-config-prettier";
 
 export default defineConfig(
   {
-    ignores: [
-      "dist",
-      "node_modules",
-      ".wrangler",
-      "worker-configuration.d.ts",
-      "_sandbox",
-      "docs/reference-archive",
-    ],
+    ignores: ["dist", "node_modules", ".wrangler", "worker-configuration.d.ts", "_sandbox"],
   },
   {
     // 1. Keep standard JS and TypeScript rules

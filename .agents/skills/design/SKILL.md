@@ -29,7 +29,7 @@ wide,phone --out design/sandbox` (1440px and 390px, light and dark), runs the
 P0 issues are zero, and writes `DESIGN.md`.
 
 Do not read the starter UI (`worker/views/`, `worker/components/`,
-`examples/`, `docs/reference-archive/`) while Stage 1 is open, and do not
+`examples/`) while Stage 1 is open, and do not
 pass any of it to the skill.
 
 ### Gate

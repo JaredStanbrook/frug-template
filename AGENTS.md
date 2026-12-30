@@ -15,7 +15,7 @@ docs/agents.md. The portable skills are frugal, design, design-sandbox
 - Read affected files, callers and tests. Make the smallest complete change
   including fixtures and registration. Delegate independent research or review
   when supported, otherwise do it sequentially. Keep model/provider choices
-  in the harness. Do not read docs/reference-archive/ or sandbox artifacts.
+  in the harness. Do not read sandbox artifacts.
   Only the design workflow uses _sandbox/ and design/sandbox/ (port parity only
   in Stage 2). New pages, looks and major restyles require the design skill.
 - TypeScript, two spaces, double quotes, semicolons, Prettier width 100.

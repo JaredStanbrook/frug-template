@@ -20,6 +20,10 @@ from, so it can later see what has changed and pull those changes in.
 
 ## Upgrading a site
 
+Agents should follow the [frugal upgrade workflow](../.agents/skills/frugal/references/template-upgrade.md)
+to review release diffs and commit descriptions, preserve site behavior,
+and verify the integrated upgrade.
+
 ```bash
 npm run template                  # what is new since this site's version
 npm run template -- upgrade       # apply everything up to the latest release

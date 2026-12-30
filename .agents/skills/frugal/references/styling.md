@@ -408,8 +408,6 @@ time), set inline because an interpolated class is never built:
 <p class="reveal" style="--i: 2">Arrives two beats after its revealed parent.</p>
 ```
 
-The 2.x landing page's sections used every one of these together; they are
-archived in `docs/reference-archive/home/` (do not read it while designing).
 For timelines, scrubbed scroll and pointer-following, use GSAP through
 `registerAnimation()` (`worker/components/lib/animations.ts`), never a bare
 `gsap.to()` that HTMX will orphan. Boosted links between pages cross-fade (the

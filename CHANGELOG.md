@@ -10,6 +10,35 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [5.0.1] - 2026-12-30
+
+- Added a frugal skill workflow for agents upgrading existing sites. It covers
+  release and commit review, preserving site customizations, verification,
+  and identifying improvements to contribute back to the template.
+  Site owners have no manual steps for this documentation update.
+
+## [5.0.0] - 2026-12-30
+
+- Updated Hono to 5, SimpleWebAuthn to 14, Lucide to 1, Vite to 8, Vitest
+  to 5, and ESLint's global definitions to 17.
+- Build and test tooling now targets Node.js 26.15.1 with Node 26 type
+  definitions. TypeScript 7 runs `npm run typecheck`, with TypeScript 6
+  installed for the ESLint parser.
+- **Site upgrade:** Use the Node version in `.node-version` locally and in
+  CI. Update any explicit `NODE_VERSION` build override to match. No database
+  migration or backfill is required.
+- Update installed kits to versions that declare template 5 support before
+  starting the upgraded site. If you maintain a kit, run its tests against
+  Hono 5 and Vitest 5 before widening its `frug` range.
+- If your site or an installed kit calls Hono's signed-cookie helpers,
+  reissue cookies as users return. Hono 5 treats v4 signed cookies as missing.
+  The template's JWT session cookie does not use those helpers.
+
+## [4.10.3] - 2026-12-30
+
+- Disabled page-level rubber-band scrolling and clipped horizontal overflow.
+  Site owners have no manual upgrade steps.
+
 ## [4.10.2] - 2026-12-30
 
 - Updated ESLint to 10.17.0 and updated its JavaScript and TypeScript presets.
@@ -618,9 +647,7 @@ The starter no longer ships a designed landing page, so a new site's design
 starts from its own product instead of the template's look.
 
 - **Home page.** `worker/views/pages/Home.tsx` is now a plain name and
-  tagline (`APP_NAME`, `APP_TAGLINE`). The old landing page and its sections
-  (`Walkthrough`, `CodeWindow`, `FileWindow`, `CopyCommand`, `PartsList`,
-  `Faq`) moved to `docs/reference-archive/home/`, which nothing builds.
+  tagline (`APP_NAME`, `APP_TAGLINE`).
 - **`/design` has two stages.** Stage 1 (the new forked `design-sandbox`
   skill) designs from `PRODUCT.md` alone in a static `_sandbox/`, screenshots
   it into `design/sandbox/`, and writes `DESIGN.md`, then stops for your
@@ -644,9 +671,6 @@ starts from its own product instead of the template's look.
 
 ### What to do by hand
 
-- **If your site imports from `worker/views/components/sections/`**, the
-  upgrade removes those files. Copy what you use back from
-  `docs/reference-archive/home/sections/`, or keep your own copies.
 - **`button()`** moved from `worker/views/components/sections/button.ts` to
   `worker/views/components/button.ts`. Update any import of it.
 - **If you kept the template's landing page**, the upgrade replaces it with

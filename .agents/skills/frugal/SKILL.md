@@ -23,9 +23,16 @@ including the short path for as-is or starter kits. Never ship a site on demo
 storage or sessions. In the template itself keep placeholders and work generically.
 Read new-site.md only when setting up a site copy.
 No matches means a configured site. For binding decisions or changes use bindings.md
-for the relevant store and verification. Site upgrades use docs/template-versions.md,
-resolve conflicts and regenerate after schema changes. Never edit a site's version
-manually or guess a missing version. Confirm before pinning.
+for the relevant store and verification.
+
+## Upgrade an existing site
+
+Read [references/template-upgrade.md](references/template-upgrade.md) before
+running the upgrade command. Compare the pinned and target releases and read
+the commits between them. Use the site's implementation when changes overlap,
+and adapt applicable template fixes to it. Review skipped paths and cleanly
+merged changes as well as conflicts. Evaluate reusable site improvements for
+a separate template contribution.
 
 ## Where to work
 

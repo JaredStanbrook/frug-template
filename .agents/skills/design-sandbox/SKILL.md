@@ -28,7 +28,7 @@ repository already looks like.
   third-party skills (see `docs/agents.md`); without them, apply the same
   standards from the root `AGENTS.md` by hand.
 
-Never open `worker/`, `examples/`, `docs/reference-archive/`,
+Never open `worker/`, `examples/`,
 `design/references/`, `design/brand.md`, `worker/index.css`, `public/` or any
 screenshot of the current site. If you catch yourself needing one, the answer
 is in `PRODUCT.md` or is a decision for you to make.

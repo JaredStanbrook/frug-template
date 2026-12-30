@@ -12,8 +12,7 @@
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "types": ["./worker-configuration.d.ts", "@types/node"],
-    "baseUrl": ".",
+    "types": ["./worker-configuration.d.ts", "node", "vite/client"],
     "paths": {
       "@components/*": ["./worker/components/*"],
       "@server/*": ["./worker/*"],

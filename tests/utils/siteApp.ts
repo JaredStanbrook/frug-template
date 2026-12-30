@@ -43,7 +43,7 @@ export const createSiteApp = (opts: { db: () => any; env: () => Record<string, u
     });
     wrapper.use("*", authMiddleware);
     wrapper.post("/test/guest", async (c) => {
-      const { name, phone } = await c.req.json();
+      const { name, phone } = await c.req.json<{ name: string; phone: string }>();
       try {
         const { user, signedIn } = await c.var.auth.createGuest({
           displayName: name,

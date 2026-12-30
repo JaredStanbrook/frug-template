@@ -9,16 +9,16 @@ import build from "@hono/vite-build/node";
 export default defineConfig(({ mode, command }) => {
   // 1. UPDATE ALIASES: Ensure Vite knows about @components
   const aliases: Record<string, string> = {
-    "@server": path.resolve(__dirname, "./worker"),
-    "@components": path.resolve(__dirname, "./worker/components"), // Add this
-    "@views": path.resolve(__dirname, "./worker/views"),
+    "@server": path.resolve(import.meta.dirname, "./worker"),
+    "@components": path.resolve(import.meta.dirname, "./worker/components"),
+    "@views": path.resolve(import.meta.dirname, "./worker/views"),
   };
   // The dev server and Vitest run the worker in Node, where the runtime's
   // `cloudflare:workers` module does not exist; the OAuth library imports it.
   // Deploys are bundled by Wrangler, which provides the real one.
   if (command === "serve") {
     aliases["cloudflare:workers"] = path.resolve(
-      __dirname,
+      import.meta.dirname,
       "./worker/mcp/cloudflare-workers.node.ts",
     );
   }
@@ -30,12 +30,12 @@ export default defineConfig(({ mode, command }) => {
     return {
       resolve: { alias: aliases },
       plugins: [tailwindcss()],
-      esbuild: {
-        jsxImportSource: "hono/jsx/dom",
+      oxc: {
+        jsx: { runtime: "automatic", importSource: "hono/jsx/dom" },
       },
       build: {
         outDir: "dist/client",
-        rollupOptions: {
+        rolldownOptions: {
           // 2. CRITICAL FIX: Point to the new location of main.ts
           input: "./worker/components/main.ts",
           output: {
@@ -55,14 +55,14 @@ export default defineConfig(({ mode, command }) => {
   // ------------------------------
   return {
     resolve: { alias: aliases },
-    esbuild: {
-      jsxImportSource: "hono/jsx",
+    oxc: {
+      jsx: { runtime: "automatic", importSource: "hono/jsx" },
     },
     build: {
       outDir: "dist/server",
       emptyOutDir: true,
       // Runtime modules the Workers runtime provides.
-      rollupOptions: { external: [/^cloudflare:/] },
+      rolldownOptions: { external: [/^cloudflare:/] },
     },
     // Bundled rather than left to Node, so the `cloudflare:workers` alias
     // above reaches its import: in the dev server (ssr) and in Vitest (test).

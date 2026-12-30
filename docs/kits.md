@@ -130,7 +130,7 @@ a site must do something by hand to upgrade. `frug` is the range of template
 releases the kit is tested on (CI installs it on the oldest and newest release
 in that range). The contract in this page only changes in a template **major**
 release, which may need a kit release; kits should keep the upper bound at the
-next major (`<5.0.0` while the template is on 4.x).
+next major (`<6.0.0` while the template is on 5.x).
 
 ## Installing: `npm run kit`
 

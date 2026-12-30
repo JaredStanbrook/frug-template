@@ -225,6 +225,12 @@
   h1 {
     font-weight: 600;
   }
+
+  html,
+  body {
+    overscroll-behavior: none; /* stops the rubber-band bounce */
+    overflow-x: clip; /* stops sideways panning */
+  }
 }
 
 /* MOTION
