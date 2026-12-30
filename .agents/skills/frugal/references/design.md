@@ -50,8 +50,22 @@ an explicit instruction to build. The design skill approval gate still applies.
 
 ## The checklist
 
-With npm run dev, run npm run shots -- <affected paths> --size wide,phone --a11y
-(add --auth behind login). Inspect all affected PNGs at 1440 and 390 in both
+For site-wide ports run `npm run shots -- --inventory --a11y` against local
+dev. Register each mounted page GET in `scripts/lib/shot-pages.ts`, including
+site kit pages. Use one representative capture per route across the set.
+The UI test checks host routes with kits mocked. Check installed kit routes
+separately. Adapt fixtures for conditional features and redirected home pages.
+Use local synthetic password accounts without MFA. Set SHOTS_EMAIL and
+SHOTS_PASSWORD for admin, SHOTS_USER_EMAIL and SHOTS_USER_PASSWORD for a
+regular member, SHOTS_USER_ID for their analytics detail and SHOTS_NOTE_ID
+for a note they own when Notes is installed. Keep these in untracked .dev.vars.
+The default guest link and OAuth examples show expired and refused requests.
+Review all diagnostics and sample home, recovery, member and admin captures
+across both themes and widths. Inspect flagged images and uncertain states.
+Report gaps. Reuse the report for independent review.
+
+For focused changes with npm run dev, run npm run shots -- <affected paths> --size wide,phone --a11y
+(add --auth behind login). Inspect affected samples at 1440 and 390 in both
 themes, including empty and populated lists. Use local form data or local D1
 (include NOT NULL fields like updated_at), clean up only your test fixtures.
 Reuse current matching images and console/axe results for review and PRs.

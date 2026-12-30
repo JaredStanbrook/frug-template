@@ -10,6 +10,17 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [6.0.0] - 2026-12-30
+
+- Site-wide design approval covers home and a system sheet. Capture a
+  representative screenshot per page with `npm run shots -- --inventory --a11y`.
+- **Required on upgrade.** Match `scripts/lib/shot-pages.ts` to your mounted
+  pages before running tests. Classify non-page GETs in `tests/ui-pages.test.ts`.
+  Add local screenshot accounts and fixture IDs as described in
+  `.agents/skills/frugal/references/design.md` before visual review.
+  Check installed kits support 6.x before upgrading. Kits capped below 6
+  need a compatible release. No migration or production config changes.
+
 ## [5.0.2] - 2026-12-30
 
 - Updated the npm lockfile to resolve all 15 audit findings, including the

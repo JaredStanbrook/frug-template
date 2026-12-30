@@ -1,6 +1,6 @@
 ---
 name: design-sandbox
-description: "Stage 1 of the design skill's two-stage workflow. Builds an unanchored static design in _sandbox/ from PRODUCT.md alone, screenshots it, critiques and polishes it, and writes DESIGN.md. Run it in a fresh context (a subagent where the harness has one) so the existing starter UI never enters it. Invoked by the design skill; not for editing existing pages."
+description: "Stage 1 of the design skill's two-stage workflow. Builds an unanchored static design in _sandbox/ from PRODUCT.md and the behaviour contract, screenshots it, critiques and polishes it, and writes DESIGN.md. Run it in a fresh context (a subagent where the harness has one) so the existing starter UI never enters it. Invoked by the design skill; not for editing existing pages."
 # Claude Code: run in a forked subagent. Other harnesses ignore these two keys.
 context: fork
 agent: general-purpose
@@ -18,10 +18,13 @@ repository already looks like.
 
 ## What you may read
 
-- `PRODUCT.md`, and nothing else in the repository, for content and intent.
+- `PRODUCT.md` for content and intent.
   If it is missing, stop at once and return only "PRODUCT.md missing": run
   as a subagent, this skill cannot ask the user anything. The `design` skill
   writes it before starting Stage 1.
+- The [behaviour contract](../design/references/contract.md). For a site-wide
+  look build both home and the complete system sheet. For an individual page
+  apply only relevant requirements.
 - Files you create under `_sandbox/` and `design/sandbox/`.
 - Skill documentation (`impeccable`, `make-interfaces-feel-better`,
   `gsap-*`) for method, where those skills are installed. They are optional
@@ -66,7 +69,7 @@ is in `PRODUCT.md` or is a decision for you to make.
 4. Design every state, not only the happy path: empty, loading, error,
    long content, signed in and signed out where they differ.
 5. Hold the root `AGENTS.md` precedence: WCAG 2.2 AA (contrast in both
-   themes, visible labels, targets of at least 40px, reduced motion), then
+   themes, visible labels, targets of at least 44px, reduced motion), then
    craft (concentric radii, balanced headings, pretty body text,
    `tabular-nums`, named transition properties, no `transition: all`).
 
@@ -78,13 +81,14 @@ it in the background if it is not running.
 1. Screenshot every sandbox page, light and dark, at 1440px and 390px wide:
 
    ```bash
-   npm run shots -- /_sandbox/index.html /_sandbox/<page>.html \
+   npm run shots -- /_sandbox/index.html /_sandbox/system.html \
      --size wide,phone --out design/sandbox --a11y
    ```
 
    It writes `design/sandbox/<page>.<theme>.<size>.png` and a contact sheet,
    with the same tool Stage 2 uses, so the stages compare like for like.
-   Read every image.
+   Substitute the requested paths for a single-page design. Inspect a home
+   and sheet sample spanning both widths and themes, plus any flagged states.
 2. Run the `impeccable` skill's critique, then its polish, then
    `npx impeccable detect _sandbox/`. Fix and repeat until it reports zero P0
    issues and the screenshots hold up.

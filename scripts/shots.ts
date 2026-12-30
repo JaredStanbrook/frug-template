@@ -36,6 +36,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { launchChromium, SIZES, skipConsentBanner, type SizeName } from "./lib/browser";
+import { shotPages, type ShotRole } from "./lib/shot-pages";
 import { parseDevVars, slug, staticRoutes } from "./lib/design";
 
 const ROOT = new URL("..", import.meta.url).pathname;
@@ -47,6 +48,7 @@ const { values, positionals } = parseArgs({
     url: { type: "string", default: "http://localhost:3000" },
     only: { type: "string" },
     size: { type: "string" },
+    inventory: { type: "boolean" },
     auth: { type: "boolean", default: false },
     a11y: { type: "boolean", default: false },
     out: { type: "string", default: "design/shots" },
@@ -66,12 +68,44 @@ const themes: Theme[] = values.only
     ? [values.only as Theme]
     : fail("--only takes light or dark")
   : [...THEMES];
-const sizes = (values.size ?? "desktop,phone").split(",") as SizeName[];
+const sizes = (values.size ?? (values.inventory ? "wide,phone" : "desktop,phone")).split(
+  ",",
+) as SizeName[];
 for (const size of sizes) {
   if (!(size in SIZES)) fail(`--size takes ${Object.keys(SIZES).join(", ")}`);
 }
 
-const paths = positionals.length ? positionals : staticRoutes(read("worker/routes/seo.ts"));
+const devVars = existsSync(join(ROOT, ".dev.vars")) ? parseDevVars(read(".dev.vars")) : {};
+function setting(key: string) {
+  return process.env[key] || devVars[key] || fail("Set " + key + " for local screenshots.");
+}
+if (
+  values.inventory &&
+  (positionals.length ||
+    values.auth ||
+    values.only ||
+    values.size ||
+    values.url !== "http://localhost:3000")
+) {
+  fail("--inventory uses local fixtures and defines its own paths, sessions, sizes and themes.");
+}
+const inventory = values.inventory
+  ? shotPages(read("worker/notes-example.ts").includes("../examples/notes-demo/routes")).map(
+      (entry) => {
+        const path =
+          entry.path ??
+          entry.route.replace(":id", () =>
+            encodeURIComponent(
+              setting(entry.route.startsWith("/notes/") ? "SHOTS_NOTE_ID" : "SHOTS_USER_ID"),
+            ),
+          );
+        return { ...entry, path };
+      },
+    )
+  : undefined;
+const paths =
+  inventory?.map((entry) => entry.path) ??
+  (positionals.length ? positionals : staticRoutes(read("worker/routes/seo.ts")));
 if (paths.length === 0) fail("No pages: pass paths, or list some in STATIC_ROUTES.");
 
 const base = new URL(values.url!);
@@ -81,18 +115,17 @@ interface Shot {
   theme: Theme;
   size: SizeName;
   file: string;
+  role?: ShotRole;
+  expected?: number;
   status: number;
   landedOn: string;
   errors: string[];
 }
 
-async function signIn(browser: any): Promise<unknown> {
-  const devVars = existsSync(join(ROOT, ".dev.vars")) ? parseDevVars(read(".dev.vars")) : {};
-  const email = process.env.SHOTS_EMAIL ?? devVars.SHOTS_EMAIL;
-  const password = process.env.SHOTS_PASSWORD ?? devVars.SHOTS_PASSWORD;
-  if (!email || !password) {
-    fail("--auth needs SHOTS_EMAIL and SHOTS_PASSWORD in .dev.vars (npm run create-admin:local).");
-  }
+async function signIn(browser: any, role: ShotRole = "admin"): Promise<unknown> {
+  const prefix = role === "user" ? "SHOTS_USER_" : "SHOTS_";
+  const email = setting(prefix + "EMAIL");
+  const password = setting(prefix + "PASSWORD");
   const context = await browser.newContext({ ignoreHTTPSErrors: true });
   await skipConsentBanner(context, base.origin);
   const page = await context.newPage();
@@ -118,7 +151,7 @@ function contactSheet(shots: Shot[]): string {
       .map(
         (s) => `<figure class="${s.size}">
           <a href="${s.file}"><img src="${s.file}" alt="${escapeHtml(`${path}, ${s.theme}, ${s.size}`)}" loading="lazy" /></a>
-          <figcaption>${s.theme} · ${s.size}${s.landedOn !== path ? ` · landed on ${escapeHtml(s.landedOn)}` : ""}</figcaption>
+          <figcaption>${s.role ?? ""} ${s.status} · ${s.theme} · ${s.size}${s.landedOn !== path ? ` · landed on ${escapeHtml(s.landedOn)}` : ""}</figcaption>
           ${s.errors.length ? `<ul>${s.errors.map((e) => `<li>${escapeHtml(e)}</li>`).join("")}</ul>` : ""}
         </figure>`,
       )
@@ -135,7 +168,7 @@ function contactSheet(shots: Shot[]): string {
   h2 { font-size: 15px; margin: 32px 0 12px; font-family: ui-monospace, monospace; }
   .row { display: flex; gap: 16px; align-items: flex-start; overflow-x: auto; }
   figure { margin: 0; flex: none; }
-  figure.desktop img { width: 480px; } figure.phone img { width: 180px; }
+  figure.wide img, figure.desktop img { width: 480px; } figure.phone img { width: 180px; }
   img { display: block; border: 1px solid color-mix(in srgb, CanvasText 20%, transparent); }
   figcaption { font-size: 12px; margin-top: 6px; opacity: 0.7; }
   ul { color: #c0392b; font-size: 12px; max-width: 480px; padding-left: 16px; } /* error text on Canvas, either scheme */
@@ -149,11 +182,18 @@ mkdirSync(OUT, { recursive: true });
 const browser = await launchChromium();
 const storageState = values.auth ? await signIn(browser) : undefined;
 const shots: Shot[] = [];
+const sessions = new Map<ShotRole, unknown>();
+if (storageState) sessions.set("admin", storageState);
+if (inventory) {
+  for (const role of new Set(inventory.map((entry) => entry.role))) {
+    if (role !== "visitor") sessions.set(role, await signIn(browser, role));
+  }
+}
 
 let errors: string[] = [];
 
 /** A page in one theme and size, signed in when `state` is given. */
-async function openPage(theme: Theme, size: SizeName, state?: unknown) {
+async function openPage(theme: Theme, size: SizeName, state?: unknown, expectedErrorUrl?: string) {
   const context = await browser.newContext({
     viewport: SIZES[size],
     colorScheme: theme,
@@ -165,7 +205,16 @@ async function openPage(theme: Theme, size: SizeName, state?: unknown) {
   await skipConsentBanner(context, base.origin);
   const page = await context.newPage();
   page.on("pageerror", (e: Error) => errors.push(e.message));
-  page.on("console", (m: any) => m.type() === "error" && errors.push(m.text()));
+  page.on("console", (m: any) => {
+    if (m.type() !== "error") return;
+    if (
+      expectedErrorUrl &&
+      m.location().url === expectedErrorUrl &&
+      m.text().startsWith("Failed to load resource:")
+    )
+      return;
+    errors.push(m.text());
+  });
   return page;
 }
 
@@ -209,34 +258,53 @@ async function visit(page: any, path: string) {
 
 for (const theme of themes) {
   for (const size of sizes) {
-    const guest = await openPage(theme, size);
-    const member = storageState ? await openPage(theme, size, storageState) : null;
+    const pages = new Map<ShotRole, any>();
     for (const path of paths) {
-      let page = guest;
-      let result = await visit(guest, path);
-      if (member && result.landedOn.startsWith("/login") && !path.startsWith("/login")) {
-        page = member;
-        result = await visit(member, path);
+      const entry = inventory?.find((item) => item.path === path);
+      if (entry && (!!entry.dark !== (theme === "dark") || !!entry.phone !== (size === "phone")))
+        continue;
+      const role = entry?.role ?? "visitor";
+      const expectedError = entry?.status && entry.status >= 400;
+      async function getPage(role: ShotRole) {
+        if (expectedError)
+          return openPage(theme, size, sessions.get(role), new URL(path, base).href);
+        if (!pages.has(role)) pages.set(role, await openPage(theme, size, sessions.get(role)));
+        return pages.get(role);
+      }
+      let page = await getPage(role);
+      let result = await visit(page, path);
+      if (storageState && result.landedOn.startsWith("/login") && !path.startsWith("/login")) {
+        page = await getPage("admin");
+        result = await visit(page, path);
       }
       if (axeSource && result.status) errors.push(...(await a11yViolations(page)));
       const file = `${slug(path)}.${theme}.${size}.png`;
       await page.screenshot({ path: join(OUT, file), fullPage: true });
-      shots.push({ path, theme, size, file, ...result, errors });
+      shots.push({
+        path,
+        role: entry?.role,
+        expected: entry && (entry.status ?? 200),
+        theme,
+        size,
+        file,
+        ...result,
+        errors,
+      });
+      if (expectedError) await page.context().close();
     }
-    await guest.context().close();
-    await member?.context().close();
+    for (const page of pages.values()) await page.context().close();
   }
 }
 await browser.close();
 
 writeFileSync(join(OUT, "index.html"), contactSheet(shots));
 
-const problems = shots.filter(
-  (s) => s.errors.length || s.status >= 400 || s.status === 0 || s.landedOn !== s.path,
-);
+const badStatus = (s: Shot) =>
+  s.expected ? s.status !== s.expected : s.status >= 400 || s.status === 0;
+const problems = shots.filter((s) => s.errors.length || badStatus(s) || s.landedOn !== s.path);
 for (const s of problems) {
   const notes = [
-    s.status >= 400 || s.status === 0 ? `HTTP ${s.status}` : "",
+    badStatus(s) ? `HTTP ${s.status}` : "",
     s.landedOn !== s.path
       ? `landed on ${s.landedOn}${s.landedOn.startsWith("/login") ? " (pass --auth)" : ""}`
       : "",
@@ -248,3 +316,5 @@ console.log(
   `Wrote ${shots.length} screenshots and ${values.out}/index.html` +
     (problems.length ? ` (${problems.length} with problems, listed above).` : "."),
 );
+
+if (inventory && (problems.length || shots.length !== inventory.length)) process.exitCode = 1;

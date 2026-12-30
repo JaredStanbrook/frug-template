@@ -6,8 +6,8 @@ existing page goes through the loop in the frugal skill's
 `references/design.md`.
 
 The owner writes one document, the brief. The coding agent derives the rest:
-`PRODUCT.md` (root) is the design side of the brief and the only input to
-the design Stage 1; `DESIGN.md` (root) is the look Stage 1 produced and the
+`PRODUCT.md` (root) is the design side of the brief and joins the [behaviour contract](../.agents/skills/design/references/contract.md)
+in Stage 1. Approve home and the system sheet for a site-wide look. `DESIGN.md` (root) is the look Stage 1 produced and the
 owner approved; `brand.md` here is what the code looks like after the port,
 for small changes.
 

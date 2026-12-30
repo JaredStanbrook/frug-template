@@ -22,7 +22,7 @@ ask me anything, so it stops with "PRODUCT.md missing" instead.
 Run the `design-sandbox` skill with the brief above, in a fresh context: as a
 subagent where the harness supports one (Claude Code forks it automatically;
 in OpenCode, delegate to the `general` subagent), otherwise in a new session.
-It reads only `PRODUCT.md`, builds static HTML + Tailwind v4 + small JS
+It reads `PRODUCT.md` and the [behaviour contract](references/contract.md), builds static HTML + Tailwind v4 + small JS
 modules in `_sandbox/`, screenshots it with `npm run shots -- --size
 wide,phone --out design/sandbox` (1440px and 390px, light and dark), runs the
 `impeccable` critique and polish and `npx impeccable detect _sandbox/` until
@@ -34,8 +34,10 @@ pass any of it to the skill.
 
 ### Gate
 
+For a site-wide design require both home and the complete system sheet.
+For one page in an established look, approve only the requested scope.
 Stop. Show me the `design/sandbox/*.png` screenshots and `DESIGN.md`, with
-the direction in two sentences and any open question. Wait for my approval.
+the direction in two sentences and any open question. Wait for explicit approval of all deliverables.
 Do not touch `worker/` until I approve. If I ask for changes, run Stage 1
 again with them.
 
@@ -66,7 +68,8 @@ redesign it.
 
 ### Verify
 
-1. With `npm run dev` running, `npm run shots -- <paths> --size wide,phone
+1. For site-wide ports follow the inventory gate in the frugal
+   `references/design.md` checklist. For focused ports with `npm run dev` running, `npm run shots -- <paths> --size wide,phone
    --a11y` (`--auth` for signed-in pages) and compare each shot with its
    `design/sandbox/*.png` counterpart at the same width and theme. Fix any
    drift from the sandbox; do not take the chance to redesign.
