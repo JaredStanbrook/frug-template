@@ -12,6 +12,9 @@ See `docs/template-versions.md`.
 
 ## [6.0.0] - 2026-12-30
 
+- Frugal now loads for setup, upgrades and major features. Follow the root and
+  Worker instructions for smaller edits. Update custom pointers to the new
+  registration and UI references.
 - Site-wide design approval covers home and a system sheet. Capture a
   representative screenshot per page with `npm run shots -- --inventory --a11y`.
 - Port the shared shell and system pages before features. Record per-page

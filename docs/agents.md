@@ -28,6 +28,20 @@ scripts/agent-setup.sh   # npm install, then wrangler types
 Claude Code's cloud sessions run it automatically. Elsewhere, run it once, or
 put it in your cloud environment's setup script.
 
+## Local verification
+
+For quiet logs set WRANGLER_LOG=warn and
+WRANGLER_HIDE_BANNER=true for local checks and use `npm run --silent <script>`.
+
+Fresh checkout only: scripts/agent-setup.sh unless already run (docs/agents.md).
+Run npm run migrate:local once before npm run dev (:3000). Copy .dev.vars.example
+to a missing .dev.vars, supply JWT_SECRET and for passkeys RP_ID=localhost
+and ORIGIN=http://localhost:3000. Use npm run preview for Wrangler.
+For UI verification see the root copy rules or frugal references/design.md The checklist. Read Commands for tool options.
+Use npm run format:write for a full formatting pass and npm run typecheck
+for TypeScript alone. For a focused test use npx vitest run tests/auth.test.ts with optional -t "name".
+Run root checks once on the final tree. Format changed files selectively.
+
 ## OpenCode (with OpenRouter or any provider)
 
 - **Instructions:** OpenCode reads `AGENTS.md` from the directory it starts

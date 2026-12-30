@@ -1,16 +1,15 @@
-# Server-rendered UI (`worker/views/`)
+# Server views
 
-Applies under `worker/views/`, on top of the root `AGENTS.md` (which holds
-the Tailwind token, accessibility and craft standards for all UI) and
-`worker/AGENTS.md`. Full detail: the frugal skill's `references/frontend.md`
-and `references/styling.md`.
+Use the root copy or UI rules. Pure functions of props only, no database
+or browser APIs. Give HTMX targets stable IDs. Prefer server fragments.
+Use Lit only for state the server cannot hold. Use one h1 without skipped
+heading levels. Set public title and description in c.render and list public
+pages in STATIC_ROUTES (worker/routes/seo.ts).
 
-- Views run on the server: pure functions of props, no database, no browser
-  APIs. Every fragment HTMX targets has a stable `id`.
-- Prefer a server-rendered HTMX fragment to client state. Reach for a Lit
-  island (`worker/components/`) only for state the server cannot hold.
-- One `<h1>` per page, no skipped heading levels.
-- Every page opens on its content: a short title, then the thing itself. No
-  hero in front of it (frugal skill, "Pages open on their content").
-- A public page sets `title` and `description` in `c.render` and is listed in
-  `STATIC_ROUTES` (`worker/routes/seo.ts`).
+## Pages open on their content
+
+Ask for the brief's “one thing” before building home if missing.
+Start home and every main page directly under navigation with that content,
+optionally a short descriptive title. No preceding hero, slogan, sales copy,
+redundant CTA or intro. Use nav for sections and categories instead of
+extra browse controls. Keep JSX fragments small.

@@ -18,7 +18,7 @@ Follow it in order; each step depends on the one before.
 
 ## Is this still the template?
 
-Use the frugal Setup check once. Continue only in an unconfigured site copy.
+Follow the root checkout check once. Continue only in an unconfigured site copy.
 The installed example Notes routes and APP_NAME Frug are additional scaffolding signals.
 
 ## As it is, with a starter kit
@@ -61,7 +61,7 @@ minimum you need before writing a schema:
 - What the app is for, in a sentence.
 - **The one thing:** the single most important content on the site, what a
   visitor came for. The first page opens on it (see "Pages open on their
-  content" in `SKILL.md`). If the brief does not name it, ask; do not guess.
+  content" in `worker/views/AGENTS.md`). If the brief does not name it, ask; do not guess.
 - The main objects, and which belongs to which.
 - Who has accounts, and what different roles may do.
 - Whether anything is public to signed-out visitors.
@@ -192,7 +192,7 @@ than restyled after:
 - `npm run ref -- <url> --tags …` is for that loop: capture a reference site
   when a later change needs one. Stage 1 never reads captures.
 
-Use the frugal Registration checklist. Complete and verify one feature at
+Use the [registration checklist](registration.md). Complete and verify one feature at
 a time in brief order unless dependencies intervene. Reuse current page shots
 and checks. For public handoff follow seo.md Every public page through Traps,
 The share image (generate og.png and set APP_OG_IMAGE) and The 404 page

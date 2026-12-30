@@ -43,7 +43,7 @@ again with them.
 
 ## Stage 2: deterministic port
 
-Load the `frugal` skill. `DESIGN.md` is now locked: implement it, do not
+Follow the [UI rules](../frugal/references/ui.md). `DESIGN.md` is now locked: implement it, do not
 redesign it.
 
 1. **Tokens.** Map every `DESIGN.md` token into `worker/index.css`: colours as
@@ -66,7 +66,7 @@ redesign it.
 6. **Motion.** Port each GSAP effect into `registerAnimation()`
    (`worker/components/lib/animations.ts`) so it survives HTMX swaps. Plain
    reveals use the CSS `data-reveal` system.
-7. **Reachability.** Follow the frugal skill's registration checklist (router,
+7. **Reachability.** Follow the [registration checklist](../frugal/references/registration.md) (router,
    `menuConfig`, permissions, `Resource`, `dev.tsx`, `ui-pages.test.ts`,
    SEO for public pages).
 

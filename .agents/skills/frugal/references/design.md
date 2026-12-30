@@ -2,7 +2,7 @@
 
 ## The loop
 
-For existing pages and approved port fixes only. Use the frugal UI rules.
+For existing pages and approved port fixes only. Use the [UI rules](ui.md).
 
 1. Identify the page's job. Check DESIGN.md scope before opening its tokens. Read design/brand.md
    Voice, Rules, Density and Default theme. For a missing or foreign brand

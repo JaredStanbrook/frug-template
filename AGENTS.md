@@ -1,14 +1,13 @@
 # Frugal agent instructions
 
-Shared by all harnesses (docs/agents.md). Before any build or styling work load
-.agents/skills/frugal/SKILL.md and its task-specific sections. Before editing
-under worker/, worker/views/ or worker/components/ read each applicable
-AGENTS.md once. Reuse loaded instructions. Search for relevant headings first.
+Read applicable AGENTS.md files once before editing worker/, worker/views/
+or worker/components/. Search headings first. Read matching sections through
+the next peer or higher heading. References below are in
+`.agents/skills/frugal/references/`. Harnesses share these rules (docs/agents.md).
 
-This is the generic Cloudflare Workers template. Hono serves JSX and HTMX,
-with D1, Drizzle and configured auth and RBAC. See architecture.md and
-docs/agents.md. The portable skills are frugal, design, design-sandbox
-(Stage 1) and design-review (read-only).
+Use the frugal skill only for new sites, upgrades or major features (new
+tables, route groups or page sets). Check [setup](.agents/skills/frugal/references/setup.md) once per checkout before
+building and after config changes.
 
 ## Workflow
 
@@ -23,14 +22,24 @@ docs/agents.md. The portable skills are frugal, design, design-sandbox
   Conventional Commits (CONTRIBUTING.md). Include schema/migration notes
   and before/after screenshots for visible changes.
 - Run npm run lint, npm run format, npm run build and npm run test before
-  finishing and before pushing. Inspect UI shots per frugal. Report failures
-  with relevant output. For quiet logs set WRANGLER_LOG=warn and
-  WRANGLER_HIDE_BANNER=true for local checks and use `npm run --silent <script>`.
-  Keep plain npm and the generated Wrangler types step.
+  finishing and before pushing. Follow UI checks below. Report failures
+  with relevant output. Keep plain npm and the generated Wrangler types step.
 - Ask before external or hard-to-undo actions including pushing, deploying,
   deleting data or changing Cloudflare config. Every push triggers Cloudflare
   build then deploy (migrations first). Watch Settings → Builds after a push.
   See docs/deploy.md for setup, failures and recovery.
+
+## Task references
+
+- Fresh checkout or command help: [local verification](docs/agents.md#local-verification).
+- Copy alone: respect scoped PRODUCT.md and DESIGN.md and brand voice.
+  Keep content first, labels visible and descriptive, contrast AA and controls
+  reachable. Compare before/after `npm run shots -- <paths> --size wide,phone --a11y`
+  in both themes (add --auth behind login). Check wraps, clipping, focus,
+  accessible names, 44px targets, console and axe. Report gaps.
+- Other UI work: [UI rules](.agents/skills/frugal/references/ui.md) and the
+  applicable design workflow. Storage or tags require privacy.md Cookies and
+  consent, invitations require Access gate. For bindings read bindings.md.
 
 ## Template releases
 
@@ -43,7 +52,7 @@ docs/kits.md Layout and the applicable section before editing.
 Every template change bumps frugal.json and adds a site-owner section
 `## [<version>] - <date>` to CHANGELOG.md. Patch fixes/docs, minor features,
 major required site changes. Name manual steps including new vars and backfills.
-Upgrades omit drizzle/, CHANGELOG.md, frugal.json and design/brand.md.
+Upgrades omit drizzle/, kits/, CHANGELOG.md, frugal.json and design/brand.md.
 Sites apply the three-way release merge with npm run template -- upgrade
 and generate their own migrations. Document any manual migration step.
 See docs/template-versions.md for upgrade work.
