@@ -51,18 +51,22 @@ redesign it.
    `@theme`. Keep the token names the components use (`base-*`, `primary`,
    `success`, `warning`, `error`, `chart-*`). Fonts are self-hosted in
    `public/fonts/` with an entry in `public/_headers`.
-2. **Markup.** Port each `_sandbox/*.html` page into server-rendered Hono JSX
-   under `worker/views/` (sections in `worker/views/components/sections/`),
-   with theme-token classes only.
-3. **Behaviour.** Wire interactive flows to HTMX fragments served by Hono
+2. **Foundation.** For site-wide work follow the [port checklist](references/port.md).
+   Replace the standard shell presentation, navigation and footer, then build
+   shared components from the approved sheet. For a scoped page reuse the shell.
+3. **System pages.** Apply shared presentation to all system pages in scope.
+   Keep the sheet as a reference only.
+4. **Feature pages.** Port home and feature pages in scope to server-rendered
+   Hono JSX under `worker/views/` with theme-token classes only.
+5. **Behaviour.** Wire interactive flows to HTMX fragments served by Hono
    routes with Zod validation, Drizzle queries scoped by owner, and the
    guards and `AccessControl` RBAC. Only genuinely stateful widgets become
    Lit islands in `worker/components/` (light DOM for Tailwind; shadow DOM
    only for sealed widgets). Register each in `main.ts`.
-4. **Motion.** Port each GSAP effect into `registerAnimation()`
+6. **Motion.** Port each GSAP effect into `registerAnimation()`
    (`worker/components/lib/animations.ts`) so it survives HTMX swaps. Plain
    reveals use the CSS `data-reveal` system.
-5. **Reachability.** Follow the frugal skill's registration checklist (router,
+7. **Reachability.** Follow the frugal skill's registration checklist (router,
    `menuConfig`, permissions, `Resource`, `dev.tsx`, `ui-pages.test.ts`,
    SEO for public pages).
 
@@ -81,5 +85,6 @@ redesign it.
 5. Remove `_sandbox/` and `design/sandbox/` (both are git-ignored). Keep
    `DESIGN.md` and `PRODUCT.md`.
 
+Include the completed page checklist for a site-wide port.
 Finish by telling me what changed, which sandbox pages became which views,
 routes and islands, and anything still open.

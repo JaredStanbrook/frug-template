@@ -182,8 +182,9 @@ than restyled after:
   its colours, fonts and logo into `PRODUCT.md` as fixed brand, as values.
 - Run the `design` skill for home and the system sheet. Stage 1 builds
   the look in `_sandbox/` from `PRODUCT.md` and the contract and stops for the owner's
-  approval; Stage 2 ports it into `worker/index.css` and the views and leaves
-  `DESIGN.md` locked.
+  approval. Stage 2 locks `DESIGN.md` and ports tokens, shell and shared
+  components, then system pages, then features. Keep the design skill's
+  page checklist current through feature work and final handoff.
 - Then delete `design/brand.md` (it is the template's own site's brand), run
   `npm run brand` to regenerate it from the ported CSS, and fill in Voice,
   Rules, Density and Default theme from `DESIGN.md`. The small-change loop

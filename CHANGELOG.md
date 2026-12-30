@@ -14,6 +14,8 @@ See `docs/template-versions.md`.
 
 - Site-wide design approval covers home and a system sheet. Capture a
   representative screenshot per page with `npm run shots -- --inventory --a11y`.
+- Port the shared shell and system pages before features. Record per-page
+  screenshot evidence and identify which captures received visual review.
 - **Required on upgrade.** Match `scripts/lib/shot-pages.ts` to your mounted
   pages before running tests. Classify non-page GETs in `tests/ui-pages.test.ts`.
   Add local screenshot accounts and fixture IDs as described in

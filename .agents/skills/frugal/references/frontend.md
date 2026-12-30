@@ -187,7 +187,9 @@ reading `res.json()` inline — it handles non-JSON error bodies.
 `<main hx-boost="true" id="main-content">`, `<div id="modal-container">`,
 `<app-toaster>` and the footer, and links the stylesheet and client bundle.
 
-Keep Layout.tsx’s fixed-nav offset (pt-16) unless meta.bare or standalone removes the nav.
+Match any navigation offset to the approved header. Keep bare and standalone
+layouts free of offsets for absent navigation. A site-wide port replaces
+the default presentation while preserving the shell behaviour below.
 
 Anything the shell needs on every page — the signed-in user, branding, a global
 count — is gathered once in `renderer.middleware.tsx` rather than threaded
