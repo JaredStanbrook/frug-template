@@ -10,6 +10,13 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [5.0.2] - 2026-12-30
+
+- Updated the npm lockfile to resolve all 15 audit findings, including the
+  critical cross-spawn advisory. Scoped overrides keep the existing Drizzle
+  Kit and Hono dev server on patched esbuild and minimatch versions.
+- Site owners need no manual configuration or migration steps.
+
 ## [5.0.1] - 2026-12-30
 
 - Added a frugal skill workflow for agents upgrading existing sites. It covers

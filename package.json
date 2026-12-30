@@ -84,5 +84,13 @@
     "esbuild",
     "sharp",
     "workerd"
-  ]
+  ],
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.4"
+    },
+    "@hono/vite-dev-server": {
+      "minimatch": "^11.0.8"
+    }
+  }
 }
