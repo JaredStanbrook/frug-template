@@ -1,4 +1,4 @@
-import { it, expect, vi } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 vi.mock("../kits/index", () => ({ KITS: [] }));
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -10,6 +10,10 @@ import { TOOLS } from "../worker/mcp/tools";
 import { createRealDb } from "./utils/realDb";
 import { users } from "../worker/schema/auth.schema";
 import { listNotesTool, createNoteTool } from "../examples/notes-demo/tools";
+import { Hono } from "hono";
+import { notesRoute } from "../examples/notes-demo/routes";
+import { note } from "../worker/schema/note.schema";
+import type { AppEnv } from "../worker/types";
 
 it("registers tools that create and list an owned note", async () => {
   expect(TOOLS.map((t) => t.name)).toEqual(["whoami", "list_notes", "create_note"]);
@@ -101,4 +105,92 @@ it("returns only the grid fragment when HTMX targets it", async () => {
   // A fragment, not a page — hx-boost navigations still get the full layout.
   expect(html).not.toContain("<!DOCTYPE html>");
   expect(html).not.toContain("<title>");
+});
+
+describe("Notes write security", () => {
+  const fixtureUser = createMockData().users[0];
+  const owner = {
+    ...fixtureUser,
+    id: "note-owner",
+    roles: ["user"],
+    permissions: ["notes.create", "notes.update", "notes.delete"],
+  };
+  const other = { ...fixtureUser, id: "other-user" };
+  let database: ReturnType<typeof createRealDb>;
+  let noteId: number;
+
+  beforeEach(async () => {
+    database = createRealDb();
+    await database.db.insert(users).values({ id: owner.id, email: "owner@example.test" });
+    const [row] = await database.db
+      .insert(note)
+      .values({ userId: owner.id, title: "Original title", updatedAt: new Date().toISOString() })
+      .returning();
+    noteId = row.id;
+  });
+
+  afterEach(() => database.close());
+
+  const appFor = (user: typeof owner) => {
+    const app = new Hono<AppEnv>();
+    app.use("*", async (c, next) => {
+      c.set("db", database.db);
+      c.set("auth", { user } as AppEnv["Variables"]["auth"]);
+      await next();
+    });
+    return app.route("/notes", notesRoute);
+  };
+
+  const form = (origin: string, title = "Changed title") => ({
+    method: "POST",
+    headers: { Origin: origin },
+    body: new URLSearchParams({ title }),
+  });
+
+  it.each([["user"], ["admin"]])(
+    "hides and protects a private note from another %s",
+    async (role) => {
+      const app = appFor({ ...owner, ...other, roles: [role], permissions: owner.permissions });
+      const path = `http://localhost/notes/${noteId}`;
+      const edit = await app.request(`${path}/edit`);
+      const update = await app.request(path, form("http://localhost"));
+      const remove = await app.request(path, {
+        method: "DELETE",
+        headers: { Origin: "http://localhost" },
+      });
+      expect([edit.status, update.status, remove.status]).toEqual([404, 404, 404]);
+      expect(await database.db.select().from(note)).toMatchObject([
+        { title: "Original title", deletedAt: null },
+      ]);
+    },
+  );
+
+  it("rejects foreign-origin Notes writes even with an authenticated session", async () => {
+    const app = appFor(owner);
+    const path = `http://localhost/notes/${noteId}`;
+    const origin = "https://other.example.test";
+    const create = await app.request("http://localhost/notes", form(origin));
+    const update = await app.request(path, form(origin));
+    const remove = await app.request(path, {
+      method: "DELETE",
+      headers: { Origin: origin, "HX-Request": "true" },
+    });
+    expect([create.status, update.status, remove.status]).toEqual([403, 403, 403]);
+    expect(await database.db.select().from(note)).toMatchObject([
+      { title: "Original title", deletedAt: null },
+    ]);
+  });
+
+  it("allows same-origin updates and rejects writes to a soft-deleted note", async () => {
+    const app = appFor(owner);
+    const path = `http://localhost/notes/${noteId}`;
+    expect((await app.request(path, form("http://localhost"))).status).toBe(302);
+    expect(await database.db.select().from(note)).toMatchObject([{ title: "Changed title" }]);
+    expect(
+      (await app.request(path, { method: "DELETE", headers: { "Sec-Fetch-Site": "same-origin" } }))
+        .status,
+    ).toBe(200);
+    expect((await app.request(path, form("http://localhost", "Late write"))).status).toBe(404);
+    expect(await database.db.select().from(note)).toMatchObject([{ title: "Changed title" }]);
+  });
 });

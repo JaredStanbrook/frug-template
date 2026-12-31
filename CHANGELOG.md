@@ -10,6 +10,13 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [7.0.1] - 2026-12-31
+
+- Notes now checks same-origin form writes and limits edit, update and delete
+  to the note owner, including for administrators. If you copied the Notes
+  router, bring over its CSRF middleware and owner-scoped queries. No database
+  migration or new settings are required.
+
 ## [7.0.0] - 2026-12-31
 
 - Upgrade to htmx 4.0.2. For site-specific views and kits, run

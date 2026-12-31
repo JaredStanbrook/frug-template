@@ -2,12 +2,13 @@
 // EXAMPLE FEATURE — see worker/schema/note.schema.ts.
 //
 // A complete vertical slice: guarded routes, Zod-validated forms, ownership
-// enforced through AccessControl, soft deletes, and HTMX fragment responses.
+// enforced in SQL, soft deletes, and HTMX fragment responses.
 // Copy this file's shape for a real feature, then delete it.
 // ---------------------------------------------------------------------------
 
 import { Hono } from "hono";
-import { and, eq, isNull } from "drizzle-orm";
+import { csrf } from "hono/csrf";
+import { and, eq } from "drizzle-orm";
 import { zValidator } from "@server/lib/validator";
 
 import type { AppEnv } from "@server/types";
@@ -23,7 +24,7 @@ export const notesRoute = new Hono<AppEnv>();
 const access = new AccessControl();
 
 // Every route below needs a signed-in user.
-notesRoute.use("*", requireUser);
+notesRoute.use("*", requireUser, csrf());
 
 // ==========================================
 // LIST  (also serves live search)
@@ -90,13 +91,13 @@ notesRoute.get("/:id/edit", async (c) => {
   const user = c.var.auth.user!;
   const id = Number(c.req.param("id"));
 
+  access.authorize(user, "notes", "update");
   const [existing] = await c.var.db
     .select()
     .from(note)
-    .where(and(eq(note.id, id), isNull(note.deletedAt)));
+    .where(and(eq(note.id, id), ownedBy(user.id)));
 
   if (!existing) return c.notFound();
-  access.authorize(user, "notes", "update", existing.userId);
 
   return htmxResponse(c, "Edit note", <NoteFormPage note={existing} />);
 });
@@ -106,15 +107,8 @@ notesRoute.post("/:id", zValidator("form", noteFormSchema), async (c) => {
   const id = Number(c.req.param("id"));
   const data = c.req.valid("form");
 
-  const [existing] = await c.var.db
-    .select()
-    .from(note)
-    .where(and(eq(note.id, id), isNull(note.deletedAt)));
-
-  if (!existing) return c.notFound();
-  access.authorize(user, "notes", "update", existing.userId);
-
-  await c.var.db
+  access.authorize(user, "notes", "update");
+  const [changed] = await c.var.db
     .update(note)
     .set({
       title: data.title,
@@ -123,7 +117,10 @@ notesRoute.post("/:id", zValidator("form", noteFormSchema), async (c) => {
       accent: data.accent,
       updatedAt: new Date().toISOString(),
     })
-    .where(eq(note.id, id));
+    .where(and(eq(note.id, id), ownedBy(user.id)))
+    .returning({ id: note.id });
+
+  if (!changed) return c.notFound();
 
   flashToast(c, "Note saved");
   return c.redirect("/notes");
@@ -136,34 +133,14 @@ notesRoute.delete("/:id", async (c) => {
   const user = c.var.auth.user!;
   const id = Number(c.req.param("id"));
 
-  const [existing] = await c.var.db
-    .select()
-    .from(note)
-    .where(and(eq(note.id, id), isNull(note.deletedAt)));
-
-  if (!existing) return c.notFound();
-  access.authorize(user, "notes", "delete", existing.userId);
-
-  // Soft deletes report whether a row actually changed.
-  //
-  // An empty 200 is what tells HTMX to remove the element, so returning one
-  // unconditionally means a delete that matched nothing still wipes the row
-  // off the screen — and it is back on the next refresh. That is
-  // indistinguishable from the button doing nothing, and it is the shape of
-  // bug that takes an afternoon to find. `.returning()` costs nothing and
-  // makes the answer available.
-  const changed = await c.var.db
+  access.authorize(user, "notes", "delete");
+  const [changed] = await c.var.db
     .update(note)
     .set({ deletedAt: new Date().toISOString() })
-    .where(and(eq(note.id, id), isNull(note.deletedAt)))
+    .where(and(eq(note.id, id), ownedBy(user.id)))
     .returning({ id: note.id });
 
-  if (changed.length === 0) {
-    htmxToast(c, "That note could not be deleted.", { type: "error" });
-    // 204 leaves the row on screen rather than claiming a delete that did not
-    // happen.
-    return c.body(null, 204);
-  }
+  if (!changed) return c.notFound();
 
   htmxToast(c, "Note deleted");
   // Empty body replaces the row this request targeted.
