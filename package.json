@@ -18,6 +18,7 @@
     "create-admin": "tsx scripts/create-admin.ts",
     "create-admin:local": "tsx scripts/create-admin.ts --local",
     "create-admin:remote": "tsx scripts/create-admin.ts --remote",
+    "strip-examples": "node scripts/strip-examples.ts",
     "configure": "tsx scripts/configure.ts",
     "// design": "Local design tools; shots, brand and ref need Playwright (not a dependency) and, for shots, `npm run dev` running. find searches external component libraries. See the frugal skill's references/design.md and references/discovery.md.",
     "shots": "tsx scripts/shots.ts",

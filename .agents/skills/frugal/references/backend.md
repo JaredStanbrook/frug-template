@@ -16,8 +16,7 @@ Everything under `worker/` that is not a view or a client component.
 
 ## Schema and validation
 
-Use one worker/schema/<feature>.schema.ts per feature. Follow
-worker/schema/note.schema.ts for ownershipColumns, the owner index,
+Use one worker/schema/<feature>.schema.ts per feature. Include ownershipColumns, the owner index,
 createInsertSchema, createSelectSchema, field refinements and inferred types.
 Use derived subsets for forms. Coerce numeric strings and optional checkbox
 values (on/true vs empty/absent). Never accept owner or timestamps from clients.
@@ -275,7 +274,7 @@ sequential queries × round trip".
   the user in a route is a wasted query.
 - **Indexes matter on the columns you filter by.** `ownershipColumns` gives you
   `userId`; add `index("thing_user_idx").on(table.userId)` for anything scoped
-  by owner, as `note.schema.ts` does.
+  by owner.
 
 Client-side: everything the browser runs is one same-origin bundle, and the
 theme uses system font stacks, so a page paints without waiting on any external

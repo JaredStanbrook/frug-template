@@ -3,8 +3,7 @@
 How endpoints are built in this template — the separation between routes,
 services and views, and the HTMX patterns that hold it together.
 
-`worker/routes/notes.tsx` is the worked example every snippet below is drawn
-from. Read it alongside this document.
+The snippets use a fictional Notes router.
 
 ---
 
@@ -121,7 +120,7 @@ zValidator("form", noteFormSchema, (result, c) => {
 
 Form schemas usually differ from insert schemas: a checkbox arrives as
 `"on"` or absent, and ownership and timestamps are server-assigned, never
-accepted from the client. See `noteFormSchema` in `worker/schema/note.schema.ts`.
+accepted from the client.
 
 ---
 

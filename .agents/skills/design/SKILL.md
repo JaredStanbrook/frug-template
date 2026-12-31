@@ -46,31 +46,35 @@ again with them.
 Follow the [UI rules](../frugal/references/ui.md). `DESIGN.md` is now locked: implement it, do not
 redesign it.
 
-1. **Tokens.** Map every `DESIGN.md` token into `worker/index.css`: colours as
+1. **Strip examples.** After approval, before tokens or views, run
+   `npm run strip-examples` per [Step 5](../frugal/references/new-site.md#step-5--strip-the-scaffolding).
+2. **Tokens.** Map every `DESIGN.md` token into `worker/index.css`: colours as
    daisyUI's variables in `:root` and `.dark`, everything else under
    `@theme`. Keep the token names the components use (`base-*`, `primary`,
    `success`, `warning`, `error`, `chart-*`). Fonts are self-hosted in
    `public/fonts/` with an entry in `public/_headers`.
-2. **Foundation.** For site-wide work follow the [port checklist](references/port.md).
+3. **Foundation.** For site-wide work follow the [port checklist](references/port.md).
    Replace the standard shell presentation, navigation and footer, then build
    shared components from the approved sheet. For a scoped page reuse the shell.
-3. **System pages.** Apply shared presentation to all system pages in scope.
+4. **System pages.** Apply shared presentation to all system pages in scope.
    Keep the sheet as a reference only.
-4. **Feature pages.** Port home and feature pages in scope to server-rendered
+5. **Feature pages.** Port home and feature pages in scope to server-rendered
    Hono JSX under `worker/views/` with theme-token classes only.
-5. **Behaviour.** Wire interactive flows to HTMX fragments served by Hono
+6. **Behaviour.** Wire interactive flows to HTMX fragments served by Hono
    routes with Zod validation, Drizzle queries scoped by owner, and the
    guards and `AccessControl` RBAC. Only genuinely stateful widgets become
    Lit islands in `worker/components/` (light DOM for Tailwind; shadow DOM
    only for sealed widgets). Register each in `main.ts`.
-6. **Motion.** Port each GSAP effect into `registerAnimation()`
+7. **Motion.** Port each GSAP effect into `registerAnimation()`
    (`worker/components/lib/animations.ts`) so it survives HTMX swaps. Plain
    reveals use the CSS `data-reveal` system.
-7. **Reachability.** Follow the [registration checklist](../frugal/references/registration.md) (router,
+8. **Reachability.** Follow the [registration checklist](../frugal/references/registration.md) (router,
    `menuConfig`, permissions, `Resource`, `dev.tsx`, `ui-pages.test.ts`,
    SEO for public pages).
 
 ### Verify
+
+Run `npm run strip-examples -- --check`. Fix any leftovers.
 
 1. For site-wide ports follow the inventory gate in the frugal
    [design checklist](../frugal/references/design.md#the-checklist). For focused ports with `npm run dev` running, `npm run shots -- <paths> --size wide,phone

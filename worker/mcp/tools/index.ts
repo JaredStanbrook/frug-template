@@ -14,14 +14,18 @@ import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { authLogs } from "@server/schema/auth.schema";
 import type { McpProps, McpTool, ToolContext } from "./define";
 import { whoami } from "./whoami";
+// frugal:example:start
 import { notesExample } from "../../notes-example";
+// frugal:example:end
 import { kits } from "../../kits";
 
 export type { McpProps, McpTool, ToolContext } from "./define";
 
 export const TOOLS: McpTool<any, any>[] = [
   whoami,
+  // frugal:example:start
   ...notesExample.tools,
+  // frugal:example:end
   // Installed starter kits' tools, named and scoped `<kit>_` / `<kit>:`.
   ...kits.tools,
 ];

@@ -1,7 +1,6 @@
 # Registration checklist
 
-Follow worker/schema/note.schema.ts and examples/notes-demo if present.
-After kit installation use the nearest active feature instead.
+Follow the nearest active feature.
 Check only applicable entries.
 
 - Table with ownershipColumns, deletedAt, derived Zod validators and exported

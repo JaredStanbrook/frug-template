@@ -7,8 +7,10 @@
  * Preline for both. The agent compares the candidates, fetches the ones it
  * wants with `npm run find -- get`, and adapts them into theme tokens.
  */
+// frugal:example:start
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+// frugal:example:end
 import { TAGS } from "../design";
 import { daisyui } from "./daisyui";
 import { flowbite } from "./flowbite";
@@ -102,6 +104,7 @@ export const TAG_SLUGS: Record<string, Slugs> = {
   empty: { hyperui: ["application/empty-states"] },
 };
 
+// frugal:example:start
 const ROOT = new URL("../../..", import.meta.url).pathname;
 
 /** The template's own built sections for a tag, listed after the external ones. */
@@ -116,6 +119,7 @@ export function ownSections(tag: string): string[] {
   );
 }
 
+// frugal:example:end
 /** The tag a query names, if it names one: "pricing" or "pricing table" → "pricing". */
 export function tagFor(text: string): string | undefined {
   const all: string[] = [...TAGS.sections, ...TAGS.screens];
@@ -165,7 +169,11 @@ export async function discover(
     if (!next.length) break;
     candidates.push(...next.sort((a, b) => b.score - a.score).slice(0, limit - candidates.length));
   }
-  return { candidates, own: tag ? ownSections(tag) : [], errors };
+  const own: string[] = [];
+  // frugal:example:start
+  if (tag) own.push(...ownSections(tag));
+  // frugal:example:end
+  return { candidates, own, errors };
 }
 
 export function providerFor(id: string): ComponentProvider {

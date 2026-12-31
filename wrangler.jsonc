@@ -272,8 +272,11 @@
     // Roles that cannot be self-assigned at registration. Get your first
     // admin with BOOTSTRAP_ADMIN_EMAIL below — no terminal needed.
     "ROLES_RESTRICTED": "admin",
-    "PERMISSIONS_AVAILABLE": "notes.read,notes.create,notes.update,notes.delete,notes.update.any,notes.delete.any,access.read,access.create,access.update",
-    "ROLES_INHERENT": "user:notes.read,notes.create,notes.update,notes.delete;admin:*",
+    "PERMISSIONS_AVAILABLE": "access.read,access.create,access.update",
+    "ROLES_INHERENT": "admin:*",
+    // frugal:example:start
+    "NOTES_USER_PERMISSIONS": "notes.read,notes.create,notes.update,notes.delete",
+    // frugal:example:end
 
     // --- PASSKEY / WEBAUTHN ---
     // CHANGE_ME — these MUST match the deployed domain or passkeys fail

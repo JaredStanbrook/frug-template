@@ -1,5 +1,7 @@
 import { users, authLogs } from "../../worker/schema/auth.schema";
+// frugal:example:start
 import { note } from "../../worker/schema/note.schema";
+// frugal:example:end
 
 /**
  * A hand-rolled stand-in for a Drizzle D1 client.
@@ -12,7 +14,9 @@ import { note } from "../../worker/schema/note.schema";
 
 export type MockData = {
   users: any[];
+  // frugal:example:start
   notes: any[];
+  // frugal:example:end
   authLogs: any[];
 };
 
@@ -21,7 +25,7 @@ type QueryState = {
   fromTable?: unknown;
 };
 
-const resolveSelect = (data: MockData, state: QueryState) => {
+const resolveSelect = (data: MockData, state: QueryState): any[] => {
   const fields = state.fields || {};
 
   // Joined selections are keyed by alias — match on the alias set.
@@ -30,14 +34,16 @@ const resolveSelect = (data: MockData, state: QueryState) => {
   }
 
   if ("count" in fields) {
-    return [{ count: data.notes.length }];
+    return [{ count: resolveSelect(data, { fromTable: state.fromTable }).length }];
   }
 
   switch (state.fromTable) {
     case users:
       return data.users;
+    // frugal:example:start
     case note:
       return data.notes;
+    // frugal:example:end
     case authLogs:
       return data.authLogs;
     default:
@@ -138,9 +144,10 @@ export const createMockData = (): MockData => {
         createdAt: now,
         updatedAt: now,
         roles: ["admin"],
-        permissions: ["notes.read", "notes.create", "notes.update", "notes.delete"],
+        permissions: [],
       },
     ],
+    // frugal:example:start
     notes: [
       {
         id: 1,
@@ -153,6 +160,7 @@ export const createMockData = (): MockData => {
         updatedAt: now,
       },
     ],
+    // frugal:example:end
     authLogs: [
       {
         id: "log-1",

@@ -9,8 +9,7 @@ file. This page is the contract and the installer.
 Keep kit-specific changes in their kit and generic extension points in the
 template. See `worker/lib/kits.ts` for the contract, `worker/kits.ts` for
 wiring and `tests/fixtures/kits/example` for a test kit. Install archives
-through `npm run kit add`, never copy files. Installation removes the Notes
-implementation but retains its schema to preserve data.
+through `npm run kit add`, never copy files. Starter-kit setup keeps examples.
 
 ```
 kits/<name>/
@@ -69,18 +68,13 @@ Unknown fields are an error. MCP tool scopes must start `<name>:`, and a tool's
 `permission` must be one the kit declares. The worker refuses to start if any
 rule fails, and says which.
 
-Installing a kit removes the shipped Notes example folder and its routes,
-menu links and MCP tools. The schema remains to preserve existing Notes
-rows. Removing a kit does not restore the example.
-
 ## What a kit gets
 
 - Its router at `/<name>`, after the site layout and the access gate. Guard
   routes yourself (`requireUser`, `requirePermission`) and authorize rows with
   `AccessControl.authorize(user, "<name>", action, ownerId)`.
 - `c.render()` and `htmxResponse()` as any page. `hx-boost` sends `HX-Request`
-  on ordinary links, so pick fragment responses by `HX-Target`, as
-  `examples/notes-demo/routes.tsx` does before kit installation.
+  on ordinary links, so pick fragment responses by `HX-Target`.
 - Its pages inside `<main data-kit="<name>">`, which `worker/index.css` styles
   from the theme tokens.
 - Its nav items, tools, permissions, grants and tables (in `/dev`).

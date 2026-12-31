@@ -9,8 +9,9 @@ import { drizzle } from "drizzle-orm/d1";
 import { users, credentials, verificationCodes, authLogs } from "../schema/auth.schema";
 import { userDevices } from "../schema/session.schema";
 import { userRoles, rolePermissions, userPermissions } from "../schema/roles.schema";
+// frugal:example:start
 import { note } from "../schema/note.schema";
-import { notesExample } from "../notes-example";
+// frugal:example:end
 import { kits } from "../kits";
 import { accessLink } from "../schema/access.schema";
 import { analyticsEvent } from "../schema/analytics.schema";
@@ -54,7 +55,9 @@ devRouter.get("/", async (c) => {
     fetchTableData(db, userPermissions, "user_permissions"),
 
     // Feature tables — add yours here.
-    ...(notesExample.enabled ? [fetchTableData(db, note, "note")] : []),
+    // frugal:example:start
+    fetchTableData(db, note, "note"),
+    // frugal:example:end
     ...kits.tables.map(({ name, table }) => fetchTableData(db, table, name)),
     fetchTableData(db, accessLink, "access_link"),
     fetchTableData(db, analyticsEvent, "analytics_event"),
@@ -360,7 +363,9 @@ devRouter.get("/json", async (c) => {
     fetchTableData(db, userRoles, "user_roles"),
     fetchTableData(db, rolePermissions, "role_permissions"),
     fetchTableData(db, userPermissions, "user_permissions"),
+    // frugal:example:start
     fetchTableData(db, note, "note"),
+    // frugal:example:end
     ...kits.tables.map(({ name, table }) => fetchTableData(db, table, name)),
     fetchTableData(db, accessLink, "access_link"),
   ]);

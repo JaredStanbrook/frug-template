@@ -6,7 +6,6 @@ vi.mock("../kits/index", () => ({ KITS: [] }));
 import app from "../worker/app";
 import { kits } from "../worker/kits";
 import { loadKits } from "../worker/kits";
-import { notesExample } from "../worker/notes-example";
 import { TOOLS } from "../worker/mcp/tools";
 import {
   RESERVED_SEGMENTS,
@@ -30,9 +29,8 @@ describe("template with no kits", () => {
   it("ships an empty registry", () => {
     expect(kits.kits).toEqual([]);
     expect(kits.nav).toEqual([]);
-    expect(TOOLS.map((t) => t.name)).toEqual(
-      notesExample.enabled ? ["whoami", "list_notes", "create_note"] : ["whoami"],
-    );
+    expect(kits.tools).toEqual([]);
+    expect(TOOLS.map((t) => t.name)).toContain("whoami");
   });
 
   it("reserves every first path segment the template serves", () => {
@@ -42,8 +40,8 @@ describe("template with no kits", () => {
 
   it("leaves the auth config untouched", () => {
     const config = {
-      roles: { inherent: { user: ["notes.read"] } },
-      permissions: { available: ["notes.read"] },
+      roles: { inherent: { user: ["projects.read"] } },
+      permissions: { available: ["projects.read"] },
     } as any;
     expect(kits.withKitAuth(config)).toBe(config);
   });
@@ -94,10 +92,10 @@ describe("manifest validation", () => {
       /must be upper case and start with EXAMPLE_/,
     ],
     ["an env var with no description", (m) => (m.env[0].description = ""), /needs a "description"/],
-    ["a nav link outside the prefix", (m) => (m.nav[0].href = "/notes"), /outside \/example/],
+    ["a nav link outside the prefix", (m) => (m.nav[0].href = "/projects"), /outside \/example/],
     [
       "a permission outside the namespace",
-      (m) => (m.permissions = ["notes.read"]),
+      (m) => (m.permissions = ["projects.read"]),
       /must start with "example."/,
     ],
     [
@@ -175,11 +173,11 @@ describe("loading kits", () => {
   it("adds kit permissions and grants to the auth config", () => {
     const { withKitAuth } = loadKits([example], frugal.version);
     const config = withKitAuth({
-      roles: { inherent: { user: ["notes.read"] } },
-      permissions: { available: ["notes.read"] },
+      roles: { inherent: { user: ["projects.read"] } },
+      permissions: { available: ["projects.read"] },
     } as any);
-    expect(config.permissions.available).toEqual(["notes.read", "example.read"]);
-    expect(config.roles.inherent.user).toEqual(["notes.read", "example.read"]);
+    expect(config.permissions.available).toEqual(["projects.read", "example.read"]);
+    expect(config.roles.inherent.user).toEqual(["projects.read", "example.read"]);
   });
 
   it("refuses to start with a tool or table the manifest does not declare", () => {

@@ -1,8 +1,7 @@
 # Page patterns
 
 Read only the named recipe. Keep skeleton structure and tokens, replace
-content. Follow design.md The loop and discovery.md for reference selection
-and the examples/ fallback (five dev-only sites at /examples).
+content. Follow design.md The loop and discovery.md for reference selection.
 
 ## Tags
 

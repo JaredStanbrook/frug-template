@@ -75,7 +75,7 @@ validation and TypeScript types without a second edit.
   all with optional expiry.
 - **`common.ts`** — `ownershipColumns`: the `userId` + `createdAt` + `updatedAt`
   triple that every owned table spreads.
-- **`note.schema.ts`** — the example feature.
+- The optional note schema preserves existing demo data.
 
 ### `worker/services/`
 

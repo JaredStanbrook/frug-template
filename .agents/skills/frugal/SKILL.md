@@ -13,6 +13,7 @@ before building. Keep setup, upgrade and feature work separate.
 Follow [new-site.md](references/new-site.md) from the top, including its
 short path for an as-is site or starter kit. Resolve storage with
 [bindings.md](references/bindings.md) before configuration.
+Strip examples first in design Stage 2 after approval. Keep them for as-is and starter-kit setup.
 
 ## Upgrade an existing site
 

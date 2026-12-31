@@ -39,8 +39,11 @@
  * files, exactly as `git merge` leaves them.
  */
 
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { examplePaths, stripBlocks } from "./lib/examples.ts";
 
 const FILE = "frugal.json";
 const DEFAULT_TEMPLATE = "https://github.com/JaredStanbrook/frug-template";
@@ -50,8 +53,8 @@ const NOT_PATCHED = ["drizzle", "CHANGELOG.md", FILE, "design/brand.md", "kits"]
 type TemplateRecord = { "//"?: string; template: string; version: string };
 
 /** Raw output: a patch's last line can be a lone space, which trimming would break. */
-const gitRaw = (args: string[], input?: string) =>
-  execFileSync("git", args, { encoding: "utf8", input, maxBuffer: 1 << 28 });
+const gitRaw = (args: string[], input?: string, env = process.env) =>
+  execFileSync("git", args, { encoding: "utf8", input, env, maxBuffer: 1 << 28 });
 const git = (args: string[], input?: string) => gitRaw(args, input).trim();
 
 const tryGit = (args: string[]) => {
@@ -138,6 +141,42 @@ const status = (record: TemplateRecord) => {
   console.log(changelogBetween(record.version, latest));
 };
 
+// Read newly listed demo paths as data, without executing incoming code.
+const incomingExamples = (ref: string): string[] => {
+  if (!git(["ls-tree", ref, "--", "scripts/lib/examples.ts"])) return [];
+  const source = gitRaw(["show", `${ref}:scripts/lib/examples.ts`]);
+  const list = source.match(/export const examplePaths[^=]*=\s*(\[[^\]]*\])/);
+  if (!list) return die("Review the target release's example paths before upgrading.");
+  return JSON.parse(list[1].replace(/,\s*\]$/, "]"));
+};
+
+// Diff two stripped trees so three-way merges also use a demo-free base.
+const strippedTree = (ref: string) => {
+  const dir = mkdtempSync(join(tmpdir(), "frugal-index-"));
+  const env = { ...process.env, GIT_INDEX_FILE: join(dir, "index") };
+  const index = (args: string[]) => gitRaw(args, undefined, env).trim();
+  try {
+    index(["read-tree", ref]);
+    const files = spawnSync("git", ["grep", "--cached", "-lz", "-F", "frugal:example:"], {
+      env,
+      encoding: "utf8",
+    });
+    if (files.status === 1) return index(["write-tree"]);
+    if (files.status !== 0) throw files.error ?? new Error(files.stderr);
+    for (const path of files.stdout.split("\0").filter(Boolean)) {
+      const source = gitRaw(["show", `${ref}:${path}`]);
+      const stripped = stripBlocks(source, path);
+      if (stripped === source) continue;
+      const mode = index(["ls-files", "-s", "--", path]).split(" ")[0];
+      const blob = git(["hash-object", "-w", "--stdin"], stripped);
+      index(["update-index", "--cacheinfo", mode, blob, path]);
+    }
+    return index(["write-tree"]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
 const upgrade = (record: TemplateRecord, target?: string) => {
   if (git(["status", "--porcelain"])) die("Commit or stash your changes first.");
 
@@ -149,7 +188,12 @@ const upgrade = (record: TemplateRecord, target?: string) => {
   }
   if (compare(to!, record.version) <= 0) return console.log(`Already on ${record.version}.`);
 
-  const range = [tag(record.version), tag(to!)];
+  const tags = [tag(record.version), tag(to!)];
+  const stripped = !examplePaths.some((path) => existsSync(path));
+  const range = stripped ? tags.map(strippedTree) : tags;
+  const excluded = stripped
+    ? [...NOT_PATCHED, ...examplePaths, ...incomingExamples(tags[1])]
+    : NOT_PATCHED;
 
   // A file the template changed but this repo deleted cannot be patched, and
   // one such file makes `git apply` refuse the whole patch. Skip and list them.
@@ -160,11 +204,11 @@ const upgrade = (record: TemplateRecord, target?: string) => {
       const [kind, path] = line.split("\t");
       return { kind, path };
     })
-    .filter(({ path }) => !NOT_PATCHED.some((p) => path === p || path.startsWith(`${p}/`)));
+    .filter(({ path }) => !excluded.some((p) => path === p || path.startsWith(`${p}/`)));
   const deletedHere = changed.filter(
     ({ kind, path }) => kind !== "A" && tryGit(["cat-file", "-e", `HEAD:${path}`]) === null,
   );
-  const skip = [...NOT_PATCHED, ...deletedHere.map((f) => f.path)];
+  const skip = [...excluded, ...deletedHere.map((f) => f.path)];
 
   // A deletion applies only to the exact text it removes, and one that fails
   // makes `git apply` refuse the whole patch, so a removed file this repo had

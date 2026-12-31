@@ -22,6 +22,7 @@ import {
 import { basename, dirname, join } from "node:path";
 
 import { checkKitSet, manifestErrors, satisfies, type KitManifest } from "../../worker/lib/kits.ts";
+import { examplePaths } from "./examples.ts";
 import { readZip, type ZipEntry } from "./zip.ts";
 
 export type Exec = (cmd: string, args: string[], opts?: { capture?: boolean }) => string;
@@ -242,15 +243,6 @@ const kitFiles = (entries: ZipEntry[]) => {
 
 export type AddOptions = { dryRun?: boolean; key?: string };
 
-const NOTES_EXAMPLE = "examples/notes-demo";
-const NOTES_REGISTRY = "worker/notes-example.ts";
-const EMPTY_NOTES_REGISTRY = `// The Notes example was removed by the starter-kit installer.
-import { Hono } from "hono";
-import type { AppEnv } from "./types";
-
-export const notesExample = { routes: new Hono<AppEnv>(), tools: [], enabled: false };
-`;
-
 export async function addKit(ctx: KitContext, source: string, opts: AddOptions = {}) {
   const { log } = ctx;
   const file = resolveSource(ctx, source, opts);
@@ -340,18 +332,17 @@ export async function addKit(ctx: KitContext, source: string, opts: AddOptions =
   }
   log(`✓ Works with this site (template ${frug}) and clashes with nothing installed.`);
 
+  if (examplePaths.some((path) => existsSync(at(ctx, path)))) {
+    log("Keeping examples. After design approval, run npm run strip-examples.");
+  }
+
   // 4. The plan
   const newEnv = envBlock(
     manifest,
     existsSync(at(ctx, DEV_VARS_EXAMPLE)) ? readFileSync(at(ctx, DEV_VARS_EXAMPLE), "utf8") : "",
   );
   const deps = Object.entries(toAdd).map(([d, r]) => `${d}@${r}`);
-  const removeNotes =
-    existsSync(at(ctx, NOTES_EXAMPLE)) &&
-    existsSync(at(ctx, NOTES_REGISTRY)) &&
-    readFileSync(at(ctx, NOTES_REGISTRY), "utf8").includes("../examples/notes-demo/routes");
   const plan = [
-    ...(removeNotes ? ["Remove the Notes example routes, UI and tools (keep existing data)"] : []),
     `Copy ${files.length} files to kits/${name}/`,
     ...(deps.length ? [`Add packages: ${deps.join(", ")} (npm install)`] : []),
     ...(newEnv
@@ -389,18 +380,8 @@ export async function addKit(ctx: KitContext, source: string, opts: AddOptions =
   ]) {
     tx.save(path);
   }
-  if (removeNotes) {
-    tx.save(NOTES_REGISTRY);
-    tx.save(NOTES_EXAMPLE);
-  }
   const step = (label: string) => log(`\n→ ${label}`);
   try {
-    if (removeNotes) {
-      step("Removing the Notes example");
-      writeFileSync(at(ctx, NOTES_REGISTRY), EMPTY_NOTES_REGISTRY);
-      rmSync(at(ctx, NOTES_EXAMPLE), { recursive: true });
-    }
-
     step(`Copying files to kits/${name}/`);
     for (const f of files) {
       const dest = at(ctx, "kits", name, f.path);

@@ -1,9 +1,25 @@
-import { notesExample } from "../worker/notes-example";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
-// Exact tool and scope lists: the template's own, whatever kits this site has
-// installed (tests/kits-example.test.ts covers kit tools).
+// frugal:example:start
+vi.mock("../worker/notes-example", async (original) => {
+  const { notesExample } = await original<typeof import("../worker/notes-example")>();
+  return { notesExample: { ...notesExample, tools: [] } };
+});
+// frugal:example:end
+const writeCall = vi.hoisted(() => vi.fn(async () => ({ pong: true, timezone: "UTC" })));
 vi.mock("../kits/index", () => ({ KITS: [] }));
+vi.mock("../worker/kits", async (original) => {
+  const { kits } = await original<typeof import("../worker/kits")>();
+  const { pingTool } = await import("./fixtures/kits/example/mcp/ping");
+  const write = {
+    ...pingTool,
+    name: "example_write",
+    run: writeCall,
+    scope: "example:write",
+    permission: "example.create",
+  };
+  return { kits: { ...kits, tools: [pingTool, write] } };
+});
 import { createHash, randomBytes } from "node:crypto";
 import { Hono } from "hono";
 import { eq } from "drizzle-orm";
@@ -12,7 +28,6 @@ import app from "../worker/app";
 import type { AppEnv } from "../worker/types";
 import { authLogs, users } from "../worker/schema/auth.schema";
 import { userRoles } from "../worker/schema/roles.schema";
-import { note } from "../worker/schema/note.schema";
 import { createRealDb } from "./utils/realDb";
 import { createMemoryKv } from "./utils/memoryKv";
 
@@ -40,8 +55,8 @@ const env = () =>
     ROLES_AVAILABLE: "user,viewer,admin",
     ROLES_DEFAULT: "user",
     ROLES_RESTRICTED: "admin",
-    PERMISSIONS_AVAILABLE: "notes.read,notes.create",
-    ROLES_INHERENT: "user:notes.read,notes.create;viewer:notes.read;admin:*",
+    PERMISSIONS_AVAILABLE: "example.read,example.create",
+    ROLES_INHERENT: "user:example.read,example.create;viewer:example.read;admin:*",
   }) as any;
 
 const executionCtx = { waitUntil() {}, passThroughOnException() {}, props: {} } as any;
@@ -83,7 +98,7 @@ const call = (path: string, init: RequestInit = {}, session?: Session) => {
 const addUser = async (email: string, role: string) => {
   const [row] = await db.insert(users).values({ email, isActive: true }).returning();
   await db.insert(userRoles).values({ userId: row.id, role });
-  const permissions = role === "viewer" ? ["notes.read"] : ["notes.read", "notes.create"];
+  const permissions = role === "viewer" ? ["example.read"] : ["example.read", "example.create"];
   return { id: row.id, email, roles: [role], permissions, totpEnabled: true };
 };
 
@@ -183,6 +198,7 @@ const toolNames = async (token: string) =>
   ((await result(await rpc(token, "tools/list"))).tools as { name: string }[]).map((t) => t.name);
 
 beforeEach(() => {
+  writeCall.mockClear();
   db = createRealDb().db;
   kv = createMemoryKv();
 });
@@ -200,14 +216,12 @@ describe("discovery", () => {
     const meta = (await (await call("/.well-known/oauth-protected-resource/mcp")).json()) as any;
     expect(meta.resource).toBe(MCP);
     expect(meta.authorization_servers).toEqual([ORIGIN]);
-    expect(meta.scopes_supported ?? []).toEqual(notesExample.enabled ? ["notes:read"] : []);
+    expect(meta.scopes_supported ?? []).toEqual(["example:read"]);
 
     const as = (await (await call("/.well-known/oauth-authorization-server")).json()) as any;
     expect(as.authorization_endpoint).toBe(`${ORIGIN}/authorize`);
     expect(as.registration_endpoint).toBe(`${ORIGIN}/oauth/register`);
-    expect(as.scopes_supported ?? []).toEqual(
-      notesExample.enabled ? ["notes:read", "notes:write"] : [],
-    );
+    expect(as.scopes_supported ?? []).toEqual(["example:read", "example:write"]);
   });
 });
 
@@ -250,56 +264,59 @@ describe("/authorize", () => {
   });
 });
 
-describe.skipIf(!notesExample.enabled)("tools", () => {
+describe("tools", () => {
   it("lists only the tools the user's permissions allow", async () => {
     const viewer = await addUser("viewer@example.test", "viewer");
-    expect(await toolNames(await connect(viewer, ["notes:read"]))).toEqual([
+    expect(await toolNames(await connect(viewer, ["example:read"]))).toEqual([
       "whoami",
-      "list_notes",
+      "example_ping",
     ]);
 
     const user = await addUser("user@example.test", "user");
-    expect(
-      await toolNames(await connect(user, notesExample.enabled ? ["notes:read"] : [])),
-    ).toEqual(["whoami", "list_notes", "create_note"]);
+    expect(await toolNames(await connect(user, ["example:read"]))).toEqual([
+      "whoami",
+      "example_ping",
+      "example_write",
+    ]);
   });
 
   it("answers a write without its scope with 403 insufficient_scope", async () => {
     const user = await addUser("user@example.test", "user");
-    const token = await connect(user, notesExample.enabled ? ["notes:read"] : []);
+    const token = await connect(user, ["example:read"]);
     const res = await rpc(token, "tools/call", {
-      name: "create_note",
-      arguments: { title: "Nope" },
+      name: "example_write",
+      arguments: {},
     });
     expect(res.status).toBe(403);
-    expect(res.headers.get("www-authenticate")).toMatch(/insufficient_scope.*scope="notes:write"/);
-    expect(await db.select().from(note)).toHaveLength(0);
+    expect(writeCall).not.toHaveBeenCalled();
+    expect(res.headers.get("www-authenticate")).toMatch(
+      /insufficient_scope.*scope="example:write"/,
+    );
+    expect(await db.select().from(authLogs).where(eq(authLogs.event, "mcp_mutation"))).toHaveLength(
+      0,
+    );
   });
 
   it("does not grant a write scope the user left unticked", async () => {
     const user = await addUser("user@example.test", "user");
-    const token = await connect(user, ["notes:read", "notes:write"], ["notes:read"]);
-    const res = await rpc(token, "tools/call", { name: "create_note", arguments: { title: "x" } });
+    const token = await connect(user, ["example:read", "example:write"], ["example:read"]);
+    const res = await rpc(token, "tools/call", { name: "example_write", arguments: {} });
     expect(res.status).toBe(403);
+    expect(writeCall).not.toHaveBeenCalled();
   });
 
-  it("creates an owned note with the write scope, and logs the mutation", async () => {
+  it("calls a tool with the write scope, and logs the mutation", async () => {
     const user = await addUser("user@example.test", "user");
-    const token = await connect(user, ["notes:read", "notes:write"]);
+    const token = await connect(user, ["example:read", "example:write"]);
 
     const created = await result(
-      await rpc(token, "tools/call", { name: "create_note", arguments: { title: "From MCP" } }),
+      await rpc(token, "tools/call", { name: "example_write", arguments: {} }),
     );
+    expect(writeCall).toHaveBeenCalledOnce();
     expect(created.isError).toBeFalsy();
-    expect(created.structuredContent).toMatchObject({ title: "From MCP", userId: user.id });
-
-    const listed = await result(
-      await rpc(token, "tools/call", { name: "list_notes", arguments: {} }),
-    );
-    expect(listed.structuredContent.notes.map((n: any) => n.title)).toEqual(["From MCP"]);
-
+    expect(created.structuredContent).toMatchObject({ pong: true });
     const [log] = await db.select().from(authLogs).where(eq(authLogs.event, "mcp_mutation"));
-    expect(JSON.parse(log.metadata)).toMatchObject({ tool: "create_note" });
+    expect(JSON.parse(log.metadata)).toMatchObject({ tool: "example_write" });
 
     const me = await result(await rpc(token, "tools/call", { name: "whoami", arguments: {} }));
     expect(me.structuredContent).toMatchObject({ userId: user.id, authMethod: "passkey" });
@@ -307,7 +324,7 @@ describe.skipIf(!notesExample.enabled)("tools", () => {
 
   it("applies a revoked role on the next request, not the next token", async () => {
     const user = await addUser("user@example.test", "user");
-    const token = await connect(user, notesExample.enabled ? ["notes:read"] : []);
+    const token = await connect(user, ["example:read"]);
     await db.delete(userRoles).where(eq(userRoles.userId, user.id));
     expect(await toolNames(token)).toEqual(["whoami"]);
 
@@ -327,7 +344,7 @@ describe("connected apps", () => {
 
   it("lists a grant on the profile and disconnects it, killing its token", async () => {
     const user = await addUser("user@example.test", "user");
-    const token = await connect(user, notesExample.enabled ? ["notes:read"] : []);
+    const token = await connect(user, ["example:read"]);
 
     const page = await (await call("/profile", {}, signedIn(user))).text();
     expect(page).toContain("Test agent");
@@ -345,7 +362,7 @@ describe("connected apps", () => {
 
   it("signing out everywhere disconnects every app", async () => {
     const user = await addUser("user@example.test", "user");
-    const token = await connect(user, notesExample.enabled ? ["notes:read"] : []);
+    const token = await connect(user, ["example:read"]);
     const res = await call(
       "/api/auth/sessions/revoke-all",
       { method: "POST", headers: { origin: ORIGIN } },
@@ -371,10 +388,7 @@ describe("CORS", () => {
     );
 
     // The real request, too: the Origin check would otherwise answer 403.
-    const token = await connect(
-      await addUser("user@example.test", "user"),
-      notesExample.enabled ? ["notes:read"] : [],
-    );
+    const token = await connect(await addUser("user@example.test", "user"), ["example:read"]);
     const listed = await call("/mcp", {
       method: "POST",
       headers: {

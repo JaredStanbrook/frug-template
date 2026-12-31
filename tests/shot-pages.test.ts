@@ -1,6 +1,5 @@
 import { expect, it } from "vitest";
 import app from "../worker/app";
-import { notesExample } from "../worker/notes-example";
 import { installedKits } from "../scripts/lib/kit";
 import { shotPages } from "../scripts/lib/shot-pages";
 import example from "./fixtures/kits/example/kit.json";
@@ -14,7 +13,9 @@ it("covers mounted page GETs in the design inventory", () => {
     "/a/:token", // invitation redirect
     "/dev",
     "/dev/json",
+    // frugal:example:start
     "/examples/:site?", // development only
+    // frugal:example:end
   ]);
   const kits = installedKits({ root: process.cwd() });
   for (const kit of kits) for (const path of kit.nonPageGets ?? []) excluded.add(path);
@@ -26,12 +27,12 @@ it("covers mounted page GETs in the design inventory", () => {
       .map(({ path }) => path),
   );
   routes.add("/missing-page"); // Unmatched request exercises the real 404.
-  const inventory = shotPages(notesExample.enabled, false, kits);
+  const inventory = shotPages(false, kits);
   expect(inventory.map((page) => page.route).sort()).toEqual([...routes].sort());
 });
 
 it.each([true, false])("uses the configured access gate status (%s) and kit pages", (enabled) => {
-  const pages = shotPages(false, enabled, [example]);
+  const pages = shotPages(enabled, [example]);
   expect(pages.find((page) => page.route === "/admin/access")?.status).toBe(enabled ? 200 : 404);
   expect(pages).toContainEqual(expect.objectContaining({ route: "/example", role: "user" }));
 });

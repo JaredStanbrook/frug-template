@@ -81,12 +81,8 @@ beforeEach(() => {
     cpSync(join(REPO, f), join(root, f), { recursive: true });
   }
   mkdirSync(join(root, "worker"), { recursive: true });
-  mkdirSync(join(root, "examples", "notes-demo"), { recursive: true });
-  writeFileSync(join(root, "examples", "notes-demo", "routes.tsx"), "// Notes example");
-  writeFileSync(
-    join(root, "worker", "notes-example.ts"),
-    'import "../examples/notes-demo/routes";',
-  );
+  mkdirSync(join(root, "examples"));
+  writeFileSync(join(root, "examples", "fixture.ts"), "// Example");
   writeFileSync(join(root, ".dev.vars.example"), DEV_VARS);
   mkdirSync(join(root, "kits"));
   writeFileSync(join(root, "kits/index.ts"), registrySource([]));
@@ -174,12 +170,9 @@ describe("kit add", () => {
     );
   });
 
-  it("removes the Notes example from the installed copy", async () => {
+  it("keeps examples when installing a kit", async () => {
     await addKit(ctx, "example.zip");
-    expect(existsSync(join(root, "examples", "notes-demo"))).toBe(false);
-    expect(readFileSync(join(root, "worker", "notes-example.ts"), "utf8")).toContain(
-      "enabled: false",
-    );
+    expect(existsSync(join(root, "examples", "fixture.ts"))).toBe(true);
   });
 
   it("refuses a second copy of an installed kit", async () => {

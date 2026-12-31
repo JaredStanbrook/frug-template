@@ -17,7 +17,10 @@ import { renameTokens } from "../scripts/migrate/daisyui-names";
  * theme does, say.
  */
 
-const ROOTS = ["worker/views", "worker/components", "worker/routes", "examples"];
+const ROOTS = ["worker/views", "worker/components", "worker/routes"];
+// frugal:example:start
+ROOTS.push("examples");
+// frugal:example:end
 
 const sourceFiles = (dir: string): string[] => {
   let out: string[] = [];

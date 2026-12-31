@@ -4,7 +4,6 @@
 import { html } from "hono/html";
 import { PropsUser } from "@server/schema/auth.schema";
 import { button } from "./button";
-import { notesExample } from "@server/notes-example";
 import type { KitNavItem } from "@server/lib/kits";
 import { kits } from "@server/kits";
 
@@ -19,9 +18,13 @@ type MenuLink = { to: string; name: string; admin?: boolean };
 
 const menuConfig: Record<string, MenuLink[]> = {
   default: [],
+  // frugal:example:start
   user: [{ to: "/notes", name: "Notes" }],
+  // frugal:example:end
   admin: [
+    // frugal:example:start
     { to: "/notes", name: "Notes" },
+    // frugal:example:end
     { to: "/admin/access", name: "Access links", admin: true },
     { to: "/admin/logs", name: "System logs", admin: true },
     { to: "/admin/analytics", name: "Analytics", admin: true },
@@ -41,7 +44,6 @@ export const getMenuItems = (
   for (const role of roles) {
     for (const item of menuConfig[role] ?? []) {
       if (!accessGateEnabled && item.to === "/admin/access") continue;
-      if (!notesExample.enabled && item.to === "/notes") continue;
       if (seen.has(item.to)) continue;
       seen.add(item.to);
       items.push(item);

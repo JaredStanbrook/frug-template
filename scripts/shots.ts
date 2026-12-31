@@ -8,7 +8,7 @@
  *
  * Usage (start the site first with `npm run dev`):
  *   npm run shots                         # every page in STATIC_ROUTES
- *   npm run shots -- /notes /profile --auth
+ *   npm run shots -- /profile --auth
  *   npm run shots -- / --only dark --size phone
  *   npm run shots -- --url https://staging.example.com
  *   npm run shots -- /pricing --a11y      # also run axe-core's WCAG A/AA checks
@@ -91,21 +91,19 @@ if (
 ) {
   fail("--inventory uses local fixtures and defines its own paths, sessions, sizes and themes.");
 }
+const fixtureKeys: Record<string, string> = {};
+// frugal:example:start
+fixtureKeys["/notes/:id/edit"] = "SHOTS_NOTE_ID";
+// frugal:example:end
 const inventory = values.inventory
   ? shotPages(
-      read("worker/notes-example.ts").includes("../examples/notes-demo/routes"),
       isGateEnabled({
         ACCESS_GATE: devVars.ACCESS_GATE ?? wranglerVar(read("wrangler.jsonc"), "ACCESS_GATE"),
       }),
       installedKits({ root: ROOT }),
     ).map((entry) => {
-      const path =
-        entry.path ??
-        entry.route.replace(":id", () =>
-          encodeURIComponent(
-            setting(entry.route.startsWith("/notes/") ? "SHOTS_NOTE_ID" : "SHOTS_USER_ID"),
-          ),
-        );
+      const key = fixtureKeys[entry.route] ?? "SHOTS_USER_ID";
+      const path = entry.path ?? entry.route.replace(":id", () => encodeURIComponent(setting(key)));
       return { ...entry, path };
     })
   : undefined;

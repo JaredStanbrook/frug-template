@@ -147,3 +147,42 @@ jobs:
 
       - name: Build and test without it
         run: npm run build && npm run test
+
+  stripped-site:
+    if: github.repository == 'JaredStanbrook/frug-template'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        notes: ["", "--drop-notes"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: |
+          site=$(mktemp -d)
+          git archive HEAD | tar -x -C "$site"
+          cd "$site"
+          git init -q
+          git remote add origin https://github.com/fixture/site
+          npm ci
+          if npm run strip-examples -- --check; then exit 1; fi
+          npm run strip-examples -- --dry-run
+          test -e examples/routes.tsx
+          npm run strip-examples -- ${{ matrix.notes }}
+          npm run strip-examples -- --check
+          npm run strip-examples -- ${{ matrix.notes }}
+          if test -n "${{ matrix.notes }}"; then
+            git add drizzle
+            npm run gen
+            sql=$(git ls-files --others --exclude-standard 'drizzle/*.sql')
+            test "$(cat "$sql")" = 'DROP TABLE `note`;'
+          else
+            test -f worker/schema/note.schema.ts
+          fi
+          touch DESIGN.md
+          npm run lint
+          npm run format
+          npm run build
+          npm test

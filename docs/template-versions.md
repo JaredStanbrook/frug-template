@@ -48,6 +48,10 @@ Not applied:
   changelog for the releases applied is printed instead.
 - **`design/brand.md`.** The site's own brand; the template's file is the
   brand of the template's own site.
+- **Template examples on stripped sites.** When the example directory and
+  Notes entry point are gone, the command excludes example paths and removes
+  marked blocks from both releases before merging. Run `npm run strip-examples -- --check`
+  after the upgrade to catch any newly listed demo files.
 - **Files the site deleted**, such as the notes example. They are listed so
   you can port anything still wanted by hand.
 - **`kits/`.** The site's installed starter kits. Only the registry,
@@ -67,7 +71,7 @@ A site with no `frugal.json` was made before versions existed, and may carry
 any mix of template changes ported by hand. Which release it matches has to be
 worked out by hand once:
 
-1. Copy `scripts/template.ts` and the `"template"` script in `package.json`
+1. Copy `scripts/template.ts`, `scripts/lib/examples.ts` and the `"template"` script in `package.json`
    from the template into the site.
 2. `npm run template -- guess` lists how many lines the site differs from each
    release. The site's own features add to every row, so treat it as a hint.

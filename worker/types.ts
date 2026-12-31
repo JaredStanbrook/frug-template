@@ -34,6 +34,9 @@ export type Vars = {
   ROLES_RESTRICTED: string;
   ROLES_INHERENT: string;
   PERMISSIONS_AVAILABLE: string;
+  // frugal:example:start
+  NOTES_USER_PERMISSIONS?: string;
+  // frugal:example:end
   RP_NAME: string;
   RP_ID: string;
   /**

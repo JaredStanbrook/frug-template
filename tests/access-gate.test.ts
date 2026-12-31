@@ -1,4 +1,3 @@
-import { notesExample } from "../worker/notes-example";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { Hono } from "hono";
 
@@ -155,7 +154,7 @@ describe("link mode", () => {
 describe("the gate", () => {
   for (const gate of ["session", "link"]) {
     it(`${gate}: sends a visitor without a link to /gone, keeps sign-in open`, async () => {
-      for (const path of ["/", "/notes", "/profile"]) {
+      for (const path of ["/", "/members", "/profile"]) {
         const res = await fetchAs(path, { gate });
         expect(res.headers.get("location"), path).toBe("/gone");
       }
@@ -228,14 +227,14 @@ describe("the gate", () => {
 });
 
 describe("ACCESS_GATE_PATHS", () => {
-  const paths = "/notes";
+  const paths = "/profile";
 
   it("guards only the listed section and leaves the rest public", async () => {
     expect((await fetchAs("/", { paths })).status).toBe(200);
-    expect((await fetchAs("/notes", { paths })).headers.get("location")).toBe("/gone");
-    expect((await fetchAs("/notes/new", { paths })).headers.get("location")).toBe("/gone");
-    // A prefix match is on whole segments: /notesy is not /notes.
-    expect((await fetchAs("/notesy", { paths })).headers.get("location")).not.toBe("/gone");
+    expect((await fetchAs("/profile", { paths })).headers.get("location")).toBe("/gone");
+    expect((await fetchAs("/profile/new", { paths })).headers.get("location")).toBe("/gone");
+    // A prefix match is on whole segments: /profiley is not /profile.
+    expect((await fetchAs("/profiley", { paths })).headers.get("location")).not.toBe("/gone");
   });
 
   it("keeps the public pages dressed, and crawlable", async () => {
@@ -249,11 +248,10 @@ describe("ACCESS_GATE_PATHS", () => {
   it("lands an opened link on the guarded section, and lets it in", async () => {
     await addLink("good");
     const open = await openAsBrowser("good", "session", paths);
-    expect(open.headers.get("location")).toBe("/notes");
+    expect(open.headers.get("location")).toBe("/profile");
     const cookie = cookieFrom(open);
-    // Past the gate; the notes route itself then wants a signed-in user.
-    const response = await fetchAs("/notes", { paths, cookie });
-    if (notesExample.enabled) expect(response.headers.get("location")).toBe("/login");
-    else expect(response.status).toBe(404);
+    // Past the gate; the profile route itself then wants a signed-in user.
+    const response = await fetchAs("/profile", { paths, cookie });
+    expect(response.headers.get("location")).toBe("/login");
   });
 });

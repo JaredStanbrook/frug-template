@@ -10,6 +10,20 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [6.1.0] - 2026-12-31
+
+- Upgrade to 6.1.0 or later before stripping. Keep example markers intact
+  while merging and move site-specific code outside them.
+- After design approval, run `npm run strip-examples -- --dry-run` and review
+  any local work in demo files before running `npm run strip-examples`.
+  Sites with a root DESIGN.md must pass `npm run strip-examples -- --check`.
+  As-is and starter-kit setups keep the examples.
+- The demo now uses NOTES_USER_PERMISSIONS in wrangler.jsonc. Move any custom
+  Notes grants there for the user role if keeping the demo. No backfill or
+  migration is required by default. Keep the note
+  table unless the owner explicitly approves deletion. Only then use
+  `--drop-notes`, run `npm run gen` and verify that only note is dropped.
+
 ## [6.0.0] - 2026-12-30
 
 - Run npm ci after upgrading. Lint now includes Markdown checks for agent

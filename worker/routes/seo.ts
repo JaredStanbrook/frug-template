@@ -38,6 +38,7 @@ seoRoute.get("/sitemap.xml", async (c) => {
 
   const entries: SitemapEntry[] = [...STATIC_ROUTES];
 
+  // frugal:example:start
   // Example of adding database-backed URLs — delete with the notes feature.
   // Only ever list rows a signed-out visitor can actually load.
   //
@@ -50,6 +51,7 @@ seoRoute.get("/sitemap.xml", async (c) => {
   //     ...posts.map((p) => ({ loc: `/posts/${p.slug}`, lastmod: p.updatedAt })),
   //   );
 
+  // frugal:example:end
   return c.body(sitemapXml(entries, c.var.app), 200, {
     "Content-Type": "application/xml; charset=utf-8",
     "Cache-Control": "public, max-age=3600",

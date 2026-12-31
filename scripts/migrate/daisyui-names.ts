@@ -17,7 +17,7 @@
  * Usage, after `npm run template -- upgrade` and after moving your own colours
  * in worker/index.css to the new names (CHANGELOG 1.0.0):
  *
- *   npx tsx scripts/migrate/daisyui-names.ts            # worker/ and examples/
+ *   npx tsx scripts/migrate/daisyui-names.ts            # default source directories
  *   npx tsx scripts/migrate/daisyui-names.ts src lib    # other folders
  *
  * It rewrites .ts, .tsx and .css files in place and lists each one it changed,
@@ -110,7 +110,13 @@ const files = (dir: string): string[] =>
 if (import.meta.url === `file://${process.argv[1]}`) {
   const dirs = process.argv.slice(2);
   let changed = 0;
-  for (const file of (dirs.length ? dirs : ["worker", "examples"]).flatMap(files)) {
+  if (!dirs.length) {
+    dirs.push("worker");
+    // frugal:example:start
+    dirs.push("examples");
+    // frugal:example:end
+  }
+  for (const file of dirs.flatMap(files)) {
     const before = readFileSync(file, "utf8");
     const after = renameTokens(before);
     if (after === before) continue;

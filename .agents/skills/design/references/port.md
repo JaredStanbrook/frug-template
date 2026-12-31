@@ -2,6 +2,9 @@
 
 Start with the approved home and system sheet. Keep the running page list in
 the handoff. Match every applicable inventory entry and installed kit page.
+Replace the template's Layout, Home, navigation, tokens and shared component
+styling. Never restyle the site through a wrapper class such as
+`.coaching-home`. Change tokens and shared components directly.
 
 - [ ] Map tokens, fonts and both themes. Verify first paint and reduced motion.
 - [ ] Replace the default Layout presentation, navbar and footer. Preserve

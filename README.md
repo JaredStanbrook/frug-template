@@ -162,7 +162,7 @@ page` in Claude Code and OpenCode). The `design` skill writes `PRODUCT.md`
   work on the page directly.
 - Replace `public/favicon.svg`.
 - Edit `menuConfig` in `worker/views/components/NavBar.tsx` to add nav links.
-- Delete the Notes example (below) once you've copied its shape.
+- After design approval, run `npm run strip-examples` before porting.
 
 ### Roles, permissions and auth methods
 
@@ -190,25 +190,23 @@ never delete code to turn one off.
 
 ## Adding a feature
 
-The `notes` feature is a complete worked example — schema, validation,
-guarded routes, ownership checks, HTMX fragments and soft deletes — in
-`examples/notes-demo/`. To build your own, copy its shape:
-
-1. **Schema** — `worker/schema/note.schema.ts`. Define the Drizzle table,
+1. **Schema** — Define the Drizzle table,
    spread `ownershipColumns` for `userId` + timestamps, and derive Zod
    schemas with `drizzle-zod`.
 2. **Migration** — `npm run gen`. Cloudflare applies it on the next deploy.
-3. **Views** — `examples/notes-demo/NoteComponents.tsx`. Pure functions of
+3. **Views** — Pure functions of
    props; no data access. Give every HTMX-swappable fragment a stable `id`.
-4. **Routes** — `examples/notes-demo/routes.tsx`. Guard with `requireUser`, validate
+4. **Routes** — Guard with `requireUser`, validate
    with `zValidator`, authorize with `AccessControl`, respond with
    `htmxResponse`.
 5. **Mount** — add the router in `worker/app.tsx` and a nav link in `NavBar.tsx`.
 6. **Permissions** — add the strings to `PERMISSIONS_AVAILABLE` and the
    resource to the `Resource` type.
 
-Installing a starter kit removes the Notes example pages and tools. The
-schema remains so migration generation preserves existing Notes data.
+As-is and starter-kit sites keep examples. For a custom design, review
+`npm run strip-examples -- --dry-run` after approval, strip before porting
+and verify with `npm run strip-examples -- --check`. Keep the note schema
+unless the owner explicitly approves dropping the table.
 
 ---
 
@@ -284,7 +282,7 @@ worker/
   middleware/       config, db, auth, guard (RBAC), renderer (SSR layout)
   schema/           Drizzle tables + Zod validators
   services/         auth.service, roles.service, access.service
-  routes/           web/ (pages), api/ (JSON), admin/ (RBAC-gated), notes.tsx
+  routes/           web/ (pages), api/ (JSON), admin/ (RBAC-gated)
   mcp/              /mcp for agents: OAuth server, /authorize consent, tools/
   views/            Layout, pages/, components/, per-feature folders
   components/       Client-side Lit Web Components + main.ts entry
@@ -300,7 +298,7 @@ docs/               Brief prompt and template, deploy, upgrades, MCP clients,
 AGENTS.md           Shared agent instructions (also in worker/, views/, components/)
 CLAUDE.md, .claude/ Claude Code adapter (imports AGENTS.md, links the skills)
 opencode.json, .opencode/  OpenCode adapter (MCP server, /design command)
-examples/           Example sites served at /examples under `npm run dev`
+examples/           Optional demo sites served at /examples under `npm run dev`
 _sandbox/           Design Stage 1's static sandbox (git-ignored)
 ```
 

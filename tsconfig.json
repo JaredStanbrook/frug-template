@@ -26,7 +26,9 @@
   "include": [
     "worker/**/*",
     "kits/**/*",
+    // frugal:example:start
     "examples/**/*",
+    // frugal:example:end
     "tests/**/*",
     "scripts/**/*",
     "drizzle.config.ts",

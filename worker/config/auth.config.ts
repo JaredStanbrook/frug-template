@@ -159,6 +159,13 @@ export function parseAuthConfig(env: any): AuthConfig {
     });
   }
 
+  // frugal:example:start
+  if (env.NOTES_USER_PERMISSIONS) {
+    const grants = env.NOTES_USER_PERMISSIONS.split(",");
+    permissionsAvailable.push(...grants, "notes.update.any", "notes.delete.any");
+    rolesInherent.user = [...(rolesInherent.user ?? []), ...grants];
+  }
+  // frugal:example:end
   // Build final configuration object
   const config: AuthConfig = {
     methods,

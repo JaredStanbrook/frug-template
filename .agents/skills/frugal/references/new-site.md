@@ -131,7 +131,8 @@ removes the block and tells you what else to delete. Run
 `npm run configure -- --help` for the full list.
 
 Then set the RBAC vars in `wrangler.jsonc` by hand, because they depend on the
-domain model rather than on ids:
+domain model rather than on ids. Keep example grants inside their markers
+and put site grants outside so stripping preserves them.
 
 - `ROLES_AVAILABLE` — every role in the brief.
 - `ROLES_DEFAULT` — what a new sign-up gets.
@@ -154,7 +155,7 @@ pasted — this is the cheapest place to catch a typo.
 
 ## Step 3 — Model the domain
 
-One file per object in `worker/schema/`, following `note.schema.ts`. Get the
+One file per object in `worker/schema/`, following backend.md. Get the
 whole model in before generating migrations, so the first migration is one
 coherent schema rather than a chain of edits.
 
@@ -182,7 +183,7 @@ than restyled after:
   its colours, fonts and logo into `PRODUCT.md` as fixed brand, as values.
 - Run the `design` skill for home and the system sheet. Stage 1 builds
   the look in `_sandbox/` from `PRODUCT.md` and the contract and stops for the owner's
-  approval. Stage 2 locks `DESIGN.md` and ports tokens, shell and shared
+  approval. Stage 2 starts with Step 5, then ports tokens, shell and shared
   components, then system pages, then features. Keep the design skill's
   page checklist current through feature work and final handoff.
 - Then delete `design/brand.md` (it is the template's own site's brand), run
@@ -200,21 +201,21 @@ The share image (generate og.png and set APP_OG_IMAGE) and The 404 page
 
 ## Step 5 — Strip the scaffolding
 
-After one real feature works, remove demo Notes wiring in new site copies.
-Check worker/notes-example.ts and examples/notes-demo first. Kit installation
-already removes the implementation and keeps its schema. Check app mounts,
-menuConfig, dev inspector, permission grants, Resource and UI test paths for
-remaining example references. Keep the kit registry contract.
+Do this at the start of Step 4's design Stage 2, immediately after approval
+and before editing tokens or views. Skip it for as-is and starter-kit setup.
 
-Also replace `worker/views/pages/Home.tsx` — a plain name and tagline,
-left blank on purpose — and `public/favicon.svg`. The new home page opens on
-the brief's **one thing** itself: the collection, the list, the dashboard.
-Not a heading, a sentence about the site and a button leading to it.
+1. Run `npm run strip-examples -- --dry-run`. Check for site work inside
+   listed paths and marked blocks. Preserve it outside them before removal.
+2. Run `npm run strip-examples`. This keeps the note schema. Never assume
+   the table is empty. Ask the owner before using
+   `npm run strip-examples -- --drop-notes` to delete an unused table.
+   Only with explicit approval, use that command, run `npm run gen` and
+   verify the migration affects only note.
+3. Run `npm run strip-examples -- --check`. The retained schema is allowed.
+   Preserve the kit registry and run the root checks after porting.
 
-Never assume the note table is empty. Keep worker/schema/note.schema.ts
-on kit installs. Only drop an unused example table with explicit approval,
-then run npm run gen and verify the generated migration touches only note.
-Run the root checks on the resulting tree.
+During the port replace Home and `public/favicon.svg`. Open Home directly
+on the brief's **one thing**, such as the collection, list or dashboard.
 
 Keep `frugal.json` exactly as it came: it records the template release this
 site was made from, and is how the site upgrades later. Never edit it by hand;

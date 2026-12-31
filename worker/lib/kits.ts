@@ -83,8 +83,10 @@ export const RESERVED_SEGMENTS = [
   "forgot-password",
   "reset-password",
   "verify-email",
+  // frugal:example:start
   "notes",
   "examples",
+  // frugal:example:end
   "api",
   "static",
   "fonts",

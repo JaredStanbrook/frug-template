@@ -11,7 +11,7 @@ export interface ShotPage {
   dark?: boolean;
 }
 
-export function shotPages(notes: boolean, gateEnabled: boolean, kits: KitManifest[]): ShotPage[] {
+export function shotPages(gateEnabled: boolean, kits: KitManifest[]): ShotPage[] {
   const pages: ShotPage[] = [
     { route: "/", role: "visitor" },
     { route: "/cookies", role: "visitor", dark: true },
@@ -30,13 +30,13 @@ export function shotPages(notes: boolean, gateEnabled: boolean, kits: KitManifes
     { route: "/admin/analytics", role: "admin", dark: true },
     { route: "/admin/analytics/users/:id", role: "admin" },
   ];
-  if (notes) {
-    pages.push(
-      { route: "/notes", role: "user" },
-      { route: "/notes/new", role: "user", phone: true },
-      { route: "/notes/:id/edit", role: "user", dark: true },
-    );
-  }
+  // frugal:example:start
+  pages.push(
+    { route: "/notes", role: "user" },
+    { route: "/notes/new", role: "user", phone: true },
+    { route: "/notes/:id/edit", role: "user", dark: true },
+  );
+  // frugal:example:end
   for (const kit of kits) {
     const errors = manifestErrors(kit);
     if (errors.length) throw new Error(errors.join("\n"));

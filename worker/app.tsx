@@ -18,7 +18,9 @@ import { textFlowsAvailable } from "./services/sms.service";
 import { emailFlowsAvailable } from "./services/email.service";
 import { cookiesRoute } from "./routes/cookies";
 import { accessGate } from "./middleware/access-gate.middleware.ts";
+// frugal:example:start
 import { notesExample } from "./notes-example";
+// frugal:example:end
 import { isGateEnabled } from "./services/access-gate.service";
 import { seoRoute } from "./routes/seo";
 import devRouter from "./routes/dev.tsx";
@@ -106,9 +108,9 @@ const app = new Hono<AppEnv>()
 
   // Guests' links back in, and guest to account (GUESTS_ENABLED; 404 when off).
   .route("/m", guestRoute)
-
-  // Empty once the starter-kit installer removes the example.
+  // frugal:example:start
   .route("/notes", notesExample.routes)
+  // frugal:example:end
 
   // Installed starter kits (kits/index.ts), each under its own prefix. Behind
   // the renderer and the access gate like any page; paths a kit lists as
@@ -139,6 +141,7 @@ const app = new Hono<AppEnv>()
     });
   })
 
+  // frugal:example:start
   // Example sites built from examples/components (examples/README.md), under
   // `npm run dev` only. A build sets import.meta.env.DEV to false, so the
   // import is never reached and the examples stay out of the worker.
@@ -148,6 +151,7 @@ const app = new Hono<AppEnv>()
     return renderExample(c);
   })
 
+  // frugal:example:end
   // ==========================================
   // 3. JSON API
   // ==========================================
