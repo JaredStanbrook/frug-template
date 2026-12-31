@@ -126,13 +126,29 @@ describe("template with the example kit installed", () => {
 
   it("returns only the fragment to an HTMX request", async () => {
     const res = await createTestApp(member).fetch(
-      new Request("http://localhost/example", { headers: { "HX-Request": "true" } }),
+      new Request("http://localhost/example", {
+        headers: { "HX-Request": "true", "HX-Request-Type": "partial" },
+      }),
       env(),
     );
     const html = await res.text();
     expect(html).toContain('<section id="example-page">');
     expect(html).not.toContain("<html");
   });
+
+  it.each(["HX-Boosted", "HX-History-Restore-Request"])(
+    "returns the full layout for an HTMX navigation with %s",
+    async (header) => {
+      const res = await createTestApp(member).fetch(
+        new Request("http://localhost/example", {
+          headers: { "HX-Request": "true", "HX-Request-Type": "full", [header]: "true" },
+        }),
+        env(),
+      );
+      expect(await res.text()).toContain("<main");
+      expect(res.headers.get("Vary")).toContain("HX-Request-Type");
+    },
+  );
 
   it("keeps the kit's guard: signed out is sent to sign in", async () => {
     const res = await createTestApp(null).fetch(new Request("http://localhost/example"), env());

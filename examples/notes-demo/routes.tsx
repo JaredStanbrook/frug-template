@@ -44,7 +44,8 @@ notesRoute.get("/", zValidator("query", noteFilterSchema), async (c) => {
   // hx-boost makes every ordinary navigation an HTMX request too, so
   // HX-Request alone cannot tell "searching" from "arrived here by link".
   // The search form names its target, and only that gets the bare grid.
-  const isGridSwap = c.req.header("HX-Target") === "note-grid";
+  c.header("Vary", "HX-Target", { append: true });
+  const isGridSwap = c.req.header("HX-Target") === "div#note-grid";
 
   const props = {
     notes,

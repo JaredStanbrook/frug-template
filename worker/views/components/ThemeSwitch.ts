@@ -81,7 +81,7 @@ export const ThemeSwitch = () => html`
       });
 
       // A boosted navigation swaps the body: the footer comes back unpressed.
-      document.addEventListener("htmx:afterSettle", () => markPressed(currentTheme));
+      document.addEventListener("htmx:after:swap", () => markPressed(currentTheme));
 
       window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
         if (currentTheme === "system") applyTheme("system");

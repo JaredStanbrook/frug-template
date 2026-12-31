@@ -70,7 +70,7 @@ export const Login: FC<LoginProps> = (props) => {
           class="mx-auto flex w-full flex-col justify-center gap-6 sm:w-[400px] p-8 border border-base-content/50 rounded-lg bg-base-100 text-base-content"
           default-tab={defaultTab}
           csrf-token={csrfToken || ""}
-          hx-disable="true"
+          hx-ignore
         >
           <AuthHeading title="Sign in" sub="Welcome back." />
 

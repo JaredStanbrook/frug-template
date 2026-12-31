@@ -106,7 +106,7 @@ const toExportName = (kebab: string) =>
  *
  * Safe to call repeatedly — Lucide replaces the placeholder element, so an
  * already-rendered icon is simply not found again. Call it after any DOM the
- * server just swapped in, which `main.ts` does on `htmx:afterSwap`.
+ * server just swapped in, which `main.ts` does on `htmx:after:swap`.
  */
 export function renderIcons(root: ParentNode = document) {
   warnAboutMissing(root);

@@ -39,8 +39,8 @@ router cover every route in it — prefer that over repeating the check.
 
 ### `htmxResponse`
 
-Returns a bare fragment to HTMX and a full page to a direct visit, so one
-handler serves both an AJAX swap and a browser refresh or a shared link:
+Returns a bare fragment for `HX-Request-Type: partial` and a full page for
+boosted navigation, history restoration, or direct visits.
 
 ```tsx
 return htmxResponse(c, "Notes", <NoteListPage notes={notes} />);

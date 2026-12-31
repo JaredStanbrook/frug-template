@@ -98,11 +98,8 @@ const afterSwap = () => {
 };
 
 if (typeof document !== "undefined") {
-  // htmx 2 names the event htmx:afterSwap; htmx 4 renames it htmx:after:swap.
-  document.addEventListener("htmx:afterSwap", afterSwap);
   document.addEventListener("htmx:after:swap", afterSwap);
-  document.addEventListener("htmx:historyRestore", afterSwap);
-  document.addEventListener("htmx:beforeTransition", () => {
+  document.addEventListener("htmx:before:viewTransition", () => {
     loaded?.ScrollTrigger.clearScrollMemory();
   });
   matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", (e) =>

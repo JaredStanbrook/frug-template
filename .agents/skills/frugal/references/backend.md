@@ -34,16 +34,18 @@ then retire old references.
 Use new Hono<AppEnv>() for typed c.env and c.var (db, auth, app, authConfig).
 Apply shared guards with .use("*", guard) before list, new, create, edit,
 update and delete routes. Follow Authorisation for each query.
-Use the project zValidator with the form schema. Its third argument can map
-issues by first path segment to clear messages and re-render with values
-intact. Plain forms may return 422. For HTMX use a swappable response
-(see frontend.md HTMX). Unhandled 422 responses do not swap by default.
+Use the project zValidator with the form schema for JSON 400 errors. When
+returning validation HTML, validate in the handler or use a route-specific
+validator hook. Re-render with field messages and submitted values intact.
+Plain forms may return 422. For HTMX, opt the form into swapping 422
+validation HTML (see frontend.md HTMX).
 
 ## Responding to HTMX
 
-`htmxResponse(c, title, fragment)` returns the fragment for an `HX-Request` and
-the full page otherwise, so one handler serves an AJAX swap, a direct visit and
-a refresh.
+`htmxResponse(c, title, fragment)` returns the fragment for
+`HX-Request-Type: partial` and the full page otherwise. Full-page boost and
+history restoration use the same layout as direct visits. For a specific
+target, check `HX-Target` in `tag#id` format and vary by it.
 
 | Helper                             | Use                                         |
 | ---------------------------------- | ------------------------------------------- |

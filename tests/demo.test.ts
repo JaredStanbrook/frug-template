@@ -90,7 +90,7 @@ it("returns only the grid fragment when HTMX targets it", async () => {
 
   const res = await testApp.fetch(
     new Request("http://localhost/notes?q=first", {
-      headers: { "HX-Request": "true", "HX-Target": "note-grid" },
+      headers: { "HX-Request": "true", "HX-Target": "div#note-grid" },
     }),
     env,
   );

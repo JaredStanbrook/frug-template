@@ -19,7 +19,8 @@ export const htmxResponse = async (
   fragment: Renderable,
   fullPage?: Renderable,
 ) => {
-  if (c.req.header("HX-Request")) {
+  c.header("Vary", "HX-Request-Type", { append: true });
+  if (c.req.header("HX-Request-Type") === "partial") {
     return c.html(fragment);
   }
 
@@ -68,6 +69,7 @@ export const htmxToast = (
 
   htmxTrigger(c, {
     toast: {
+      target: "body",
       message,
       description,
       type,
@@ -108,7 +110,7 @@ export const flashToast = (
 /**
  * Use these helpers together:
  *
- *   // List: fragment for HTMX, full page for a direct visit or hx-boost.
+ *   // List: fragment for a partial swap, full page for navigation.
  *   app.get("/things", async (c) => {
  *     const things = await c.var.db.select().from(thing);
  *     return htmxResponse(c, "Things", <ThingTable things={things} />);

@@ -74,7 +74,8 @@ rule fails, and says which.
   routes yourself (`requireUser`, `requirePermission`) and authorize rows with
   `AccessControl.authorize(user, "<name>", action, ownerId)`.
 - `c.render()` and `htmxResponse()` as any page. `hx-boost` sends `HX-Request`
-  on ordinary links, so pick fragment responses by `HX-Target`.
+  on ordinary links. Use `HX-Request-Type: partial` for fragments or
+  check `HX-Target` in `tag#id` format for a specific target.
 - Its pages inside `<main data-kit="<name>">`, which `worker/index.css` styles
   from the theme tokens.
 - Its nav items, tools, permissions, grants and tables (in `/dev`).
@@ -144,7 +145,7 @@ a site must do something by hand to upgrade. `frug` is the range of template
 releases the kit is tested on (CI installs it on the oldest and newest release
 in that range). The contract in this page only changes in a template **major**
 release, which may need a kit release; kits should keep the upper bound at the
-next major (`<7.0.0` while the template is on 6.x).
+next major (`<8.0.0` while the template is on 7.x).
 
 ## Installing: `npm run kit`
 

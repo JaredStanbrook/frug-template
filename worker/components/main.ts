@@ -97,7 +97,7 @@ declare global {
 window.renderIcons = renderIcons;
 
 // Render icons for markup HTMX just swapped in.
-document.body.addEventListener("htmx:afterSwap", () => {
+document.addEventListener("htmx:after:swap", () => {
   renderIcons();
   loadIslands();
 });
@@ -108,67 +108,38 @@ document.addEventListener("DOMContentLoaded", () => {
   loadIslands();
 });
 
-/**
- * Optional: Add loading state to body during HTMX requests
- */
-document.body.addEventListener("htmx:beforeRequest", () => {
-  document.body.classList.add("htmx-loading");
+document.addEventListener("htmx:before:swap", (event) => {
+  const { ctx } = event.detail;
+  if (ctx.swap === "none" && (ctx.response?.status ?? 0) >= 400) event.preventDefault();
 });
 
-document.body.addEventListener("htmx:afterRequest", () => {
-  document.body.classList.remove("htmx-loading");
-});
+const showRequestError = () => {
+  window.dispatchEvent(
+    new CustomEvent("toast", {
+      detail: {
+        message: "Something went wrong",
+        description: "Please try again or contact support if the problem persists.",
+        type: "error",
+        duration: 5000,
+      },
+    }),
+  );
+};
 
-document.body.addEventListener("htmx:beforeOnLoad", (evt: any) => {
-  // Allow both success (2xx) and our specific Conflict (409) to swap
-  if (evt.detail.xhr.status === 409) {
-    evt.detail.shouldSwap = true;
-    evt.detail.isError = false;
-  }
-});
-/**
- * Optional: Handle HTMX errors gracefully
- */
-document.body.addEventListener("htmx:responseError", (evt: any) => {
-  const xhr = evt.detail.xhr;
-  if (xhr.status === 409) return;
-  const triggerHeader = xhr.getResponseHeader("HX-Trigger");
-  let hasToastTrigger = false;
-
-  if (triggerHeader) {
+document.addEventListener("htmx:response:error", ({ detail: { ctx } }) => {
+  const trigger = ctx.response?.headers.get("HX-Trigger");
+  if (trigger?.startsWith("{")) {
     try {
-      const triggers = JSON.parse(triggerHeader);
-      // Check if "toast" is one of the keys in the trigger object
-      if (triggers.toast) {
-        hasToastTrigger = true;
-      }
-    } catch (e) {
-      console.error("Failed to parse HX-Trigger header", e);
+      if (JSON.parse(trigger).toast) return;
+    } catch {
+      // Fall back to the generic toast if the response header is malformed.
     }
   }
-  if (!hasToastTrigger) {
-    window.dispatchEvent(
-      new CustomEvent("toast", {
-        detail: {
-          message: "Something went wrong",
-          description: "Please try again or contact support if the problem persists.",
-          type: "error",
-          duration: 5000,
-        },
-      }),
-    );
-  }
+  showRequestError();
 });
 
-/**
- * Optional: Scroll to top after navigation
- */
-document.body.addEventListener("htmx:afterSwap", (evt: any) => {
-  // Only scroll if we're swapping the main content
-  if (evt.detail.target?.id === "main-content") {
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-  }
+document.addEventListener("htmx:error", ({ detail }) => {
+  if (detail.ctx) showRequestError();
 });
 
 document.addEventListener("click", (event) => {

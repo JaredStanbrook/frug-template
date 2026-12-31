@@ -104,6 +104,8 @@ export const Layout: FC<LayoutProps> = (props) => {
             ? html`<link rel="stylesheet" href="/static/main.css?v=${props.assetVersion}" />`
             : html`<link rel="stylesheet" href="/worker/index.css" />`
         }
+        <!-- Generic HTTP error responses should leave the current view in place. -->
+        <meta name="htmx-config" content='{"noSwap":[204,304,"4xx","5xx"]}' />
         <script
           type="module"
           src="${isProd ? "/static/client.js" : "/worker/components/main.ts"}"
@@ -150,7 +152,7 @@ export const Layout: FC<LayoutProps> = (props) => {
              page renders underneath the bar. A bare page has no NavBar, so it
              needs no offset. -->
         <main
-          hx-boost="${props.accountHome ? "false" : "true"}"
+          hx-boost:inherited="${props.accountHome ? "false" : "true"}"
           id="main-content"
           ${props.kit ? html`data-kit="${props.kit}"` : ""}
           class="relative flex-grow w-full ${props.meta.bare || props.meta.standalone ? "" : "pt-16"}"

@@ -10,6 +10,18 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [7.0.0] - 2026-12-31
+
+- Upgrade to htmx 4.0.2. For site-specific views and kits, run
+  `npx htmx.org@4.0.2 upgrade-check --ext .tsx -- worker kits`. Review inherited
+  attributes, event names and Fetch event details. Compare custom fragment
+  routes against `HX-Target` values such as `div#results` and distinguish
+  `HX-Request-Type: partial` from full-page boost and history requests. Widen
+  a kit’s `frug` range only after verifying it against this release.
+- Back and Forward fetch full pages from the server. HTTP errors keep the
+  existing DOM unless a view opts into a status swap. No database migration,
+  backfill, or new environment variables are required.
+
 ## [6.1.0] - 2026-12-31
 
 - Upgrade to 6.1.0 or later before stripping. Keep example markers intact

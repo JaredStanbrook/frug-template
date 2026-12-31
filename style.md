@@ -64,7 +64,7 @@ Set in the `--font-*` variables in `index.css`.
 
 - **Shell**: `views/Layout.tsx`.
   - **Header**: fixed, `backdrop-blur` glassmorphism, global navigation.
-  - **Main**: `hx-boost="true"` converts ordinary link clicks into AJAX swaps.
+  - **Main**: `hx-boost:inherited="true"` converts ordinary link clicks into AJAX swaps.
   - **Footer**: site tagline.
 - **Containers**: `max-w-*` plus `mx-auto`; pages start at `pt-20` to clear the
   fixed header.
@@ -108,7 +108,7 @@ added to `worker/components/lib/icons.ts`** or it renders as nothing;
 <body class="bg-base-200 text-base-content antialiased min-h-screen font-sans flex flex-col">
   <theme-provider defaultTheme="system"></theme-provider>
   {NavBar({ appName, user, currentPath })}
-  <main hx-boost="true" id="main-content" class="relative flex-grow w-full">
+  <main hx-boost:inherited="true" id="main-content" class="relative flex-grow w-full">
     {props.children}
   </main>
   <div id="modal-container"></div>

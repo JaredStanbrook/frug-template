@@ -9,7 +9,7 @@
  * (worker/lib/motion.ts): with reduced motion asked for, nothing is ever
  * hidden, so there is nothing to reveal.
  */
-import htmx from "htmx.org";
+export {};
 
 declare global {
   interface Window {
@@ -57,8 +57,9 @@ if (observer && motion()) window.__motionReady = true;
 // The page itself (this module runs once it is parsed), then whatever HTMX
 // brings in: a boosted page, a fragment, a page restored from history.
 watch(document);
-document.addEventListener("htmx:load", (e) => watch(e.target as Element));
-document.addEventListener("htmx:historyRestore", () => watch(document));
+document.addEventListener("htmx:after:process", (e) => {
+  if (e.target instanceof Element) watch(e.target);
+});
 
 // Reduced motion chosen mid-visit: show everything, settled, at once.
 reduced.addEventListener("change", () => {
@@ -69,9 +70,9 @@ reduced.addEventListener("change", () => {
 // browser has it). Only for boosted GET navigations: a fragment (a note
 // saved, a form's errors) swaps at once, and so does everything for a
 // visitor who asked for reduced motion.
-htmx.config.globalViewTransitions = true;
-document.addEventListener("htmx:beforeTransition", (e) => {
-  const info = (e as CustomEvent).detail ?? {};
-  const navigation = info.boosted && info.requestConfig?.verb === "get";
-  if (!navigation || reduced.matches) e.preventDefault();
+document.addEventListener("htmx:before:request", ({ detail: { ctx } }) => {
+  ctx.transition =
+    ctx.request.headers["HX-Boosted"] === "true" &&
+    ctx.request.method.toUpperCase() === "GET" &&
+    !reduced.matches;
 });

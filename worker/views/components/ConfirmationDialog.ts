@@ -90,7 +90,7 @@ export const ConfirmationDialog = (props: ConfirmationDialogProps) => {
                   hx-vals="${valsString}"
                   hx-target="${target}"
                   hx-swap="${retryConfig.swap || "innerHTML"}"
-                  hx-on::after-request="document.getElementById('modal-container').innerHTML = ''"
+                  hx-on::after:request="document.getElementById('modal-container').innerHTML = ''"
                   class="inline-flex w-full justify-center rounded-md ${style.btnBg} px-3 py-2 text-sm font-semibold shadow-sm sm:ml-3 sm:w-auto"
                 >
                   Confirm

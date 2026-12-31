@@ -74,7 +74,7 @@ export const SelectionDialog = (props: SelectionDialogProps) => {
                   hx-vals="${JSON.stringify(finalPayload)}"
                   hx-target="${finalTarget}"
                   hx-swap="${finalSwap}"
-                  hx-on::after-request="document.getElementById('modal-container').innerHTML = ''"
+                  hx-on::after:request="document.getElementById('modal-container').innerHTML = ''"
                   class="w-full text-left group flex items-start gap-4 p-4 rounded-lg border border-base-content/12 hover:border-primary/40 hover:bg-primary/5 transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                 >
                   <div class="mt-0.5 shrink-0 text-base-content/70 group-hover:text-primary">

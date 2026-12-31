@@ -49,7 +49,7 @@ export const Register: FC<RegisterProps> = (props) => {
           default-tab={defaultTab}
           csrf-token={csrfToken || ""}
           min-password-length={minLength}
-          hx-disable="true"
+          hx-ignore
         >
           <AuthHeading title="Create an account" sub="It takes a minute." />
 

@@ -48,11 +48,15 @@ props, formatting and swap IDs.
   hx-vals for extras, hx-confirm before deletion and hx-target for the swap.
   Use outerHTML plus an empty successful response to remove a row.
   hx-swap-oob updates another element in the response.
-- Boosted links under main also send HX-Request. Check HX-Target for search
-  fragments, otherwise render the page. worker/components/main.ts allows 409
-  swaps and toasts unhandled errors. It refreshes icons after swaps, scrolls
-  after #main-content swaps and closes details on outside clicks unless
-  data-stay-open. Extend it instead of adding page scripts.
+- This template uses htmx 4. Attribute inheritance is explicit, including
+  `hx-boost:inherited` on main. Keep full pages available for boosted navigation
+  and Back/Forward. For a search fragment, check `HX-Target` in `tag#id` format
+  and vary the response by that header.
+- `worker/components/main.ts` preserves existing content on HTTP errors and
+  shows a toast. Opt a specific form into swapping validation HTML with
+  `hx-status:422="swap:outerHTML push:false"` when it returns that fragment.
+  Browser events use colon-separated names such as `htmx:after:swap`.
+  Reuse the entry module for swap hooks such as icon refresh.
 - Bundle dependencies via main.ts, never CDN scripts in Layout. For inline
   rendering use window.renderIcons(). tests/icons.test.ts checks literals,
   renderIcons warns for unknown dynamic names.
@@ -184,7 +188,7 @@ reading `res.json()` inline — it handles non-JSON error bodies.
 
 `worker/views/Layout.tsx` wraps every SSR response, via
 `renderer.middleware.tsx`. It renders `<theme-provider>`, the `NavBar`,
-`<main hx-boost="true" id="main-content">`, `<div id="modal-container">`,
+`<main hx-boost:inherited="true" id="main-content">`, `<div id="modal-container">`,
 `<app-toaster>` and the footer, and links the stylesheet and client bundle.
 
 Match any navigation offset to the approved header. Keep bare and standalone

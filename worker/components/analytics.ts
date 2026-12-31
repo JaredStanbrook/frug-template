@@ -9,6 +9,8 @@
 // later how long it stayed in view. For each form sent: the page and where
 // the form went, never what was typed.
 
+import type { HtmxRequestCtx } from "htmx.org";
+
 const ENDPOINT = "/api/analytics";
 
 type Body = Record<string, unknown> & { type: "view" | "form" | "time" };
@@ -23,7 +25,7 @@ interface View {
 
 let current: View | null = null;
 let started = false;
-let swapStart: number | null = null;
+const swapStart = new WeakMap<HtmxRequestCtx, number>();
 
 const allowed = () => window.cookieConsent?.allows("performance") ?? false;
 
@@ -113,17 +115,15 @@ function start() {
     });
 
   // Boosted links swap the body without a page load: time the swap instead.
-  document.addEventListener("htmx:beforeRequest", (e) => {
-    if ((e as CustomEvent).detail?.boosted) swapStart = performance.now();
+  document.addEventListener("htmx:before:request", ({ detail: { ctx } }) => {
+    if (ctx.request.headers["HX-Boosted"] === "true") swapStart.set(ctx, performance.now());
   });
-  document.addEventListener("htmx:afterSettle", (e) => {
-    const detail = (e as CustomEvent).detail;
-    if (!detail?.boosted || swapStart === null) return;
-    const took = Math.round(performance.now() - swapStart);
-    swapStart = null;
-    startView(took);
+  document.addEventListener("htmx:after:swap", ({ detail: { ctx } }) => {
+    if (ctx.swap === "none") return;
+    const startedAt = swapStart.get(ctx);
+    if (startedAt !== undefined) startView(Math.round(performance.now() - startedAt));
+    else if (ctx.request.headers["HX-History-Restore-Request"] === "true") startView(null);
   });
-  document.addEventListener("htmx:historyRestore", () => startView(null));
 
   // Time in view: paused while the tab is hidden, sent whenever it hides.
   document.addEventListener("visibilitychange", () => {

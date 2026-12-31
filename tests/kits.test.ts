@@ -200,7 +200,7 @@ describe("scheduled kits", () => {
     routePrefix: "/" + name,
     pages: [],
     version: "1.0.0",
-    frug: ">=4.5.0 <7.0.0",
+    frug: ">=4.5.0 <8.0.0",
   });
 
   it("accepts a tick without installed kits", async () => {

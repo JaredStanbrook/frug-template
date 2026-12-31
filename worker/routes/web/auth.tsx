@@ -142,10 +142,12 @@ webAuth.post("/web/auth/logout", async (c) => {
  * target and gets the card alone; anything else, a boosted link or a plain
  * form post included, gets the whole page.
  */
-const card = (c: Context<AppEnv>, id: string, title: string, node: unknown) =>
-  c.req.header("HX-Target") === id
+const card = (c: Context<AppEnv>, id: string, title: string, node: unknown) => {
+  c.header("Vary", "HX-Target", { append: true });
+  return c.req.header("HX-Target") === `div#${id}`
     ? c.html(node as any)
     : c.render(<EmailLinkPage>{node}</EmailLinkPage>, { title });
+};
 
 /**
  * For the two pages whose URL carries a token: nothing the page loads or

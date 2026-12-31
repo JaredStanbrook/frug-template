@@ -41,12 +41,13 @@ under **Plan impact**.
 - `c.render(jsx, { title, description, … })` wraps content in
   `worker/views/Layout.tsx` via `globalRenderer` (`worker/middleware/renderer.middleware.tsx`).
 - HTMX: `htmxResponse(c, title, fragment, fullPage?)` in `worker/lib/htmx-helpers.ts`
-  returns the fragment when `HX-Request` is set, the full page otherwise.
+  returns the fragment for `HX-Request-Type: partial`, the full page otherwise.
   Toasts: `htmxToast` (same response), `flashToast` (across a redirect);
   also `htmxRedirect`, `htmxTrigger`, `htmxPushUrl`.
 - **Caveat:** the layout uses `hx-boost`, so ordinary navigation also sends
   `HX-Request`. The notes feature distinguishes a real fragment swap by
-  `HX-Target` (`worker/routes/notes.tsx`). Kits must do the same, or a boosted
+  `HX-Target` in `tag#id` format (`examples/notes-demo/routes.tsx`). Kits with
+  targeted fragments must do the same, or a boosted
   link gets a bare fragment.
 - Styling is Tailwind v4 + daisyUI tokens (`worker/index.css`). Tailwind's
   preflight resets element styles, so **classless semantic HTML renders almost

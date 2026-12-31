@@ -80,9 +80,9 @@ export const CONSENT_SCRIPT = `(function () {
       return !!(c && c[category]);
     },
   };
-  document.addEventListener("htmx:afterRequest", function (e) {
-    var xhr = e.detail && e.detail.xhr;
-    if (!xhr || !xhr.responseURL || new URL(xhr.responseURL).pathname !== "/cookies") return;
+  document.addEventListener("htmx:after:request", function (e) {
+    var response = e.detail?.ctx?.response?.raw;
+    if (!response?.ok || new URL(response.url).pathname !== "/cookies") return;
     if (!window.cookieConsent.allows("functional")) {
       try { localStorage.removeItem("vite-ui-theme"); } catch (_) {}
     }

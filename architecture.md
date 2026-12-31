@@ -124,8 +124,8 @@ code runs in the browser, and they are built by two separate Vite passes.
 progressive enhancement, not the application.
 
 **Interaction** — HTMX issues a request; the route returns an HTML fragment.
-`htmxResponse()` returns the fragment for an `HX-Request` and the full page
-otherwise, so the same handler serves a swap and a direct visit or refresh.
+`htmxResponse()` returns the fragment for `HX-Request-Type: partial` and
+the full page otherwise, so the same handler serves a swap and a direct visit or refresh.
 
 **Feedback** — `htmxToast()` attaches a toast to the current response;
 `flashToast()` writes a short-lived cookie so a message survives a redirect.
