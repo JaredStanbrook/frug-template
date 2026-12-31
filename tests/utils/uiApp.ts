@@ -59,12 +59,11 @@ export const createTestApp = (
   registrationOpen = true,
   requireEmailVerification = false,
   signIn = { password: true, passkeys: 0 },
+  db: unknown = createFakeDb(createMockData()),
 ) => {
-  const fakeDb = createFakeDb(createMockData());
-
   const wrapper = new Hono<AppEnv>();
   wrapper.use("*", async (c, next) => {
-    c.set("db", fakeDb as any);
+    c.set("db", db as AppEnv["Variables"]["db"]);
     c.set("app", createAppConfig());
     c.set("authConfig", createAuthConfig(methods, requireEmailVerification));
     c.set("auth", {

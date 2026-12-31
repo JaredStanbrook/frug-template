@@ -57,7 +57,7 @@ export const noteRelations = relations(note, ({ one }) => ({
 // ==========================================
 
 export const insertNoteSchema = createInsertSchema(note, {
-  title: z.string().min(1, "Title is required").max(120),
+  title: z.string().trim().min(1, "Title is required").max(120),
   body: z.string().max(10_000).optional(),
 });
 
@@ -65,7 +65,7 @@ export const selectNoteSchema = createSelectSchema(note);
 
 /** What an HTMX form posts. Ownership and timestamps are server-assigned. */
 export const noteFormSchema = z.object({
-  title: z.string().min(1, "Title is required").max(120),
+  title: z.string().trim().min(1, "Title is required").max(120),
   body: z.string().max(10_000).optional().default(""),
   // An unchecked checkbox is absent from the body entirely, so this has to
   // tolerate `undefined` as well as the "on" the browser sends when ticked.

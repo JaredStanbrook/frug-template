@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 vi.mock("../kits/index", () => ({ KITS: [] }));
 
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { setTimeout } from "node:timers/promises";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { sites } from "../examples/sites";
@@ -13,6 +16,7 @@ import { listNotesTool, createNoteTool } from "../examples/notes-demo/tools";
 import { Hono } from "hono";
 import { notesRoute } from "../examples/notes-demo/routes";
 import { note } from "../worker/schema/note.schema";
+import { launchChromium } from "../scripts/lib/browser";
 import type { AppEnv } from "../worker/types";
 
 it("registers tools that create and list an owned note", async () => {
@@ -113,7 +117,7 @@ describe("Notes write security", () => {
     ...fixtureUser,
     id: "note-owner",
     roles: ["user"],
-    permissions: ["notes.create", "notes.update", "notes.delete"],
+    permissions: ["notes.read", "notes.create", "notes.update", "notes.delete"],
   };
   const other = { ...fixtureUser, id: "other-user" };
   let database: ReturnType<typeof createRealDb>;
@@ -181,21 +185,17 @@ describe("Notes write security", () => {
     ]);
   });
 
-  it("returns a JSON 400 for an invalid htmx Notes form without changing the row", async () => {
-    const response = await appFor(owner).request(`http://localhost/notes/${noteId}`, {
-      ...form("http://localhost", ""),
-      headers: { Origin: "http://localhost", "HX-Request": "true" },
-    });
+  it("returns a JSON 400 from the shared query validator for an invalid filter", async () => {
+    const response = await appFor(owner).request("http://localhost/notes?pinned=bad");
     expect(response.status).toBe(400);
     expect(response.headers.get("Content-Type")).toContain("application/json");
-    expect(await response.json()).toEqual({ error: "Title is required" });
-    expect(await database.db.select().from(note)).toMatchObject([{ title: "Original title" }]);
+    expect(await response.json()).toMatchObject({ error: expect.any(String) });
   });
 
   it("allows same-origin updates and rejects writes to a soft-deleted note", async () => {
     const app = appFor(owner);
     const path = `http://localhost/notes/${noteId}`;
-    expect((await app.request(path, form("http://localhost"))).status).toBe(302);
+    expect((await app.request(path, form("http://localhost"))).status).toBe(303);
     expect(await database.db.select().from(note)).toMatchObject([{ title: "Changed title" }]);
     expect(
       (await app.request(path, { method: "DELETE", headers: { "Sec-Fetch-Site": "same-origin" } }))
@@ -205,3 +205,135 @@ describe("Notes write security", () => {
     expect(await database.db.select().from(note)).toMatchObject([{ title: "Changed title" }]);
   });
 });
+
+it.runIf(process.env.FRUG_BROWSER_TEST === "1")(
+  "searches, edits inline, restores history and supports native Notes forms",
+  async () => {
+    const database = createRealDb();
+    const user = createMockData().users[0];
+    await database.db.insert(users).values({ id: user.id, email: user.email });
+    await database.db.insert(note).values([
+      { title: "Alpha note", userId: user.id, updatedAt: "2026-01-01" },
+      { title: "Beta note", userId: user.id, updatedAt: "2026-01-01" },
+    ]);
+    const app = createTestApp(user, undefined, true, false, undefined, database.db);
+    const server = createServer(async (req, res) => {
+      try {
+        const url = new URL(req.url!, `http://${req.headers.host}`);
+        if (!url.pathname.startsWith("/notes")) {
+          const asset = await readFile(join("dist/client", url.pathname));
+          const contentType = url.pathname.endsWith(".css")
+            ? "text/css"
+            : url.pathname.endsWith(".svg")
+              ? "image/svg+xml"
+              : "text/javascript";
+          res.writeHead(200, { "content-type": contentType }).end(asset);
+          return;
+        }
+
+        if (req.headers["hx-request"] && (req.method === "POST" || url.searchParams.has("q"))) {
+          await setTimeout(750);
+        }
+        const chunks: Buffer[] = [];
+        for await (const chunk of req) chunks.push(chunk);
+        const response = await app.fetch(
+          new Request(url, {
+            method: req.method,
+            headers: req.headers as Record<string, string>,
+            body: chunks.length ? Buffer.concat(chunks) : undefined,
+          }),
+          env,
+        );
+        res
+          .writeHead(response.status, {
+            ...Object.fromEntries(response.headers),
+            ...(response.headers.getSetCookie().length
+              ? { "set-cookie": response.headers.getSetCookie() }
+              : {}),
+          })
+          .end(
+            (await response.text())
+              .replaceAll("/worker/components/main.ts", "/static/client.js")
+              .replaceAll("/worker/index.css", "/static/main.css"),
+          );
+      } catch {
+        res.writeHead(404).end();
+      }
+    });
+    await new Promise<void>((ready, fail) =>
+      server.once("error", fail).listen(0, "127.0.0.1", ready),
+    );
+    const address = server.address();
+    if (!address || typeof address === "string") throw new Error("Expected a local TCP port");
+    const browser = await launchChromium();
+    const open = async (javaScriptEnabled: boolean) => {
+      const page = await browser.newPage({ javaScriptEnabled, reducedMotion: "reduce" });
+      page.setDefaultTimeout(5000);
+      await page.goto(`http://127.0.0.1:${address.port}/notes`);
+      return page;
+    };
+
+    try {
+      const page = await open(true);
+      await page.waitForFunction(() => "htmx" in window);
+      const search = page.getByRole("searchbox", { name: "Search notes" });
+      await search.fill("Alpha");
+      await page.getByText("Searching…", { exact: true }).waitFor();
+      await page.waitForURL("**/notes?q=Alpha");
+      await page.getByRole("status").filter({ hasText: "1 note found" }).waitFor();
+      expect(await search.evaluate((el: Element) => document.activeElement === el)).toBe(true);
+
+      await page.getByRole("link", { name: "Edit Alpha note" }).click();
+      const title = page.getByRole("textbox", { name: "Title" });
+      await page.waitForFunction(() => document.activeElement?.getAttribute("name") === "title");
+      expect(page.url()).toMatch(/\/notes\?q=Alpha$/);
+
+      await title.fill("   ");
+      const invalid = page.waitForResponse((res: any) => res.status() === 422);
+      await page.getByRole("button", { name: "Save changes" }).click();
+      await page.getByText("Saving…", { exact: true }).waitFor();
+      await invalid;
+      await page.getByText("Title is required", { exact: true }).waitFor();
+      expect(await title.getAttribute("aria-invalid")).toBe("true");
+      await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "alert");
+
+      await page.getByRole("link", { name: "Cancel" }).click();
+      await page.waitForFunction(
+        () => document.activeElement?.getAttribute("aria-label") === "Edit Alpha note",
+      );
+      await page.getByRole("link", { name: "Edit Alpha note" }).click();
+      await title.fill("Alpha revised");
+      await page.getByRole("button", { name: "Save changes" }).click();
+      await page.getByRole("heading", { name: "Alpha revised" }).waitFor();
+      await page.waitForFunction(
+        () => document.activeElement?.getAttribute("aria-label") === "Edit Alpha revised",
+      );
+
+      await page.goBack();
+      await page.getByRole("heading", { name: "Beta note" }).waitFor();
+      await page.goForward();
+      await page.getByRole("status").filter({ hasText: "1 note found" }).waitFor();
+      expect(await page.getByRole("heading", { name: "Beta note" }).count()).toBe(0);
+
+      const native = await open(false);
+      await native.getByRole("searchbox", { name: "Search notes" }).fill("Beta");
+      await native.getByRole("button", { name: "Search", exact: true }).click();
+      await native.waitForURL("**/notes?q=Beta");
+      await native.getByRole("link", { name: "Edit Beta note" }).click();
+      await native.getByRole("heading", { name: "Edit note" }).waitFor();
+      await native.getByRole("textbox", { name: "Title" }).fill("Beta revised");
+      const submitted = native.waitForResponse((res: any) => res.request().method() === "POST");
+      await native.getByRole("button", { name: "Save changes" }).click();
+      const saved = await submitted;
+      expect(saved.status()).toBe(303);
+      expect(saved.headers().location).toBe("/notes?q=Beta");
+      await native.waitForURL("**/notes?q=Beta");
+      await native.getByRole("heading", { name: "Beta revised" }).waitFor();
+    } finally {
+      await browser.close();
+      server.close();
+      database.close();
+    }
+  },
+  30_000,
+);

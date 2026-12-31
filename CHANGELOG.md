@@ -10,6 +10,13 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [7.1.0] - 2026-12-31
+
+- Notes now demonstrates htmx 4 live search and inline editing, with a native
+  search form and full edit page for JavaScript-disabled browsers. The same
+  editor renders submitted values and field errors. Back and Forward restore
+  the filter URL. No database migration or new settings are required.
+
 ## [7.0.3] - 2026-12-31
 
 - Browser writes now require same-origin request metadata across the app,

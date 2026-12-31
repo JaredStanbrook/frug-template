@@ -6,7 +6,7 @@
 // Copy this file's shape for a real feature, then delete it.
 // ---------------------------------------------------------------------------
 
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { requireSameOriginWrite } from "@server/middleware/browser-write.middleware";
 import { and, eq } from "drizzle-orm";
 import { zValidator } from "@server/lib/validator";
@@ -17,7 +17,15 @@ import { requireUser } from "@server/middleware/guard.middleware";
 import { AccessControl } from "@server/services/access.service";
 import { createNote, listNotes, ownedBy } from "./service";
 import { htmxResponse, htmxToast, flashToast } from "@server/lib/htmx-helpers";
-import { NoteListPage, NoteGrid, NoteFormPage } from "./NoteComponents";
+import {
+  InlineNoteEditor,
+  NoteCard,
+  NoteFormPage,
+  NoteGrid,
+  NoteListPage,
+  notesLocation,
+  resultCount,
+} from "./NoteComponents";
 
 export const notesRoute = new Hono<AppEnv>();
 
@@ -26,110 +34,145 @@ const access = new AccessControl();
 // Every route below needs a signed-in user.
 notesRoute.use("*", requireUser, requireSameOriginWrite);
 
-// ==========================================
-// LIST  (also serves live search)
-// ==========================================
-notesRoute.get("/", zValidator("query", noteFilterSchema), async (c) => {
+const filters = zValidator("query", noteFilterSchema);
+const gridProps = async (c: Context<AppEnv>, q: string, pinned: boolean) => {
   const user = c.var.auth.user!;
-  access.authorize(user, "notes", "read");
-
-  const { q, pinned } = c.req.valid("query");
-
-  const [notes, all] = await Promise.all([
-    listNotes(c.var.db, user.id, { q, pinned }),
-    // Unfiltered counts, so the header and the pinned toggle keep showing the
-    // totals rather than collapsing to the size of the current result set.
-    c.var.db.select({ pinned: note.pinned }).from(note).where(ownedBy(user.id)),
-  ]);
-
-  // hx-boost makes every ordinary navigation an HTMX request too, so
-  // HX-Request alone cannot tell "searching" from "arrived here by link".
-  // The search form names its target, and only that gets the bare grid.
-  c.header("Vary", "HX-Target", { append: true });
-  const isGridSwap = c.req.header("HX-Target") === "div#note-grid";
-
-  const props = {
-    notes,
+  return {
+    notes: await listNotes(c.var.db, user.id, { q, pinned }),
     locale: c.var.app.locale,
     query: q,
     pinnedOnly: pinned,
     canCreate: user.permissions.includes("notes.create") || user.roles.includes("admin"),
   };
+};
 
-  if (isGridSwap) return c.html(<NoteGrid {...props} />);
+const results = (props: Awaited<ReturnType<typeof gridProps>>, focusId?: number) => (
+  <>
+    <NoteGrid {...props} focusId={focusId} />
+    <p id="notes-results-status" hx-swap-oob="innerHTML">
+      {resultCount(props.notes.length)}
+    </p>
+  </>
+);
 
-  return c.render(
-    <NoteListPage {...props} total={all.length} pinnedCount={all.filter((n) => n.pinned).length} />,
-    { title: "Notes" },
-  );
+const formValues = async (c: Context<AppEnv>) => {
+  const raw = await c.req.parseBody();
+  const parsed = noteFormSchema.safeParse(raw);
+  if (parsed.success) return parsed;
+  const field = (name: string) => (typeof raw[name] === "string" ? raw[name] : "");
+  return {
+    success: false as const,
+    errors: Object.fromEntries(
+      parsed.error.issues.map((issue) => [String(issue.path[0]), issue.message]),
+    ),
+    values: {
+      title: field("title"),
+      body: field("body"),
+      accent: field("accent") || "neutral",
+      pinned: ["on", "true"].includes(field("pinned")),
+    },
+  };
+};
+
+notesRoute.get("/", filters, async (c) => {
+  const user = c.var.auth.user!;
+  access.authorize(user, "notes", "read");
+  const { q, pinned } = c.req.valid("query");
+
+  c.header("Vary", "HX-Target", { append: true });
+  const props = await gridProps(c, q, pinned);
+  if (c.req.header("HX-Target") === "div#note-grid") return c.html(results(props));
+
+  const [any] = await c.var.db.select({ id: note.id }).from(note).where(ownedBy(user.id)).limit(1);
+  return c.render(<NoteListPage {...props} hasNotes={Boolean(any)} />, { title: "Notes" });
 });
 
-// ==========================================
-// CREATE
-// ==========================================
-notesRoute.get("/new", async (c) => {
+notesRoute.get("/new", (c) => {
   access.authorize(c.var.auth.user!, "notes", "create");
   return htmxResponse(c, "New note", <NoteFormPage />);
 });
 
-notesRoute.post("/", zValidator("form", noteFormSchema), async (c) => {
+notesRoute.post("/", async (c) => {
   const user = c.var.auth.user!;
   access.authorize(user, "notes", "create");
+  const form = await formValues(c);
+  if (!form.success) {
+    c.status(422);
+    return c.render(<NoteFormPage {...form} />, { title: "New note" });
+  }
 
-  const data = c.req.valid("form");
-
-  await createNote(c.var.db, user.id, data);
-
+  await createNote(c.var.db, user.id, form.data);
   flashToast(c, "Note created");
-  return c.redirect("/notes");
+  return c.redirect("/notes", 303);
 });
 
-// ==========================================
-// UPDATE
-// ==========================================
-notesRoute.get("/:id/edit", async (c) => {
+notesRoute.get("/:id/edit", filters, async (c) => {
   const user = c.var.auth.user!;
   const id = Number(c.req.param("id"));
-
+  const { q, pinned } = c.req.valid("query");
   access.authorize(user, "notes", "update");
   const [existing] = await c.var.db
     .select()
     .from(note)
     .where(and(eq(note.id, id), ownedBy(user.id)));
-
   if (!existing) return c.notFound();
 
-  return htmxResponse(c, "Edit note", <NoteFormPage note={existing} />);
+  const props = { note: existing, query: q, pinnedOnly: pinned };
+  c.header("Vary", "HX-Target", { append: true });
+  if (c.req.header("HX-Target") === `article#note-${id}`) {
+    return c.html(
+      c.req.query("cancel") === "1" ? (
+        <NoteCard {...props} locale={c.var.app.locale} focus />
+      ) : (
+        <InlineNoteEditor {...props} />
+      ),
+    );
+  }
+  return c.render(<NoteFormPage {...props} />, { title: "Edit note" });
 });
 
-notesRoute.post("/:id", zValidator("form", noteFormSchema), async (c) => {
+notesRoute.post("/:id", filters, async (c) => {
   const user = c.var.auth.user!;
   const id = Number(c.req.param("id"));
-  const data = c.req.valid("form");
-
+  const { q, pinned } = c.req.valid("query");
   access.authorize(user, "notes", "update");
+
+  const inline = c.req.header("HX-Target") === `article#note-${id}`;
+  const form = await formValues(c);
+  if (!form.success) {
+    const [existing] = await c.var.db
+      .select()
+      .from(note)
+      .where(and(eq(note.id, id), ownedBy(user.id)));
+    if (!existing) return c.notFound();
+    const props = { ...form, note: existing, query: q, pinnedOnly: pinned };
+    if (inline) return c.html(<InlineNoteEditor {...props} />, 422);
+    c.status(422);
+    return c.render(<NoteFormPage {...props} />, { title: "Edit note" });
+  }
+
   const [changed] = await c.var.db
     .update(note)
-    .set({
-      title: data.title,
-      body: data.body || null,
-      pinned: data.pinned,
-      accent: data.accent,
-      updatedAt: new Date().toISOString(),
-    })
+    .set({ ...form.data, body: form.data.body || null, updatedAt: new Date().toISOString() })
     .where(and(eq(note.id, id), ownedBy(user.id)))
     .returning({ id: note.id });
-
   if (!changed) return c.notFound();
 
+  if (inline) {
+    // A changed title, pin or timestamp can change the filtered list or its order.
+    c.header("HX-Retarget", "#note-grid");
+    htmxToast(c, "Note saved");
+    return c.html(results(await gridProps(c, q, pinned), id));
+  }
+
   flashToast(c, "Note saved");
-  return c.redirect("/notes");
+  return c.redirect(notesLocation("/notes", q, pinned), 303);
 });
 
 // ==========================================
 // DELETE (soft)
 // ==========================================
-notesRoute.delete("/:id", async (c) => {
+notesRoute.delete("/:id", filters, async (c) => {
   const user = c.var.auth.user!;
   const id = Number(c.req.param("id"));
 
@@ -143,6 +186,9 @@ notesRoute.delete("/:id", async (c) => {
   if (!changed) return c.notFound();
 
   htmxToast(c, "Note deleted");
-  // Empty body replaces the row this request targeted.
+  if (c.req.header("HX-Target") === "div#note-grid") {
+    const { q, pinned } = c.req.valid("query");
+    return c.html(results(await gridProps(c, q, pinned), id));
+  }
   return c.body(null, 200);
 });
