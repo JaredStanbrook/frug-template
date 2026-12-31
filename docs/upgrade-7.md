@@ -1,69 +1,244 @@
 # Upgrading to Frug 7
 
-The 7.0.0 release moves from htmx 2 to htmx 4.0.2. Include the security and
-error-handling fixes released after 7.0.0 when upgrading to the 7.x line.
+Frug 7.0.0 moves from htmx 2 to htmx 4.0.2. **7.0.3 is the minimum
+version containing the combined browser-write and ownership fixes.** Choose
+a published 7.x release at or above that minimum. The 7.0.3 changelog entry
+records where the fixes landed. [v7.1.2](https://github.com/JaredStanbrook/frug-template/releases/tag/v7.1.2)
+is a published target that includes them.
+
+## Upgrade sequence
+
+1. Check `git status --short` and record the starting commit. Preserve pending
+   edits in a reviewed commit or use a clean upgrade branch or worktree that
+   leaves those edits intact. The upgrader requires a clean worktree.
+2. Check the [published releases](https://github.com/JaredStanbrook/frug-template/releases)
+   and verify that the target tag exists on the template remote and points to
+   the release commit. Run `npm run template` to inspect changes from your
+   current pin. If the pin is missing or invalid, identify and pin the actual
+   published baseline using [Template versions](template-versions.md#sites-made-before-versioning).
+
+   ```sh
+   git ls-remote --exit-code --tags https://github.com/JaredStanbrook/frug-template.git refs/tags/v7.1.2
+   npm run template -- upgrade 7.1.2
+   ```
+
+3. Substitute your verified target for `7.1.2`. Review the merge, skipped
+   paths and changelog. Port applicable fixes into site-owned code and kits.
+   Resolve `package.json` and `package-lock.json` together, retaining the
+   site's dependencies and adopting the target release's htmx 4 dependency.
+   If the lockfile needs regeneration, run `npm install --package-lock-only`.
+   Review the resolved htmx version in the lockfile, then run `npm ci`.
+4. The upgrade command stages the new `frugal.json` pin even if the merge
+   needs conflict resolution. Verify it matches the published target and
+   commit it with the integrated changes after the checks below pass. If
+   integrating the release manually, run `npm run template -- pin <version>`
+   only after applying and verifying the release. Reapply preserved edits
+   deliberately and rerun any checks they affect.
 
 ## Required security actions
 
-1. **Inventory browser writes.** Search `worker/` and `kits/` for POST, PUT,
-   PATCH, DELETE and `all()` handlers. Trace form actions, htmx requests and
-   browser RPC calls to them. A route is affected if it uses ambient session
-   or consent cookies to change data or state and accepts requests without
-   same-origin validation. Check JSON endpoints as well as forms. Bring over
-   [the guard](../worker/middleware/browser-write.middleware.ts) and its
-   [application mount](../worker/app.tsx), before browser routes and after
-   machine protocol routes. Port the exact-origin CORS policy in
-   [the Worker entry](../worker/index.ts) if you kept a customized policy.
-   From a same-origin browser, verify native forms and htmx/Fetch requests
-   succeed. With the same authenticated test fixture, verify that a foreign
-   origin, including a sibling subdomain, gets 403 with no mutation.
-2. **Scope row writes in the query.** Review routes that take a resource ID
-   from the URL or form. If an update, delete or revoke matches by ID alone,
-   include the authorized owner or tenant and the active-row condition in
-   that same write. Use the result of the mutation to detect a missing row.
-   Test with two accounts, including an administrator where the feature is
-   private. For copied Notes routes, drop the old `notes.update.any` and
-   `notes.delete.any` grants and check direct edit, update and delete with a
-   second user. For copied session revocation, pass the authenticated account
-   into the [service write](../worker/services/auth.service.ts) as the
-   [API handler](../worker/routes/api/auth.ts) does.
-3. **Check integration exceptions.** Bearer-authenticated OAuth and MCP
-   protocol endpoints keep their own handlers. A public kit machine webhook
-   without cookies or browser metadata can keep its own authentication;
-   verify the endpoint independently authenticates whatever it accepts.
-   Use the exact application origin for scripts calling browser routes.
-   Admin invitation links are shared admin resources in the template and
-   use the admin route guard. Profile app grants are revoked with the account
-   in the provider key. Preserve those authorization boundaries if copied.
+- **Inventory browser writes.** Trace POST, PUT, PATCH, DELETE and `all()`
+  handlers in `worker/` and `kits/` from native forms, htmx and browser RPC.
+  Port the [write guard](../worker/middleware/browser-write.middleware.ts) and
+  [CORS policy](../worker/index.ts) if your app differs. An exact origin
+  includes the scheme, host and port. A sibling subdomain or another port
+  is a different origin. The guard also accepts a native form with
+  `Origin: null` or no Origin when `Sec-Fetch-Site: same-origin` identifies
+  it. Foreign origins, other Fetch Metadata values, and requests without
+  either form of same-origin evidence are rejected.
+- **Keep the browser and machine boundaries explicit.** Mount OAuth
+  protocol endpoints and bearer-authenticated MCP ahead of the guard. Keep
+  browser OAuth consent and reauthentication behind it. The [template
+  mount](../worker/app.tsx) uses kit public path prefixes for requests
+  without an authenticated user, cookies, Origin or Fetch Metadata. Those
+  prefixes also cover ordinary public kit routes and are not a webhook
+  registry. In your site, exempt only explicitly identified machine
+  webhook methods and paths, with independent endpoint authentication.
+  Keep scripted browser-route calls on the app's exact origin.
+- **Scope mutations in SQL.** Include the authorized owner or tenant and
+  active-row condition in the update, delete or revoke query itself, and
+  check whether it matched. Test with two accounts, including an
+  administrator for private data. For copied session routes, pass the
+  authenticated account into [the revocation write](../worker/services/auth.service.ts)
+  as [the API handler](../worker/routes/api/auth.ts) does. Shared admin
+  invitation management retains its admin guard.
+- **Clean up obsolete Notes grants.** Notes no longer grants cross-owner
+  access to administrators or to holders of `notes.update.any` and
+  `notes.delete.any`. In each environment, count exact matches in both
+  `role_permissions` and `user_permissions` before removing them. Inventory
+  and count configured occurrences too, including effective
+  `ROLES_INHERENT`, `PERMISSIONS_AVAILABLE`, `NOTES_USER_PERMISSIONS`, and
+  site or kit seed grants. Review the counts, remove the obsolete grants
+  and their configured sources, then repeat the counts and verify zero
+  matches. For each table, the read-only count takes this form:
 
-No schema migration is needed for these fixes.
+  ```sql
+  SELECT permission, COUNT(*) FROM role_permissions
+  WHERE permission IN ('notes.update.any', 'notes.delete.any')
+  GROUP BY permission;
+  ```
+
+  Repeat for `user_permissions`. Verify with two accounts that the owner
+  can still edit and delete, and that private Notes lookups by another
+  account return 404. These fixes require no schema migration. Existing
+  grants may still require data cleanup.
 
 ## htmx 4 changes
 
-Install the lockfile with `npm ci`, then check your own templates, views,
-browser code and kits. Include extra extensions or directories as needed.
+Run the checker from the installed package against your own code. Include
+additional view or kit directories and extensions as needed.
 
 ```sh
-npx htmx.org@4.0.2 upgrade-check --ext .tsx -- worker kits
+./node_modules/.bin/upgrade-check --ext .tsx -- worker kits
 ```
 
-Review explicit inheritance such as `hx-boost:inherited`, the renamed
-`hx-ignore` attribute, colon-separated event names and Fetch event details.
-Match `HX-Target` as `tag#id`. Use `HX-Request-Type: partial` for a generic
-fragment and serve full pages for boost and Back/Forward. Back and Forward
-fetch from the server. Recheck custom extensions and out-of-band swap order.
-See the [official migration guide](https://four.htmx.org/docs/#upgrade-checker).
+The checker flags syntax changes. Verify route headers, response bodies,
+event timing, history and custom extensions in the running app. Review
+out-of-band swap ordering. See the [official migration guide](https://four.htmx.org/docs/#upgrade-checker).
 
-A clean checker report cannot verify route headers, response bodies, or
-whether an event handler is wired at the right phase. Check validation as
-well as success. The project validator returns JSON 400. An intentional
-HTML 409 or 422 needs an exact `hx-status` rule. Keep the error toast decision
-in [the client entry](../worker/components/main.ts) at `htmx:before:swap`,
-after htmx resolves that rule. Generic errors should preserve the current
-view and show feedback.
+### Boost, fragments and native forms
 
-In a browser, try direct routes, boosted links, Back/Forward, native
-JavaScript-disabled forms, and partial and out-of-band swaps. Check loading,
-keyboard focus, status announcements, icons, scrolling and animations on
-first load and after swaps. Run the local screenshot and axe inventory
-after checking the interactions.
+htmx 2 inherited boost implicitly. In htmx 4, mark the parent explicitly
+and keep per-form opt-outs, such as a native OAuth consent submission:
+
+```html
+<!-- htmx 2 -->
+<main hx-boost="true">
+  <form method="post" action="/authorize" hx-boost="false">…</form>
+</main>
+
+<!-- htmx 4 -->
+<main hx-boost:inherited="true">
+  <form method="post" action="/authorize" hx-boost="false">…</form>
+</main>
+```
+
+Use `hx-ignore` where htmx 2 used `hx-disable` to ignore a subtree. In htmx
+4, `hx-disable` disables controls during a request.
+
+Where htmx 2 supplied `HX-Target: results`, htmx 4 supplies
+`HX-Target: div#results`. Append each header your handler inspects to
+`Vary` on **both** representations. Use `HX-Request-Type: partial` for
+generic fragments, and serve full pages for boost and Back/Forward.
+Back and Forward fetch from the server.
+
+```ts
+c.header("Vary", "HX-Target, HX-Request-Type", { append: true });
+if (c.req.header("HX-Request-Type") === "partial" && c.req.header("HX-Target") === "div#results") {
+  return c.html(results);
+}
+return c.render(page);
+```
+
+Keep native `action` and `method` alongside htmx attributes. A plain
+successful POST can redirect with 303. On failure, render the full form
+for a native submission and the target fragment for htmx.
+
+```html
+<form
+  action="/items/1"
+  method="post"
+  hx-post="/items/1"
+  hx-target="#edit-panel"
+  hx-status:409="swap:innerHTML push:false"
+  hx-status:422="swap:innerHTML push:false"
+>
+  <label for="item-name">Name</label>
+  <input id="item-name" name="name" required />
+  <button type="submit">Save</button>
+</form>
+```
+
+### Response events and errors
+
+Change `htmx:afterRequest` and `detail.xhr.responseURL` to
+`htmx:after:request` and `detail.ctx.response.raw.url`. The raw object is
+a Fetch `Response`; check that it exists before reading it.
+
+```ts
+document.addEventListener("htmx:after:request", ({ detail }) => {
+  const response = detail.ctx.response?.raw;
+  if (response?.ok && new URL(response.url).pathname === "/cookies") {
+    window.dispatchEvent(new CustomEvent("cookie-consent"));
+  }
+});
+```
+
+When a swap removes its initiating element, give the response event a stable
+target. The template's [toast helper](../worker/lib/htmx-helpers.ts) does this:
+
+```http
+HX-Trigger: {"toast":{"target":"body","message":"Saved","type":"success"}}
+```
+
+Use the template's layout default to keep generic HTTP error responses out
+of the DOM. Use exact `hx-status` rules, as in the form above, only where
+the endpoint deliberately returns matching HTML.
+
+```html
+<meta name="htmx-config" content='{"noSwap":[204,304,"4xx","5xx"]}' />
+```
+
+The project validator returns JSON 400. Use a route-specific HTML response
+for field errors or conflicts. In the client, make the error decision at
+`htmx:before:swap`, after htmx resolves the status rule:
+
+```ts
+document.addEventListener("htmx:before:swap", (event) => {
+  const { ctx } = event.detail;
+  if (ctx.swap !== "none" || !ctx.response || ctx.response.status < 400) return;
+  event.preventDefault();
+  const trigger = ctx.response.headers.get("HX-Trigger");
+  if (trigger?.startsWith("{")) {
+    try {
+      if (JSON.parse(trigger).toast) return;
+    } catch {
+      // Malformed response headers still need generic feedback.
+    }
+  }
+  window.dispatchEvent(
+    new CustomEvent("toast", {
+      detail: { message: "Something went wrong", type: "error" },
+    }),
+  );
+});
+```
+
+Port the network error handling alongside this handler from
+[the client entry](../worker/components/main.ts) when adapting this example.
+
+## Verify locally
+
+Run lint, format, build and tests. Run the browser suite with
+`FRUG_BROWSER_TEST=1 npm run test` after building the client and setting up
+Playwright and Chromium as described in the
+[design commands](../.agents/skills/frugal/references/design.md#commands).
+
+```sh
+npm run shots -- --inventory --a11y
+npm run shots -- /path-to-changed-page --auth --size wide,phone --a11y
+```
+
+Start local dev at `http://localhost:3000` with local migrations applied
+and test-only secrets and bindings. Use two synthetic password accounts
+without MFA. Set `SHOTS_EMAIL` and `SHOTS_PASSWORD` for the admin,
+`SHOTS_USER_EMAIL` and `SHOTS_USER_PASSWORD` for the member,
+`SHOTS_USER_ID` for that member, and `SHOTS_NOTE_ID` for a note they own
+when Notes is installed. Supply any kit fixtures. For targeted screenshots
+omit `--auth` for public pages and use credentials for an account that can
+reach the target page. See [local verification](agents.md#local-verification)
+and the [screenshot checklist](../.agents/skills/frugal/references/design.md#the-checklist).
+
+- **Validation:** JSON 400 leaves content in place and shows feedback.
+  Intentional HTML 409/422 swaps only into its configured target, preserves
+  submitted values where relevant, and avoids a second generic toast.
+- **Origin checks:** a foreign preflight on a browser route can return 204
+  but must omit `Access-Control-Allow-Origin` for that origin. A foreign
+  authenticated write itself returns 403 and leaves data unchanged. Verify
+  both checks with a foreign origin and a sibling subdomain. Verify that a
+  same-origin native form and htmx/Fetch write still succeed for the owner.
+- **Browser behavior:** exercise direct visits, boost, Back/Forward,
+  JavaScript-disabled submission and partial/out-of-band swaps. Check
+  loading, keyboard focus, announcements, icons, scrolling and motion
+  on first load and after swaps. Review screenshots and axe diagnostics
+  in both themes and viewport sizes.
