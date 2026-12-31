@@ -10,6 +10,12 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [7.1.2] - 2026-12-31
+
+- Added the [Frug 7 upgrade notice](docs/upgrade-7.md). Sites moving to 7.x
+  should apply the browser-write and ownership fixes separately from the htmx
+  migration and verify their own routes and kits.
+
 ## [7.1.1] - 2026-12-31
 
 - Worker instructions now link to the htmx 4 contract and Notes example.

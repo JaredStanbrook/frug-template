@@ -20,6 +20,9 @@ from, so it can later see what has changed and pull those changes in.
 
 ## Upgrading a site
 
+Moving to 7.x? Follow the [Frug 7 upgrade notice](upgrade-7.md) for the
+required security fixes and the htmx 4 migration checks.
+
 Agents should follow the [frugal upgrade workflow](../.agents/skills/frugal/references/template-upgrade.md)
 to review release diffs and commit descriptions, preserve site behavior,
 and verify the integrated upgrade.

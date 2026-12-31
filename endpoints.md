@@ -137,7 +137,7 @@ accepted from the client.
 Two checks, answering different questions:
 
 ```tsx
-notesRoute.use("*", requireUser, csrf());
+notesRoute.use("*", requireUser, requireSameOriginWrite);
 
 notesRoute.get("/:id/edit", async (c) => {
   const user = c.var.auth.user!;
