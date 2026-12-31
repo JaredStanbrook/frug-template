@@ -181,6 +181,17 @@ describe("Notes write security", () => {
     ]);
   });
 
+  it("returns a JSON 400 for an invalid htmx Notes form without changing the row", async () => {
+    const response = await appFor(owner).request(`http://localhost/notes/${noteId}`, {
+      ...form("http://localhost", ""),
+      headers: { Origin: "http://localhost", "HX-Request": "true" },
+    });
+    expect(response.status).toBe(400);
+    expect(response.headers.get("Content-Type")).toContain("application/json");
+    expect(await response.json()).toEqual({ error: "Title is required" });
+    expect(await database.db.select().from(note)).toMatchObject([{ title: "Original title" }]);
+  });
+
   it("allows same-origin updates and rejects writes to a soft-deleted note", async () => {
     const app = appFor(owner);
     const path = `http://localhost/notes/${noteId}`;

@@ -20,7 +20,9 @@ vi.mock("gsap/ScrollTrigger", () => ({ ScrollTrigger: { refresh } }));
 
 let reduce = false;
 vi.stubGlobal("matchMedia", () => ({ matches: reduce, addEventListener: () => {} }));
-vi.stubGlobal("document", { querySelectorAll: () => [], addEventListener: () => {} });
+const documentEvents = new EventTarget();
+let matches: FakeEl[] = [];
+vi.stubGlobal("document", Object.assign(documentEvents, { querySelectorAll: () => matches }));
 
 const { registerAnimation, scan, sweep, revertAll } =
   await import("../worker/components/lib/animations");
@@ -38,6 +40,7 @@ describe("registerAnimation lifecycle", () => {
     started.length = 0;
     reverted.length = 0;
     reduce = false;
+    matches = [];
   });
 
   it("starts each element once, however often it is scanned", async () => {
@@ -55,6 +58,20 @@ describe("registerAnimation lifecycle", () => {
     gone.isConnected = false;
     sweep();
     expect(reverted).toEqual(["gone"]);
+  });
+
+  it("starts existing matches and sweeps and scans on the htmx 4 swap event", async () => {
+    const first = el("first");
+    const next = el("next");
+    matches = [first];
+    registerAnimation(".x", (node) => void started.push((node as unknown as FakeEl).id));
+    await vi.waitFor(() => expect(started).toEqual(["first"]));
+
+    first.isConnected = false;
+    matches = [next];
+    documentEvents.dispatchEvent(new Event("htmx:after:swap"));
+    await vi.waitFor(() => expect(started).toEqual(["first", "next"]));
+    expect(reverted).toEqual(["first"]);
   });
 
   it("starts nothing under reduced motion", async () => {

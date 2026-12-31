@@ -10,6 +10,14 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [7.0.2] - 2026-12-31
+
+- htmx forms that opt into an HTML error swap, such as a 409 conflict or 422
+  validation response, now render that response without a generic error toast.
+  Generic errors keep the current view and still show a toast. If you copied
+  the browser error handler, move the decision to `htmx:before:swap`, after
+  htmx has resolved the status rule. No migration or new settings are required.
+
 ## [7.0.1] - 2026-12-31
 
 - Notes now checks same-origin form writes and limits edit, update and delete

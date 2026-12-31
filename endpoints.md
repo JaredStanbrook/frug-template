@@ -104,19 +104,27 @@ notesRoute.post("/", zValidator("form", noteFormSchema), async (c) => {
 });
 ```
 
-Pass a third argument to render the form back with errors instead of
-returning a default 400:
+The project wrapper in `worker/lib/validator.ts` takes two arguments and
+returns JSON with status 400. Import the upstream validator directly when
+you need its third-argument hook to render validation HTML:
 
 ```tsx
+import { zValidator } from "@hono/zod-validator";
+
 zValidator("form", noteFormSchema, (result, c) => {
   if (!result.success) {
     const errors = Object.fromEntries(
       result.error.issues.map((i) => [String(i.path[0]), i.message]),
     );
-    return c.html(<NoteFormPage errors={errors} />, 422);
+    return c.html(<p role="alert">{errors.title ?? "Check the submitted fields."}</p>, 422);
   }
 });
 ```
+
+For a form that receives validation HTML, declare an exact rule such as
+`hx-status:422="swap:innerHTML push:false"`. Use an exact 409 rule only when
+the endpoint deliberately returns conflict HTML for that target. Generic
+HTTP errors leave the current content in place and show a toast.
 
 Form schemas usually differ from insert schemas: a checkbox arrives as
 `"on"` or absent, and ownership and timestamps are server-assigned, never
@@ -129,25 +137,26 @@ accepted from the client.
 Two checks, answering different questions:
 
 ```tsx
-notesRoute.use("*", requireUser); // may they reach this router?
+notesRoute.use("*", requireUser, csrf());
 
 notesRoute.get("/:id/edit", async (c) => {
   const user = c.var.auth.user!;
+  const id = Number(c.req.param("id"));
+  access.authorize(user, "notes", "update");
 
   const [existing] = await c.var.db
     .select()
     .from(note)
-    .where(and(eq(note.id, id), isNull(note.deletedAt)));
+    .where(and(eq(note.id, id), ownedBy(user.id)));
 
   if (!existing) return c.notFound();
-  access.authorize(user, "notes", "update", existing.userId); // may they touch this row?
 
   return htmxResponse(c, "Edit note", <NoteFormPage note={existing} />);
 });
 ```
 
-For list endpoints, scope in the query itself rather than filtering after the
-fact — an unauthorized row should never be loaded:
+Use the same owner and soft-delete conditions in list, edit, update, and
+delete queries. Check `.returning()` on writes to detect a missing row:
 
 ```tsx
 .where(and(eq(note.userId, user.id), isNull(note.deletedAt)))

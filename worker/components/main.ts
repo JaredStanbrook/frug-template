@@ -108,11 +108,6 @@ document.addEventListener("DOMContentLoaded", () => {
   loadIslands();
 });
 
-document.addEventListener("htmx:before:swap", (event) => {
-  const { ctx } = event.detail;
-  if (ctx.swap === "none" && (ctx.response?.status ?? 0) >= 400) event.preventDefault();
-});
-
 const showRequestError = () => {
   window.dispatchEvent(
     new CustomEvent("toast", {
@@ -126,8 +121,13 @@ const showRequestError = () => {
   );
 };
 
-document.addEventListener("htmx:response:error", ({ detail: { ctx } }) => {
-  const trigger = ctx.response?.headers.get("HX-Trigger");
+document.addEventListener("htmx:before:swap", (event) => {
+  const { ctx } = event.detail;
+  // htmx has resolved hx-status by now, so an intentional error fragment
+  // can render without also showing a generic error toast.
+  if (ctx.swap !== "none" || !ctx.response || ctx.response.status < 400) return;
+  event.preventDefault();
+  const trigger = ctx.response.headers.get("HX-Trigger");
   if (trigger?.startsWith("{")) {
     try {
       if (JSON.parse(trigger).toast) return;
