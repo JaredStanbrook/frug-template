@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 
+import { requireSameOriginWrite } from "./middleware/browser-write.middleware";
 import { globalRenderer } from "./middleware/renderer.middleware.tsx";
 import { requireUser, requireRole } from "./middleware/guard.middleware.ts";
 
@@ -60,6 +61,17 @@ const app = new Hono<AppEnv>()
   // MCP: /mcp, OAuth discovery, registration and tokens. Machine endpoints,
   // so before the renderer and the access gate. See worker/mcp/.
   .route("/", mcpProtocolRoutes)
+
+  .use("*", (c, next) => {
+    // Public kit webhooks can authenticate machine requests independently.
+    const machineHook =
+      !c.var.auth.user &&
+      !c.req.header("Cookie") &&
+      !c.req.header("Origin") &&
+      !c.req.header("Sec-Fetch-Site") &&
+      kits.publicPaths.some((path) => c.req.path === path || c.req.path.startsWith(`${path}/`));
+    return machineHook ? next() : requireSameOriginWrite(c, next);
+  })
 
   // Global renderer (wraps SSR responses in Layout).
   .use("*", globalRenderer)

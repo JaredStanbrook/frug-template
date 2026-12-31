@@ -10,6 +10,19 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [7.0.3] - 2026-12-31
+
+- Browser writes now require same-origin request metadata across the app,
+  including JSON APIs, admin forms, account pages, consent and analytics.
+  Update scripted browser-route clients to send the exact app Origin.
+  Bearer-authenticated OAuth and MCP retain their existing protocol handling.
+- User-initiated session revocation now includes the account in the mutation.
+- The Notes UI, list, and MCP tools already worked only with the current
+  account’s notes. No template workflow used cross-owner editing or deleting.
+  The old administrator and `notes.update.any` / `notes.delete.any` route
+  exceptions are gone. Remove those Notes grants from site role configuration
+  or existing role grants if configured. No database migration is required.
+
 ## [7.0.2] - 2026-12-31
 
 - htmx forms that opt into an HTML error swap, such as a 409 conflict or 422

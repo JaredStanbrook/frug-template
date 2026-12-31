@@ -569,16 +569,22 @@ export class Auth {
 
     const surplus = live.slice(limit).filter((s: { id: string }) => s.id !== keepSessionId);
     for (const stale of surplus) {
-      await this.revokeSession(stale.id, "session_limit");
+      await this.revokeSession(stale.id, "session_limit", userId);
     }
   }
 
   /** Revoke one session. Idempotent, and it never un-revokes an older one. */
-  async revokeSession(sessionId: string, reason: string = "logout") {
+  async revokeSession(sessionId: string, reason: string = "logout", userId?: string) {
     const changed = await this.db
       .update(sessions)
       .set({ revokedAt: new Date().toISOString(), revokedReason: reason })
-      .where(and(eq(sessions.id, sessionId), isNull(sessions.revokedAt)))
+      .where(
+        and(
+          eq(sessions.id, sessionId),
+          isNull(sessions.revokedAt),
+          userId === undefined ? undefined : eq(sessions.userId, userId),
+        ),
+      )
       .returning({ id: sessions.id });
 
     return changed.length > 0;
@@ -600,7 +606,7 @@ export class Auth {
     let revoked = 0;
     for (const session of live) {
       if (session.id === opts.except) continue;
-      if (await this.revokeSession(session.id, opts.reason ?? "revoke_all")) revoked++;
+      if (await this.revokeSession(session.id, opts.reason ?? "revoke_all", userId)) revoked++;
     }
     return revoked;
   }

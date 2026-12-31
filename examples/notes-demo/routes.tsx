@@ -7,7 +7,7 @@
 // ---------------------------------------------------------------------------
 
 import { Hono } from "hono";
-import { csrf } from "hono/csrf";
+import { requireSameOriginWrite } from "@server/middleware/browser-write.middleware";
 import { and, eq } from "drizzle-orm";
 import { zValidator } from "@server/lib/validator";
 
@@ -24,7 +24,7 @@ export const notesRoute = new Hono<AppEnv>();
 const access = new AccessControl();
 
 // Every route below needs a signed-in user.
-notesRoute.use("*", requireUser, csrf());
+notesRoute.use("*", requireUser, requireSameOriginWrite);
 
 // ==========================================
 // LIST  (also serves live search)

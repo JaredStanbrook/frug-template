@@ -701,6 +701,23 @@ describe("session revocation", () => {
     ).not.toBeNull();
   });
 
+  it("cannot revoke another account's session with its id", async () => {
+    const owner = await seedUser();
+    const other = await seedUser({
+      email: "other-session@example.test",
+      username: "other-session",
+    });
+    const session = await openSession(owner.id);
+
+    const denied = await inContext((auth) =>
+      auth.revokeSession(session.sessionId, "revoked_by_user", other.id),
+    );
+    expect(denied.value).toBe(false);
+    expect(
+      (await db.select().from(sessions).where(eq(sessions.id, session.sessionId)).get()).revokedAt,
+    ).toBeNull();
+  });
+
   it("signs out everywhere but here", async () => {
     const user = await seedUser();
     const here = await openSession(user.id);

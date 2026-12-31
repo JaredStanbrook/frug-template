@@ -660,19 +660,14 @@ export const apiAuth = new Hono<AppEnv>()
     const { auth } = c.var;
     if (!auth.user) return c.json({ error: "Not authenticated" }, 401);
 
-    // Scoped by owner in the lookup, not checked afterwards: an id belonging
-    // to somebody else must not be revocable, and must not be distinguishable
-    // from one that does not exist.
-    const owned = await auth.listSessions(auth.user.id);
-    const target = owned.find((s) => s.id === c.req.param("id"));
-    if (!target) return c.json({ error: "Session not found" }, 404);
+    const id = c.req.param("id");
+    const revoked = await auth.revokeSession(id, "revoked_by_user", auth.user.id);
+    if (!revoked) return c.json({ error: "Session not found" }, 404);
 
-    await auth.revokeSession(target.id, "revoked_by_user");
+    const current = auth.session?.id === id;
+    if (current) await auth.destroySession();
 
-    // Revoking the one you are using is a logout, so clear the cookie too.
-    if (target.current) await auth.destroySession();
-
-    return c.json({ success: true, current: target.current });
+    return c.json({ success: true, current });
   })
 
   /**

@@ -36,15 +36,7 @@ worker.use("*", (c, next) =>
   PROTOCOL_PATH.test(c.req.path)
     ? next()
     : cors({
-        // Same-origin by default: only the configured ORIGIN and localhost are
-        // allowed. Widen this deliberately if you add a separate frontend.
-        origin: (origin) => {
-          if (!origin) return c.env.ORIGIN;
-          if (origin.startsWith("http://localhost") || origin.startsWith("http://127.0.0.1")) {
-            return origin;
-          }
-          return origin === c.env.ORIGIN ? origin : c.env.ORIGIN;
-        },
+        origin: (origin, c) => (origin === new URL(c.req.url).origin ? origin : undefined),
         allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allowHeaders: ["Authorization", "Content-Type"],
         exposeHeaders: ["HX-Trigger", "HX-Redirect", "HX-Push-Url", "HX-Refresh"],

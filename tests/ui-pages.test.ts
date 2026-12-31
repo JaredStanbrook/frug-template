@@ -83,6 +83,7 @@ describe("UI pages load", () => {
       const res = await createTestApp(null).fetch(
         new Request(`http://localhost${path}`, {
           method: "POST",
+          headers: { origin: "http://localhost" },
           body: new URLSearchParams({ email: "a@example.com", password: "secret" }),
         }),
         env,

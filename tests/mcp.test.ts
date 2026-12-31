@@ -91,7 +91,9 @@ const call = (path: string, init: RequestInit = {}, session?: Session) => {
     await next();
   });
   wrapper.route("/", app);
-  return wrapper.fetch(new Request(`${ORIGIN}${path}`, init), env(), executionCtx);
+  const headers = new Headers(init.headers);
+  if (session && !headers.has("origin")) headers.set("origin", ORIGIN);
+  return wrapper.fetch(new Request(`${ORIGIN}${path}`, { ...init, headers }), env(), executionCtx);
 };
 
 /** A user row with one role, and the SafeUser-shaped session user for it. */

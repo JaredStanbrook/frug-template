@@ -61,7 +61,11 @@ const post = (
   testApp().fetch(
     new Request("http://localhost/cookies", {
       method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded", ...headers },
+      headers: {
+        "content-type": "application/x-www-form-urlencoded",
+        origin: "http://localhost",
+        ...headers,
+      },
       body: new URLSearchParams(fields).toString(),
     }),
     env(vars),

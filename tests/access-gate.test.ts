@@ -43,20 +43,32 @@ const fetchAs = (
   path: string,
   { gate = "session", cookie = "", user = null as any, paths = "", method = "GET" } = {},
 ) =>
-  makeApp(user).fetch(new Request(`http://localhost${path}`, { method, headers: { cookie } }), {
-    ASSETS: {},
-    ACCESS_GATE: gate,
-    ACCESS_GATE_PATHS: paths,
-    ENVIRONMENT: "production",
-  } as any);
+  makeApp(user).fetch(
+    new Request(`http://localhost${path}`, {
+      method,
+      headers: { cookie, origin: "http://localhost" },
+    }),
+    {
+      ASSETS: {},
+      ACCESS_GATE: gate,
+      ACCESS_GATE_PATHS: paths,
+      ENVIRONMENT: "production",
+    } as any,
+  );
 
 /** Open a link the way a browser does: POST from the Continue button. */
 const openAsBrowser = (token: string, gate = "session", paths = "") =>
-  makeApp().fetch(new Request(`http://localhost/a/${token}`, { method: "POST" }), {
-    ASSETS: {},
-    ACCESS_GATE: gate,
-    ACCESS_GATE_PATHS: paths,
-  } as any);
+  makeApp().fetch(
+    new Request(`http://localhost/a/${token}`, {
+      method: "POST",
+      headers: { origin: "http://localhost" },
+    }),
+    {
+      ASSETS: {},
+      ACCESS_GATE: gate,
+      ACCESS_GATE_PATHS: paths,
+    } as any,
+  );
 
 const cookieFrom = (res: Response) => res.headers.get("set-cookie")!.split(";")[0];
 

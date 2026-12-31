@@ -162,7 +162,7 @@ export function parseAuthConfig(env: any): AuthConfig {
   // frugal:example:start
   if (env.NOTES_USER_PERMISSIONS) {
     const grants = env.NOTES_USER_PERMISSIONS.split(",");
-    permissionsAvailable.push(...grants, "notes.update.any", "notes.delete.any");
+    permissionsAvailable.push(...grants);
     rolesInherent.user = [...(rolesInherent.user ?? []), ...grants];
   }
   // frugal:example:end

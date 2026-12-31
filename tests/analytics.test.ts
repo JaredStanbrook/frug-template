@@ -61,7 +61,12 @@ const beacon = (body: unknown, cookie = "cookie_consent=1.010", ua = PHONE) =>
   testApp().fetch(
     new Request("https://site.test/api/analytics", {
       method: "POST",
-      headers: { "content-type": "text/plain", cookie, "user-agent": ua },
+      headers: {
+        "content-type": "text/plain",
+        cookie,
+        "user-agent": ua,
+        origin: "https://site.test",
+      },
       body: JSON.stringify(body),
     }),
     env,
@@ -162,7 +167,11 @@ describe("analytics beacons", () => {
     const res = await testApp().fetch(
       new Request("https://site.test/cookies", {
         method: "POST",
-        headers: { "content-type": "application/x-www-form-urlencoded", "HX-Request": "true" },
+        headers: {
+          "content-type": "application/x-www-form-urlencoded",
+          "HX-Request": "true",
+          origin: "https://site.test",
+        },
         body: "choice=reject",
       }),
       env,
