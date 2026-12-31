@@ -43,23 +43,8 @@ props, formatting and swap IDs.
 
 ## HTMX
 
-- Keep action and method for no-JS forms. Put hx-get/hx-trigger on each
-  filter with hx-include="closest form". Use hx-post or hx-delete for mutations,
-  hx-vals for extras, hx-confirm before deletion and hx-target for the swap.
-  Use outerHTML plus an empty successful response to remove a row.
-  hx-swap-oob updates another element in the response.
-- This template uses htmx 4. Attribute inheritance is explicit, including
-  `hx-boost:inherited` on main. Keep full pages available for boosted navigation
-  and Back/Forward. For a search fragment, check `HX-Target` in `tag#id` format
-  and vary the response by that header.
-- `worker/components/main.ts` preserves existing content on HTTP errors and
-  shows a toast. Opt a specific form into swapping validation HTML with
-  `hx-status:422="swap:outerHTML push:false"` when it returns that fragment.
-  Browser events use colon-separated names such as `htmx:after:swap`.
-  Reuse the entry module for swap hooks such as icon refresh.
-- Bundle dependencies via main.ts, never CDN scripts in Layout. For inline
-  rendering use window.renderIcons(). tests/icons.test.ts checks literals,
-  renderIcons warns for unknown dynamic names.
+Follow [the worker htmx contract](../../../../worker/htmx.md) for browser
+requests, progressive enhancement, swaps and verification.
 
 ## Client islands
 

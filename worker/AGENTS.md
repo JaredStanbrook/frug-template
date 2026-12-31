@@ -25,7 +25,6 @@ locale and currency to worker/views/lib/utils.ts. Store ISO strings. Use
 worker/lib/dates.ts for UTC YYYY-MM-DD arithmetic and today(c.var.app.timezone)
 for the user's day (APP_TIMEZONE).
 
-Keep views pure and swap IDs stable. In frontend.md read Server views for
-new or restructured JSX, HTMX for browser requests or swap changes, The layout
-shell for layout changes and Client islands for browser state. Skip it for
-copy or styling alone.
+Keep views pure and swap IDs stable. Read [the htmx contract](htmx.md) for
+browser requests and swaps. In frontend.md read Server views for JSX, The
+layout shell for layout changes and Client islands for browser state.

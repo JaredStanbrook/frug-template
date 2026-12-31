@@ -10,6 +10,12 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [7.1.1] - 2026-12-31
+
+- Worker instructions now link to the htmx 4 contract and Notes example.
+  The guidance and debugging skills read the official documents in the
+  installed htmx package. Run `npm ci` after updating the lockfile.
+
 ## [7.1.0] - 2026-12-31
 
 - Notes now demonstrates htmx 4 live search and inline editing, with a native

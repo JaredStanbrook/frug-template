@@ -33,7 +33,8 @@ then retire old references.
 
 Use new Hono<AppEnv>() for typed c.env and c.var (db, auth, app, authConfig).
 Apply shared guards with .use("*", guard) before list, new, create, edit,
-update and delete routes. Follow Authorisation for each query.
+update and delete routes. Follow Authorisation for each query and the
+[worker htmx contract](../../../../worker/htmx.md) for browser writes.
 Use the project zValidator with the form schema for JSON 400 errors. When
 returning validation HTML, validate in the handler or use a route-specific
 validator hook. Re-render with field messages and submitted values intact.
@@ -49,7 +50,7 @@ target, check `HX-Target` in `tag#id` format and vary by it.
 
 | Helper                             | Use                                         |
 | ---------------------------------- | ------------------------------------------- |
-| `htmxResponse(c, title, fragment)` | Any GET that renders                        |
+| `htmxResponse(c, title, fragment)` | GET whose view also works as a fragment     |
 | `htmxToast(c, msg, { type })`      | Toast on _this_ response                    |
 | `flashToast(c, msg, { type })`     | Toast that survives a `c.redirect(...)`     |
 | `htmxRedirect(c, url)`             | Sets `HX-Redirect` — full client navigation |

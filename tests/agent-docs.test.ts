@@ -1,6 +1,7 @@
 import { existsSync, globSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { expect, it } from "vitest";
+import lock from "../package-lock.json";
 import pkg, { scripts } from "../package.json";
 
 const read = (path: string) => readFileSync(path, "utf8");
@@ -11,6 +12,8 @@ const limits: Record<string, number> = {
   "worker/views/AGENTS.md": 800,
   "worker/components/AGENTS.md": 1700,
   [`${skills}/frugal/SKILL.md`]: 1450,
+  [`${skills}/htmx-guidance/SKILL.md`]: 650,
+  [`${skills}/htmx-debugging/SKILL.md`]: 650,
   [`${skills}/design/SKILL.md`]: 5400,
   [`${skills}/design-sandbox/SKILL.md`]: 5200,
   [`${skills}/design-review/SKILL.md`]: 2800,
@@ -33,6 +36,14 @@ it("keeps instruction entry points and the copy path small", () => {
 it("keeps Claude skill adapters pointed at the shared entry points", () => {
   for (const file of globSync(`${skills}/*/SKILL.md`)) {
     expect(realpathSync(file.replace(skills, ".claude/skills"))).toBe(realpathSync(file));
+  }
+});
+
+it("reads the official htmx skills from the locked package", () => {
+  const dir = "node_modules/htmx.org";
+  expect(JSON.parse(read(`${dir}/package.json`)).version).toBe(lock.packages[dir].version);
+  for (const name of ["htmx-guidance", "htmx-debugging"]) {
+    expect(read(`${dir}/dist/skills/${name}.md`)).toContain(`name: ${name}`);
   }
 });
 
