@@ -78,7 +78,7 @@ please keep contributions generic rather than encoding one site's domain.
      and `endpoints.md` for the route/service/view patterns.
    - If you add a page or API route, follow the existing folder structure.
    - Add the new path to `tests/ui-pages.test.ts`.
-   - Run `npm run gen` after changing `worker/schema/` or `wrangler.jsonc`.
+   - Run `npm run gen` after changing `worker/core/schema/` or `wrangler.jsonc`.
 
 3. **Run Lint and Tests**
 

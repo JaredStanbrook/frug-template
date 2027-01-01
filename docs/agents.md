@@ -4,12 +4,12 @@ The template does not depend on any one coding agent or model. The project's
 knowledge lives in files every agent can read. Each harness gets, at most, a
 thin adapter that points at those files.
 
-| Layer                | Where                                                                                         | Holds                                                             |
-| -------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Project instructions | `AGENTS.md`, plus `worker/AGENTS.md`, `worker/views/AGENTS.md`, `worker/components/AGENTS.md` | Architecture, commands, conventions, security, design, releases   |
-| Skills (workflows)   | `.agents/skills/<name>/SKILL.md` and its `references/`                                        | `frugal`, `design`, `design-sandbox`, `design-review`             |
-| Harness adapters     | `CLAUDE.md` and `.claude/` (Claude Code); `opencode.json` and `.opencode/` (OpenCode)         | Discovery shims, a slash command, a subagent, a session hook, MCP |
-| Model and provider   | Your harness's own configuration, outside the repo                                            | Nothing in the repo                                               |
+| Layer                | Where                                                                                                   | Holds                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Project instructions | `AGENTS.md`, plus `worker/AGENTS.md`, `worker/core/views/AGENTS.md`, `worker/core/components/AGENTS.md` | Architecture, commands, conventions, security, design, releases   |
+| Skills (workflows)   | `.agents/skills/<name>/SKILL.md` and its `references/`                                                  | `frugal`, `design`, `design-sandbox`, `design-review`             |
+| Harness adapters     | `CLAUDE.md` and `.claude/` (Claude Code); `opencode.json` and `.opencode/` (OpenCode)                   | Discovery shims, a slash command, a subagent, a session hook, MCP |
+| Model and provider   | Your harness's own configuration, outside the repo                                                      | Nothing in the repo                                               |
 
 Skills follow the [Agent Skills](https://agentskills.io) format: a folder
 with a `SKILL.md` (YAML frontmatter `name` and `description`, then

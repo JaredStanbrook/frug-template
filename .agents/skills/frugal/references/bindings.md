@@ -11,7 +11,7 @@ at runtime as `c.env.NAME`. Three rules cover most of the trouble:
 3. **Ids come from the dashboard.** They cannot be guessed or derived.
 
 Every change here is two edits: the block in `wrangler.jsonc`, and the type in
-`worker/types.ts`. Skipping the second leaves `c.env.X` untyped or wrongly
+`worker/core/types.ts`. Skipping the second leaves `c.env.X` untyped or wrongly
 typed.
 
 ## Contents
@@ -151,7 +151,7 @@ Dashboard: **R2 → Create bucket**.
 Both halves, or the build lies to you:
 
 1. Delete the block from `wrangler.jsonc`.
-2. Delete the property from `Bindings` in `worker/types.ts`.
+2. Delete the property from `Bindings` in `worker/core/types.ts`.
 3. `npm run gen` to regenerate `worker-configuration.d.ts`.
 4. Remove any code that used it.
 

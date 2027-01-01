@@ -1,21 +1,21 @@
 import { Hono } from "hono";
 import { logger } from "hono/logger";
-import { redactLinks } from "./lib/utils";
+import { redactLinks } from "./core/lib/utils";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 
-import type { AppEnv } from "./types";
+import type { AppEnv } from "./core/types";
 
-import routes from "./app";
-import { kits } from "./kits";
+import routes from "./core/app";
+import { kits } from "./core/kits";
 
-import { requireSecrets } from "./middleware/secrets.middleware";
-import { configMiddleware } from "./middleware/config.middleware";
-import { dbMiddleware } from "./middleware/db.middleware";
-import { authMiddleware } from "./middleware/auth.middleware";
-import { describeError, isMissingSchema } from "./lib/errors";
-import { canonicalUrl } from "./middleware/canonical-url.middleware";
-import { renderNotFound } from "./views/pages/NotFound";
+import { requireSecrets } from "./core/middleware/secrets.middleware";
+import { configMiddleware } from "./core/middleware/config.middleware";
+import { dbMiddleware } from "./core/middleware/db.middleware";
+import { authMiddleware } from "./core/middleware/auth.middleware";
+import { describeError, isMissingSchema } from "./core/lib/errors";
+import { canonicalUrl } from "./core/middleware/canonical-url.middleware";
+import { renderNotFound } from "./core/views/pages/NotFound";
 
 const worker = new Hono<AppEnv>();
 

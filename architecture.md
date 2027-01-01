@@ -52,7 +52,15 @@ parse is cheap; correctness matters more.
 
 ## 3. Directories
 
-### `worker/config/`
+The Worker entry delegates to template-owned `worker/core/`. Its server
+views and Lit islands have separate builds. The aliases `@server`, `@views`
+and `@components` resolve inside core. Domains live in `worker/features/<name>/`
+with their tests. Only `worker/site/` registers them. See the
+[registration checklist](.agents/skills/frugal/references/registration.md).
+Site and kit profile loaders run independently so a rejected section cannot
+remove access to account controls.
+
+### `worker/core/config/`
 
 Turns Cloudflare's string-valued env vars into typed objects, once per request.
 
@@ -63,7 +71,7 @@ Turns Cloudflare's string-valued env vars into typed objects, once per request.
   `validateAuthConfig()` reports misconfiguration (a default role missing from
   `ROLES_AVAILABLE`, TOTP enabled with no issuer) rather than failing at runtime.
 
-### `worker/schema/`
+### `worker/core/schema/`
 
 Drizzle tables and the Zod schemas derived from them. Because validators come
 from `createInsertSchema`/`createSelectSchema`, a column change propagates to
@@ -75,9 +83,8 @@ validation and TypeScript types without a second edit.
   all with optional expiry.
 - **`common.ts`** — `ownershipColumns`: the `userId` + `createdAt` + `updatedAt`
   triple that every owned table spreads.
-- The optional note schema preserves existing demo data.
 
-### `worker/services/`
+### `worker/core/services/`
 
 Business logic, kept out of route handlers.
 
@@ -90,7 +97,7 @@ Business logic, kept out of route handlers.
   Admin bypasses; a `.any` permission grants across owners; a plain permission
   additionally requires ownership.
 
-### `worker/middleware/`
+### `worker/core/middleware/`
 
 - **`config`** / **`db`** / **`auth`** — populate `c.var` (see lifecycle above).
 - **`guard`** — `requireUser`, `requireRole(...)`, `requirePermission(...)`.
@@ -99,16 +106,16 @@ Business logic, kept out of route handlers.
 - **`renderer`** — `jsxRenderer` wrapping every SSR response in `Layout`, and
   the place to gather anything the shell needs on every page.
 
-### `worker/routes/`
+### `worker/core/routes/`
 
 - **`web/`** — public server-rendered pages (home, login, register, logout).
 - **`api/`** — JSON endpoints. Typed end-to-end: `app.tsx` exports `AppType`,
-  and `worker/components/lib/utils.ts` builds a Hono RPC client from it, so
+  and `worker/core/components/lib/utils.ts` builds a Hono RPC client from it, so
   client components get compile-time-checked API calls.
 - **`admin/`** — mounted behind `requireRole("admin")` in `app.tsx`.
 - **`dev.tsx`** — admin-gated database inspector.
 
-### `worker/views/` and `worker/components/`
+### `worker/core/views/` and `worker/core/components/`
 
 `views/` renders on the server and never touches the database. `components/`
 ships to the browser as Lit elements, registered in `components/main.ts`.
@@ -203,7 +210,7 @@ migrates immediately before the new code goes live. See `docs/deploy.md`.
 
 - **Credentials never leave the service.** `toSafeUser()` is the only way a
   user object exits `auth.service.ts`.
-- **Passwords** are hashed with scrypt via WebCrypto (`worker/lib/crypto.ts`);
+- **Passwords** are hashed with scrypt via WebCrypto (`worker/core/lib/crypto.ts`);
   comparisons are constant-time.
 - **`JWT_SECRET`** is a Wrangler secret, never a `var`.
 - **Input validation** is Zod on every form and API body, at the route boundary.

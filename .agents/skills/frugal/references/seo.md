@@ -32,16 +32,16 @@ prerendering or "SSR for SEO": it's already the architecture.
 
 | Piece | Where | What it does |
 | --- | --- | --- |
-| Metadata | `worker/lib/seo.ts`, `renderer.middleware.tsx`, `Layout.tsx` | `<title>` as `"{title} · {APP_NAME}"`; a self-referencing canonical from `ORIGIN` (never the request host, and the query dropped); Open Graph and Twitter tags; `<html lang>` from `APP_LOCALE` |
+| Metadata | `worker/core/lib/seo.ts`, `renderer.middleware.tsx`, `Layout.tsx` | `<title>` as `"{title} · {APP_NAME}"`; a self-referencing canonical from `ORIGIN` (never the request host, and the query dropped); Open Graph and Twitter tags; `<html lang>` from `APP_LOCALE` |
 | `noindex` defaults | `seo.ts` → `NOINDEX_PATHS` | All paths in that constant (including recovery and verification), plus URLs with queries |
-| `robots.txt` | `worker/routes/seo.ts` | Ungated production excludes NOINDEX_PATHS and names the sitemap. Whole-site gate (sitemap 404) or nonproduction: `Disallow: /` |
-| `sitemap.xml` | `worker/routes/seo.ts` | `STATIC_ROUTES`, plus database-backed URLs queried in the handler |
-| One URL per page | `worker/middleware/canonical-url.middleware.ts` | HTTP → HTTPS and trailing slash → none, both 301s, plus HSTS |
-| 404 page | `worker/views/pages/NotFound.tsx` | A real page with status 404 and `noindex`, for any missed page request |
-| JSON-LD | `jsonLd` on `c.render`; builders in `worker/lib/structured-data.ts` | Escaped `<script type="application/ld+json">`; the home page emits `WebSite` |
+| `robots.txt` | `worker/core/routes/seo.ts` | Ungated production excludes NOINDEX_PATHS and names the sitemap. Whole-site gate (sitemap 404) or nonproduction: `Disallow: /` |
+| `sitemap.xml` | `worker/core/routes/seo.ts` | `STATIC_ROUTES`, plus siteSitemap |
+| One URL per page | `worker/core/middleware/canonical-url.middleware.ts` | HTTP → HTTPS and trailing slash → none, both 301s, plus HSTS |
+| 404 page | `worker/core/views/pages/NotFound.tsx` | A real page with status 404 and `noindex`, for any missed page request |
+| JSON-LD | `jsonLd` on `c.render`; builders in `worker/core/lib/structured-data.ts` | Escaped `<script type="application/ld+json">`; the home page emits `WebSite` |
 | Share image | `APP_OG_IMAGE`; `scripts/og-image.mjs` | A default `og:image` for every page, generated from the site's own name, tagline, colours and logo |
-| Caching | `public/_headers`; `CF_VERSION_METADATA` binding; `worker/lib/asset-version.ts` | `main.css` and the lazy chunks are cached for a year, and each deploy gets new URLs |
-| Lean public pages | `ISLANDS` in `worker/components/main.ts` | Sign-in and profile components load only on pages that render them (−41% JS on other pages) |
+| Caching | `public/_headers`; `CF_VERSION_METADATA` binding; `worker/core/lib/asset-version.ts` | `main.css` and the lazy chunks are cached for a year, and each deploy gets new URLs |
+| Lean public pages | `ISLANDS` in `worker/core/components/main.ts` | Sign-in and profile components load only on pages that render them (−41% JS on other pages) |
 
 The home page's title is `"{APP_TAGLINE} · {APP_NAME}"` and its description is
 the tagline. That's a sensible default for the template, but a real site
@@ -52,7 +52,7 @@ should write both for its home page.
 - Set title and description in c.render(view, { title, description }) for
   each public page, including home. Defaults append APP_NAME to the title,
   use APP_TAGLINE for missing copy and derive Open Graph, Twitter and language.
-- Link from role-appropriate menuConfig, footer or descriptive contextual text.
+- Link from role-appropriate navigation, footer or descriptive contextual text.
   Avoid orphan pages and generic “click here”. Give images width and height,
   meaningful alt or empty alt for decoration. Add route render tests.
 - Check the sections below. See What is built in for code locations.
@@ -67,7 +67,7 @@ checks for uniqueness, title ≤65 and description 70–160.
 
 ## Headings
 
-Follow worker/views/AGENTS.md. Use h2 for sections, h3 beneath them.
+Follow worker/core/views/AGENTS.md. Use h2 for sections, h3 beneath them.
 Use classes for size, never heading levels for styling.
 
 ## Canonicals, parameters and the sitemap
@@ -76,8 +76,7 @@ Use classes for size, never heading levels for styling.
   genuine duplicates. NOINDEX_PATHS and queries default to noindex. Keep it
   for search and pagination. Set noindex: false for purely visual parameters
   to consolidate on the bare URL.
-- Add static pages to STATIC_ROUTES in worker/routes/seo.ts and query dynamic
-  URLs there. Only canonical indexable public HTTPS URLs, never redirects,
+- Register public URLs in worker/site/pages.ts. Only canonical indexable public HTTPS URLs, never redirects,
   guarded or noindex pages. Whole-site access gates disallow all crawling
   and return sitemap 404. Nonproduction robots disallows everything.
 - Split beyond 50,000 URLs with a sitemap index. Use real lastmod only,
@@ -144,7 +143,7 @@ uncropped. A page with its own image passes `image: "/path.png"` on
 
 ### Structured data
 
-Pass `jsonLd: [...]` on `c.render`. `worker/lib/structured-data.ts` has the
+Pass `jsonLd: [...]` on `c.render`. `worker/core/lib/structured-data.ts` has the
 builders that fit any site (`websiteSchema`, `faqSchema`). Add your own there,
 **only for what the page visibly says**:
 
@@ -175,7 +174,7 @@ page HTML. After deploying, run the URL through Google's Rich Results Test.
 their URLs change when their content does:
 
 - **`main.css`** gets `?v={deployment id}` from the `CF_VERSION_METADATA`
-  binding (`assetVersion(c)` in `worker/lib/asset-version.ts`), so each deploy
+  binding (`assetVersion(c)` in `worker/core/lib/asset-version.ts`), so each deploy
   asks for a new URL.
 - **Chunks** are named `static/chunks/[name]-[hash].js` (`chunkFileNames` in
   `vite.config.ts`).
@@ -190,15 +189,15 @@ real value.
 
 ### Keeping JavaScript off public pages
 
-`ISLANDS` in `worker/components/main.ts` maps each custom-element tag to a
+`ISLANDS` in `worker/core/components/main.ts` maps each custom-element tag to a
 dynamic import. `loadIslands()` runs on `DOMContentLoaded` and after every HTMX
 swap, and imports a module only when its tag is on the page. The element then
 upgrades itself. This keeps the WebAuthn client, the QR-code library and the
 auth and profile components (41% of the bundle) off every page that doesn't
 use them.
 
-**A new client component:** import it at the top of `main.ts` if most pages
-render it (like the theme, the toaster and the nav menu). Add one `ISLANDS`
+**A new client component:** import it in worker/site/client.ts if most pages
+render it (like the theme, the toaster and the nav menu). Add one `siteIslands`
 entry per tag it defines if only a few pages do. Then check in a browser that
 the page using it defines the element with no console errors, and that a page
 not using it requests only `client.js`.

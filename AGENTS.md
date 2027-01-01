@@ -1,7 +1,7 @@
 # Frugal agent instructions
 
-Before worker edits read applicable AGENTS.md once in worker/, worker/views/
-and worker/components/. Search headings first. Read matching sections until the next
+Before worker edits read applicable AGENTS.md once in worker/, worker/core/views/
+and worker/core/components/. Search headings first. Read matching sections until the next
 peer or higher heading. References live in .agents/skills/frugal/references/.
 
 Use the frugal skill only for new sites, upgrades or major features (new
@@ -72,7 +72,7 @@ sections before editing. For upgrades follow frugal and docs/template-versions.m
   columns, use Promise.all for joins. Seed summaries from the canonical parent
   and left join so empty members survive.
 - Derive Zod from Drizzle with drizzle-zod. Use @server/lib/validator.
-  After worker/schema/ or wrangler.jsonc changes run npm run gen. Commit
+  After schema or wrangler.jsonc changes run npm run gen. Commit
   generated migrations unchanged. D1 is forward-only, fix forward.
 - Regenerate package-lock.json only with npm install --package-lock-only.
   Check cross-platform binaries such as node_modules/@tailwindcss/oxide-darwin-arm64

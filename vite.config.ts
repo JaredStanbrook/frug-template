@@ -9,9 +9,9 @@ import build from "@hono/vite-build/node";
 export default defineConfig(({ mode, command }) => {
   // 1. UPDATE ALIASES: Ensure Vite knows about @components
   const aliases: Record<string, string> = {
-    "@server": path.resolve(import.meta.dirname, "./worker"),
-    "@components": path.resolve(import.meta.dirname, "./worker/components"),
-    "@views": path.resolve(import.meta.dirname, "./worker/views"),
+    "@server": path.resolve(import.meta.dirname, "./worker/core"),
+    "@components": path.resolve(import.meta.dirname, "./worker/core/components"),
+    "@views": path.resolve(import.meta.dirname, "./worker/core/views"),
   };
   // The dev server and Vitest run the worker in Node, where the runtime's
   // `cloudflare:workers` module does not exist; the OAuth library imports it.
@@ -19,7 +19,7 @@ export default defineConfig(({ mode, command }) => {
   if (command === "serve") {
     aliases["cloudflare:workers"] = path.resolve(
       import.meta.dirname,
-      "./worker/mcp/cloudflare-workers.node.ts",
+      "./worker/core/mcp/cloudflare-workers.node.ts",
     );
   }
 
@@ -37,7 +37,7 @@ export default defineConfig(({ mode, command }) => {
         outDir: "dist/client",
         rolldownOptions: {
           // 2. CRITICAL FIX: Point to the new location of main.ts
-          input: "./worker/components/main.ts",
+          input: "./worker/core/components/main.ts",
           output: {
             entryFileNames: "static/client.js",
             // Lazily loaded components (see components/main.ts). Hashed, and

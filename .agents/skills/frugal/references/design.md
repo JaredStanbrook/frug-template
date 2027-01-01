@@ -51,7 +51,7 @@ an explicit instruction to build. The design skill approval gate still applies.
 ## The checklist
 
 For site-wide ports run `npm run shots -- --inventory --a11y` against local
-dev. Register host pages in `scripts/lib/shot-pages.ts`. Installed kits supply
+dev. Register site pages in `worker/site/pages.ts`. Installed kits supply
 their own `pages` and `nonPageGets` in `kit.json` (see `docs/kits.md`).
 The coverage test checks the mounted app including kits. The runner expects
 404 for `/admin/access` when the gate is off. It reuses page captures and
@@ -107,7 +107,7 @@ Use design-review for independent review, required in Stage 2.
 
 | Command | Does |
 | --- | --- |
-| `npm run shots` | Screenshots every page in `STATIC_ROUTES`, light and dark, desktop and phone, into `design/shots/` with a contact sheet (`index.html`). Pass paths to shoot only those; `--auth` signs in with `SHOTS_EMAIL`/`SHOTS_PASSWORD` from `.dev.vars`; `--only dark`, `--size phone`; `--a11y` also runs axe-core's WCAG A/AA checks in every theme and size. Needs `npm run dev` running. |
+| `npm run shots` | Screenshots every static sitemap page, light and dark, desktop and phone, into `design/shots/` with a contact sheet (`index.html`). Pass paths to shoot only those; `--auth` signs in with `SHOTS_EMAIL`/`SHOTS_PASSWORD` from `.dev.vars`; `--only dark`, `--size phone`; `--a11y` also runs axe-core's WCAG A/AA checks in every theme and size. Needs `npm run dev` running. |
 | `npm run find -- <tag or words>` | Searches HyperUI, daisyUI, Flowbite and Preline live and lists candidates, then the template's own sections. `npm run find -- get <library>:<id> [--variant n]` saves one to `design/found/`. See `discovery.md`. |
 | `npm run brand` | Writes the generated block of `design/brand.md` from `worker/index.css` (and the local files it imports, `var()`s resolved), `wrangler.jsonc` and `public/`. Hand-written sections are kept. |
 | `npm run brand -- --from <url>` | Also reads a live site's colours, fonts and radius, in OKLCH, into an Imported block, with screenshots in `design/brand/`. |

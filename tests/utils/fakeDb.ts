@@ -1,6 +1,6 @@
-import { users, authLogs } from "../../worker/schema/auth.schema";
+import { users, authLogs } from "../../worker/core/schema/auth.schema";
 // frugal:example:start
-import { note } from "../../worker/schema/note.schema";
+import { note } from "../../worker/features/notes/schema";
 // frugal:example:end
 
 /**

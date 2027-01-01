@@ -1,15 +1,24 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
-// frugal:example:start
-vi.mock("../worker/notes-example", async (original) => {
-  const { notesExample } = await original<typeof import("../worker/notes-example")>();
-  return { notesExample: { ...notesExample, tools: [] } };
+vi.mock("../worker/site/tools", async () => {
+  const { pingTool } = await import("./fixtures/kits/example/mcp/ping");
+  const restricted = {
+    ...pingTool,
+    name: "admin_ping",
+    title: "Admin ping",
+    requiredRole: "admin",
+  };
+  return {
+    siteTools: [
+      restricted,
+      { ...restricted, name: "audit_ping", title: "Audit ping", scope: "audit:read" },
+    ],
+  };
 });
-// frugal:example:end
 const writeCall = vi.hoisted(() => vi.fn(async () => ({ pong: true, timezone: "UTC" })));
 vi.mock("../kits/index", () => ({ KITS: [] }));
-vi.mock("../worker/kits", async (original) => {
-  const { kits } = await original<typeof import("../worker/kits")>();
+vi.mock("../worker/core/kits", async (original) => {
+  const { kits } = await original<typeof import("../worker/core/kits")>();
   const { pingTool } = await import("./fixtures/kits/example/mcp/ping");
   const write = {
     ...pingTool,
@@ -24,10 +33,11 @@ import { createHash, randomBytes } from "node:crypto";
 import { Hono } from "hono";
 import { eq } from "drizzle-orm";
 
-import app from "../worker/app";
-import type { AppEnv } from "../worker/types";
-import { authLogs, users } from "../worker/schema/auth.schema";
-import { userRoles } from "../worker/schema/roles.schema";
+import { canUse, TOOLS } from "../worker/core/mcp/tools";
+import app from "../worker/core/app";
+import type { AppEnv } from "../worker/core/types";
+import { authLogs, users } from "../worker/core/schema/auth.schema";
+import { userRoles } from "../worker/core/schema/roles.schema";
 import { createRealDb } from "./utils/realDb";
 import { createMemoryKv } from "./utils/memoryKv";
 
@@ -107,7 +117,12 @@ const addUser = async (email: string, role: string) => {
 const base64url = (buf: Buffer) => buf.toString("base64url");
 
 /** Register a client, consent as `user`, exchange the code: an access token. */
-const connect = async (user: any, scope: string[], approve = scope) => {
+const connect = async (
+  user: any,
+  scope: string[],
+  approve = scope,
+  inspect?: (html: string) => void,
+) => {
   const registered = await call("/oauth/register", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -138,6 +153,7 @@ const connect = async (user: any, scope: string[], approve = scope) => {
   expect(page.status).toBe(200);
   expect(page.headers.get("x-frame-options")).toBe("DENY");
   const html = await page.text();
+  inspect?.(html);
   const handle = html.match(/name="handle" value="([^"]+)"/)![1];
   const cookie = page.headers
     .getSetCookie()
@@ -218,12 +234,12 @@ describe("discovery", () => {
     const meta = (await (await call("/.well-known/oauth-protected-resource/mcp")).json()) as any;
     expect(meta.resource).toBe(MCP);
     expect(meta.authorization_servers).toEqual([ORIGIN]);
-    expect(meta.scopes_supported ?? []).toEqual(["example:read"]);
+    expect(meta.scopes_supported ?? []).toEqual(["example:read", "audit:read"]);
 
     const as = (await (await call("/.well-known/oauth-authorization-server")).json()) as any;
     expect(as.authorization_endpoint).toBe(`${ORIGIN}/authorize`);
     expect(as.registration_endpoint).toBe(`${ORIGIN}/oauth/register`);
-    expect(as.scopes_supported ?? []).toEqual(["example:read", "example:write"]);
+    expect(as.scopes_supported ?? []).toEqual(["example:read", "audit:read", "example:write"]);
   });
 });
 
@@ -267,6 +283,41 @@ describe("/authorize", () => {
 });
 
 describe("tools", () => {
+  it("requires the exact role in addition to any resource permission", () => {
+    const tool = { ...TOOLS.find((t) => t.name === "admin_ping")!, requiredRole: "reviewer" };
+    expect(canUse({ roles: ["admin"], permissions: [] }, tool)).toBe(false);
+    expect(canUse({ roles: ["user"], permissions: ["example.read.any"] }, tool)).toBe(false);
+    expect(canUse({ roles: ["reviewer"], permissions: [] }, tool)).toBe(false);
+    expect(canUse({ roles: ["user", "reviewer"], permissions: ["example.read.any"] }, tool)).toBe(
+      true,
+    );
+    expect(canUse({ roles: [], permissions: [] }, { ...tool, permission: undefined })).toBe(false);
+  });
+
+  it("hides restricted titles on shared scopes and refuses forged consent", async () => {
+    const viewer = await addUser("viewer@example.test", "viewer");
+    const scopes = ["example:read", "audit:read"];
+    const token = await connect(viewer, scopes, scopes, (html) => {
+      expect(html).toContain("Ping the example kit");
+      expect(html).not.toContain("Admin ping");
+      expect(html).not.toContain("Audit ping");
+      expect(html).not.toContain('value="audit:read"');
+    });
+    const me = await result(await rpc(token, "tools/call", { name: "whoami", arguments: {} }));
+    expect(me.structuredContent.scopes).toEqual(["example:read"]);
+  });
+
+  it("removes discovery and calls on role loss while the permission and token remain", async () => {
+    const admin = await addUser("admin@example.test", "admin");
+    const token = await connect(admin, ["example:read", "audit:read"]);
+    const invoke = () => rpc(token, "tools/call", { name: "admin_ping", arguments: {} });
+    expect(await toolNames(token)).toContain("admin_ping");
+    expect((await result(await invoke())).structuredContent.pong).toBe(true);
+    await db.update(userRoles).set({ role: "viewer" }).where(eq(userRoles.userId, admin.id));
+    expect(await toolNames(token)).toEqual(["whoami", "example_ping"]);
+    expect(await (await invoke()).text()).toMatch(/not found|unknown tool/i);
+  });
+
   it("lists only the tools the user's permissions allow", async () => {
     const viewer = await addUser("viewer@example.test", "viewer");
     expect(await toolNames(await connect(viewer, ["example:read"]))).toEqual([

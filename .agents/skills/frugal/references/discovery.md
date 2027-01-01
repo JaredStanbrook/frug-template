@@ -49,8 +49,8 @@ their own repo, under their own licence.
    Fetch a second only for a concrete gap. Expand only if neither fits.
    Reuse a matching local section if it fits better.
 3. State choice, rationale and any runners-up briefly. Follow Choosing through
-   Credit below. Put sections in worker/views/components/sections/, other
-   components in worker/views/components/. Verify via design.md The checklist.
+   Credit below. Put sections in worker/core/views/components/sections/, other
+   components in worker/core/views/components/. Verify via design.md The checklist.
 
 ## Choosing between candidates
 
@@ -144,7 +144,7 @@ each variant uses. Rebuild each one, preferring the simplest option:
 
 An HTMX interaction needs both halves: the attributes in the markup and a
 route that answers with the fragment (`references/frontend.md`). A Lit island
-is registered in `worker/components/main.ts`.
+is registered in `worker/site/client.ts`.
 
 ## Credit and licences
 

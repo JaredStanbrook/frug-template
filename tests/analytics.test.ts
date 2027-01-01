@@ -1,16 +1,16 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { Hono } from "hono";
 
-import app from "../worker/app";
-import type { AppEnv } from "../worker/types";
-import { analyticsEvent } from "../worker/schema/analytics.schema";
-import { users } from "../worker/schema/auth.schema";
+import app from "../worker/core/app";
+import type { AppEnv } from "../worker/core/types";
+import { analyticsEvent } from "../worker/core/schema/analytics.schema";
+import { users } from "../worker/core/schema/auth.schema";
 import {
   cleanPath,
   report,
   sourceOf,
   summariseUserAgent,
-} from "../worker/services/analytics.service";
+} from "../worker/core/services/analytics.service";
 import { createRealDb } from "./utils/realDb";
 
 /**

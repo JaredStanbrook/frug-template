@@ -49,3 +49,48 @@ it("upgrades shared code without restoring examples or conflicting on removed bl
     rmSync(cwd, { recursive: true, force: true });
   }
 });
+
+it("carries site behaviour through a rename and refuses a later edited deletion", () => {
+  const cwd = mkdtempSync(join(tmpdir(), "frugal-move-"));
+  const git = (...args: string[]) => execFileSync("git", args, { cwd });
+  const upgrade = (version: string) =>
+    execFileSync(process.execPath, [resolve("scripts/template.ts"), "upgrade", version], {
+      cwd,
+      stdio: "pipe",
+    });
+  try {
+    git("init", "-q");
+    for (const [key, value] of Object.entries({
+      "core.fsmonitor": "false",
+      "commit.gpgsign": "false",
+      "tag.gpgsign": "false",
+      "user.name": "Test",
+      "user.email": "test@example.com",
+    }))
+      git("config", key, value);
+    writeFileSync(join(cwd, "CHANGELOG.md"), "");
+    writeFileSync(join(cwd, "old.js"), "console.log('template');\n");
+    git("add", ".");
+    git("commit", "-qm", "base");
+    git("tag", "v1.0.0");
+    git("mv", "old.js", "new.js");
+    git("commit", "-qm", "move");
+    git("tag", "v2.0.0");
+    git("rm", "new.js");
+    git("commit", "-qm", "delete");
+    git("tag", "v3.0.0");
+    git("checkout", "-q", "v1.0.0");
+    writeFileSync(join(cwd, "old.js"), "console.log('site');\n");
+    writeFileSync(join(cwd, "frugal.json"), JSON.stringify({ template: cwd, version: "1.0.0" }));
+    git("add", ".");
+    git("commit", "-qm", "customise");
+    upgrade("2.0.0");
+    expect(execFileSync(process.execPath, ["new.js"], { cwd, encoding: "utf8" })).toBe("site\n");
+    git("commit", "-qm", "upgrade");
+    expect(() => upgrade("3.0.0")).toThrow(/new.js/);
+    expect(JSON.parse(readFileSync(join(cwd, "frugal.json"), "utf8")).version).toBe("2.0.0");
+    expect(git("status", "--porcelain").toString()).toBe("");
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});

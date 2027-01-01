@@ -44,11 +44,10 @@ site migrations locally and document any manual migration step.
 
 ## Integrate and verify
 
-1. Run `npm run template -- upgrade <to>` from the clean site branch to apply
-   the reviewed release. Examine the staged and unstaged diff against the
-   starting commit, including merges without conflicts. Review the command's
-   skipped paths and edited files it removed or replaced. Recover site
-   behavior from the starting commit if a removal or replacement lost it.
+1. For a pre-8 site crossing into 8, use [the v8 bootstrap](../../../../docs/upgrade-8.md).
+   Otherwise run `npm run template -- upgrade <to>`. On failure inspect the
+   listed paths, reconcile edits on the site branch and retry. Review the
+   staged diff against the starting commit, including clean merges.
 2. Give the site's code and requirements precedence. Keep its product
    behavior, routes, design, integrations, runtime bindings, kit registry and
    data. Port the intent of applicable upstream fixes into the site's code.

@@ -1,11 +1,11 @@
 import { Hono } from "hono";
 
-import app from "../../worker/app";
-import type { AppEnv } from "../../worker/types";
-import { parseAuthConfig } from "../../worker/config/auth.config";
-import { parseAppConfig } from "../../worker/config/app.config";
-import { authMiddleware } from "../../worker/middleware/auth.middleware";
-import { guestLink } from "../../worker/services/guest.service";
+import app from "../../worker/core/app";
+import type { AppEnv } from "../../worker/core/types";
+import { parseAuthConfig } from "../../worker/core/config/auth.config";
+import { parseAppConfig } from "../../worker/core/config/app.config";
+import { authMiddleware } from "../../worker/core/middleware/auth.middleware";
+import { guestLink } from "../../worker/core/services/guest.service";
 import { createMemoryKv } from "./memoryKv";
 
 /**

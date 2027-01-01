@@ -66,7 +66,7 @@ it.runIf(process.env.FRUG_BROWSER_TEST === "1")(
           });
         }
         const body = shell
-          .replaceAll("/worker/components/main.ts", "/static/client.js")
+          .replaceAll("/worker/core/components/main.ts", "/static/client.js")
           .replaceAll("/worker/index.css", "/static/main.css")
           .replace(
             /(<main\b[^>]*>)[\s\S]*?<\/main>/,

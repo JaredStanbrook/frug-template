@@ -95,7 +95,7 @@ describe("design script helpers", () => {
   });
 
   it("finds the public pages in STATIC_ROUTES", () => {
-    const routes = staticRoutes(read("worker/routes/seo.ts"));
+    const routes = staticRoutes(read("worker/core/routes/seo.ts"));
     expect(routes).toContain("/");
     expect(routes.length).toBeGreaterThan(0);
     expect(routes.every((r) => r.startsWith("/"))).toBe(true);

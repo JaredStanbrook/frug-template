@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { safeNextPath, withNext } from "../worker/lib/next-path";
+import { safeNextPath, withNext } from "../worker/core/lib/next-path";
 
 /**
  * `?next=` decides where a browser goes straight after someone types their

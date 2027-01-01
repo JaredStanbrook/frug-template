@@ -7,7 +7,7 @@ file. This page is the contract and the installer.
 ## Layout
 
 Keep kit-specific changes in their kit and generic extension points in the
-template. See `worker/lib/kits.ts` for the contract, `worker/kits.ts` for
+template. See `worker/core/lib/kits.ts` for the contract, `worker/core/kits.ts` for
 wiring and `tests/fixtures/kits/example` for a test kit. Install archives
 through `npm run kit add`, never copy files. Starter-kit setup keeps examples.
 

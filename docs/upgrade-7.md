@@ -76,7 +76,7 @@ run. Leave removed examples removed.
 
 - **Inventory browser writes.** Trace POST, PUT, PATCH, DELETE and `all()`
   handlers in `worker/` and `kits/` from native forms, htmx and browser RPC.
-  Port the [write guard](../worker/middleware/browser-write.middleware.ts) and
+  Port the [write guard](../worker/core/middleware/browser-write.middleware.ts) and
   [CORS policy](../worker/index.ts) if your app differs. An exact origin
   includes the scheme, host and port. A sibling subdomain or another port
   is a different origin. The guard also accepts a native form with
@@ -86,7 +86,7 @@ run. Leave removed examples removed.
 - **Keep the browser and machine boundaries explicit.** Mount OAuth
   protocol endpoints and bearer-authenticated MCP ahead of the guard. Keep
   browser OAuth consent and reauthentication behind it. The [template
-  mount](../worker/app.tsx) uses kit public path prefixes for requests
+  mount](../worker/core/app.tsx) uses kit public path prefixes for requests
   without an authenticated user, cookies, Origin or Fetch Metadata. Those
   prefixes also cover ordinary public kit routes and are not a webhook
   registry. In your site, exempt only explicitly identified machine
@@ -96,8 +96,8 @@ run. Leave removed examples removed.
   active-row condition in the update, delete or revoke query itself, and
   check whether it matched. Test with two accounts, including an
   administrator for private data. For copied session routes, pass the
-  authenticated account into [the revocation write](../worker/services/auth.service.ts)
-  as [the API handler](../worker/routes/api/auth.ts) does. Shared admin
+  authenticated account into [the revocation write](../worker/core/services/auth.service.ts)
+  as [the API handler](../worker/core/routes/api/auth.ts) does. Shared admin
   invitation management retains its admin guard.
 - **Clean up obsolete Notes grants.** Notes no longer grants cross-owner
   access to administrators or to holders of `notes.update.any` and
@@ -202,7 +202,7 @@ document.addEventListener("htmx:after:request", ({ detail }) => {
 ```
 
 When a swap removes its initiating element, give the response event a stable
-target. The template's [toast helper](../worker/lib/htmx-helpers.ts) does this:
+target. The template's [toast helper](../worker/core/lib/htmx-helpers.ts) does this:
 
 ```http
 HX-Trigger: {"toast":{"target":"body","message":"Saved","type":"success"}}
@@ -242,7 +242,7 @@ document.addEventListener("htmx:before:swap", (event) => {
 ```
 
 Port the network error handling alongside this handler from
-[the client entry](../worker/components/main.ts) when adapting this example.
+[the client entry](../worker/core/components/main.ts) when adapting this example.
 
 ## Verify locally
 

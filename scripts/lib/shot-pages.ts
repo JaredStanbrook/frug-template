@@ -1,4 +1,5 @@
-import { manifestErrors, type KitManifest } from "../../worker/lib/kits";
+import { sitePages } from "../../worker/site/pages";
+import { manifestErrors, type KitManifest } from "../../worker/core/lib/kits";
 
 // One representative capture per page. Use synthetic local fixture IDs only.
 export type ShotRole = "visitor" | "user" | "admin";
@@ -30,13 +31,7 @@ export function shotPages(gateEnabled: boolean, kits: KitManifest[]): ShotPage[]
     { route: "/admin/analytics", role: "admin", dark: true },
     { route: "/admin/analytics/users/:id", role: "admin" },
   ];
-  // frugal:example:start
-  pages.push(
-    { route: "/notes", role: "user" },
-    { route: "/notes/new", role: "user", phone: true },
-    { route: "/notes/:id/edit", role: "user", dark: true },
-  );
-  // frugal:example:end
+  pages.push(...sitePages);
   for (const kit of kits) {
     const errors = manifestErrors(kit);
     if (errors.length) throw new Error(errors.join("\n"));

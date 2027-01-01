@@ -35,7 +35,7 @@ export async function launchChromium(): Promise<any> {
 
 /**
  * Sets the consent cookie to "allow nothing optional" (format in
- * worker/lib/consent.ts), so the banner never covers a screenshot and no
+ * worker/core/lib/consent.ts), so the banner never covers a screenshot and no
  * analytics are recorded for a scripted visit.
  */
 export async function skipConsentBanner(context: any, origin: string): Promise<void> {

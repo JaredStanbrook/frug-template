@@ -21,7 +21,7 @@
  *
  * What an upgrade does not touch:
  *   - drizzle/: migration numbers are per repo, so a template migration would
- *     collide with the site's own. The schema files in worker/schema/ are
+ *     collide with the site's own. The schema files in worker/core/schema/ are
  *     patched instead, and `npm run gen` writes this repo's migration for them.
  *     A data step hand-added to a template migration is not schema, so the
  *     template's new migrations are listed for copying it over.
@@ -31,19 +31,15 @@
  *   - kits/: the site's installed kits. Only kits/index.ts, the registry, is
  *     brought over, and only when the site has none yet (an upgrade across
  *     3.4.0, which introduced it): the template's is the empty one.
- *   - files this repo has deleted (the notes example, say): listed, skipped.
- * A file the template removes (or turns into a link) that this repo had
- * edited is removed too, or the patch would not apply at all: the edits stay
- * in git history, and the files are listed with the command that shows them.
- * Everything else is a three-way merge. Conflicts are left as markers in the
- * files, exactly as `git merge` leaves them.
+ * Merge release trees in memory so rename and deletion conflicts never
+ * partially update the site or advance its pin.
  */
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { examplePaths, stripBlocks } from "./lib/examples.ts";
+import { stripBlocks, withoutNoteSchema } from "./lib/examples.ts";
 
 const FILE = "frugal.json";
 const DEFAULT_TEMPLATE = "https://github.com/JaredStanbrook/frug-template";
@@ -151,12 +147,24 @@ const incomingExamples = (ref: string): string[] => {
 };
 
 // Diff two stripped trees so three-way merges also use a demo-free base.
-const strippedTree = (ref: string) => {
+const strippedTree = (ref: string, droppedNotes: boolean) => {
   const dir = mkdtempSync(join(tmpdir(), "frugal-index-"));
   const env = { ...process.env, GIT_INDEX_FILE: join(dir, "index") };
   const index = (args: string[]) => gitRaw(args, undefined, env).trim();
   try {
     index(["read-tree", ref]);
+    const paths = incomingExamples(ref);
+    if (droppedNotes) {
+      paths.push("worker/schema/note.schema.ts", "worker/features/notes/schema.ts");
+      const registry = "worker/site/schema.ts";
+      if (index(["ls-files", "--", registry])) {
+        const source = gitRaw(["show", ref + ":" + registry]);
+        const blob = git(["hash-object", "-w", "--stdin"], withoutNoteSchema(source));
+        index(["update-index", "--cacheinfo", "100644", blob, registry]);
+      }
+    }
+    if (paths.length)
+      index(["--literal-pathspecs", "rm", "--cached", "-qr", "--ignore-unmatch", "--", ...paths]);
     const files = spawnSync("git", ["grep", "--cached", "-lz", "-F", "frugal:example:"], {
       env,
       encoding: "utf8",
@@ -189,41 +197,25 @@ const upgrade = (record: TemplateRecord, target?: string) => {
   if (compare(to!, record.version) <= 0) return console.log(`Already on ${record.version}.`);
 
   const tags = [tag(record.version), tag(to!)];
-  const stripped = !examplePaths.some((path) => existsSync(path));
-  const range = stripped ? tags.map(strippedTree) : tags;
-  const excluded = stripped
-    ? [...NOT_PATCHED, ...examplePaths, ...incomingExamples(tags[1])]
-    : NOT_PATCHED;
+  const paths = incomingExamples(tags[0]);
+  const stripped = paths.length > 0 && !paths.some((path) => existsSync(path));
+  const droppedNotes =
+    !existsSync("worker/schema/note.schema.ts") && !existsSync("worker/features/notes/schema.ts");
+  const range = stripped ? tags.map((ref) => strippedTree(ref, droppedNotes)) : tags;
+  const registry = "kits/index.ts";
+  const addedRegistry = !existsSync(registry) && Boolean(git(["ls-tree", tags[1], "--", registry]));
 
-  // A file the template changed but this repo deleted cannot be patched, and
-  // one such file makes `git apply` refuse the whole patch. Skip and list them.
-  const changed = git(["diff", "--no-renames", "--name-status", ...range])
-    .split("\n")
-    .filter(Boolean)
-    .map((line) => {
-      const [kind, path] = line.split("\t");
-      return { kind, path };
-    })
-    .filter(({ path }) => !excluded.some((p) => path === p || path.startsWith(`${p}/`)));
-  const deletedHere = changed.filter(
-    ({ kind, path }) => kind !== "A" && tryGit(["cat-file", "-e", `HEAD:${path}`]) === null,
-  );
-  const skip = [...excluded, ...deletedHere.map((f) => f.path)];
-
-  // A deletion applies only to the exact text it removes, and one that fails
-  // makes `git apply` refuse the whole patch, so a removed file this repo had
-  // edited blocked every other change. (Turning a file into a symlink is a
-  // removal too.) Reset each to its old template text so the removal applies;
-  // the edits stay in HEAD.
-  const removedEdited = changed
-    .filter(({ kind }) => kind === "D" || kind === "T")
-    .map(({ path }) => path)
-    .filter((path) => {
-      const here = tryGit(["rev-parse", `HEAD:${path}`]);
-      return here !== null && here !== tryGit(["rev-parse", `${range[0]}:${path}`]);
-    });
-  if (removedEdited.length) git(["checkout", range[0], "--", ...removedEdited]);
-
+  // Replay only eligible template changes on a private index. Use a common
+  // parent even when the site has no Git ancestry in common with the template.
+  const dir = mkdtempSync(join(tmpdir(), "frugal-merge-"));
+  const env = { ...process.env, GIT_INDEX_FILE: join(dir, "index") };
+  const base = git([
+    "commit-tree",
+    git(["rev-parse", range[0] + "^{tree}"]),
+    "-m",
+    "Template base",
+  ]);
+  const site = git(["commit-tree", "HEAD^{tree}", "-p", base, "-m", "Site"]);
   const patch = gitRaw([
     "diff",
     "--binary",
@@ -231,46 +223,64 @@ const upgrade = (record: TemplateRecord, target?: string) => {
     ...range,
     "--",
     ".",
-    ...skip.map((p) => `:(exclude)${p}`),
+    ...NOT_PATCHED.map((p) => ":(exclude)" + p),
   ]);
-
-  let clean = true;
-  if (patch) {
-    try {
-      gitRaw(["apply", "--3way", "--whitespace=nowarn"], patch);
-    } catch {
-      clean = false;
+  try {
+    gitRaw(["read-tree", base], undefined, env);
+    if (patch) gitRaw(["apply", "--cached", "--whitespace=nowarn"], patch, env);
+    const incoming = git([
+      "commit-tree",
+      gitRaw(["write-tree"], undefined, env).trim(),
+      "-p",
+      base,
+      "-m",
+      "Template target",
+    ]);
+    const merge = spawnSync(
+      "git",
+      ["-c", "merge.renames=true", "merge-tree", "--write-tree", "--name-only", site, incoming],
+      { encoding: "utf8" },
+    );
+    const [tree, ...details] = merge.stdout.split("\n");
+    if (merge.status !== 0)
+      throw new Error(
+        ["Upgrade stopped. Resolve these paths before retrying:", ...details, merge.stderr].join(
+          "\n",
+        ),
+      );
+    // Include the pin and any first registry in the same all-or-nothing patch.
+    gitRaw(["read-tree", tree], undefined, env);
+    if (addedRegistry) {
+      const blob = git(["rev-parse", tags[1] + ":" + registry]);
+      gitRaw(["update-index", "--add", "--cacheinfo", "100644", blob, registry], undefined, env);
     }
+    const pin = git(
+      ["hash-object", "-w", "--stdin"],
+      JSON.stringify({ ...record, version: to }, null, 2) + "\n",
+    );
+    gitRaw(["update-index", "--add", "--cacheinfo", "100644", pin, FILE], undefined, env);
+    const result = gitRaw(["write-tree"], undefined, env).trim();
+    const changes = gitRaw(["diff", "--binary", "--find-renames", "HEAD", result]);
+    if (changes) gitRaw(["apply", "--index", "--whitespace=nowarn"], changes);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
-
-  // kits/ is the site's, but the template's code imports kits/index.ts, so a
-  // site upgrading across 3.4.0 needs the (empty) registry to build.
-  const registry = "kits/index.ts";
-  const theirs = tryGit(["cat-file", "-e", `${tag(to!)}:${registry}`]) !== null;
-  const addedRegistry = theirs && !existsSync(registry);
-  if (addedRegistry) {
-    mkdirSync("kits", { recursive: true });
-    writeFileSync(registry, gitRaw(["show", `${tag(to!)}:${registry}`]));
-    git(["add", registry]);
-  }
-
-  writeRecord({ ...record, version: to! });
-  git(["add", FILE]);
 
   console.log(`Applied template ${record.version} -> ${to}.\n`);
   console.log(changelogBetween(record.version, to!));
   console.log("");
-  if (deletedHere.length) {
-    console.log("Skipped, because this repo deleted them (port by hand if still wanted):");
-    for (const f of deletedHere) console.log(`  ${f.path}`);
-  }
-  if (removedEdited.length) {
-    console.log("Removed or replaced by the template, though this repo had edited them.");
-    console.log("Move any edit you still want to where the template now keeps it:");
-    for (const path of removedEdited) console.log(`  git diff ${range[0]} HEAD -- ${path}`);
-  }
   if (addedRegistry) console.log(`Added ${registry}, the starter kit registry (empty).`);
-  if (changed.some(({ path }) => path.startsWith("worker/schema/"))) {
+  if (
+    git([
+      "diff",
+      "--name-only",
+      ...range,
+      "--",
+      "worker/**/schema*.ts",
+      "worker/**/schema/*.ts",
+      "worker/core/schema/*.ts",
+    ])
+  ) {
     console.log("The schema changed: run `npm run gen` to write this repo's migration.");
   }
   // `npm run gen` only writes structure. A template migration can also carry a
@@ -290,11 +300,7 @@ const upgrade = (record: TemplateRecord, target?: string) => {
     console.log("INSERT, DELETE) into the migration `npm run gen` writes here:");
     for (const m of migrations) console.log(`  git show ${tag(to!)}:${m}`);
   }
-  if (!clean) {
-    console.log("Conflicts left as markers. Resolve them: git diff --name-only --diff-filter=U");
-  }
   console.log("Then: npm run build && npm test, and commit.");
-  if (!clean) process.exit(2);
 };
 
 /** For an unversioned repo: changed-line counts against each release. */

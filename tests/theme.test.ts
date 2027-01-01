@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { runInNewContext } from "node:vm";
 
-import { THEME_SCRIPT } from "../worker/lib/theme";
+import { THEME_SCRIPT } from "../worker/core/lib/theme";
 
 /**
  * The head script decides light or dark before the first paint, so a dark

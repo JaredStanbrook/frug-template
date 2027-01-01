@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, globSync, lstatSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { checkout } from "./lib/checkout.ts";
-import { examplePaths, stripBlocks } from "./lib/examples.ts";
+import { examplePaths, stripBlocks, withoutNoteSchema } from "./lib/examples.ts";
 
 const { values } = parseArgs({
   options: {
@@ -22,7 +22,7 @@ if (mode !== "site" && mode !== "setup") {
   throw new Error(`Refusing to strip examples. Check the site origin (${mode}).`);
 }
 
-const schema = "worker/schema/note.schema.ts";
+const schema = "worker/features/notes/schema.ts";
 const remove = examplePaths.filter((path) => existsSync(path));
 if (existsSync(schema)) {
   if (values["drop-notes"]) remove.push(schema);
@@ -36,7 +36,11 @@ for (const path of globSync([
   if (!lstatSync(path).isFile()) continue;
   const before = read(path);
   const lines: number[] = [];
-  const after = stripBlocks(before, path, lines);
+  let after = stripBlocks(before, path, lines);
+  if (values["drop-notes"] && path === "worker/site/schema.ts") {
+    after = withoutNoteSchema(after);
+    if (after !== before) updates.set(path, after);
+  }
   if (lines.length) updates.set(path, after);
   for (const line of lines) console.log(`${path}:${line}: example block`);
 }

@@ -1,4 +1,12 @@
-export const examplePaths = ["examples", "worker/notes-example.ts", "tests/demo.test.ts"];
+export const examplePaths = [
+  "examples",
+  "worker/features/notes/routes.tsx",
+  "worker/features/notes/views",
+  "worker/features/notes/service.ts",
+  "worker/features/notes/tools.ts",
+  "worker/features/notes/tests",
+  "tests/demo.test.ts",
+];
 
 export function stripBlocks(text: string, path: string, lines: number[] = []) {
   let start = 0;
@@ -18,3 +26,6 @@ export function stripBlocks(text: string, path: string, lines: number[] = []) {
   if (start) throw new Error(`${path}:${start}: unmatched example start`);
   return kept.join("");
 }
+
+export const withoutNoteSchema = (after: string) =>
+  after.replace(/^export \* from "\.\.\/features\/notes\/schema";$/m, "export {};");

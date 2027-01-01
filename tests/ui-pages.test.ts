@@ -1,11 +1,12 @@
+import { profileSections } from "../worker/site/profile";
 import { describe, it, expect, vi } from "vitest";
 import { Hono } from "hono";
 
 // These assertions cover the template pages independently of installed kits.
 vi.mock("../kits/index", () => ({ KITS: [] }));
 
-import { requirePermission } from "../worker/middleware/guard.middleware";
-import type { AppEnv } from "../worker/types";
+import { requirePermission } from "../worker/core/middleware/guard.middleware";
+import type { AppEnv } from "../worker/core/types";
 import { createMockData } from "./utils/fakeDb";
 import { createTestApp, get, env } from "./utils/uiApp";
 
@@ -241,7 +242,7 @@ describe("UI pages load", () => {
    * a `${...}` reaching the browser is unambiguous, wherever it came from.
    *
    * Write the whole class name, or map a value to complete names — see
-   * `gridColsFor` in worker/views/pages/authParts.tsx.
+   * `gridColsFor` in worker/core/views/pages/authParts.tsx.
    */
   it("renders no unevaluated template interpolation", async () => {
     const signedOut = createTestApp(null);
@@ -300,4 +301,27 @@ describe("UI pages load", () => {
       expect(one.strip, `${path} with one real method`).toBeUndefined();
     }
   });
+});
+
+it("keeps account controls and healthy sections when another section fails", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const start = profileSections.length;
+  try {
+    profileSections.push(
+      async () => {
+        throw new Error("private failure");
+      },
+      async () => ({ title: "Still available", content: "<unsafe>" }),
+    );
+    const response = await get(createTestApp(createMockData().users[0]), "/profile");
+    const body = await response.text();
+    expect(response.status).toBe(200);
+    expect(body).toContain("Still available");
+    expect(body).toContain("&lt;unsafe&gt;");
+    expect(body).toContain("<profile-password-modal");
+    expect(body).not.toContain("private failure");
+  } finally {
+    profileSections.splice(start);
+    log.mockRestore();
+  }
 });

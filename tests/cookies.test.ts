@@ -4,10 +4,10 @@ import { Hono } from "hono";
 // These assertions cover the template pages independently of installed kits.
 vi.mock("../kits/index", () => ({ KITS: [] }));
 
-import app from "../worker/app";
-import type { AppEnv } from "../worker/types";
-import { parseConsent, serializeConsent } from "../worker/lib/consent";
-import { offeredCategories } from "../worker/config/cookies.config";
+import app from "../worker/core/app";
+import type { AppEnv } from "../worker/core/types";
+import { parseConsent, serializeConsent } from "../worker/core/lib/consent";
+import { offeredCategories } from "../worker/core/config/cookies.config";
 import { createFakeDb, createMockData } from "./utils/fakeDb";
 
 /**

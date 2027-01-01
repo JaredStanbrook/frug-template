@@ -179,7 +179,7 @@ jobs:
             sql=$(git ls-files --others --exclude-standard 'drizzle/*.sql')
             test "$(cat "$sql")" = 'DROP TABLE `note`;'
           else
-            test -f worker/schema/note.schema.ts
+            test -f worker/features/notes/schema.ts
           fi
           touch DESIGN.md
           npm run lint

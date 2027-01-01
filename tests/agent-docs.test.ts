@@ -9,8 +9,8 @@ const skills = ".agents/skills";
 const limits: Record<string, number> = {
   "AGENTS.md": 4550,
   "worker/AGENTS.md": 1750,
-  "worker/views/AGENTS.md": 800,
-  "worker/components/AGENTS.md": 1700,
+  "worker/core/views/AGENTS.md": 800,
+  "worker/core/components/AGENTS.md": 1700,
   [`${skills}/frugal/SKILL.md`]: 1450,
   [`${skills}/htmx-guidance/SKILL.md`]: 650,
   [`${skills}/htmx-debugging/SKILL.md`]: 650,
@@ -27,7 +27,7 @@ it("keeps instruction entry points and the copy path small", () => {
   const copy = [
     "AGENTS.md",
     "worker/AGENTS.md",
-    "worker/views/AGENTS.md",
+    "worker/core/views/AGENTS.md",
     `${skills}/frugal/references/setup.md`,
   ];
   expect(Buffer.byteLength(copy.map(read).join("") + local)).toBeLessThan(8000);

@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { Hono } from "hono";
 
-import { requireSecrets } from "../worker/middleware/secrets.middleware";
-import { parseAuthConfig, validateAuthConfig } from "../worker/config/auth.config";
-import type { AppEnv } from "../worker/types";
+import { requireSecrets } from "../worker/core/middleware/secrets.middleware";
+import { parseAuthConfig, validateAuthConfig } from "../worker/core/config/auth.config";
+import type { AppEnv } from "../worker/core/types";
 
 /**
  * The guard that refuses to serve without JWT_SECRET.

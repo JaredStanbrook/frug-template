@@ -3,9 +3,9 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 vi.mock("../kits/index", () => ({ KITS: [] }));
 import { eq } from "drizzle-orm";
 
-import { users } from "../worker/schema/auth.schema";
-import { cleanPath } from "../worker/services/analytics.service";
-import { redactLinks } from "../worker/lib/utils";
+import { users } from "../worker/core/schema/auth.schema";
+import { cleanPath } from "../worker/core/services/analytics.service";
+import { redactLinks } from "../worker/core/lib/utils";
 import { createRealDb } from "./utils/realDb";
 import { createSiteApp } from "./utils/siteApp";
 

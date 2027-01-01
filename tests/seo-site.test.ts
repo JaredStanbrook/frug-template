@@ -4,12 +4,12 @@ import { Hono } from "hono";
 // These assertions cover the template pages independently of installed kits.
 vi.mock("../kits/index", () => ({ KITS: [] }));
 
-import app from "../worker/app";
-import type { AppEnv } from "../worker/types";
-import type { AppConfig } from "../worker/config/app.config";
-import { canonicalUrl } from "../worker/middleware/canonical-url.middleware";
-import { renderNotFound } from "../worker/views/pages/NotFound";
-import { jsonLdScript, resolveMeta } from "../worker/lib/seo";
+import app from "../worker/core/app";
+import type { AppEnv } from "../worker/core/types";
+import type { AppConfig } from "../worker/core/config/app.config";
+import { canonicalUrl } from "../worker/core/middleware/canonical-url.middleware";
+import { renderNotFound } from "../worker/core/views/pages/NotFound";
+import { jsonLdScript, resolveMeta } from "../worker/core/lib/seo";
 import { createFakeDb, createMockData } from "./utils/fakeDb";
 
 /**

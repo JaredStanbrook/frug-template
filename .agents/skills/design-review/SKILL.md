@@ -23,7 +23,7 @@ Input: the paths to review, and whether they need sign-in.
 4. Inspect representative PNGs in `design/shots/` across roles, themes and
    widths, plus failures and suspect states. Identify the images inspected. A harness that cannot read images cannot do this step: say
    so, and report only what the `!` lines and the code show.
-5. For each finding, find the view that renders it (`worker/views/`) and the
+5. For each finding, find the view that renders it (feature views/, worker/site/ or worker/core/views/) and the
    line.
 6. In the views behind those pages, check what was adapted from a component
    library (the frugal skill's `references/discovery.md`): a file that starts

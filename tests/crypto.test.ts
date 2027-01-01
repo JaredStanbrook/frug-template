@@ -6,8 +6,8 @@ import {
   hashPassword,
   needsRehash,
   verifyPassword,
-} from "../worker/lib/crypto";
-import { parseHashIterations } from "../worker/config/auth.config";
+} from "../worker/core/lib/crypto";
+import { parseHashIterations } from "../worker/core/config/auth.config";
 
 /**
  * Cloudflare's WebCrypto refuses PBKDF2 above 100,000 rounds. Node's does not,

@@ -20,6 +20,6 @@ Claude Code. Do not add project rules here: put them in `AGENTS.md`.
   cloud (web) sessions, so `npm install` and `wrangler types` have already
   run there.
 - `.mcp.json` connects the HyperUI MCP server.
-- Nested `AGENTS.md` files (`worker/`, `worker/views/`, `worker/components/`)
+- Nested `AGENTS.md` files (`worker/`, `worker/core/views/`, `worker/core/components/`)
   load when Claude Code reads a file in that folder, as long as the folder has
   no `CLAUDE.md` of its own. Do not add one there.

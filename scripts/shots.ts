@@ -38,7 +38,7 @@ import { parseArgs } from "node:util";
 import { launchChromium, SIZES, skipConsentBanner, type SizeName } from "./lib/browser";
 import { shotPages, type ShotRole } from "./lib/shot-pages";
 import { installedKits } from "./lib/kit";
-import { isGateEnabled } from "../worker/services/access-gate.service";
+import { isGateEnabled } from "../worker/core/services/access-gate.service";
 import { parseDevVars, slug, staticRoutes, wranglerVar } from "./lib/design";
 
 const ROOT = new URL("..", import.meta.url).pathname;
@@ -91,10 +91,7 @@ if (
 ) {
   fail("--inventory uses local fixtures and defines its own paths, sessions, sizes and themes.");
 }
-const fixtureKeys: Record<string, string> = {};
-// frugal:example:start
-fixtureKeys["/notes/:id/edit"] = "SHOTS_NOTE_ID";
-// frugal:example:end
+import { fixtureKeys, siteSitemap } from "../worker/site/pages";
 const inventory = values.inventory
   ? shotPages(
       isGateEnabled({
@@ -109,7 +106,9 @@ const inventory = values.inventory
   : undefined;
 const paths =
   inventory?.map((entry) => entry.path) ??
-  (positionals.length ? positionals : staticRoutes(read("worker/routes/seo.ts")));
+  (positionals.length
+    ? positionals
+    : [...staticRoutes(read("worker/core/routes/seo.ts")), ...siteSitemap.map((page) => page.loc)]);
 if (paths.length === 0) fail("No pages: pass paths, or list some in STATIC_ROUTES.");
 
 const base = new URL(values.url!);

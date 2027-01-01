@@ -5,7 +5,7 @@ import { sign } from "hono/jwt";
 import { eq } from "drizzle-orm";
 import * as OTPAuth from "otpauth";
 
-import { Auth } from "../worker/services/auth.service";
+import { Auth } from "../worker/core/services/auth.service";
 import {
   credentials,
   loginPasskeyVerifySchema,
@@ -13,12 +13,12 @@ import {
   registerUserSchema,
   users,
   verificationCodes,
-} from "../worker/schema/auth.schema";
-import { firstIssue } from "../worker/lib/validator";
-import { sessions } from "../worker/schema/session.schema";
-import { userRoles } from "../worker/schema/roles.schema";
-import { hashPassword } from "../worker/lib/crypto";
-import type { AuthConfig } from "../worker/config/auth.config";
+} from "../worker/core/schema/auth.schema";
+import { firstIssue } from "../worker/core/lib/validator";
+import { sessions } from "../worker/core/schema/session.schema";
+import { userRoles } from "../worker/core/schema/roles.schema";
+import { hashPassword } from "../worker/core/lib/crypto";
+import type { AuthConfig } from "../worker/core/config/auth.config";
 import { createRealDb } from "./utils/realDb";
 
 /**

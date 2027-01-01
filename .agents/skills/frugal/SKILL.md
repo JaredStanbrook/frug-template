@@ -20,13 +20,12 @@ Strip examples first in design Stage 2 after approval. Keep them for as-is and s
 Read [references/template-upgrade.md](references/template-upgrade.md) before
 running the upgrade command. Compare the pinned and target releases and read
 the commits between them. Use the site's implementation when changes overlap,
-and adapt applicable template fixes to it. Review skipped paths and cleanly
-merged changes as well as conflicts. Evaluate reusable site improvements for
+and adapt applicable template fixes to it. Review the move map and verify clean merges. Evaluate reusable site improvements for
 a separate template contribution.
 
 ## Major feature
 
-Identify the affected routes, data, ownership and UI. Follow the
+Build in worker/features/<name>/ and register in worker/site/. Follow the
 [registration checklist](references/registration.md) for each vertical
 slice. Use worker/AGENTS.md to select just the relevant backend and frontend
 sections. For new pages, a new look or a major restyle use the

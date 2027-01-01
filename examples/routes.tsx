@@ -3,7 +3,7 @@ import type { AppEnv } from "@server/types";
 import { sites } from "./sites";
 
 /**
- * /examples and /examples/<site>. Mounted by worker/app.tsx under
+ * /examples and /examples/<site>. Mounted by worker/core/app.tsx under
  * `npm run dev` only, so none of this reaches a deployed worker.
  */
 export const renderExample = (c: Context<AppEnv>) => {

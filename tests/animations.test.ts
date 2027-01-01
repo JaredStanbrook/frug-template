@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 /**
- * The GSAP lifecycle manager (worker/components/lib/animations.ts): one
+ * The GSAP lifecycle manager (worker/core/components/lib/animations.ts): one
  * context per element, reverted once the element leaves the DOM, never
  * started twice, and never started under reduced motion.
  */
@@ -25,7 +25,7 @@ let matches: FakeEl[] = [];
 vi.stubGlobal("document", Object.assign(documentEvents, { querySelectorAll: () => matches }));
 
 const { registerAnimation, scan, sweep, revertAll } =
-  await import("../worker/components/lib/animations");
+  await import("../worker/core/components/lib/animations");
 
 type FakeEl = { id: string; isConnected: boolean };
 const el = (id: string): FakeEl => ({ id, isConnected: true });

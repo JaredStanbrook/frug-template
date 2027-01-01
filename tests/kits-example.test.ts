@@ -20,9 +20,9 @@ vi.mock("../kits/index", async () => ({
   ],
 }));
 
-import app from "../worker/app";
-import { TOOLS } from "../worker/mcp/tools";
-import type { AppEnv } from "../worker/types";
+import app from "../worker/core/app";
+import { TOOLS } from "../worker/core/mcp/tools";
+import type { AppEnv } from "../worker/core/types";
 import { createFakeDb, createMockData } from "./utils/fakeDb";
 import { createMemoryKv } from "./utils/memoryKv";
 

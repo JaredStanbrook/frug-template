@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 
-import { resolveMeta, robotsTxt, sitemapXml } from "../worker/lib/seo";
-import type { AppConfig } from "../worker/config/app.config";
+import { resolveMeta, robotsTxt, sitemapXml } from "../worker/core/lib/seo";
+import type { AppConfig } from "../worker/core/config/app.config";
 
 const app: AppConfig = {
   name: "Test App",

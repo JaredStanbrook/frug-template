@@ -4,10 +4,10 @@ import { Hono } from "hono";
 // These assertions cover the template pages independently of installed kits.
 vi.mock("../kits/index", () => ({ KITS: [] }));
 
-import app from "../worker/app";
-import type { AppEnv } from "../worker/types";
-import { accessLink } from "../worker/schema/access.schema";
-import { openLink, linkState, gateMode } from "../worker/services/access-gate.service";
+import app from "../worker/core/app";
+import type { AppEnv } from "../worker/core/types";
+import { accessLink } from "../worker/core/schema/access.schema";
+import { openLink, linkState, gateMode } from "../worker/core/services/access-gate.service";
 import { createRealDb } from "./utils/realDb";
 
 /**

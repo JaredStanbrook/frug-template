@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-import { ICONS } from "../worker/components/lib/icons";
+import { ICONS } from "../worker/core/components/lib/icons";
 
 /**
  * Icons are imported individually so the bundle carries ~30 of Lucide's ~1600
@@ -72,7 +72,7 @@ describe("icon registry", () => {
 
     expect(
       missing,
-      `Unregistered icons. Import them in worker/components/lib/icons.ts:\n  ${missing.join("\n  ")}`,
+      `Unregistered icons. Import them in worker/core/components/lib/icons.ts:\n  ${missing.join("\n  ")}`,
     ).toEqual([]);
   });
 

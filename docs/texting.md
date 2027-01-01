@@ -49,12 +49,12 @@ texts are as good as a password.
 Six digits, stored hashed in `verification_codes`, valid five minutes, one use.
 One is sent a minute at most, per person and purpose, so nobody can flood a
 phone. After five wrong tries the code is dropped and a new one is needed.
-See `worker/services/otp.service.ts`. Emailed sign-in codes work the same way.
+See `worker/core/services/otp.service.ts`. Emailed sign-in codes work the same way.
 
 A texted code proves the phone, which is one factor. Signing in by text does
 not count as two factors for MCP consent, even with an authenticator code.
 
 ## Sending your own texts
 
-`sendText(c.env, { to, body })` from `worker/services/sms.service.ts`. It
+`sendText(c.env, { to, body })` from `worker/core/services/sms.service.ts`. It
 returns `false` rather than throwing when a text could not be sent.

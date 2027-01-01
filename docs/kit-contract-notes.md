@@ -10,15 +10,15 @@ under **Plan impact**.
 - **Hono 4** on Cloudflare Workers. `worker/index.ts` builds the worker: global
   middleware (logger, CORS, canonical URL, `requireSecrets`, config, db, auth)
   and then `worker.route("/", routes)`.
-- `worker/app.tsx` mounts every router **by hand, in order**: `seoRoute`, `/dev`,
+- `worker/core/app.tsx` mounts every router **by hand, in order**: `seoRoute`, `/dev`,
   MCP protocol routes, then `globalRenderer`, then `accessGate`, then the
   feature routers (`/admin` sub-app with `requireRole("admin")`, auth pages,
   `/notes`, `/profile`), then `/api/*`. Order matters: anything after
   `accessGate` sits behind the optional invitation gate.
-- Feature routers are `new Hono<AppEnv>()` exported from `worker/routes/*.tsx`,
+- Feature routers are `new Hono<AppEnv>()` exported from `worker/core/routes/*.tsx`,
   guarded with `requireUser` / `requireRole` / `requirePermission`. Row-level
   checks go through `AccessControl.authorize(user, resource, action, ownerId?)`
-  (`worker/services/access.service.ts`), whose `Resource` type is a closed
+  (`worker/core/services/access.service.ts`), whose `Resource` type is a closed
   union (`"notes" | "access"`).
 - `app.tsx` exports `AppType` for the typed RPC client.
 
@@ -35,18 +35,18 @@ under **Plan impact**.
 
 ## 2. Views and HTMX
 
-- **No template engine.** Views are Hono JSX components (`worker/views/`),
+- **No template engine.** Views are Hono JSX components (`worker/core/views/`),
   imported directly by routes. There is nothing to "register" for kit views:
   a kit imports its own components, and `@views/*` for template ones.
 - `c.render(jsx, { title, description, … })` wraps content in
-  `worker/views/Layout.tsx` via `globalRenderer` (`worker/middleware/renderer.middleware.tsx`).
-- HTMX: `htmxResponse(c, title, fragment, fullPage?)` in `worker/lib/htmx-helpers.ts`
+  `worker/core/views/Layout.tsx` via `globalRenderer` (`worker/core/middleware/renderer.middleware.tsx`).
+- HTMX: `htmxResponse(c, title, fragment, fullPage?)` in `worker/core/lib/htmx-helpers.ts`
   returns the fragment for `HX-Request-Type: partial`, the full page otherwise.
   Toasts: `htmxToast` (same response), `flashToast` (across a redirect);
   also `htmxRedirect`, `htmxTrigger`, `htmxPushUrl`.
 - **Caveat:** the layout uses `hx-boost`, so ordinary navigation also sends
   `HX-Request`. The notes feature distinguishes a real fragment swap by
-  `HX-Target` in `tag#id` format (`examples/notes-demo/routes.tsx`). Kits with
+  `HX-Target` in `tag#id` format (`worker/features/notes/routes.tsx`). Kits with
   targeted fragments must do the same, or a boosted
   link gets a bare fragment.
 - Styling is Tailwind v4 + daisyUI tokens (`worker/index.css`). Tailwind's
@@ -59,10 +59,10 @@ point E6.
 
 ## 3. Database and migrations
 
-- **D1 (SQLite) + Drizzle ORM.** Tables in `worker/schema/*.ts`, Zod validators
+- **D1 (SQLite) + Drizzle ORM.** Tables in `worker/core/schema/*.ts`, Zod validators
   derived with `drizzle-zod`. `c.var.db` is the Drizzle client.
 - Migrations are **generated**, never hand-written: `npm run gen` runs
-  `drizzle-kit generate` over `drizzle.config.ts` (`schema: ./worker/schema/*.ts`)
+  `drizzle-kit generate` over `drizzle.config.ts` (`schema: ./worker/core/schema/*.ts`)
   into `drizzle/` (SQL + `drizzle/meta/` snapshots and journal).
 - They are **applied by Wrangler**: `wrangler d1 migrations apply DB` (local,
   `npm run migrate:local`) and `--remote` inside `npm run deploy`. Wrangler
@@ -89,10 +89,10 @@ deploy**. See open question Q4.
 
 ## 4. MCP tools
 
-- `/mcp` is a stateless MCP server behind OAuth (`worker/mcp/server.ts`).
+- `/mcp` is a stateless MCP server behind OAuth (`worker/core/mcp/server.ts`).
 - Tools are data: `defineTool({ name, title, description, scope?, permission?,
-inputSchema, outputSchema, run })` (`worker/mcp/tools/define.ts`), collected
-  in the `TOOLS` array in `worker/mcp/tools/index.ts`.
+inputSchema, outputSchema, run })` (`worker/core/mcp/tools/define.ts`), collected
+  in the `TOOLS` array in `worker/core/mcp/tools/index.ts`.
 - `createServer()` registers only tools the caller's live permissions allow
   (`canUse`). The OAuth scope catalogue (`SCOPES`, `READ_SCOPES`) is derived
   from `TOOLS`, and `:write` scopes are audit-logged automatically.
@@ -103,18 +103,18 @@ scopes, consent and audit follow. Kit scopes should be `crm:read` /
 
 ## 5. Nav, settings, env vars, permissions
 
-- **Nav:** `menuConfig` in `worker/views/components/NavBar.tsx`, keyed by role
+- **Nav:** `menuConfig` in `worker/core/views/components/NavBar.tsx`, keyed by role
   (`default`, `user`, `admin`), shared by the nav and the footer.
 - **Config:** non-secret settings are `vars` in `wrangler.jsonc`; secrets and
   local overrides in `.dev.vars` (template: `.dev.vars.example`); production
-  secrets via `wrangler secret put`. `worker/config/*.ts` parses them per
+  secrets via `wrangler secret put`. `worker/core/config/*.ts` parses them per
   request. There is **no `.env` / `.env.example`**. Types come from the
   generated `worker-configuration.d.ts` (`wrangler types`).
 - **RBAC is config:** `ROLES_AVAILABLE`, `PERMISSIONS_AVAILABLE`,
   `ROLES_INHERENT` in `wrangler.jsonc` vars, parsed in
-  `worker/config/auth.config.ts`.
+  `worker/core/config/auth.config.ts`.
 - Other manual registration a feature needs today (from `AGENTS.md`): the
-  `Resource` union, the `/dev` DB inspector table list (`worker/routes/dev.tsx`),
+  `Resource` union, the `/dev` DB inspector table list (`worker/core/routes/dev.tsx`),
   `tests/ui-pages.test.ts`, and `STATIC_ROUTES` for public SEO pages.
 
 **Plan impact:**
@@ -168,17 +168,17 @@ points ship as minor release 3.4.0).
 
 Each is generic: the template works unchanged with no kits.
 
-| #   | Extension point                                                                                                                                                                                                                                                                                                                                                     | Template files touched                                                           |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| E1  | **Kit registry.** `kits/index.ts` (committed) exports `KITS: Kit[]`, written by `npm run kit sync` (and by `add`/`remove`) as static imports of each `kits/<name>/index.ts`. Template ships it empty. A kit's `index.ts` exports `{ manifest, routes?, tools?, nav? }`. Works under Vite, Vitest and Wrangler.                                                      | new `kits/index.ts`, `kits/.gitkeep`                                             |
-| E2  | **Manifest validator** (`worker/lib/kits.ts`, pure TS, shared by the worker and `scripts/kit.ts`): name/prefix rules, `frug` range vs `frugal.json`, duplicate name/prefix, tool-name prefix.                                                                                                                                                                       | new file                                                                         |
-| E3  | **Routes.** `app.tsx` mounts each kit's router at `routePrefix`, after `accessGate` and before `/api`, so kits get the renderer, gate, and auth. Duplicate prefixes, or a prefix that shadows a core route, throw at module load (a failed deploy/dev start, not a 500 per request).                                                                                | `worker/app.tsx`                                                                 |
-| E4  | **Schema/migrations.** `drizzle.config.ts` schema becomes `["./worker/schema/*.ts", "./kits/*/schema/*.ts"]`. Tables prefixed `<name>_`, checked by the validator. Migrations generated and applied by the existing scripts.                                                                                                                                        | `drizzle.config.ts`                                                              |
-| E5  | **MCP and RBAC.** `TOOLS` appends kit tools (prefix `<name>_` enforced). `parseAuthConfig` unions manifest `permissions` into `PERMISSIONS_AVAILABLE`; manifest `grants` (e.g. `{ "user": ["crm.read"] }`) give default roles kit permissions without editing `wrangler.jsonc`. `Resource` widened to accept kit resources.                                         | `worker/mcp/tools/index.ts`, `worker/config/auth.config.ts`, `access.service.ts` |
-| E6  | **Nav and bare-UI styles.** `getMenuItems` appends kit `nav` entries filtered by their `roles`. Layout wraps kit pages in a `data-kit` container, and `worker/index.css` gives classless elements inside it token-based defaults (headings, tables, forms, buttons, dialog), so a bare kit looks like the site in both themes and a restyle can drop the attribute. | `NavBar.tsx`, `Layout.tsx` or renderer, `worker/index.css`                       |
-| E7  | **Env check.** At first request (Workers have no boot hook), log one warning per missing `required` kit env key; `npm run kit doctor` reports the same from `.dev.vars`.                                                                                                                                                                                            | `worker/lib/kits.ts`                                                             |
-| E8  | **Tooling reach.** `tsconfig.json` include adds `kits/**/*`; Vitest already finds kit tests; `/dev` inspector lists kit tables from the registry; `tests/ui-pages.test.ts` iterates kit nav paths.                                                                                                                                                                  | `tsconfig.json`, `worker/routes/dev.tsx`, `tests/ui-pages.test.ts`               |
-| E9  | **`kits/_example`** (route, nav item, one table, one MCP tool) used only by tests. Kept out of the real registry; tests build a registry containing it, so a fresh site never ships it.                                                                                                                                                                             | new folder, new tests                                                            |
+| #   | Extension point                                                                                                                                                                                                                                                                                                                                                     | Template files touched                                                                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| E1  | **Kit registry.** `kits/index.ts` (committed) exports `KITS: Kit[]`, written by `npm run kit sync` (and by `add`/`remove`) as static imports of each `kits/<name>/index.ts`. Template ships it empty. A kit's `index.ts` exports `{ manifest, routes?, tools?, nav? }`. Works under Vite, Vitest and Wrangler.                                                      | new `kits/index.ts`, `kits/.gitkeep`                                                       |
+| E2  | **Manifest validator** (`worker/core/lib/kits.ts`, pure TS, shared by the worker and `scripts/kit.ts`): name/prefix rules, `frug` range vs `frugal.json`, duplicate name/prefix, tool-name prefix.                                                                                                                                                                  | new file                                                                                   |
+| E3  | **Routes.** `app.tsx` mounts each kit's router at `routePrefix`, after `accessGate` and before `/api`, so kits get the renderer, gate, and auth. Duplicate prefixes, or a prefix that shadows a core route, throw at module load (a failed deploy/dev start, not a 500 per request).                                                                                | `worker/core/app.tsx`                                                                      |
+| E4  | **Schema/migrations.** `drizzle.config.ts` schema becomes `["./worker/core/schema/*.ts", "./kits/*/schema/*.ts"]`. Tables prefixed `<name>_`, checked by the validator. Migrations generated and applied by the existing scripts.                                                                                                                                   | `drizzle.config.ts`                                                                        |
+| E5  | **MCP and RBAC.** `TOOLS` appends kit tools (prefix `<name>_` enforced). `parseAuthConfig` unions manifest `permissions` into `PERMISSIONS_AVAILABLE`; manifest `grants` (e.g. `{ "user": ["crm.read"] }`) give default roles kit permissions without editing `wrangler.jsonc`. `Resource` widened to accept kit resources.                                         | `worker/core/mcp/tools/index.ts`, `worker/core/config/auth.config.ts`, `access.service.ts` |
+| E6  | **Nav and bare-UI styles.** `getMenuItems` appends kit `nav` entries filtered by their `roles`. Layout wraps kit pages in a `data-kit` container, and `worker/index.css` gives classless elements inside it token-based defaults (headings, tables, forms, buttons, dialog), so a bare kit looks like the site in both themes and a restyle can drop the attribute. | `NavBar.tsx`, `Layout.tsx` or renderer, `worker/index.css`                                 |
+| E7  | **Env check.** At first request (Workers have no boot hook), log one warning per missing `required` kit env key; `npm run kit doctor` reports the same from `.dev.vars`.                                                                                                                                                                                            | `worker/core/lib/kits.ts`                                                                  |
+| E8  | **Tooling reach.** `tsconfig.json` include adds `kits/**/*`; Vitest already finds kit tests; `/dev` inspector lists kit tables from the registry; `tests/ui-pages.test.ts` iterates kit nav paths.                                                                                                                                                                  | `tsconfig.json`, `worker/core/routes/dev.tsx`, `tests/ui-pages.test.ts`                    |
+| E9  | **`kits/_example`** (route, nav item, one table, one MCP tool) used only by tests. Kept out of the real registry; tests build a registry containing it, so a fresh site never ships it.                                                                                                                                                                             | new folder, new tests                                                                      |
 
 Also needed: `npm run template -- upgrade` must leave `kits/` alone (add it to
 `NOT_PATCHED`), since the folder belongs to the site.

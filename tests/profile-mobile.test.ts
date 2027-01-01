@@ -3,7 +3,7 @@ import {
   internationalMobile,
   mobileCountries,
   mobileDraft,
-} from "../worker/components/lib/profile-mobile";
+} from "../worker/core/components/lib/profile-mobile";
 
 describe("profile mobile picker", () => {
   it("offers country calling codes and loads the saved number into its country and local fields", () => {

@@ -6,7 +6,7 @@ template (AI developer tools and the platforms around them), under a made-up
 brand with original copy.
 
 Run `npm run dev` and open `/examples`. The pages exist only under the dev
-server: `worker/app.tsx` mounts them when `import.meta.env.DEV` is true, so a
+server: `worker/core/app.tsx` mounts them when `import.meta.env.DEV` is true, so a
 build leaves them out of the worker. A site that does not want them deletes
 this folder and that one route. Tailwind still scans these files, so their
 classes are in the stylesheet until then.
@@ -129,7 +129,7 @@ filled button.
 ## Using one in a real site
 
 1. Copy the component (and any `ui/` part it imports) into
-   `worker/views/components/sections/`.
+   `worker/core/views/components/sections/`.
 2. Use it from your page with your own content. It already reads your
    theme's tokens, so it takes your brand with no changes.
 3. If you copy a whole example, copy its `theme.ts` values into `:root` and

@@ -158,7 +158,7 @@ loaded with `hx-trigger="revealed"`. **Pitfall:** cards inside cards.
 
 The fixed header from `NavBar.tsx`: name on the left, sections in the middle
 on wide screens, one action and the account on the right, and a menu on a
-phone. Add links through `menuConfig`, not new markup. It carries the
+phone. Add links in worker/site/navigation.ts. It carries the
 wayfinding, so pages need no "browse" buttons.
 
 ### hero
@@ -166,7 +166,7 @@ wayfinding, so pages need no "browse" buttons.
 Only on a marketing page that has nothing to show yet. One line naming what
 it is, one sentence, one action, and a real picture of the product rather
 than an illustration. Never on the home page of a site that has its content
-([content-first pages](../../../../worker/views/AGENTS.md#pages-open-on-their-content)).
+([content-first pages](../../../../worker/core/views/AGENTS.md#pages-open-on-their-content)).
 
 ### features
 
@@ -214,8 +214,8 @@ content. Repeating the nav's main action is enough.
 
 ### footer
 
-`worker/views/components/Footer.ts`, rendered by `Layout.tsx`: the name and
-tagline beside a Pages column (the nav's own `menuConfig` links) and an
+`worker/core/views/components/Footer.ts`, rendered by `Layout.tsx`: the name and
+tagline beside a Pages column (the same links as the nav) and an
 Account column, then a bar with the copyright, the cookie link, the
 appearance switch and Back to top. Add a column there for what the nav does
 not carry (contact, status, source), not a sitemap of everything.

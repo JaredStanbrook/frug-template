@@ -4,8 +4,8 @@ Use the locked htmx version and read the installed
 [guidance](../node_modules/htmx.org/dist/skills/htmx-guidance.md) or
 [debugging](../node_modules/htmx.org/dist/skills/htmx-debugging.md) skill.
 The bundled example shows the pattern in its
-[Notes views](https://github.com/JaredStanbrook/frug-template/blob/main/examples/notes-demo/NoteComponents.tsx),
-[Notes routes](https://github.com/JaredStanbrook/frug-template/blob/main/examples/notes-demo/routes.tsx)
+[Notes views](https://github.com/JaredStanbrook/frug-template/blob/main/worker/features/notes/views/NoteComponents.tsx),
+[Notes routes](https://github.com/JaredStanbrook/frug-template/blob/main/worker/features/notes/routes.tsx)
 and [browser tests](https://github.com/JaredStanbrook/frug-template/blob/main/tests/demo.test.ts).
 Open the matching local files when the example is installed.
 

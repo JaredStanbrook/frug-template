@@ -4,7 +4,7 @@ import {
   sendEmail,
   sendEmailResult,
   emailFlowsAvailable,
-} from "../worker/services/email.service";
+} from "../worker/core/services/email.service";
 
 const message = linkEmail({
   to: "member@example.com",

@@ -61,7 +61,7 @@ minimum you need before writing a schema:
 - What the app is for, in a sentence.
 - **The one thing:** the single most important content on the site, what a
   visitor came for. The first page opens on it (see "Pages open on their
-  content" in `worker/views/AGENTS.md`). If the brief does not name it, ask; do not guess.
+  content" in `worker/core/views/AGENTS.md`). If the brief does not name it, ask; do not guess.
 - The main objects, and which belongs to which.
 - Who has accounts, and what different roles may do.
 - Whether anything is public to signed-out visitors.
@@ -141,8 +141,7 @@ and put site grants outside so stripping preserves them.
   each object.
 - `ROLES_INHERENT` — which role gets which permissions.
 
-Keep the resource names identical to the `Resource` union in
-`worker/services/access.service.ts`.
+Use worker/site/permissions.ts for feature permissions and grants.
 
 Verify before moving on:
 
@@ -155,7 +154,7 @@ pasted — this is the cheapest place to catch a typo.
 
 ## Step 3 — Model the domain
 
-One file per object in `worker/schema/`, following backend.md. Get the
+Follow registration.md and backend.md for each feature schema. Get the
 whole model in before generating migrations, so the first migration is one
 coherent schema rather than a chain of edits.
 

@@ -10,6 +10,22 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [8.1.0] - 2027-01-01
+
+MCP tools can now require a role during consent, discovery and calls.
+For a role-protected route, set `requiredRole` on its tool as described in
+[the MCP guide](.agents/skills/frugal/references/mcp.md). Existing tools
+keep their access rules. No new variables, migrations or backfills.
+Sites upgrading from before version 8 should use the [v8 bootstrap](docs/upgrade-8.md).
+
+## [8.0.0] - 2027-01-01
+
+Use the [v8 upgrade guide](docs/upgrade-8.md) **before running upgrade**.
+Older scripts can lose edits on moves. Core moved into worker/core, site
+registration into worker/site and the removable Notes example into
+worker/features/notes. Port custom imports and registrations and check kit
+compatibility. No new bindings, schema changes or backfills are required.
+
 ## [7.1.7] - 2027-01-01
 
 - Access link and Notes dates now follow `APP_TIMEZONE`. Pass the site timezone

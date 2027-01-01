@@ -115,7 +115,7 @@ function fromCode(): string {
       [...faces].map(([family, f]) => `${family} ${f.weights.join("/")}`).join("; ") ||
       "none; system fonts"
     }`,
-    `- Components: ${list("worker/views/components").join(", ")}`,
+    `- Components: ${list("worker/core/views/components").join(", ")}`,
     "",
     "### Colour tokens",
     "",

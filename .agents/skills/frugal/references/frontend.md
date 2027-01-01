@@ -16,7 +16,7 @@ Confusing them is the most common source of frontend bugs here.
 
 ## The two halves
 
-|          | `worker/views/`                            | `worker/components/`         |
+|          | `worker/core/views/`                            | `worker/core/components/`         |
 | -------- | ------------------------------------------ | ---------------------------- |
 | Runs     | In the Worker, per request                 | In the browser               |
 | Is       | Hono JSX → an HTML string                  | Lit custom elements          |
@@ -37,9 +37,7 @@ handler props. A view is a pure function of props that returns markup.
 Group by feature. Export the page, list and individual rows separately
 for swaps. Use class, not className. Follow the file's
 JSX or hono/html style. Tagged html escapes values and renders arrays in order.
-Keep pages in worker/views/pages/, shared atoms in worker/views/components/
-and helpers in worker/views/lib/utils.ts. Follow frugal Where to work for
-props, formatting and swap IDs.
+Keep feature pages in views/ and reuse shared components from @views.
 
 ## HTMX
 
@@ -79,10 +77,7 @@ Two things to get right:
 - **`createRenderRoot() { return this; }`** — renders into the light DOM.
   Without it, Shadow DOM isolates the element from Tailwind and every class is
   inert.
-- **Register it in `worker/components/main.ts`** with a bare
-  `import "./ui/ThingPicker";`, or the custom element is never defined and the
-  tag renders as nothing. For heavier, page-specific elements, use the lazy
-  `import()` pattern at the bottom of that file.
+- Follow registration.md for site islands. Use lazy imports for page-specific elements.
 
 Attributes are strings; declare `{ type: Number }` or `{ type: Boolean }` to
 coerce, and use `attribute: "selected-id"` for hyphenated names.
@@ -93,7 +88,7 @@ Two modes, chosen per element:
 
 - **Light DOM (the default here).** A stateful island that is part of the
   page: `createRenderRoot() { return this; }`, styled with Tailwind theme
-  classes like any view. Every element in `worker/components/` does this.
+  classes like any view. Every element in `worker/core/components/` does this.
 - **Shadow DOM.** A self-contained widget whose insides must not leak or be
   restyled by the page (an embeddable player, a chart). Tailwind classes do
   not reach inside it, so style it with `static styles` that read the theme's
@@ -130,7 +125,7 @@ hard-coded colours: they are what keeps light and dark working in there.
 
 Animation that CSS cannot do (timelines, scrubbed scroll, pointer-following
 with `gsap.quickTo()`) goes through `registerAnimation(selector, init)` in
-`worker/components/lib/animations.ts`. It runs `init` inside a
+`worker/core/components/lib/animations.ts`. It runs `init` inside a
 `gsap.context()` scoped to each match, reverts it once HTMX swaps the
 element out (an `hx-preserve` element keeps its context), starts new matches
 after each swap, refreshes ScrollTrigger, clears ScrollTrigger's scroll
@@ -138,7 +133,7 @@ memory before a View Transition, and starts nothing under reduced motion.
 GSAP is a lazy chunk, fetched only on a page with a match.
 
 ```ts
-// worker/components/animations/hero.ts, imported from main.ts
+// worker/core/components/animations/hero.ts, imported from main.ts
 import { registerAnimation } from "../lib/animations";
 
 registerAnimation("[data-anim=hero]", (el, { gsap }) => {
@@ -163,7 +158,7 @@ Attach ScrollTrigger to the timeline, not to its tweens, and avoid `pin`
 inside `#main-content`, which boosted navigations swap with a transition.
 Plain scroll reveals stay on the CSS `data-reveal` system (`lib/motion.ts`).
 
-Talking to the API: `worker/components/lib/utils.ts` exports `api`, a Hono RPC
+Talking to the API: `worker/core/components/lib/utils.ts` exports `api`, a Hono RPC
 client built from the `AppType` exported by `app.tsx`, so client calls are
 typed against the real routes. It also exports `toast`, `redirectWithToast`,
 `getFlashToast` and `getErrorMessage`. Use `getErrorMessage(res)` rather than
@@ -171,7 +166,7 @@ reading `res.json()` inline — it handles non-JSON error bodies.
 
 ## The layout shell
 
-`worker/views/Layout.tsx` wraps every SSR response, via
+`worker/core/views/Layout.tsx` wraps every SSR response, via
 `renderer.middleware.tsx`. It renders `<theme-provider>`, the `NavBar`,
 `<main hx-boost:inherited="true" id="main-content">`, `<div id="modal-container">`,
 `<app-toaster>` and the footer, and links the stylesheet and client bundle.
@@ -184,10 +179,7 @@ Anything the shell needs on every page — the signed-in user, branding, a globa
 count — is gathered once in `renderer.middleware.tsx` rather than threaded
 through each route.
 
-Nav links come from `menuConfig` in `worker/views/components/NavBar.tsx`, keyed
-by role. A user sees the union of their roles' lists, de-duplicated by href.
-**A new page with no `menuConfig` entry is unreachable by clicking**, which
-usually reads as "the feature didn't work".
+Register links per role following registration.md. Links are de-duplicated by href.
 
 Below `lg` the nav collapses into the ☰ menu. **Anything you hide on a phone
 (`hidden md:block`, `hidden lg:flex`) must be reachable another way**, usually
@@ -202,9 +194,9 @@ with its errors, render a one-line script after the dialog so it opens again:
 `<script dangerouslySetInnerHTML={{ __html: 'document.getElementById("new-note").showModal()' }} />`.
 Use a fixed id there, never anything a user typed.
 
-**Motion.** The head carries `MOTION_SCRIPT` (`worker/lib/motion.ts`), which
+**Motion.** The head carries `MOTION_SCRIPT` (`worker/core/lib/motion.ts`), which
 decides before the first paint whether this visit gets motion, and the
-client bundle imports `worker/components/lib/motion.ts`, which plays scroll
+client bundle imports `worker/core/components/lib/motion.ts`, which plays scroll
 reveals and cross-fades boosted navigations. A page opts in with classes
 (`styling.md`, "Motion"), not script.
 
@@ -214,11 +206,11 @@ Page titles: `c.render(view, { title: "Things" })` or the `title` argument to
 ## SEO
 
 For public pages, metadata and indexability use seo.md (Every public page
-through Traps). See worker/lib/seo.ts PageMeta for optional image and type.
+through Traps). See worker/core/lib/seo.ts PageMeta for optional image and type.
 
 ## Formatting
 
-`worker/views/lib/utils.ts`:
+`worker/core/views/lib/utils.ts`:
 
 - `formatCents(cents, locale, currency)` — money is stored as integer cents;
   `dollarsToCents(value)` converts back at the edge. Never do float arithmetic

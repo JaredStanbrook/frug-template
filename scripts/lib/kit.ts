@@ -21,7 +21,12 @@ import {
 } from "node:fs";
 import { basename, dirname, join } from "node:path";
 
-import { checkKitSet, manifestErrors, satisfies, type KitManifest } from "../../worker/lib/kits.ts";
+import {
+  checkKitSet,
+  manifestErrors,
+  satisfies,
+  type KitManifest,
+} from "../../worker/core/lib/kits.ts";
 import { examplePaths } from "./examples.ts";
 import { readZip, type ZipEntry } from "./zip.ts";
 

@@ -37,7 +37,7 @@
     // request then runs the worker first, except the bundle, fonts and
     // favicon the locked page needs. It costs a worker request per file, so
     // leave it off unless public/ holds something private. Keep it in step
-    // with OPEN_PREFIXES in worker/middleware/access-gate.middleware.ts.
+    // with OPEN_PREFIXES in worker/core/middleware/access-gate.middleware.ts.
     // "run_worker_first": ["/*", "!/static/*", "!/fonts/*", "!/favicon.svg"],
   },
 
@@ -99,7 +99,7 @@
       "binding": "KV",
       "id": "70192fe342234452b5bf9e741f89d368",
     },
-    // MCP OAuth: clients, grants and tokens (worker/mcp/oauth.ts). The
+    // MCP OAuth: clients, grants and tokens (worker/core/mcp/oauth.ts). The
     // library reads this binding name. It shares the namespace above (its
     // keys are prefixed), so a site has nothing extra to create; give it its
     // own namespace if you want OAuth data separate.
@@ -110,7 +110,7 @@
   ],
 
   // CHANGE_ME — Dashboard: R2 -> Create bucket.
-  // Optional: delete this block and `R2` in worker/types.ts if the site
+  // Optional: delete this block and `R2` in worker/core/types.ts if the site
   // stores no files.
   "r2_buckets": [
     {
@@ -166,7 +166,7 @@
     // The optional cookie categories this site uses, comma separated, from
     // "functional,performance,targeting". Visitors get a banner to accept or
     // reject them, and switches for each. List only what the site really
-    // sets (worker/config/cookies.config.ts lists every cookie). Empty: only
+    // sets (worker/core/config/cookies.config.ts lists every cookie). Empty: only
     // strictly necessary cookies, which need no consent, and no banner.
     "COOKIE_CATEGORIES": "functional,performance,targeting",
 
@@ -177,7 +177,7 @@
     "APP_LOCALE": "en-AU",
     "APP_CURRENCY": "AUD",
     // IANA zone, e.g. "Australia/Perth". Decides what "today" means when a
-    // page asks (`today(c.var.app.timezone)` in worker/lib/dates.ts). UTC is
+    // page asks (`today(c.var.app.timezone)` in worker/core/lib/dates.ts). UTC is
     // right for storage and wrong for "what's due today" in Perth before 8am.
     "APP_TIMEZONE": "UTC",
     // Default link-preview image for pages that set none, e.g. "/og.png"
@@ -266,7 +266,7 @@
     //   resource.action.any  → the action on anyone's rows
     //   "*"                  → expands to all of PERMISSIONS_AVAILABLE
     // Keep the resource names in sync with the `Resource` type in
-    // worker/services/access.service.ts.
+    // worker/core/services/access.service.ts.
     "ROLES_AVAILABLE": "user,admin",
     "ROLES_DEFAULT": "user",
     // Roles that cannot be self-assigned at registration. Get your first
@@ -311,7 +311,7 @@
     // WebCrypto refuses anything higher, and every sign-in then fails with
     // "iteration counts above 100000 are not supported". Higher values are
     // clamped to it. Each hash records its own cost, so lowering this never
-    // breaks existing passwords. See worker/lib/crypto.ts.
+    // breaks existing passwords. See worker/core/lib/crypto.ts.
     "PASSWORD_HASH_ITERATIONS": "100000",
 
     // --- PIN CONFIG ---

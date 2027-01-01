@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 
-import { hashPassword, randomBase64Url } from "../worker/lib/crypto";
+import { hashPassword, randomBase64Url } from "../worker/core/lib/crypto";
 
 type Mode = "local" | "remote";
 

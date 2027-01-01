@@ -28,7 +28,7 @@ wide,phone --out design/sandbox` (1440px and 390px, light and dark), runs the
 `impeccable` critique and polish and `npx impeccable detect _sandbox/` until
 P0 issues are zero, and writes `DESIGN.md`.
 
-Do not read the starter UI (`worker/views/`, `worker/components/`,
+Do not read the starter UI (worker/site/, worker/features/, worker/core/views/, worker/core/components/,
 `examples/`) while Stage 1 is open, and do not
 pass any of it to the skill.
 
@@ -59,18 +59,16 @@ redesign it.
 4. **System pages.** Apply shared presentation to all system pages in scope.
    Keep the sheet as a reference only.
 5. **Feature pages.** Port home and feature pages in scope to server-rendered
-   Hono JSX under `worker/views/` with theme-token classes only.
+   Hono JSX in worker/site/Home.tsx and feature views/ with theme-token classes only.
 6. **Behaviour.** Wire interactive flows to HTMX fragments served by Hono
    routes with Zod validation, Drizzle queries scoped by owner, and the
    guards and `AccessControl` RBAC. Only genuinely stateful widgets become
-   Lit islands in `worker/components/` (light DOM for Tailwind; shadow DOM
-   only for sealed widgets). Register each in `main.ts`.
+   Lit islands in feature client/ (light DOM for Tailwind; shadow DOM
+   only for sealed widgets). Register in worker/site/client.ts.
 7. **Motion.** Port each GSAP effect into `registerAnimation()`
-   (`worker/components/lib/animations.ts`) so it survives HTMX swaps. Plain
+   (`worker/core/components/lib/animations.ts`) so it survives HTMX swaps. Plain
    reveals use the CSS `data-reveal` system.
-8. **Reachability.** Follow the [registration checklist](../frugal/references/registration.md) (router,
-   `menuConfig`, permissions, `Resource`, `dev.tsx`, `ui-pages.test.ts`,
-   SEO for public pages).
+8. **Reachability.** Follow the [registration checklist](../frugal/references/registration.md).
 
 ### Verify
 

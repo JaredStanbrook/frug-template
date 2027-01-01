@@ -16,7 +16,7 @@ Everything under `worker/` that is not a view or a client component.
 
 ## Schema and validation
 
-Use one worker/schema/<feature>.schema.ts per feature. Include ownershipColumns, the owner index,
+Use one worker/features/<name>/schema.ts per feature. Include ownershipColumns, the owner index,
 createInsertSchema, createSelectSchema, field refinements and inferred types.
 Use derived subsets for forms. Coerce numeric strings and optional checkbox
 values (on/true vs empty/absent). Never accept owner or timestamps from clients.
@@ -26,7 +26,7 @@ values (on/true vs empty/absent). Never accept owner or timestamps from clients.
 Follow root AGENTS.md for generation and deployment. npm run gen runs
 drizzle-kit generate (including snapshots) and wrangler types. Apply locally
 with npm run migrate:local. If only database requests fail, check migrations
-(worker/lib/errors.ts). For incompatible changes add a column, backfill,
+(worker/core/lib/errors.ts). For incompatible changes add a column, backfill,
 then retire old references.
 
 ## Routes
@@ -74,7 +74,7 @@ that element with `hx-swap-oob="outerHTML"` in the same response.
 
 ## Services
 
-Put logic in `worker/services/` when it is shared across routes or complex
+Put logic in the feature’s service.ts when it is shared across routes or complex
 enough to deserve its own tests. Simple route-only queries may stay inline.
 
 Existing services: `auth.service.ts` (login, registration, WebAuthn, TOTP,
@@ -120,7 +120,7 @@ matters more — an attacker can rotate IPs but not the target account.
 ### Email: password reset and confirming an address
 
 Mail goes through Cloudflare Email Service: the `EMAIL` `send_email` binding
-plus `EMAIL_FROM`, both read by `worker/services/email.service.ts`.
+plus `EMAIL_FROM`, both read by `worker/core/services/email.service.ts`.
 `sendEmail(env, message)` never throws; it resolves `false` when the message
 could not go, and logs why. On localhost it prints the message instead, links
 included. Never anywhere else: a reset link is a password, and Workers Logs
@@ -210,7 +210,7 @@ const isAdmin = user.roles.includes("admin");
 
 `wrangler.jsonc` vars are strings; `config.middleware.ts` parses them into
 typed objects once per request. Adding a var means adding it to `Vars` in
-`worker/types.ts` too, so it is typed at the call site.
+`worker/site/vars.ts` too, so it is typed at the call site.
 
 RBAC vars: `ROLES_AVAILABLE`, `ROLES_DEFAULT`, `ROLES_RESTRICTED` (cannot be
 self-assigned at registration), `PERMISSIONS_AVAILABLE`, and `ROLES_INHERENT`
@@ -231,7 +231,7 @@ Drizzle wraps a D1 failure as `Failed query: <the whole SQL>` with the real
 reason on `.cause`, so returning it verbatim hands out the schema and tells
 the caller nothing — while the operator gets nothing in the logs either.
 
-`worker/lib/errors.ts` handles both halves:
+`worker/core/lib/errors.ts` handles both halves:
 
 ```ts
 return c.json({ error: logAndSanitise("auth.register", error) }, 400);

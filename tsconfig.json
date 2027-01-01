@@ -14,9 +14,9 @@
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "types": ["./worker-configuration.d.ts", "node", "vite/client"],
     "paths": {
-      "@components/*": ["./worker/components/*"],
-      "@server/*": ["./worker/*"],
-      "@views/*": ["./worker/views/*"]
+      "@components/*": ["./worker/core/components/*"],
+      "@server/*": ["./worker/core/*"],
+      "@views/*": ["./worker/core/views/*"]
     },
     "jsx": "react-jsx",
     "jsxImportSource": "hono/jsx",

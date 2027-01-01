@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { globSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { themeTokens } from "../scripts/lib/design";
 import { renameTokens } from "../scripts/migrate/daisyui-names";
@@ -17,7 +17,13 @@ import { renameTokens } from "../scripts/migrate/daisyui-names";
  * theme does, say.
  */
 
-const ROOTS = ["worker/views", "worker/components", "worker/routes"];
+const ROOTS = [
+  ...globSync("worker/features/*/{client,views}"),
+  "worker/site",
+  "worker/core/views",
+  "worker/core/components",
+  "worker/core/routes",
+];
 // frugal:example:start
 ROOTS.push("examples");
 // frugal:example:end

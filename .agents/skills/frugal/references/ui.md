@@ -12,7 +12,7 @@ Keep discovery out of Stage 1. In Stage 2 preserve the approved design. Apply th
   44px touch targets and no hover-only controls,
   4.5:1 text contrast (3:1 for large text),
   3:1 control edges and a complete, still reduced-motion path. Follow official
-  GSAP guidance via worker/components/AGENTS.md before decorative polish.
+  GSAP guidance via worker/core/components/AGENTS.md before decorative polish.
 - Tailwind v4 configuration lives only in worker/index.css (@theme, @plugin,
   @source). Use complete token classes mapped by value, never interpolated
   names, raw/palette colours even with dark variants, shadcn names or data-theme.
@@ -22,7 +22,7 @@ Keep discovery out of Stage 1. In Stage 2 preserve the approved design. Apply th
   For token choices read styling.md Choosing a token, for new roles Adding a
   token, for themes Restyling the app or Adding a theme. For brand imports use design.md Bringing in a brand and styling.md Bringing in a design-tool export. Consult Component
   patterns, daisyUI components, Motion or Pitfalls only as needed.
-  Register new Lucide icons in worker/components/lib/icons.ts.
+  Register new Lucide icons in worker/core/components/lib/icons.ts.
 - Use concentric radii (outer = inner + padding), text-balance headings,
   text-pretty body, tabular-nums figures. Name transition properties,
   never transition-all or will-change: all. Public assets bypass the Worker.

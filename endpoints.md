@@ -9,7 +9,7 @@ The snippets use a fictional Notes router.
 
 ## 1. Routing architecture
 
-Routes live in `worker/routes/`, grouped by audience:
+Routes live in `worker/core/routes/`, grouped by audience:
 
 | Directory               | Purpose                                              | Response type               |
 | :---------------------- | :--------------------------------------------------- | :-------------------------- |
@@ -17,12 +17,12 @@ Routes live in `worker/routes/`, grouped by audience:
 | `admin/`                | Routes behind `requireRole("admin")`                 | Full HTML or HTMX fragments |
 | `api/`                  | JSON endpoints for programmatic and client-side use  | JSON                        |
 | root (e.g. `notes.tsx`) | Feature routers mounted directly                     | Full HTML or HTMX fragments |
-| `worker/mcp/`           | `/mcp` for agents, OAuth endpoints, `/authorize`     | MCP JSON-RPC, OAuth JSON    |
+| `worker/core/mcp/`      | `/mcp` for agents, OAuth endpoints, `/authorize`     | MCP JSON-RPC, OAuth JSON    |
 
 Every route file exports a `new Hono<AppEnv>()` instance, which is what makes
 `c.env`, `c.var.db`, `c.var.auth` and `c.var.app` typed inside handlers.
 
-`worker/mcp/routes.tsx` also serves `POST /profile/apps/:grantId/revoke`, the
+`worker/core/mcp/routes.tsx` also serves `POST /profile/apps/:grantId/revoke`, the
 "Disconnect" button under "Connected apps" on the profile. How clients
 connect: `docs/mcp-clients.md`.
 
@@ -30,7 +30,7 @@ connect: `docs/mcp-clients.md`.
 export const notesRoute = new Hono<AppEnv>();
 ```
 
-Mount it in `worker/app.tsx`. Guards applied with `.use("*", ...)` on the
+Mount it in `worker/core/app.tsx`. Guards applied with `.use("*", ...)` on the
 router cover every route in it — prefer that over repeating the check.
 
 ---
@@ -104,7 +104,7 @@ notesRoute.post("/", zValidator("form", noteFormSchema), async (c) => {
 });
 ```
 
-The project wrapper in `worker/lib/validator.ts` takes two arguments and
+The project wrapper in `worker/core/lib/validator.ts` takes two arguments and
 returns JSON with status 400. Import the upstream validator directly when
 you need its third-argument hook to render validation HTML:
 
@@ -166,15 +166,15 @@ delete queries. Check `.returning()` on writes to detect a missing row:
 
 ## 6. Adding a feature
 
-1. **Schema** — `worker/schema/<feature>.schema.ts`: Drizzle table (spread
+1. **Schema** — `worker/core/schema/<feature>.schema.ts`: Drizzle table (spread
    `ownershipColumns`), Zod schemas, inferred types.
 2. **Migrate** — `npm run gen`. Cloudflare applies it on the next deploy;
    `npm run migrate:local` applies it locally.
-3. **Views** — `worker/views/<feature>/`: pure functions of props, stable `id`
+3. **Views** — `worker/core/views/<feature>/`: pure functions of props, stable `id`
    on every swappable fragment.
 4. **Service** — only if the logic warrants it.
-5. **Route** — `worker/routes/<feature>.tsx`, guarded and validated.
-6. **Mount** — add to `worker/app.tsx`, add a link to `menuConfig` in
+5. **Route** — `worker/core/routes/<feature>.tsx`, guarded and validated.
+6. **Mount** — add to `worker/core/app.tsx`, add a link to `menuConfig` in
    `NavBar.tsx`, add the table to `routes/dev.tsx`.
 7. **Permissions** — add strings to `PERMISSIONS_AVAILABLE` in
    `wrangler.jsonc` and the resource to `Resource` in `access.service.ts`.

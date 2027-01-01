@@ -238,10 +238,10 @@
    reduced motion always gets the page settled.
 
    - Anything hidden until it animates is hidden only under
-     `html[data-motion]`. MOTION_SCRIPT (worker/lib/motion.ts) sets it before
+     `html[data-motion]`. MOTION_SCRIPT (worker/core/lib/motion.ts) sets it before
      the first paint, only for visitors who have not asked for reduced
      motion, and takes it off again if the client script never starts.
-   - `data-reveal` on an element: worker/components/lib/motion.ts adds
+   - `data-reveal` on an element: worker/core/components/lib/motion.ts adds
      `data-revealed` once it scrolls into view. `reveal` fades it in;
      `stagger` does that for each child in turn. `enter` fades in on load.
    - `accordion`: a <details> opens and closes smoothly where the browser can

@@ -37,7 +37,7 @@ layer: change a value once and both follow it. A variable left out of
 `.dark` keeps its light value in dark mode, silently, so
 `tests/conventions.test.ts` checks every daisyUI colour is in both blocks.
 
-`<theme-provider>` (in `worker/components/ui/ThemeProvider.ts`, rendered at the
+`<theme-provider>` (in `worker/core/components/ui/ThemeProvider.ts`, rendered at the
 top of `Layout.tsx`) reads `localStorage["vite-ui-theme"]` and applies `.dark`
 to `<html>` before first paint, so there is no flash. The switch in the
 footer (`ThemeSwitch.ts`, rendered by `Footer.ts`) offers light, dark and
@@ -140,7 +140,7 @@ shadow-sm and font-sans from tokens.
   roles (`success`, `warning`, `error`). `public/favicon.svg` is a grey
   placeholder, and the header and footer show the site's name as text.
   - Section components for marketing pages go in
-    `worker/views/components/sections/`, ported from the design sandbox
+    `worker/core/views/components/sections/`, ported from the design sandbox
     or adapted from component libraries with `npm run find`
     (`references/discovery.md`). The starter ships none.
 - **`text-tiny`** — 0.625rem, for dense metadata.
@@ -207,9 +207,9 @@ desynchronises:
 1. `worker/index.css` — a class block alongside `.dark`, e.g. `.dusk { … }`,
    redefining **every** colour `:root` defines. A missing one falls back to
    the light value.
-2. `worker/views/components/ThemeSwitch.ts` — add an entry to `CHOICES` (its
+2. `worker/core/views/components/ThemeSwitch.ts` — add an entry to `CHOICES` (its
    button) and the name to the `THEMES` array in the inline script.
-3. `worker/components/ui/ThemeProvider.ts` — add it to the `Theme` union and to
+3. `worker/core/components/ui/ThemeProvider.ts` — add it to the `Theme` union and to
    the `classList.remove(...)` call, or switching away leaves the class behind.
 
 ## Bringing in a design-tool export
@@ -308,7 +308,7 @@ instead of breaking the page:
 <div class="max-w-4xl mx-auto space-y-8 p-8 pt-20 animate-in fade-in duration-500"></div>
 ```
 
-**Badge** — `StatusBadge(status, styles, icon)` in `worker/views/lib/utils.ts`
+**Badge** — `StatusBadge(status, styles, icon)` in `worker/core/views/lib/utils.ts`
 takes a status→classes map. Give it token-based classes, and a `default` key
 for unknown statuses.
 
@@ -316,7 +316,7 @@ for unknown statuses.
 replaced on load and after every HTMX swap by the handler in `main.ts`. Size
 them with `h-*`/`w-*`; they inherit `currentColor`, so colour the parent.
 
-Only icons registered in `worker/components/lib/icons.ts` render — the bundle
+Only icons registered in `worker/core/components/lib/icons.ts` render — the bundle
 ships ~30 rather than Lucide's full set. Add the import there when you use a
 new one; `npm run test` fails with the name and the import if you forget.
 
@@ -355,7 +355,7 @@ They read the theme variables above, so they take the brand and flip with
 ## Motion
 
 Motion is CSS in `worker/index.css` ("Motion"): a few tokens, then utilities
-a page uses as classes. `worker/components/lib/motion.ts` only decides when a
+a page uses as classes. `worker/core/components/lib/motion.ts` only decides when a
 scroll reveal plays. Nothing to register: add the classes and it works on any
 page, after any HTMX swap.
 
@@ -368,7 +368,7 @@ The rules it keeps, and a new effect should too:
 - **Only opacity, translate, scale and clip-path move.** They never shift
   the layout. The one height animation is `accordion`'s `<details>`.
 - **Hidden only under `html[data-motion]`.** `MOTION_SCRIPT`
-  (`worker/lib/motion.ts`) sets it before the first paint, and only for
+  (`worker/core/lib/motion.ts`) sets it before the first paint, and only for
   visitors who have not asked for reduced motion; it comes off again if the
   client script has not started within three seconds. So reduced motion, no
   script and `npm run shots` (which runs with reduced motion) see the page
@@ -409,7 +409,7 @@ time), set inline because an interpolated class is never built:
 ```
 
 For timelines, scrubbed scroll and pointer-following, use GSAP through
-`registerAnimation()` (`worker/components/lib/animations.ts`), never a bare
+`registerAnimation()` (`worker/core/components/lib/animations.ts`), never a bare
 `gsap.to()` that HTMX will orphan. Boosted links between pages cross-fade (the
 View Transitions API, where the browser has it); a fragment swap, a form's
 errors and everything under reduced motion change at once.

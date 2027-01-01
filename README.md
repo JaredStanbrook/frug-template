@@ -21,8 +21,8 @@ Copilot, Gemini CLI, or another agent that reads `AGENTS.md`.
 
 - **[AGENTS.md](AGENTS.md)** holds the shared project instructions every
   agent reads: architecture, commands, conventions, security, design and
-  release rules. Folders with their own rules (`worker/`, `worker/views/`,
-  `worker/components/`) have their own `AGENTS.md`.
+  release rules. Folders with their own rules (`worker/`, `worker/core/views/`,
+  `worker/core/components/`) have their own `AGENTS.md`.
 - **Skills** in `.agents/skills/` hold the reusable workflows: `frugal`
   (building and styling anything here: the frontend/backend split, the steps
   a new feature needs, the theme-token rules), `design` (the two-stage design
@@ -156,17 +156,17 @@ works — no terminal, and no standing back door.
 page` in Claude Code and OpenCode). The `design` skill writes `PRODUCT.md`
   from your brief if it is missing, builds a static sandbox for you to
   approve, then ports it into the app and locks the look in `DESIGN.md`.
-- Replace `worker/views/pages/Home.tsx` (a deliberately plain name and tagline)
+- Replace `worker/site/Home.tsx` (a deliberately plain name and tagline)
   with the page that opens on your content: the `design` skill builds it.
 - Small changes after that ("make the table denser") skip the sandbox and
   work on the page directly.
 - Replace `public/favicon.svg`.
-- Edit `menuConfig` in `worker/views/components/NavBar.tsx` to add nav links.
+- Edit `worker/site/navigation.ts` to add nav links.
 - After design approval, run `npm run strip-examples` before porting.
 
 ### Roles, permissions and auth methods
 
-All of it is configuration in `wrangler.jsonc`:
+Set base roles and authentication in `wrangler.jsonc`.
 
 ```jsonc
 "AUTH_METHODS": "password,passkey,email",          // ways to sign in: + sms, pin
@@ -180,8 +180,7 @@ All of it is configuration in `wrangler.jsonc`:
 
 `resource.action` grants the action **on rows you own**; `resource.action.any`
 grants it on anyone's; `*` expands to everything in `PERMISSIONS_AVAILABLE`.
-Mirror the resource names in the `Resource` type in
-`worker/services/access.service.ts`.
+Declare site grants in `worker/site/permissions.ts`.
 
 Disabled auth methods vanish from the UI and their API routes return 404 — you
 never delete code to turn one off.
@@ -190,18 +189,9 @@ never delete code to turn one off.
 
 ## Adding a feature
 
-1. **Schema** — Define the Drizzle table,
-   spread `ownershipColumns` for `userId` + timestamps, and derive Zod
-   schemas with `drizzle-zod`.
-2. **Migration** — `npm run gen`. Cloudflare applies it on the next deploy.
-3. **Views** — Pure functions of
-   props; no data access. Give every HTMX-swappable fragment a stable `id`.
-4. **Routes** — Guard with `requireUser`, validate
-   with `zValidator`, authorize with `AccessControl`, respond with
-   `htmxResponse`.
-5. **Mount** — add the router in `worker/app.tsx` and a nav link in `NavBar.tsx`.
-6. **Permissions** — add the strings to `PERMISSIONS_AVAILABLE` and the
-   resource to the `Resource` type.
+Build in `worker/features/<name>/` and follow the [registration checklist](.agents/skills/frugal/references/registration.md).
+The removable Notes feature demonstrates schema, shared service, Hono routes,
+htmx fragments, MCP tools and tests. Keep site registrations outside demo markers.
 
 As-is and starter-kit sites keep examples. For a custom design, review
 `npm run strip-examples -- --dry-run` after approval, strip before porting
@@ -261,7 +251,7 @@ here for local work, and for your coding agent to run on your behalf.
 | `npm run brand`                          | Write `design/brand.md` from the code (`-- --from <url>` too)      |
 | `npm run ref -- <url> --tags …`          | Capture a reference site into `design/references/`                 |
 
-Run `npm run gen` after **any** change to `worker/schema/` or `wrangler.jsonc` —
+Run `npm run gen` after **any** change to a registered schema or `wrangler.jsonc` —
 it regenerates both the SQL migration and `worker-configuration.d.ts`.
 `npm run build` regenerates the types on its own, which is why Cloudflare's
 build works without the generated file being committed.
@@ -276,17 +266,9 @@ what Cloudflare's build image detects most reliably.
 ```
 worker/
   index.ts          Worker entry: CORS, global middleware, error handling
-  app.tsx           Router — mount feature routers here
-  types.ts          Bindings (KV/DB/R2/vars) and request-scoped Variables
-  config/           app.config.ts (branding), auth.config.ts (auth + RBAC)
-  middleware/       config, db, auth, guard (RBAC), renderer (SSR layout)
-  schema/           Drizzle tables + Zod validators
-  services/         auth.service, roles.service, access.service
-  routes/           web/ (pages), api/ (JSON), admin/ (RBAC-gated)
-  mcp/              /mcp for agents: OAuth server, /authorize consent, tools/
-  views/            Layout, pages/, components/, per-feature folders
-  components/       Client-side Lit Web Components + main.ts entry
-  lib/              crypto, htmx-helpers, utils
+  core/             Shared auth, DB, MCP, routes, server views and Lit components
+  features/<name>/  Domain code and its tests
+  site/             Site registration and homepage
 drizzle/            Generated migrations — commit these
 scripts/            configure, create-admin, shots, brand, ref, find, template,
                     agent-setup.sh (npm install + wrangler types)
@@ -302,8 +284,8 @@ examples/           Optional demo sites served at /examples under `npm run dev`
 _sandbox/           Design Stage 1's static sandbox (git-ignored)
 ```
 
-Path aliases: `@server/*` → `worker/*`, `@views/*` → `worker/views/*`,
-`@components/*` → `worker/components/*`.
+Path aliases: `@server/*` → `worker/core/*`, `@views/*` → `worker/core/views/*`,
+`@components/*` → `worker/core/components/*`.
 
 ---
 
@@ -314,7 +296,7 @@ Path aliases: `@server/*` → `worker/*`, `@views/*` → `worker/views/*`,
 - **Soft delete.** Set `deletedAt` and filter with `isNull(...)` rather than
   deleting rows, so audit history survives.
 - **Server-render first.** Reach for HTMX fragments before a Web Component.
-  Components in `worker/components/` are for state the server genuinely cannot
+  Components in `worker/core/components/` are for state the server genuinely cannot
   hold — WebAuthn ceremonies, theme preference, modals.
 - **Never return a raw `users` row.** `Auth.toSafeUser()` strips
   `passwordHash`, `pin` and `totpSecret` and hydrates roles and permissions.

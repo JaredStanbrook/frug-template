@@ -202,7 +202,7 @@ const run = () => {
       s = stripped;
       warnings.push(
         "Removed the KV binding. Also delete `KV` from the Bindings type in\n" +
-          "  worker/types.ts, and make sure AUTH_METHODS does not include `passkey` —\n" +
+          "  worker/core/types.ts, and make sure AUTH_METHODS does not include `passkey` —\n" +
           "  passkey sign-in stores its challenge in KV and will fail without it.",
       );
     }
@@ -281,7 +281,7 @@ const run = () => {
       s = strippedR2;
       warnings.push(
         "Removed the R2 binding. Also delete `R2` from the Bindings type in\n" +
-          "  worker/types.ts.",
+          "  worker/core/types.ts.",
       );
     }
   } else if (r2Bucket) {

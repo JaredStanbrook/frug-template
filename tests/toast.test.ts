@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { getFlashToast, redirectWithToast } from "../worker/components/lib/utils";
+import { getFlashToast, redirectWithToast } from "../worker/core/components/lib/utils";
 
 /**
  * The toast that crosses a navigation: written by `redirectWithToast` (or the

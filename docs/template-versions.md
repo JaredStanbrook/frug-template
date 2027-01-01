@@ -35,15 +35,17 @@ npm run template -- upgrade 0.3.0 # or stop at a given release
 
 `upgrade` fetches the template's tags into `refs/tags/frugal/*` (so they never
 clash with the site's own tags), takes the template's diff between the site's
-version and the target, and applies it as a three-way merge. Then it sets
-`frugal.json` to the new version. Conflicts are left as markers, as `git merge`
-leaves them. Resolve them, then `npm run build && npm test`, and commit.
+version and the target, and uses Git's rename-aware three-way merge.
+Conflicts stop the upgrade and list affected paths before applying the result.
+The pin advances after successful application. Review the staged diff and
+run the project checks before committing. **For upgrades from before 8,
+first follow [the v8 bootstrap](upgrade-8.md).**
 
 Not applied:
 
 - **`drizzle/`.** Migration numbers belong to each repo, so a template
   migration would collide with the site's own. The schema files in
-  `worker/schema/` are patched instead: run `npm run gen` and the site writes
+  `worker/core/schema/` are patched instead: run `npm run gen` and the site writes
   its own migration for the change. `npm run gen` writes structure only, so
   the template's new migrations are listed too: copy any hand-added data step
   in them (an `UPDATE` backfill, say) into the site's migration.
@@ -55,15 +57,8 @@ Not applied:
   Notes entry point are gone, the command excludes example paths and removes
   marked blocks from both releases before merging. Run `npm run strip-examples -- --check`
   after the upgrade to catch any newly listed demo files.
-- **Files the site deleted**, such as the notes example. They are listed so
-  you can port anything still wanted by hand.
 - **`kits/`.** The site's installed starter kits. Only the registry,
   `kits/index.ts`, is added, and only to a site that has none yet.
-
-A file the template removes, or turns into a link, that the site had edited
-is removed all the same; otherwise the whole patch would fail to apply. Each
-is listed with the `git diff` that shows the site's edits, still in git
-history, so they can be moved to where the template keeps that file now.
 
 Read each printed changelog section: it names anything that has to be done by
 hand, such as a new var to set in the dashboard.

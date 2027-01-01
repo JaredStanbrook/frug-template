@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { eq } from "drizzle-orm";
 
-import { users } from "../worker/schema/auth.schema";
-import { sessions } from "../worker/schema/session.schema";
+import { users } from "../worker/core/schema/auth.schema";
+import { sessions } from "../worker/core/schema/session.schema";
 import { createRealDb } from "./utils/realDb";
 
 /**

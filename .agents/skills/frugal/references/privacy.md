@@ -1,7 +1,7 @@
 ## Cookies and consent
 
 Every cookie and local-storage item the site sets is listed once, with its
-category, in `worker/config/cookies.config.ts`. The banner, the preferences
+category, in `worker/core/config/cookies.config.ts`. The banner, the preferences
 dialog and the `/cookies` page are built from that list.
 
 - **Strictly necessary** (sign-in, flash messages, the access gate, the
@@ -11,14 +11,14 @@ dialog and the `/cookies` page are built from that list.
   site offers; list only what it really uses. Empty means no banner at all.
 - **Adding a cookie:** add it to `COOKIES` under its category. Then set it only
   with consent: `allows(c, "performance")` on the server
-  (`worker/lib/consent.ts`), `window.cookieConsent.allows("performance")` in
+  (`worker/core/lib/consent.ts`), `window.cookieConsent.allows("performance")` in
   the browser. A `cookie-consent` event fires on `window` when the visitor
   chooses again, so a script can start (or stop) then.
 - **Remembered theme is functional.** The theme toggle saves the choice only
   while functional cookies are allowed, and withdrawing them clears it.
 
 **First-party analytics are built in, as the performance category.** Once a
-visitor allows performance cookies, `worker/components/analytics.ts` reports
+visitor allows performance cookies, `worker/core/components/analytics.ts` reports
 each page (path, source, device, browser, load time, time in view) and each
 form sent (where from, where to; never its contents) to `/api/analytics`,
 which re-checks consent and stores rows in `analytics_event` (D1, nothing
@@ -40,7 +40,7 @@ is shown, so an unlisted cookie is one they were not told about.
 browser per link, single-use) or `"link"` (the link works anywhere until it
 expires). Links are managed at `/admin/access`. A route a locked-out visitor
 must reach goes in `OPEN_PATHS` / `OPEN_PREFIXES` in
-`worker/middleware/access-gate.middleware.ts`; everything else is gated
+`worker/core/middleware/access-gate.middleware.ts`; everything else is gated
 automatically. `ACCESS_GATE_PATHS` narrows it to some sections
 (`"/reports,/beta"`), leaving the rest public; an opened link lands on the
 first. A gated route can read `c.var.accessLink` to see whose invitation let

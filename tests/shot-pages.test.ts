@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import app from "../worker/app";
+import app from "../worker/core/app";
 import { installedKits } from "../scripts/lib/kit";
 import { shotPages } from "../scripts/lib/shot-pages";
 import example from "./fixtures/kits/example/kit.json";

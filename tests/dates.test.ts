@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 
-import { isOverdue, relativeDueLabel, today } from "../worker/lib/dates";
-import { formatDateShort } from "../worker/views/lib/utils";
-import { parseAppConfig } from "../worker/config/app.config";
+import { isOverdue, relativeDueLabel, today } from "../worker/core/lib/dates";
+import { formatDateShort } from "../worker/core/views/lib/utils";
+import { parseAppConfig } from "../worker/core/config/app.config";
 
 /**
  * "Today" depends on where you are. At 01:00 UTC on 1 March it is already

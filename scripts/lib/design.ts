@@ -123,7 +123,7 @@ export function resolveVar(value: string, scope: Tokens, depth = 0): string {
   return out + value.slice(from);
 }
 
-/** The paths in `STATIC_ROUTES` (worker/routes/seo.ts): the public pages. */
+/** The paths in `STATIC_ROUTES` (worker/core/routes/seo.ts): the public pages. */
 export function staticRoutes(seoSource: string): string[] {
   const list = seoSource.match(/STATIC_ROUTES[^=]*=\s*\[([\s\S]*?)\];/)?.[1] ?? "";
   return [...list.matchAll(/loc:\s*["'`]([^"'`]+)["'`]/g)].map((m) => m[1]);

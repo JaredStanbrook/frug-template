@@ -3,17 +3,17 @@ import { describe, it, expect, vi } from "vitest";
 // The template as shipped, whatever kits this site has installed.
 vi.mock("../kits/index", () => ({ KITS: [] }));
 
-import app from "../worker/app";
-import { kits } from "../worker/kits";
-import { loadKits } from "../worker/kits";
-import { TOOLS } from "../worker/mcp/tools";
+import app from "../worker/core/app";
+import { kits } from "../worker/core/kits";
+import { loadKits } from "../worker/core/kits";
+import { TOOLS } from "../worker/core/mcp/tools";
 import {
   RESERVED_SEGMENTS,
   checkKitSet,
   manifestErrors,
   satisfies,
   type KitManifest,
-} from "../worker/lib/kits";
+} from "../worker/core/lib/kits";
 import frugal from "../frugal.json";
 import example from "./fixtures/kits/example";
 
@@ -194,13 +194,13 @@ describe("loading kits", () => {
 
 describe("scheduled kits", () => {
   const tick = { cron: "* * * * *", scheduledTime: 180000 };
-  const env = {} as import("../worker/types").Bindings;
+  const env = {} as import("../worker/core/types").Bindings;
   const manifest = (name: string) => ({
     name,
     routePrefix: "/" + name,
     pages: [],
     version: "1.0.0",
-    frug: ">=4.5.0 <8.0.0",
+    frug: ">=4.5.0 <9.0.0",
   });
 
   it("accepts a tick without installed kits", async () => {

@@ -4,11 +4,11 @@ vi.mock("../kits/index", () => ({ KITS: [] }));
 import { eq } from "drizzle-orm";
 import * as OTPAuth from "otpauth";
 
-import { users, verificationCodes } from "../worker/schema/auth.schema";
-import { userRoles } from "../worker/schema/roles.schema";
-import { validateAuthConfig } from "../worker/config/auth.config";
-import { phoneForms, sendText, toE164 } from "../worker/services/sms.service";
-import { CODE_TRIES, checkPhoneCode, issuePhoneCode } from "../worker/services/otp.service";
+import { users, verificationCodes } from "../worker/core/schema/auth.schema";
+import { userRoles } from "../worker/core/schema/roles.schema";
+import { validateAuthConfig } from "../worker/core/config/auth.config";
+import { phoneForms, sendText, toE164 } from "../worker/core/services/sms.service";
+import { CODE_TRIES, checkPhoneCode, issuePhoneCode } from "../worker/core/services/otp.service";
 import { createRealDb } from "./utils/realDb";
 import { createSiteApp } from "./utils/siteApp";
 
@@ -61,7 +61,7 @@ afterEach(() => {
 
 /** An account with a mobile, signed in through the real password login. */
 const account = async (over: Record<string, unknown> = {}) => {
-  const { hashPassword } = await import("../worker/lib/crypto");
+  const { hashPassword } = await import("../worker/core/lib/crypto");
   const [row] = await db
     .insert(users)
     .values({

@@ -4,12 +4,12 @@ vi.mock("../kits/index", () => ({ KITS: [] }));
 import { eq } from "drizzle-orm";
 import * as OTPAuth from "otpauth";
 
-import { users, authLogs } from "../worker/schema/auth.schema";
-import { userDevices } from "../worker/schema/session.schema";
-import { userRoles } from "../worker/schema/roles.schema";
-import { parseAuthConfig } from "../worker/config/auth.config";
-import { TWO_FACTOR_METHODS } from "../worker/services/auth.service";
-import { CODE_TTL } from "../worker/services/otp.service";
+import { users, authLogs } from "../worker/core/schema/auth.schema";
+import { userDevices } from "../worker/core/schema/session.schema";
+import { userRoles } from "../worker/core/schema/roles.schema";
+import { parseAuthConfig } from "../worker/core/config/auth.config";
+import { TWO_FACTOR_METHODS } from "../worker/core/services/auth.service";
+import { CODE_TTL } from "../worker/core/services/otp.service";
 import { createRealDb } from "./utils/realDb";
 import { createSiteApp } from "./utils/siteApp";
 
@@ -71,7 +71,7 @@ afterEach(() => {
 });
 
 const account = async (over: Record<string, unknown> = {}) => {
-  const { hashPassword } = await import("../worker/lib/crypto");
+  const { hashPassword } = await import("../worker/core/lib/crypto");
   const [row] = await db
     .insert(users)
     .values({

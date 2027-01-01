@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { runInNewContext } from "node:vm";
 
-import { MOTION_SCRIPT } from "../worker/lib/motion";
+import { MOTION_SCRIPT } from "../worker/core/lib/motion";
 
 /**
  * Motion must never cost a visitor content. Everything the CSS hides until it
