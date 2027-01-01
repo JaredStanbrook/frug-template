@@ -1,8 +1,9 @@
 import { getFlashToast } from "../lib/utils";
 import { LitElement, html, PropertyValues } from "lit";
 import { customElement, state } from "lit/decorators.js";
+import { repeat } from "lit/directives/repeat.js";
 // We import specific icons to keep the bundle size small (tree-shaking)
-import { createIcons, CircleCheck, CircleX, TriangleAlert, Info, Loader2, X } from "lucide";
+import { createIcons, CircleCheck, CircleX, TriangleAlert, Info, X } from "lucide";
 
 // Types
 export type ToastType = "success" | "error" | "info" | "warning";
@@ -43,7 +44,6 @@ const IconMap = {
   error: html`<i data-lucide="circle-x" class="h-5 w-5 text-error"></i>`,
   warning: html`<i data-lucide="triangle-alert" class="h-5 w-5 text-warning"></i>`,
   info: html`<i data-lucide="info" class="h-5 w-5 text-primary"></i>`,
-  loader: html`<i data-lucide="loader-2" class="h-5 w-5 text-base-content/70 animate-spin"></i>`,
   close: html`<i data-lucide="x" class="h-4 w-4"></i>`,
 };
 
@@ -96,7 +96,6 @@ export class AppToaster extends LitElement {
         CircleX,
         TriangleAlert,
         Info,
-        Loader2,
         X,
       },
       attrs: {
@@ -171,6 +170,11 @@ export class AppToaster extends LitElement {
     for (const toast of this.toasts) if (!toast.leaving) this.schedule(toast);
   };
 
+  /** Keyboard focus outlasts the pointer: moving the mouse away must not restart the clocks. */
+  private resumeUnlessFocused = () => {
+    if (!this.querySelector(":focus-within")) this.resume();
+  };
+
   private onFocusOut = (e: FocusEvent) => {
     if (!this.contains(e.relatedTarget as Node | null)) this.resume();
   };
@@ -183,10 +187,12 @@ export class AppToaster extends LitElement {
     // Play the exit, then drop it. A new array, so Lit re-renders the class.
     toast.leaving = true;
     this.toasts = [...this.toasts];
-    window.setTimeout(() => {
+    window.setTimeout(async () => {
       this.toasts = this.toasts.filter((t) => t.id !== id);
-      // Closing the toast that held focus would drop it on <body>.
-      if (!this.querySelector(":focus-within")) this.resume();
+      // Wait for the DOM: until it updates, the removed toast can still hold
+      // focus, and removing a focused element doesn't reliably fire focusout.
+      await this.updateComplete;
+      this.resumeUnlessFocused();
     }, EXIT_MS);
   }
 
@@ -197,23 +203,28 @@ export class AppToaster extends LitElement {
     // aria-live on a container that is always in the page, so screen readers
     // announce each toast as it arrives: a live region added together with
     // its content is not reliably read out.
+    //
+    // Toasts are keyed by id, so each keeps its own element: the new one is
+    // the one that animates in, and focus stays on the toast that had it.
     return html`
       <section
         class="pointer-events-none fixed inset-x-0 top-16 z-[100] flex flex-col gap-2 p-4 sm:left-auto sm:w-[380px]"
         aria-label="Notifications"
       >
         <div aria-live="polite" aria-relevant="additions text" class="flex flex-col gap-2">
-          ${this.toasts.map(
+          ${repeat(
+            this.toasts,
+            (toast) => toast.id,
             (toast) => html`
               <div
-                class="pointer-events-auto relative flex w-full items-start gap-3 overflow-hidden rounded-lg border border-base-content/12 bg-base-100 py-3 pl-4 pr-1 text-base-content shadow-lg duration-200 motion-reduce:animate-none ${
+                class="pointer-events-auto relative flex w-full items-start gap-3 overflow-hidden rounded-lg border border-base-content/12 bg-base-100 py-2 pl-4 text-base-content shadow-lg duration-200 motion-reduce:animate-none ${
                   toast.leaving
                     ? "animate-out fade-out slide-out-to-right fill-mode-forwards"
                     : "animate-in fade-in slide-in-from-top-2"
                 }"
                 data-type="${toast.type}"
                 @mouseenter=${this.pause}
-                @mouseleave=${this.resume}
+                @mouseleave=${this.resumeUnlessFocused}
                 @focusin=${this.pause}
                 @focusout=${this.onFocusOut}
               >
@@ -221,9 +232,9 @@ export class AppToaster extends LitElement {
                   class="absolute inset-y-0 left-0 w-1 ${AccentMap[toast.type]}"
                   aria-hidden="true"
                 ></span>
-                <div class="mt-2.5 shrink-0" aria-hidden="true">${IconMap[toast.type]}</div>
+                <div class="mt-3 shrink-0" aria-hidden="true">${IconMap[toast.type]}</div>
 
-                <div class="grid min-w-0 grow gap-0.5 py-2">
+                <div class="grid min-w-0 grow gap-0.5 break-words py-3">
                   ${
                     toast.message
                       ? html`<p class="text-sm font-semibold leading-snug">${toast.message}</p>`
@@ -243,8 +254,9 @@ export class AppToaster extends LitElement {
                      did not exist on a touch device: there is no hover to reveal
                      it, so a toast could only ever time out. -->
                 <button
+                  type="button"
                   @click=${() => this.removeToast(toast.id)}
-                  class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-base-content/70 transition-colors hover:bg-base-300 hover:text-base-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-base-content/70 transition-colors hover:bg-base-300 hover:text-base-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
                   aria-label="Dismiss notification"
                 >
                   ${IconMap.close}
