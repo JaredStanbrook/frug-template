@@ -40,6 +40,7 @@ export const resultCount = (count: number) => `${count} ${count === 1 ? "note" :
 interface NoteListProps {
   notes: SelectNote[];
   locale: string;
+  timezone: string;
   query: string;
   pinnedOnly: boolean;
   /** Whether this user may add a note; without it there is no "New note" anywhere. */
@@ -53,10 +54,11 @@ interface NoteListProps {
 export const NoteCard = ({
   note,
   locale,
+  timezone,
   query,
   pinnedOnly,
   focus,
-}: Pick<NoteListProps, "locale" | "query" | "pinnedOnly"> & {
+}: Pick<NoteListProps, "locale" | "timezone" | "query" | "pinnedOnly"> & {
   note: SelectNote;
   focus?: boolean;
 }) => {
@@ -89,7 +91,7 @@ export const NoteCard = ({
 
         <div class="mt-auto flex items-center justify-between gap-2 pt-4">
           <span class="text-sm text-base-content/70">
-            {formatDateShort(note.updatedAt, locale)}
+            {formatDateShort(note.updatedAt, locale, timezone)}
           </span>
 
           {/* Always visible rather than hover-only — there is no hover on touch. */}
@@ -98,6 +100,7 @@ export const NoteCard = ({
               href={editPath}
               hx-get={editPath}
               hx-target={`#note-${note.id}`}
+              hx-swap="outerHTML"
               autofocus={focus}
               aria-label={`Edit ${note.title}`}
               class="inline-flex h-11 w-11 items-center justify-center rounded-md text-base-content/70 hover:bg-base-300 hover:text-base-content transition-colors"
@@ -172,6 +175,7 @@ const EmptyState = ({
 export const NoteGrid = ({
   notes,
   locale,
+  timezone,
   query,
   pinnedOnly,
   canCreate,
@@ -191,6 +195,7 @@ export const NoteGrid = ({
         <NoteCard
           note={note}
           locale={locale}
+          timezone={timezone}
           query={query}
           pinnedOnly={pinnedOnly}
           focus={focusId === note.id}
@@ -272,6 +277,7 @@ const Toolbar = ({ query, pinnedOnly }: { query: string; pinnedOnly: boolean }) 
 export const NoteListPage = ({
   notes,
   locale,
+  timezone,
   query,
   pinnedOnly,
   canCreate,
@@ -311,6 +317,7 @@ export const NoteListPage = ({
     <NoteGrid
       notes={notes}
       locale={locale}
+      timezone={timezone}
       query={query}
       pinnedOnly={pinnedOnly}
       canCreate={canCreate}
@@ -380,6 +387,7 @@ const NoteForm = ({
             "hx-target": target,
             "hx-swap": "outerHTML",
             "hx-status:422": "swap:outerHTML push:false",
+            "hx-sync": target + ":drop",
             "hx-disable": "find button[type=submit]",
           }
         : {})}
@@ -505,6 +513,7 @@ const NoteForm = ({
             ? {
                 "hx-get": `${notesLocation(`/notes/${note!.id}/edit`, query, pinnedOnly)}${query || pinnedOnly ? "&" : "?"}cancel=1`,
                 "hx-target": target,
+                "hx-sync": target + ":drop",
                 "hx-swap": "outerHTML",
               }
             : {})}

@@ -35,6 +35,12 @@ site migrations locally and document any manual migration step.
    implementation and keep intentional omissions. Follow callers when a
    template file moves or disappears. Identify required runtime, dependency,
    kit, schema, configuration and data changes from the diff and release notes.
+5. Search the site for equivalent behavior outside the release diff,
+   including renamed files, copied examples and skipped kits. For upgrades
+   to or within 7.x, follow the [site review checklist](../../../../docs/upgrade-7.md#review-equivalent-code-in-the-site-repository).
+   If the local guide predates the target, read the target copy with
+   `git show frugal/v<to>:docs/upgrade-7.md` when available. Track each
+   applicable fix through its site callers and tests, even on a clean merge.
 
 ## Integrate and verify
 

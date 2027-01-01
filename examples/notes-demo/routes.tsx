@@ -40,6 +40,7 @@ const gridProps = async (c: Context<AppEnv>, q: string, pinned: boolean) => {
   return {
     notes: await listNotes(c.var.db, user.id, { q, pinned }),
     locale: c.var.app.locale,
+    timezone: c.var.app.timezone,
     query: q,
     pinnedOnly: pinned,
     canCreate: user.permissions.includes("notes.create") || user.roles.includes("admin"),
@@ -122,7 +123,7 @@ notesRoute.get("/:id/edit", filters, async (c) => {
   if (c.req.header("HX-Target") === `article#note-${id}`) {
     return c.html(
       c.req.query("cancel") === "1" ? (
-        <NoteCard {...props} locale={c.var.app.locale} focus />
+        <NoteCard {...props} locale={c.var.app.locale} timezone={c.var.app.timezone} focus />
       ) : (
         <InlineNoteEditor {...props} />
       ),

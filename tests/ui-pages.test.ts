@@ -4,6 +4,7 @@ import { Hono } from "hono";
 // These assertions cover the template pages independently of installed kits.
 vi.mock("../kits/index", () => ({ KITS: [] }));
 
+import { requirePermission } from "../worker/middleware/guard.middleware";
 import type { AppEnv } from "../worker/types";
 import { createMockData } from "./utils/fakeDb";
 import { createTestApp, get, env } from "./utils/uiApp";
@@ -148,6 +149,31 @@ describe("UI pages load", () => {
       const res = await get(testApp, path);
       expect(res.status, `GET ${path}`).toBe(302);
       expect(res.headers.get("location"), `GET ${path}`).toBe("/login");
+    }
+  });
+
+  it("only sends htmx redirects for explicit htmx requests", async () => {
+    const signedOut = createTestApp(null);
+    const member = createTestApp({
+      ...createMockData().users[0],
+      roles: ["user"],
+      permissions: [],
+    });
+    member.get("/protected", requirePermission("notes.read"), (c) => c.text("Allowed"));
+    for (const [app, path, status] of [
+      [signedOut, "/profile", 401],
+      [signedOut, "/admin/logs", 401],
+      [member, "/admin/logs", 403],
+      [member, "/protected", 403],
+    ] as const) {
+      const request = (value: string) =>
+        app.request(path, { headers: { "HX-Request": value } }, env);
+      const enhanced = await request("true");
+      expect(enhanced.status).toBe(status);
+      expect(enhanced.headers.get("HX-Redirect")).toBe("/login");
+      const native = await request("false");
+      expect(native.status).toBe(302);
+      expect(native.headers.get("Location")).toBe("/login");
     }
   });
 

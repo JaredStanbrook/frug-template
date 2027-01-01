@@ -1,6 +1,6 @@
 import { createMiddleware } from "hono/factory";
 import type { AppEnv } from "../types";
-import { htmxToast } from "@server/lib/htmx-helpers";
+import { htmxToast, isHtmxRequest } from "@server/lib/htmx-helpers";
 
 /**
  * Per-IP throttle for anything that signs in, signs up or sends email, from
@@ -22,7 +22,7 @@ export const authRateLimit = createMiddleware<AppEnv>(async (c, next) => {
   if (!success) {
     const message = "Too many requests. Please slow down and try again.";
     // HTMX does not swap a 429, so a form would just sit there; say it in a toast.
-    if (c.req.header("HX-Request")) {
+    if (isHtmxRequest(c)) {
       htmxToast(c, message, { type: "error" });
       return c.body(null, 429);
     }

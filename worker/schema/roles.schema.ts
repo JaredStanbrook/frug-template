@@ -129,47 +129,19 @@ export const insertUserPermissionSchema = createInsertSchema(userPermissions, {
 
 export const selectUserPermissionSchema = createSelectSchema(userPermissions);
 
-/**
- * API operation schemas
- * (Updated strict UUID validation to string validation since SQLite stores them as text,
- * but generally keeping .uuid() is fine for validation purposes)
- */
+const userId = z.uuid("Invalid user ID");
+const expiresAt = z.iso.datetime().optional();
 
-// Assign role to user
-export const assignRoleSchema = z.object({
-  userId: z.uuid("Invalid user ID"),
-  role: z.enum(ROLES),
-  expiresAt: z.string().datetime().optional(),
-});
+export const removeRoleSchema = z.object({ userId, role: z.enum(ROLES) });
+export const assignRoleSchema = removeRoleSchema.extend({ expiresAt });
 
-// Remove role from user
-export const removeRoleSchema = z.object({
-  userId: z.uuid("Invalid user ID"),
-  role: z.enum(ROLES),
-});
-
-// Grant permission to user
-export const grantPermissionSchema = z.object({
-  userId: z.string().uuid("Invalid user ID"),
-  permission: z.enum(PERMISSIONS),
-  expiresAt: z.string().datetime().optional(),
-});
-
-// Revoke permission from user
-export const revokePermissionSchema = z.object({
-  userId: z.string().uuid("Invalid user ID"),
-  permission: z.enum(PERMISSIONS),
-});
-
-// Check if user has permission
-export const checkPermissionSchema = z.object({
-  userId: z.string().uuid("Invalid user ID"),
-  permission: z.enum(PERMISSIONS),
-});
+export const revokePermissionSchema = z.object({ userId, permission: z.enum(PERMISSIONS) });
+export const checkPermissionSchema = revokePermissionSchema;
+export const grantPermissionSchema = revokePermissionSchema.extend({ expiresAt });
 
 // Query user roles
 export const queryUserRolesSchema = z.object({
-  userId: z.string().uuid().optional(),
+  userId: z.uuid().optional(),
   role: z.enum(ROLES).optional(),
   includeExpired: z.boolean().default(false),
   limit: z.number().int().positive().max(100).default(50),
@@ -182,18 +154,11 @@ export const queryRolePermissionsSchema = z.object({
   permission: z.enum(PERMISSIONS).optional(),
 });
 
-// Bulk assign roles
-export const bulkAssignRolesSchema = z.object({
-  userIds: z.array(z.string().uuid()).min(1).max(100),
-  role: z.enum(ROLES),
-  expiresAt: z.string().datetime().optional(),
-});
-
-// Bulk revoke roles
 export const bulkRevokeRolesSchema = z.object({
-  userIds: z.array(z.string().uuid()).min(1).max(100),
+  userIds: z.array(z.uuid()).min(1).max(100),
   role: z.enum(ROLES),
 });
+export const bulkAssignRolesSchema = bulkRevokeRolesSchema.extend({ expiresAt });
 
 // ==========================================
 // TYPE EXPORTS

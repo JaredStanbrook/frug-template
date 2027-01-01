@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 
 import { isOverdue, relativeDueLabel, today } from "../worker/lib/dates";
+import { formatDateShort } from "../worker/views/lib/utils";
 import { parseAppConfig } from "../worker/config/app.config";
 
 /**
@@ -19,6 +20,12 @@ describe("today() in the site's time zone", () => {
     expect(today()).toBe("2026-03-01");
     expect(today("Australia/Perth")).toBe("2026-03-01");
     expect(today("America/Los_Angeles")).toBe("2026-02-28");
+  });
+
+  it("formats timestamps on the site's calendar day", () => {
+    const instant = "2026-03-01T01:00:00Z";
+    expect(formatDateShort(instant, "en-US", "Australia/Perth")).toBe("Mar 1, 2026");
+    expect(formatDateShort(instant, "en-US", "America/Los_Angeles")).toBe("Feb 28, 2026");
   });
 
   it("lets 'overdue' and 'due today' follow that day", () => {

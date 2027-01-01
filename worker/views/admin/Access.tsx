@@ -63,7 +63,7 @@ export const AccessLinkRow: FC<{ link: SelectAccessLink; app: AppConfig }> = ({ 
 
       <p class="mt-1 text-sm text-base-content/70">
         {durationLabel(link.durationHours)} from first visit · created{" "}
-        {formatDateShort(link.createdAt, app.locale)}
+        {formatDateShort(link.createdAt, app.locale, app.timezone)}
         {link.firstVisitedAt ? ` · opened ${dateTime(link.firstVisitedAt, app)}` : ""}
         {link.expiresAt && state !== "revoked"
           ? ` · ${state === "active" ? "expires" : "expired"} ${dateTime(link.expiresAt, app)}`

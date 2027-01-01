@@ -8,7 +8,7 @@ import { Login } from "@server/views/pages/Login";
 import { Register } from "@server/views/pages/Register";
 import { GuestAccount } from "@server/views/pages/Guest";
 import type { AppEnv } from "../../types";
-import { flashToast, htmxRedirect } from "@server/lib/htmx-helpers";
+import { flashToast, htmxRedirect, isHtmxRequest } from "@server/lib/htmx-helpers";
 import { websiteSchema } from "@server/lib/structured-data";
 import { firstIssue } from "@server/lib/validator";
 import { logAndSanitise } from "@server/lib/errors";
@@ -129,8 +129,7 @@ webAuth.post("/web/auth/logout", async (c) => {
   flashToast(c, "Logged out successfully", {
     type: "success",
   });
-  htmxRedirect(c, "/login");
-  return c.body(null);
+  return isHtmxRequest(c) ? htmxRedirect(c, "/login") : c.redirect("/login", 303);
 });
 
 // ==========================================
@@ -197,7 +196,7 @@ webAuth.post("/forgot-password", authRateLimit, async (c) => {
       const result = await auth.confirmPhoneRecovery(phone, code);
       if ("emailed" in result) return show({ step: "phone-emailed" });
       const to = `/reset-password?token=${result.token}`;
-      return c.req.header("HX-Request") ? htmxRedirect(c, to) : c.redirect(to);
+      return isHtmxRequest(c) ? htmxRedirect(c, to) : c.redirect(to);
     } catch (e) {
       return show({
         step: "phone-code",
@@ -210,6 +209,7 @@ webAuth.post("/forgot-password", authRateLimit, async (c) => {
   if (!emailFlowsAvailable(c.env)) return show(forgotStart(c));
   const parsed = forgotForm.safeParse({ email: field(body, "email").trim() });
   if (!parsed.success) {
+    c.status(422);
     return show({
       step: "form",
       error: firstIssue(parsed.error),
@@ -274,7 +274,10 @@ webAuth.post("/reset-password", authRateLimit, async (c) => {
   const again = (error: string) => resetForm(c, token, { error, codeSent: !!field(body, "code") });
 
   const password = field(body, "password");
-  if (password !== field(body, "confirmPassword")) return again("The two passwords do not match.");
+  if (password !== field(body, "confirmPassword")) {
+    c.status(422);
+    return again("The two passwords do not match.");
+  }
 
   let userId: string;
   try {
@@ -342,7 +345,7 @@ webAuth.post("/verify-email/resend", authRateLimit, async (c) => {
   const { auth, authConfig } = c.var;
   const user = auth.user;
   if (!user) {
-    if (c.req.header("HX-Request")) return htmxRedirect(c, "/login");
+    if (isHtmxRequest(c)) return htmxRedirect(c, "/login");
     return c.redirect("/login");
   }
 

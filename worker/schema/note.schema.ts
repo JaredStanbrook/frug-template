@@ -65,22 +65,22 @@ export const selectNoteSchema = createSelectSchema(note);
 
 /** What an HTMX form posts. Ownership and timestamps are server-assigned. */
 export const noteFormSchema = z.object({
-  title: z.string().trim().min(1, "Title is required").max(120),
-  body: z.string().max(10_000).optional().default(""),
+  title: insertNoteSchema.shape.title,
+  body: insertNoteSchema.shape.body.default(""),
   // An unchecked checkbox is absent from the body entirely, so this has to
   // tolerate `undefined` as well as the "on" the browser sends when ticked.
   pinned: z
-    .union([z.literal("on"), z.literal("true"), z.literal("")])
+    .enum(["on", "true", ""])
     .optional()
     .transform((v) => v === "on" || v === "true"),
-  accent: z.enum(NOTE_ACCENTS).optional().default("neutral"),
+  accent: insertNoteSchema.shape.accent.default("neutral"),
 });
 
 /** Query string for the list view: live search plus a pinned-only toggle. */
 export const noteFilterSchema = z.object({
-  q: z.string().max(120).optional().default(""),
+  q: z.string().max(120).default(""),
   pinned: z
-    .union([z.literal("1"), z.literal("")])
+    .enum(["1", ""])
     .optional()
     .transform((v) => v === "1"),
 });

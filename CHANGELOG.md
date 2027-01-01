@@ -10,6 +10,24 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [7.1.7] - 2027-01-01
+
+- Access link and Notes dates now follow `APP_TIMEZONE`. Pass the site timezone
+  as the third argument to `formatDateShort` in custom timestamp views.
+- Page guards, the invitation gate, rate limiting and cookie preferences now
+  use the same htmx request check. Custom clients expecting htmx responses
+  should send `HX-Request: true`.
+- During upgrades to or within 7.x, follow the [site review checklist](docs/upgrade-7.md#review-equivalent-code-in-the-site-repository)
+  to find and test equivalent htmx and Zod fixes in custom features and kits.
+- Raised the minimum Zod version to 4.6.7 and shared validation rules across
+  Notes and role operations. Custom passkey clients must omit
+  `clientExtensionResults` or send an object.
+- Recovery forms now handle invalid email and mismatched passwords with HTTP 422.
+  Verification supports sign-out without JavaScript. Notes replaces the whole
+  card when editing and coordinates save and cancel requests.
+- No migration or configuration changes. Custom recovery clients should render
+  the validation response on 422.
+
 ## [7.1.3] - 2026-12-31
 
 - Expanded the [Frug 7 upgrade notice](docs/upgrade-7.md) with published

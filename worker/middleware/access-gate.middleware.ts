@@ -2,7 +2,7 @@ import { createMiddleware } from "hono/factory";
 import { deleteCookie, getCookie } from "hono/cookie";
 
 import type { AppEnv } from "../types";
-import { htmxRedirect } from "@server/lib/htmx-helpers";
+import { htmxRedirect, isHtmxRequest } from "@server/lib/htmx-helpers";
 import {
   ACCESS_COOKIE,
   gateMode,
@@ -71,6 +71,6 @@ export const accessGate = createMiddleware<AppEnv>(async (c, next) => {
   }
 
   if (cookie) deleteCookie(c, ACCESS_COOKIE, { path: "/" });
-  if (c.req.header("HX-Request")) return htmxRedirect(c, "/gone");
+  if (isHtmxRequest(c)) return htmxRedirect(c, "/gone");
   return c.redirect("/gone");
 });

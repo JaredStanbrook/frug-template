@@ -8,6 +8,7 @@ import * as OTPAuth from "otpauth";
 import { Auth } from "../worker/services/auth.service";
 import {
   credentials,
+  loginPasskeyVerifySchema,
   registerPasskeyVerifySchema,
   registerUserSchema,
   users,
@@ -1448,11 +1449,22 @@ describe("sign-up input", () => {
     }
   });
 
+  it("preserves passkey extension objects and rejects malformed containers", () => {
+    for (const schema of [registerPasskeyVerifySchema, loginPasskeyVerifySchema]) {
+      const extensions = schema.shape.response.shape.clientExtensionResults;
+      const value = { credProps: { rk: true }, custom: false };
+      expect(extensions.parse(value)).toEqual(value);
+      expect(extensions.parse(undefined)).toBeUndefined();
+      for (const invalid of [null, [], "bad"])
+        expect(extensions.safeParse(invalid).success).toBe(false);
+    }
+  });
+
   it("explains a refused request in a sentence, never an object", () => {
     const r = registerPasskeyVerifySchema.safeParse({ email: "a@example.com", challengeId: "" });
     expect(r.success).toBe(false);
     if (!r.success) {
-      const message = firstIssue(r.error as any);
+      const message = firstIssue(r.error);
       expect(typeof message).toBe("string");
       expect(message).not.toMatch(/object|\[/i);
     }

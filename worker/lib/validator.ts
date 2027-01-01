@@ -12,7 +12,7 @@ import type { ValidationTargets } from "hono";
 import type { ZodType, ZodError } from "zod";
 
 /** The first problem, as a sentence a person can act on. */
-export function firstIssue(error: ZodError): string {
+export function firstIssue(error: Pick<ZodError, "issues">): string {
   const issue = error.issues[0];
   if (!issue) return "That request was not valid.";
   const field = issue.path.length ? String(issue.path[issue.path.length - 1]) : "";
@@ -28,6 +28,5 @@ export const zValidator = <T extends ZodType, Target extends keyof ValidationTar
   schema: T,
 ) =>
   packageValidator(target, schema, (result, c) => {
-    if (!result.success)
-      return c.json({ error: firstIssue(result.error as unknown as ZodError) }, 400);
+    if (!result.success) return c.json({ error: firstIssue(result.error) }, 400);
   });

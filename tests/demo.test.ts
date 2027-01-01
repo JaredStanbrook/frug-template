@@ -15,9 +15,21 @@ import { users } from "../worker/schema/auth.schema";
 import { listNotesTool, createNoteTool } from "../examples/notes-demo/tools";
 import { Hono } from "hono";
 import { notesRoute } from "../examples/notes-demo/routes";
-import { note } from "../worker/schema/note.schema";
+import { note, noteFormSchema } from "../worker/schema/note.schema";
 import { launchChromium } from "../scripts/lib/browser";
 import type { AppEnv } from "../worker/types";
+
+it("keeps note ownership server-side and applies form defaults", () => {
+  expect(noteFormSchema.parse({ title: "  Draft  ", userId: "other", deletedAt: "today" })).toEqual(
+    {
+      title: "Draft",
+      body: "",
+      pinned: false,
+      accent: "neutral",
+    },
+  );
+  expect(noteFormSchema.safeParse({ title: "Draft", pinned: "false" }).success).toBe(false);
+});
 
 it("registers tools that create and list an owned note", async () => {
   expect(TOOLS.map((t) => t.name)).toEqual(["whoami", "list_notes", "create_note"]);
@@ -286,6 +298,7 @@ it.runIf(process.env.FRUG_BROWSER_TEST === "1")(
       await page.getByRole("link", { name: "Edit Alpha note" }).click();
       const title = page.getByRole("textbox", { name: "Title" });
       await page.waitForFunction(() => document.activeElement?.getAttribute("name") === "title");
+      expect(await page.locator("#note-grid article").count()).toBe(1);
       expect(page.url()).toMatch(/\/notes\?q=Alpha$/);
 
       await title.fill("   ");

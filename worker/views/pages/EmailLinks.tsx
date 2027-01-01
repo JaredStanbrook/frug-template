@@ -33,6 +33,8 @@ const FormAlert = ({ message }: { message?: string }) =>
   message ? (
     <div
       role="alert"
+      tabindex={-1}
+      autofocus
       class="flex items-center gap-2 rounded-lg bg-error/15 px-4 py-3 text-sm font-medium text-error"
     >
       <i data-lucide="circle-x" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
@@ -47,6 +49,9 @@ const swapCard = (action: string, cardId: string) => ({
   "hx-post": action,
   "hx-target": `#${cardId}`,
   "hx-swap": "outerHTML",
+  "hx-status:422": "swap:outerHTML push:false",
+  "hx-sync": "#" + cardId + ":drop",
+  "hx-disable": "find button[type=submit]",
 });
 
 // ==========================================
@@ -94,6 +99,7 @@ export const ForgotPasswordCard = (props: ForgotPasswordState) => (
           <AuthField id="forgot-email" label="Email">
             <input
               id="forgot-email"
+              aria-invalid={props.error ? "true" : undefined}
               name="email"
               type="email"
               required
@@ -333,7 +339,13 @@ const ResendForm = () => (
 );
 
 const SignOut = () => (
-  <form hx-post="/web/auth/logout" class="text-center">
+  <form
+    method="post"
+    action="/web/auth/logout"
+    hx-post="/web/auth/logout"
+    hx-sync="drop"
+    class="text-center"
+  >
     <button
       type="submit"
       class={`inline-flex h-11 items-center text-sm text-base-content/70 ${LINK}`}

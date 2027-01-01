@@ -188,7 +188,7 @@ export const loginUserSchema = z.object({
   email: z.email(),
   password: z.string().optional(),
   pin: z.string().min(4).max(10).optional(),
-  totpCode: z.string().min(6).max(6).optional(),
+  totpCode: z.string().length(6).optional(),
 });
 /**
  * The name every sign-up form asks for, the same way: optional, trimmed, and
@@ -198,8 +198,7 @@ export const displayNameField = z
   .string()
   .trim()
   .max(50, "A name is at most 50 characters")
-  .optional()
-  .nullable()
+  .nullish()
   .transform((v) => v || undefined);
 
 /**
@@ -219,7 +218,7 @@ export const registerUserSchema = z.object({
   phoneNumber: z.string().trim().max(20).optional(),
   password: z.string().min(8).optional(),
   pin: z.string().min(4).max(10).optional(),
-  totpCode: z.string().min(6).max(6).optional(),
+  totpCode: z.string().length(6).optional(),
   role: roleField,
 });
 export const safeUserSchema = selectUserSchema.extend({
@@ -235,10 +234,7 @@ export const userSummarySchema = selectUserSchema.pick({
  * The user shape passed into layout and nav components. Extend this if the
  * shell needs more than identity and permissions on every page.
  */
-export const propsUserSchema = selectUserSchema.extend({
-  roles: z.array(z.string()),
-  permissions: z.array(z.string()),
-});
+export const propsUserSchema = safeUserSchema;
 
 export const updateUserProfileSchema = z.object({
   displayName: z.string().min(2).max(50).optional(),
@@ -262,7 +258,11 @@ export const registerPasskeyOptionsSchema = z.object({
   displayName: displayNameField,
 });
 
-// Strictly typed Registration Response
+// WebAuthn extension names vary by browser. Preserve the object without requiring an index signature.
+const clientExtensionResults = z
+  .custom<object>((value) => typeof value === "object" && value !== null && !Array.isArray(value))
+  .optional();
+
 export const registerPasskeyVerifySchema = z.object({
   email: z.email("That email address does not look right"),
   displayName: displayNameField,
@@ -277,8 +277,7 @@ export const registerPasskeyVerifySchema = z.object({
       attestationObject: base64UrlString,
       transports: z.array(z.string()).optional(),
     }),
-    // Change z.object({}) to z.any() to allow WebAuthn extension data
-    clientExtensionResults: z.any().optional(),
+    clientExtensionResults,
     authenticatorAttachment: z.enum(["platform", "cross-platform"]).optional(),
   }),
 });
@@ -301,8 +300,7 @@ export const loginPasskeyVerifySchema = z.object({
       signature: base64UrlString,
       userHandle: base64UrlString.optional(),
     }),
-    // Change z.object({}) to z.any() here as well
-    clientExtensionResults: z.any().optional(),
+    clientExtensionResults,
     authenticatorAttachment: z.enum(["platform", "cross-platform"]).optional(),
   }),
 });

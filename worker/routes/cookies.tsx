@@ -8,6 +8,7 @@
 //                gone); otherwise it goes back to the page the visitor was on.
 
 import { Hono } from "hono";
+import { isHtmxRequest } from "@server/lib/htmx-helpers";
 
 import type { AppEnv } from "../types";
 import { offeredCategories, OPTIONAL_CATEGORIES } from "../config/cookies.config";
@@ -49,7 +50,7 @@ cookiesRoute.post("/cookies", async (c) => {
   // Withdrawn: the analytics ids go now, not when they expire.
   if (!consent.performance) clearAnalyticsCookies(c);
 
-  if (c.req.header("HX-Request")) {
+  if (isHtmxRequest(c)) {
     return c.html(<CookieConsent offered={[...offered]} consent={consent} />);
   }
   // Back to the page they were on, if it was on this site.

@@ -33,10 +33,15 @@ export const capitalize = (str: string): string => {
   return str.charAt(0).toUpperCase() + str.slice(1);
 };
 
-export const formatDateShort = (date: Date | string | number, locale = DEFAULT_LOCALE) => {
+export const formatDateShort = (
+  date: Date | string | number,
+  locale = DEFAULT_LOCALE,
+  timeZone?: string,
+) => {
   const parsed = new Date(date);
   if (Number.isNaN(parsed.getTime())) return "";
   return parsed.toLocaleDateString(locale, {
+    timeZone,
     month: "short",
     day: "numeric",
     year: "numeric",

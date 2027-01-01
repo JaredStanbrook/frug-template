@@ -57,6 +57,29 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("returns a validation card only for the recovery form target", async () => {
+  for (const target of ["div#forgot-card", "body"]) {
+    const response = await call(
+      "/forgot-password",
+      form({ email: "invalid" }, { "HX-Target": target }),
+    );
+    expect(response.status).toBe(422);
+    const html = await response.text();
+    expect(html.includes("<html")).toBe(target === "body");
+    expect(html).toContain('value="invalid"');
+    expect(html).toContain('hx-status:422="swap:outerHTML push:false"');
+  }
+});
+
+it("redirects native and htmx sign-outs to login", async () => {
+  const native = await call("/web/auth/logout", form({}));
+  expect(native.status).toBe(303);
+  expect(native.headers.get("Location")).toBe("/login");
+  const enhanced = await call("/web/auth/logout", form({}, { "HX-Request": "true" }));
+  expect(enhanced.status).toBe(200);
+  expect(enhanced.headers.get("HX-Redirect")).toBe("/login");
+});
+
 const account = async (over: Record<string, unknown> = {}) => {
   const { hashPassword } = await import("../worker/lib/crypto");
   const [row] = await db

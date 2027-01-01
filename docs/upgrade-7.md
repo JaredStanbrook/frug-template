@@ -35,6 +35,43 @@ is a published target that includes them.
    only after applying and verifying the release. Reapply preserved edits
    deliberately and rerun any checks they affect.
 
+## Review equivalent code in the site repository
+
+Do this on entry to 7.x and on upgrades within 7.x, even after a clean
+merge. Before merging, read the [release comparison steps](../.agents/skills/frugal/references/template-upgrade.md#compare-the-releases-and-the-site).
+For each relevant upstream fix, identify the behavior it protects and search
+the whole site for other implementations. Include renamed routes, copied
+examples, custom components and installed kits. The upgrader skips `kits/`
+and cannot identify features built from a deleted example.
+
+Start with these searches from the site root, then follow the matching
+callers to their handlers, schemas, views and tests.
+
+```sh
+git grep -nE 'hx-(post|target|swap|sync|status)|HX-(Target|Redirect)' -- '*.ts' '*.tsx' '*.html'
+git grep -nE 'zValidator|safeParse|createInsertSchema|clientExtensionResults|z\.string\(\)\.(uuid|datetime)' -- '*.ts' '*.tsx'
+```
+
+Use the verified target's diff to decide which changes apply. For example:
+
+- **Auth and forms (7.1.7).** Trace a custom recovery or sign-out form
+  with and without JavaScript. Check native POST redirects, targeted 422
+  validation responses, focus on errors and duplicate submissions.
+- **Inline editors (7.1.7).** A site may have adapted Notes into a product
+  editor. If Edit returns the entire row, replace the row with `outerHTML`.
+  Test Edit, invalid Save, Cancel and retry. Assert one row with that ID
+  remains and a slow Save cannot race Cancel.
+- **Zod (7.1.7).** Compare declared and locked versions. Check custom
+  schemas for deprecated UUID and datetime methods, duplicated constraints
+  and unchecked passkey extensions. Test that forms and tools enforce the
+  same limits, preserve checkbox defaults and exclude client-supplied
+  ownership fields. Keep site-specific validation and error responses.
+
+After merging, adapt the applicable fixes and add regression tests in the
+site's own features. Report each pattern reviewed, the site paths affected,
+what changed or why it was already covered or inapplicable, and the checks
+run. Leave removed examples removed.
+
 ## Required security actions
 
 - **Inventory browser writes.** Trace POST, PUT, PATCH, DELETE and `all()`
