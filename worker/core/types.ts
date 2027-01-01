@@ -13,6 +13,7 @@ import type { Auth } from "./services/auth.service";
 export type Vars = SiteVars & {
   /** "production" | "staging" | whatever you name an env in wrangler.jsonc. */
   ENVIRONMENT: string;
+  DEV_INSPECTOR?: string;
   APP_LOCALE: string;
   APP_CURRENCY: string;
   /** IANA zone that decides what "today" means, e.g. "Australia/Perth". */

@@ -4,6 +4,7 @@
 // so it is gated behind the `admin` role — do not loosen that. Delete this
 // router entirely for sites that handle sensitive data.
 
+import { html as escape } from "hono/html";
 import { Hono } from "hono";
 import { drizzle } from "drizzle-orm/d1";
 import { users, credentials, verificationCodes, authLogs } from "../schema/auth.schema";
@@ -18,19 +19,33 @@ import { AppEnv } from "@server/types";
 
 const devRouter = new Hono<AppEnv>();
 
-devRouter.use("*", requireRole("admin"));
+devRouter.use(
+  "*",
+  async (c, next) => {
+    if (c.env.ENVIRONMENT !== "development" || c.env.DEV_INSPECTOR !== "true") {
+      return c.notFound();
+    }
+    await next();
+  },
+  requireRole("admin"),
+);
 
 // Helper function to safely fetch table data
 async function fetchTableData(db: any, table: any, tableName: string) {
   try {
     const data = await db.select().from(table);
+    for (const row of data) {
+      for (const key of Object.keys(row)) {
+        if (/hash|secret|token|password|^code$/i.test(key)) row[key] = "••••••••";
+      }
+    }
     return { name: tableName, count: data.length, data };
-  } catch (error) {
+  } catch {
     return {
       name: tableName,
       count: 0,
       data: [],
-      error: error instanceof Error ? error.message : "Unknown error",
+      error: "Table unavailable",
     };
   }
 }
@@ -254,7 +269,7 @@ devRouter.get("/", async (c) => {
         .map(
           (table) => `
         <div class="summary-card">
-          <h3>${table.name}</h3>
+          <h3>${escape`${String(table.name)}`}</h3>
           <div class="count">${table.count} ${table.count === 1 ? "record" : "records"}</div>
         </div>
       `,
@@ -267,7 +282,7 @@ devRouter.get("/", async (c) => {
         (table) => `
       <div class="table-section">
         <div class="table-header">
-          <h2>${table.name}</h2>
+          <h2>${escape`${String(table.name)}`}</h2>
           <span class="badge ${table.error ? "error-badge" : ""}">${table.count} records</span>
         </div>
         
@@ -275,7 +290,7 @@ devRouter.get("/", async (c) => {
           table.error
             ? `
           <div class="error-message">
-            <strong>Error loading table:</strong> ${table.error}
+            <strong>Error loading table:</strong> ${escape`${String(table.error)}`}
           </div>
         `
             : table.data.length === 0
@@ -290,7 +305,7 @@ devRouter.get("/", async (c) => {
               <thead>
                 <tr>
                   ${Object.keys(table.data[0])
-                    .map((key) => `<th>${key}</th>`)
+                    .map((key) => `<th>${escape`${String(key)}`}</th>`)
                     .join("")}
                 </tr>
               </thead>
@@ -312,14 +327,9 @@ devRouter.get("/", async (c) => {
                           className = value ? "boolean-true" : "boolean-false";
                         } else if (typeof value === "object") {
                           displayValue = JSON.stringify(value, null, 2);
-                        } else if (
-                          key.toLowerCase().includes("hash") ||
-                          key.toLowerCase().includes("secret")
-                        ) {
-                          displayValue = "••••••••";
                         }
 
-                        return `<td class="${className}">${displayValue}</td>`;
+                        return `<td class="${className}">${escape`${String(displayValue)}`}</td>`;
                       })
                       .join("")}
                   </tr>
