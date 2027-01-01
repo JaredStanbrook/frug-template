@@ -35,9 +35,11 @@ export class ProfileEditableName extends LitElement {
       this.draftValue = this.value;
     }
     this.isEditing = true;
+    this.updateComplete.then(() => this.querySelector("input")?.focus());
   }
 
   async save() {
+    if (this.isLoading) return;
     const draft = this.draftValue.trim();
     if (!draft) {
       if (this.field === "phoneNumber") this.mobileError = "Enter your mobile number.";
@@ -62,7 +64,7 @@ export class ProfileEditableName extends LitElement {
         redirectWithToast("/profile", "Mobile number saved", "Confirm it with a texted code.");
         return;
       }
-      this.value = this.draftValue;
+      this.value = value;
       this.isEditing = false;
       toast("Profile updated", `${this.label} changed`, "success");
     } catch (error: any) {
@@ -75,7 +77,11 @@ export class ProfileEditableName extends LitElement {
   render() {
     if (this.isEditing) {
       return html`
-        <div class="flex flex-wrap items-center gap-2 max-w-sm animate-in fade-in zoom-in-95">
+        <form
+          @submit=${(e: Event) => { e.preventDefault(); this.save(); }}
+          @keydown=${(e: KeyboardEvent) => { if (e.key === "Escape") this.isEditing = false; }}
+          class="flex flex-wrap items-center gap-2 max-w-sm animate-in fade-in zoom-in-95"
+        >
           ${
             this.field === "phoneNumber"
               ? html`
@@ -131,7 +137,7 @@ export class ProfileEditableName extends LitElement {
             Cancel
           </button>
           ${this.mobileError ? html`<p role="alert" class="w-full text-sm text-error">${this.mobileError}</p>` : nothing}
-        </div>
+        </form>
       `;
     }
 
@@ -162,6 +168,18 @@ export class ProfilePasswordModal extends LitElement {
     return this;
   }
 
+  async open() {
+    this.isOpen = true;
+    await this.updateComplete; // wait until the pop-up exists
+    this.querySelector("input")?.focus();
+  }
+
+  async close() {
+    this.isOpen = false;
+    await this.updateComplete;
+    this.querySelector("button")?.focus(); // back to the trigger
+  }
+
   async handleSubmit(e: Event) {
     e.preventDefault();
     this.isLoading = true;
@@ -183,9 +201,9 @@ export class ProfilePasswordModal extends LitElement {
         redirectWithToast("/profile", "Password set", "You can sign in with it too now.");
         return;
       }
-      this.isOpen = false;
-      toast("Success", "Password updated successfully", "success");
       form.reset();
+      this.close();
+      toast("Success", "Password updated successfully", "success");
     } catch (error: any) {
       toast("Error", error?.message || "Failed to update password", "error");
     } finally {
@@ -196,7 +214,7 @@ export class ProfilePasswordModal extends LitElement {
   render() {
     return html`
       <button
-        @click=${() => (this.isOpen = true)}
+        @click=${this.open}
         class="inline-flex items-center justify-center rounded-lg text-sm font-medium border border-base-content/50 bg-base-200 hover:bg-base-300 hover:text-base-content h-11 px-4"
       >
         ${this.hasPassword ? "Change password" : "Set a password"}
@@ -206,9 +224,13 @@ export class ProfilePasswordModal extends LitElement {
         this.isOpen
           ? html`
               <div
+                tabindex="-1"
+                @keydown=${(e: KeyboardEvent) => { if (e.key === "Escape") this.close(); }}
                 class="fixed inset-0 z-50 bg-base-200/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in"
               >
                 <div
+                  role="dialog"
+                  aria-label=${this.hasPassword ? "Change password" : "Set a password"}
                   class="grid w-full max-w-lg gap-4 border bg-base-200 p-6 shadow-lg sm:rounded-lg animate-in zoom-in-95 slide-in-from-bottom-5 relative"
                 >
                   <div class="flex flex-col space-y-1.5 text-center sm:text-left">
@@ -228,8 +250,9 @@ export class ProfilePasswordModal extends LitElement {
                     ${
                       this.hasPassword
                         ? html`<div class="grid gap-2">
-                            <label class="text-sm font-medium">Current password</label>
+                            <label for="current-password" class="text-sm font-medium">Current password</label>
                             <input
+                              id="current-password"
                               name="currentPassword"
                               type="password"
                               autocomplete="current-password"
@@ -240,12 +263,14 @@ export class ProfilePasswordModal extends LitElement {
                         : nothing
                     }
                     <div class="grid gap-2">
-                      <label class="text-sm font-medium">
+                      <label for="new-password" class="text-sm font-medium">
                         ${this.hasPassword ? "New password" : "Password"}
                       </label>
                       <input
+                        id="new-password"
                         name="newPassword"
                         type="password"
+                        autocomplete="new-password"
                         required
                         minlength="8"
                         class="flex h-11 w-full rounded-lg border border-base-content/50 bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
@@ -257,7 +282,7 @@ export class ProfilePasswordModal extends LitElement {
                     >
                       <button
                         type="button"
-                        @click=${() => (this.isOpen = false)}
+                        @click=${this.close}
                         class="inline-flex items-center justify-center rounded-lg text-sm font-medium border border-base-content/50 bg-base-200 hover:bg-base-300 h-11 px-4"
                       >
                         Cancel
@@ -495,6 +520,9 @@ export class ProfilePhoneVerify extends LitElement {
           />
           <button type="submit" ?disabled=${this.isLoading} class=${button}>Confirm</button>
         </div>
+        <button type="button" @click=${this.send} ?disabled=${this.isLoading} class="self-start text-sm underline">
+          Send a new code
+        </button>
       </form>
     `;
   }
@@ -509,6 +537,17 @@ export class ProfileDeleteModal extends LitElement {
 
   createRenderRoot() {
     return this;
+  }
+
+  async open() {
+    this.isOpen = true;
+    await this.updateComplete; // wait until the pop-up exists
+    this.querySelector("input")?.focus();
+  }
+
+  close() {
+    this.isOpen = false;
+    this.confirmText = "";
   }
 
   async handleDelete() {
@@ -528,7 +567,7 @@ export class ProfileDeleteModal extends LitElement {
   render() {
     return html`
       <button
-        @click=${() => (this.isOpen = true)}
+        @click=${this.open}
         class="inline-flex items-center justify-center rounded-lg text-sm font-medium bg-error text-error-content hover:bg-error/90 h-11 px-4"
       >
         Delete account
@@ -538,6 +577,8 @@ export class ProfileDeleteModal extends LitElement {
         this.isOpen
           ? html`
               <div
+                tabindex="-1"
+                @keydown=${(e: KeyboardEvent) => { if (e.key === "Escape") this.close(); }}
                 class="fixed inset-0 z-50 bg-base-200/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in"
               >
                 <div
@@ -564,7 +605,7 @@ export class ProfileDeleteModal extends LitElement {
 
                   <div class="flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 gap-2">
                     <button
-                      @click=${() => (this.isOpen = false)}
+                      @click=${this.close}
                       class="inline-flex items-center justify-center rounded-lg text-sm font-medium border border-base-content/50 bg-base-200 hover:bg-base-300 h-11 px-4"
                     >
                       Cancel

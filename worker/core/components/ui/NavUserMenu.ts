@@ -3,9 +3,15 @@ import { customElement, property, state } from "lit/decorators.js";
 import { createIcons, User, LogOut, Loader2, CircleUser } from "lucide"; // Import the specific icons you need
 import { api, redirectWithToast, toast } from "../lib/utils";
 
+interface NavUser {
+  firstName?: string | null;
+  displayName?: string | null;
+  email?: string | null;
+}
+
 @customElement("nav-user-menu")
 export class NavUserMenu extends LitElement {
-  @property({ type: Object }) user: any = null;
+  @property({ type: Object }) user: NavUser | null = null;
   @state() private isOpen = false;
   @state() private isLoggingOut = false;
 
@@ -13,8 +19,16 @@ export class NavUserMenu extends LitElement {
     return this; // Render in Light DOM to inherit global Tailwind styles
   }
 
-  toggle() {
-    this.isOpen = !this.isOpen;
+  connectedCallback() {
+    super.connectedCallback();
+    document.addEventListener("click", this.handleOutsideClick);
+    document.addEventListener("keydown", this.handleKeydown);
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    document.removeEventListener("click", this.handleOutsideClick);
+    document.removeEventListener("keydown", this.handleKeydown);
   }
 
   // Lit Lifecycle: Called after every update/render
@@ -30,28 +44,33 @@ export class NavUserMenu extends LitElement {
     });
   }
 
-  connectedCallback() {
-    super.connectedCallback();
-    document.addEventListener("click", (e) => {
-      if (!this.contains(e.target as Node)) this.isOpen = false;
-    });
+  private toggle() {
+    this.isOpen = !this.isOpen;
   }
 
-  async handleLogout(e: Event) {
-    e.preventDefault();
-    if (this.isLoggingOut) return;
+  // composedPath is fixed when the click happens. e.target may be an icon that
+  // has since been replaced by a re-render, which would look like "outside".
+  private handleOutsideClick = (e: MouseEvent) => {
+    if (!e.composedPath().includes(this)) this.isOpen = false;
+  };
 
+  private handleKeydown = (e: KeyboardEvent) => {
+    if (e.key !== "Escape" || !this.isOpen) return;
+    // Put focus back on the trigger if it was inside the menu.
+    if (this.contains(document.activeElement)) this.querySelector("button")?.focus();
+    this.isOpen = false;
+  };
+
+  private async handleLogout() {
+    if (this.isLoggingOut) return;
     this.isLoggingOut = true;
 
     try {
       const response = await api.auth.logout.$post();
+      if (!response.ok) throw new Error(`Logout failed: ${response.status}`);
 
-      if (response.ok) {
-        localStorage.removeItem("selectedProperty");
-        redirectWithToast("/login", "Logged out successfully", "", "success");
-      } else {
-        throw new Error("Logout failed");
-      }
+      localStorage.removeItem("selectedProperty");
+      redirectWithToast("/login", "Logged out successfully", "", "success");
     } catch (error) {
       console.error("Logout error:", error);
       toast("Error logging out", "Please try again", "error");
@@ -62,11 +81,16 @@ export class NavUserMenu extends LitElement {
   render() {
     if (!this.user) return nothing;
 
+    const itemClass =
+      "relative flex w-full cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary";
+
     return html`
       <div class="relative">
         <button
+          type="button"
           @click=${this.toggle}
-          class="flex h-8 items-center gap-2 rounded-full border border-base-content/12 bg-base-200/50 pl-2 pr-4 hover:bg-base-300 transition-colors"
+          aria-expanded=${this.isOpen ? "true" : "false"}
+          class="flex h-8 items-center gap-2 rounded-full border border-base-content/12 bg-base-200/50 pl-1 pr-3 hover:bg-base-300 transition-colors"
         >
           <div class="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10">
             <i data-lucide="circle-user" class="h-4 w-4 text-primary"></i>
@@ -78,32 +102,30 @@ export class NavUserMenu extends LitElement {
           this.isOpen
             ? html`
                 <div
-                  class="absolute right-0 top-full mt-2 w-56 rounded-lg border border-base-content/12 bg-base-100 p-1 text-base-content shadow-md animate-in fade-in zoom-in-95 z-50"
+                  class="absolute right-0 top-full mt-2 w-56 rounded-lg border border-base-content/12 bg-base-100 p-1 text-base-content shadow-md animate-in fade-in zoom-in-95 motion-reduce:animate-none z-50"
                 >
-                  <div class="px-2 py-1.5 text-sm font-semibold">
-                    <div class="flex flex-col space-y-1">
-                      <p class="leading-none">${this.user.displayName || this.user.firstName}</p>
-                      <p class="text-xs leading-none text-base-content/70 font-normal">
-                        ${this.user.email ?? "Guest"}
-                      </p>
-                    </div>
+                  <div class="flex flex-col gap-1 px-2 py-1.5">
+                    <p class="truncate text-sm font-semibold">
+                      ${this.user.displayName || this.user.firstName}
+                    </p>
+                    <p class="truncate text-xs text-base-content/70">
+                      ${this.user.email ?? "Guest"}
+                    </p>
                   </div>
                   <div class="h-px bg-base-300 my-1"></div>
 
-                  <button
-                    @click=${() => (window.location.href = "/profile")}
-                    class="relative flex w-full cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-base-300 hover:text-base-content transition-colors"
-                  >
+                  <a href="/profile" class="${itemClass} hover:bg-base-300">
                     <i data-lucide="user" class="mr-2 h-4 w-4"></i>
                     Profile
-                  </button>
+                  </a>
 
                   <div class="h-px bg-base-300 my-1"></div>
 
                   <button
+                    type="button"
                     @click=${this.handleLogout}
                     ?disabled=${this.isLoggingOut}
-                    class="relative flex w-full cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none text-error hover:bg-error/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="${itemClass} text-error hover:bg-error/10 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     ${
                       this.isLoggingOut

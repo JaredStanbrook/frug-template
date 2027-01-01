@@ -1,10 +1,7 @@
 import { LitElement, html, PropertyValues } from "lit";
 import { customElement, state } from "lit/decorators.js";
-import { setTheme } from "./ThemeProvider";
 import { createIcons, Sun, Moon, Laptop } from "lucide";
-
-const themes = ["light", "dark", "system"] as const;
-type Theme = (typeof themes)[number];
+import { setTheme, THEMES as themes, THEME_STORAGE_KEY, type Theme } from "./ThemeProvider";
 
 @customElement("theme-toggle")
 export class ThemeToggle extends LitElement {
@@ -16,11 +13,25 @@ export class ThemeToggle extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
-    const savedTheme = localStorage.getItem("vite-ui-theme") as Theme;
-    if (savedTheme && themes.includes(savedTheme)) {
-      this.theme = savedTheme;
+    window.addEventListener("theme-change", this.syncTheme);
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(THEME_STORAGE_KEY);
+    } catch {
+      // Storage blocked
     }
+    const theme = (window.__theme ?? saved) as Theme;
+    if (themes.includes(theme)) this.theme = theme;
   }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    window.removeEventListener("theme-change", this.syncTheme);
+  }
+
+  private syncTheme = (e: Event) => {
+    this.theme = (e as CustomEvent<{ theme: Theme }>).detail.theme;
+  };
 
   updated(changedProperties: PropertyValues) {
     super.updated(changedProperties);
@@ -42,12 +53,16 @@ export class ThemeToggle extends LitElement {
   }
 
   render() {
+    const next = themes[(themes.indexOf(this.theme) + 1) % themes.length];
+    const label = `Theme: ${this.theme}. Switch to ${next}`;
+
     return html`
       <button
         @click=${this.toggle}
         type="button"
         class="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-base-content/50 bg-base-200 shadow-sm hover:bg-base-300 hover:text-base-content transition-colors"
-        aria-label="Toggle theme"
+        aria-label=${label}
+        title=${label}
       >
         <span class="${this.theme === "light" ? "block" : "hidden"}">
           <i data-lucide="sun"></i>
@@ -60,8 +75,6 @@ export class ThemeToggle extends LitElement {
         <span class="${this.theme === "system" ? "block" : "hidden"}">
           <i data-lucide="laptop"></i>
         </span>
-
-        <span class="sr-only">Toggle theme</span>
       </button>
     `;
   }

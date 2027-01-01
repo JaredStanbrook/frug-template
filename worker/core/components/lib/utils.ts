@@ -1,11 +1,13 @@
 import { hc } from "hono/client";
-import { type AppType } from "@server/app";
+import type { AppType } from "@server/app";
 import { safeNextPath } from "@server/lib/next-path";
 
 const client = hc<AppType>("/");
 export const api = client.api;
+import type { ToastType, ToastEvent } from "../ui/AppToaster";
 
-export type ToastType = "success" | "error" | "info" | "warning";
+export type { ToastType };
+const TOAST_MS = 5000;
 
 /**
  * The cookie that carries a toast across a navigation. The server writes it
@@ -48,36 +50,29 @@ export async function getErrorMessage(res: ErrorResponse) {
   }
 }
 
-export function toast(message: string, description: string = "", type: ToastType = "info") {
-  const event = new CustomEvent("toast", {
-    bubbles: true,
-    composed: true,
-    detail: { message, description, type, duration: 5000 },
-  });
-  window.dispatchEvent(event);
+export function toast(message: string, description = "", type: ToastType = "info") {
+  const detail: ToastEvent = { message, description, type, duration: TOAST_MS };
+  window.dispatchEvent(new CustomEvent("toast", { detail }));
 }
 
 export function redirectWithToast(
   url: string,
   message: string,
-  description: string = "",
+  description = "",
   type: ToastType = "success",
 ) {
-  const toast = { message, description, type, duration: 5000 };
+  const detail: ToastEvent = { message, description, type, duration: TOAST_MS };
 
-  // Into the flash cookie, which the toaster on the next page reads. This used
-  // to go into sessionStorage under a key nothing read, so every toast sent
-  // across a redirect ("Login successful!", "Logged out") was silently lost.
+  // Keep your existing comment here
   document.cookie =
-    `${FLASH_COOKIE}=${encodeURIComponent(JSON.stringify({ toast }))}` +
+    `${FLASH_COOKIE}=${encodeURIComponent(JSON.stringify({ toast: detail }))}` +
     "; path=/; max-age=5; samesite=lax";
 
-  // Perform hard redirect
   window.location.href = url;
 }
 
 /** Read and clear the flash toast, if there is one. */
-export function getFlashToast() {
+export function getFlashToast(): ToastEvent | null {
   const entry = document.cookie
     .split(";")
     .map((c) => c.trim())
@@ -108,7 +103,9 @@ export const nextPath = (): string =>
  * person to confirm it's them (403 `requireReauth`, requireRecentAuth), show
  * the reauth dialog, then run the call again. Cancelled, it returns the 403.
  */
-export async function withReauth<T extends ErrorResponse>(call: () => Promise<T>): Promise<T> {
+type CloneableResponse = ErrorResponse & { clone(): ErrorResponse };
+
+export async function withReauth<T extends CloneableResponse>(call: () => Promise<T>) {
   const res = await call();
   if (res.status !== 403) return res;
   // A copy, so a caller that gets the 403 back can still read it.

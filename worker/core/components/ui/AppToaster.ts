@@ -217,7 +217,7 @@ export class AppToaster extends LitElement {
             (toast) => toast.id,
             (toast) => html`
               <div
-                class="pointer-events-auto relative flex w-full items-start gap-3 overflow-hidden rounded-lg border border-base-content/12 bg-base-100 py-2 pl-4 text-base-content shadow-lg duration-200 motion-reduce:animate-none ${
+                class="pointer-events-auto relative flex w-full items-center gap-3 overflow-hidden rounded-lg border border-base-content/12 bg-base-100 py-2 pl-4 text-base-content shadow-lg duration-200 motion-reduce:animate-none ${
                   toast.leaving
                     ? "animate-out fade-out slide-out-to-right fill-mode-forwards"
                     : "animate-in fade-in slide-in-from-top-2"
@@ -232,7 +232,7 @@ export class AppToaster extends LitElement {
                   class="absolute inset-y-0 left-0 w-1 ${AccentMap[toast.type]}"
                   aria-hidden="true"
                 ></span>
-                <div class="mt-3 shrink-0" aria-hidden="true">${IconMap[toast.type]}</div>
+                <div class="shrink-0" aria-hidden="true">${IconMap[toast.type]}</div>
 
                 <div class="grid min-w-0 grow gap-0.5 break-words py-3">
                   ${
