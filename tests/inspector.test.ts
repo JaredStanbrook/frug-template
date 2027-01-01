@@ -25,15 +25,13 @@ for (const path of ["/dev", "/dev/json"]) {
 
   it(path + " protects stored values", async () => {
     const { db, close } = createRealDb();
-    await db
-      .insert(users)
-      .values({
-        id: "1",
-        displayName: "<b>Pat</b>",
-        passwordHash: "private-hash",
-        totpSecret: "private-key",
-        updatedAt: new Date().toISOString(),
-      });
+    await db.insert(users).values({
+      id: "1",
+      displayName: "<b>Pat</b>",
+      passwordHash: "private-hash",
+      totpSecret: "private-key",
+      updatedAt: new Date().toISOString(),
+    });
     const response = await request({ ...local, DB: db });
     const body = await response.text();
     close();

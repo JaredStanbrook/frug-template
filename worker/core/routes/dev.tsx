@@ -314,8 +314,8 @@ devRouter.get("/", async (c) => {
                   .map(
                     (row: Record<string, unknown>) => `
                   <tr>
-                    ${Object.entries(row)
-                      .map(([key, value]) => {
+                    ${Object.values(row)
+                      .map((value) => {
                         let displayValue = value;
                         let className = "";
 
