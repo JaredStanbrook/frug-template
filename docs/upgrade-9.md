@@ -7,6 +7,7 @@ Run the following from the site so the new updater checks the Worker first.
 node ../frug-template/scripts/template.ts upgrade 9.0.0 --from ../frug-template
 ```
 
+Check installed kits support 9.x before upgrading. Run npm run kit doctor.
 Stock sites keep their defaults. Review the generated changes and exercise
 login, profile and admin analytics through worker/index.ts.
 

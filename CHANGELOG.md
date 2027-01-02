@@ -14,7 +14,7 @@ See `docs/template-versions.md`.
 
 The Worker now shares one application router. Stock sites retain their URLs.
 Before upgrading, follow [the migration guide](docs/upgrade-9.md) using this
-release's updater. Custom routers must move their registrations and views
+release's updater. Installed kits must support 9.x. Custom routers must move their registrations and views
 into worker/site. No migration, backfill, dependency or binding changes.
 
 ## [8.2.1] - 2027-01-02

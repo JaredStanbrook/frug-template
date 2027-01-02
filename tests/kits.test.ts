@@ -188,7 +188,7 @@ describe("loading kits", () => {
   });
 
   it("refuses to start with a kit for another template version", () => {
-    expect(() => loadKits([example], "9.0.0")).toThrow(/A starter kit cannot load/);
+    expect(() => loadKits([example], "10.0.0")).toThrow(/A starter kit cannot load/);
   });
 });
 
@@ -200,7 +200,7 @@ describe("scheduled kits", () => {
     routePrefix: "/" + name,
     pages: [],
     version: "1.0.0",
-    frug: ">=4.5.0 <9.0.0",
+    frug: ">=4.5.0 <10.0.0",
   });
 
   it("accepts a tick without installed kits", async () => {
