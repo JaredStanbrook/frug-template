@@ -5,9 +5,9 @@
 ## Problem
 
 A site can upgrade every core file and still run a copied application router.
-Bill-tracker mounts worker/site/app.tsx. Frugal mounts worker/core/app.tsx.
+Before 9.0.0 bill-tracker mounted worker/site/app.tsx. Both sites now mount worker/core/app.tsx.
 The inspector patch reached both applications because the shared handler owns
-its check. A fix limited to the core profile route would reach only Frugal.
+its check. A fix limited to the core profile route would previously have reached only Frugal.
 
 ## Decision
 
@@ -16,7 +16,7 @@ the middleware and routes in a fixed order. Sites register feature routers
 and supply configuration through worker/site/routes.ts and existing site
 modules. Keep site views and feature services independent of the change.
 
-Preserve these boundaries in the proposed implementation.
+Preserve these boundaries in the shared router.
 
 1. The Worker owns secrets, canonical URLs, config, database and authentication.
    Normalize legacy gate variables and owner display defaults in site config

@@ -12,16 +12,18 @@ See `docs/template-versions.md`.
 
 ## [9.0.0] - 2027-01-02
 
-The Worker now shares one application router. Stock sites retain their URLs.
-Before upgrading, follow [the migration guide](docs/upgrade-9.md) using this
-release's updater. Installed kits must support 9.x. Custom routers must move their registrations and views
-into worker/site. No migration, backfill, dependency or binding changes.
+From 8.2.0, use the [Frugal 9 migration guide](https://github.com/JaredStanbrook/frug-template/blob/v9.0.0/docs/upgrade-9.md)
+before upgrading. The Worker now runs one shared router. Custom sites must
+move route registrations and views into worker/site. Installed kits must
+support 9.x. Notes persistence and permission checks now live in the service. Custom
+Notes callers must pass the authenticated actor. Sites that removed Notes
+but kept other examples need the guide's merge preparation. No template
+database, backfill, dependency or binding changes.
 
 ## [8.2.1] - 2027-01-02
 
 Notes now keeps database access and action checks in its feature service.
-No schema changes, backfills, configuration or URL changes. Sites that removed
-Notes need no manual changes. Custom callers of listNotes and createNote must
+No schema changes, backfills, configuration or URL changes. Custom callers of listNotes and createNote must
 pass the authenticated actor with id, roles and permissions instead of an ID.
 Use getNoteForEdit, updateNote and deleteNote instead of importing ownedBy.
 

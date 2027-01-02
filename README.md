@@ -1,5 +1,7 @@
 # frug-template
 
+Before upgrading from 8.x, follow the [Frugal 9 migration guide](docs/upgrade-9.md).
+
 A production-shaped starter for Cloudflare Workers websites: Hono on the edge,
 server-rendered JSX with HTMX, D1 + Drizzle, and a complete authentication and
 RBAC system that is configured rather than written.

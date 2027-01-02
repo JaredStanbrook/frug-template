@@ -1,5 +1,7 @@
 # Template versions
 
+Before upgrading from 8.x, follow the [Frugal 9 migration guide](upgrade-9.md).
+
 Every site built from this template records which template release it started
 from, so it can later see what has changed and pull those changes in.
 
