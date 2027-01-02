@@ -12,6 +12,12 @@ See `docs/template-versions.md`.
 
 ## [9.1.0] - 2027-01-02
 
+Public pages with query strings are now eligible for indexing by default.
+Set `noindex: true` on search or filter routes you want excluded. The default
+canonical URL drops query parameters, so set an explicit canonical URL for
+each separately indexed pagination page. Crawlers can now read the sign-in
+pages' noindex directive, and invalid last-modified dates are omitted from the sitemap.
+
 Features can import Db and Actor from @server/types and ownerRelation from
 @server/schema/common. See [feature boundaries and retirement](docs/feature-contract.md).
 The boundary tests check feature imports, routes and services. Review custom
