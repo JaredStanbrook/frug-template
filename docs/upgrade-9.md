@@ -15,7 +15,7 @@ the 8.x updater does not check which router the Worker mounts.
 
 ```sh
 git switch main
-git pull --ff-only
+git pull --ff-only origin main
 test -z "$(git status --porcelain)"
 node -e 'require("node:assert").strictEqual(require("./frugal.json").version,"8.2.0")'
 git switch -c upgrade/frugal-9
@@ -175,7 +175,7 @@ to restore the pin, Worker and registrations together. Set `upgrade_sha` to the 
 
 ```sh
 git switch main
-git pull --ff-only
+git pull --ff-only origin main
 git revert --no-edit "$upgrade_sha"
 npm run lint && npm run format && npm run build && npm run test
 git push origin main
