@@ -80,3 +80,35 @@ worked out by hand once:
 4. `npm run template -- pin <version>` writes `frugal.json`. Commit it.
 
 From then on the site upgrades like any other.
+
+## Local upgrade rehearsal
+
+In a clean disposable site worktree, run the following with the new script.
+
+```sh
+npm run template -- upgrade 8.2.0 --from ../frug-template
+git diff --cached --stat
+npm run test -- tests/worker-app.test.ts
+```
+
+Supply a trusted local Git checkout containing both version tags. The script
+keeps rehearsal refs under `refs/frugal-local/` and preserves the site's template
+URL. Only tags advertised by this source qualify. Compare the printed commit
+with the intended release. HEAD and uncommitted changes outside the tag are
+excluded. The staged pin advances on success, so keep rehearsals isolated.
+
+Review any paths where the merged core differs from the target after example
+stripping. A site may intentionally override those paths. Also check the running
+application because a site can mount different routes with identical core files.
+Before shipping, repeat against the published release in a clean worktree
+without `--from` and compare the staged trees with `git write-tree`.
+
+## Worker integration tests
+
+Use `createWorkerApp()` from `tests/utils/workerApp.ts` for tests that require
+real middleware, auth and D1 transactions. Call `login()` once for an admin
+cookie, then `call(path, { headers: { cookie } })`. Pass test bindings as a third
+argument. The helper supplies a same-origin header, memory KV and a missing-asset
+stub. It loads site migrations into a temporary local D1 database. Use `db` to
+seed data or install a failing trigger. Always await `close()` in a finally block.
+See `tests/worker-app.test.ts` for logout replay and rollback checks.

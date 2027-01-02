@@ -10,6 +10,20 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [8.2.0] - 2027-01-02
+
+Rehearse a tagged upgrade from a local template checkout with
+`npm run template -- upgrade 8.2.0 --from ../frug-template` once this version
+of the script is installed. Review reported core differences. The test suite
+now runs the Worker against disposable Wrangler D1. No production settings,
+migrations or backfills are required.
+
+## [8.1.1] - 2027-01-01
+
+The database inspector now defaults off, escapes HTML and masks credential fields
+in both formats. Admins can enable it locally by setting `ENVIRONMENT=development`
+and `DEV_INSPECTOR=true` in .dev.vars only. No migration or production change.
+
 ## [8.1.0] - 2027-01-01
 
 MCP tools can now require a role during consent, discovery and calls.
