@@ -10,6 +10,14 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [8.2.1] - 2027-01-02
+
+Notes now keeps database access and action checks in its feature service.
+No schema changes, backfills, configuration or URL changes. Sites that removed
+Notes need no manual changes. Custom callers of listNotes and createNote must
+pass the authenticated actor with id, roles and permissions instead of an ID.
+Use getNoteForEdit, updateNote and deleteNote instead of importing ownedBy.
+
 ## [8.2.0] - 2027-01-02
 
 Rehearse a tagged upgrade from a local template checkout with

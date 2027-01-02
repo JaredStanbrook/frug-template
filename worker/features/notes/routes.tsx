@@ -8,14 +8,21 @@
 
 import { Hono, type Context } from "hono";
 import { requireSameOriginWrite } from "@server/middleware/browser-write.middleware";
-import { and, eq } from "drizzle-orm";
 import { zValidator } from "@server/lib/validator";
 
 import type { AppEnv } from "@server/types";
-import { note, noteFormSchema, noteFilterSchema } from "./schema";
+import { type SelectNote, noteFormSchema, noteFilterSchema } from "./schema";
 import { requireUser } from "@server/middleware/guard.middleware";
-import { AccessControl } from "@server/services/access.service";
-import { createNote, listNotes, ownedBy } from "./service";
+import {
+  authorizeNote,
+  showCreateButton,
+  createNote,
+  listNotes,
+  getNoteForEdit,
+  hasNotes,
+  updateNote,
+  deleteNote,
+} from "./service";
 import { htmxResponse, htmxToast, flashToast } from "@server/lib/htmx-helpers";
 import {
   InlineNoteEditor,
@@ -29,25 +36,23 @@ import {
 
 export const notesRoute = new Hono<AppEnv>();
 
-const access = new AccessControl();
-
 // Every route below needs a signed-in user.
 notesRoute.use("*", requireUser, requireSameOriginWrite);
 
 const filters = zValidator("query", noteFilterSchema);
-const gridProps = async (c: Context<AppEnv>, q: string, pinned: boolean) => {
+const gridProps = (c: Context<AppEnv>, q: string, pinned: boolean, notes: SelectNote[]) => {
   const user = c.var.auth.user!;
   return {
-    notes: await listNotes(c.var.db, user.id, { q, pinned }),
+    notes,
     locale: c.var.app.locale,
     timezone: c.var.app.timezone,
     query: q,
     pinnedOnly: pinned,
-    canCreate: user.permissions.includes("notes.create") || user.roles.includes("admin"),
+    canCreate: showCreateButton(user),
   };
 };
 
-const results = (props: Awaited<ReturnType<typeof gridProps>>, focusId?: number) => (
+const results = (props: ReturnType<typeof gridProps>, focusId?: number) => (
   <>
     <NoteGrid {...props} focusId={focusId} />
     <p id="notes-results-status" hx-swap-oob="innerHTML">
@@ -77,32 +82,32 @@ const formValues = async (c: Context<AppEnv>) => {
 
 notesRoute.get("/", filters, async (c) => {
   const user = c.var.auth.user!;
-  access.authorize(user, "notes", "read");
   const { q, pinned } = c.req.valid("query");
 
   c.header("Vary", "HX-Target", { append: true });
-  const props = await gridProps(c, q, pinned);
+  const notes = await listNotes(c.var.db, user, { q, pinned });
+  const props = gridProps(c, q, pinned, notes);
   if (c.req.header("HX-Target") === "div#note-grid") return c.html(results(props));
 
-  const [any] = await c.var.db.select({ id: note.id }).from(note).where(ownedBy(user.id)).limit(1);
-  return c.render(<NoteListPage {...props} hasNotes={Boolean(any)} />, { title: "Notes" });
+  const any = notes.length > 0 || (await hasNotes(c.var.db, user));
+  return c.render(<NoteListPage {...props} hasNotes={any} />, { title: "Notes" });
 });
 
 notesRoute.get("/new", (c) => {
-  access.authorize(c.var.auth.user!, "notes", "create");
+  authorizeNote(c.var.auth.user!, "create");
   return htmxResponse(c, "New note", <NoteFormPage />);
 });
 
 notesRoute.post("/", async (c) => {
   const user = c.var.auth.user!;
-  access.authorize(user, "notes", "create");
+  authorizeNote(user, "create");
   const form = await formValues(c);
   if (!form.success) {
     c.status(422);
     return c.render(<NoteFormPage {...form} />, { title: "New note" });
   }
 
-  await createNote(c.var.db, user.id, form.data);
+  await createNote(c.var.db, user, form.data);
   flashToast(c, "Note created");
   return c.redirect("/notes", 303);
 });
@@ -111,11 +116,7 @@ notesRoute.get("/:id/edit", filters, async (c) => {
   const user = c.var.auth.user!;
   const id = Number(c.req.param("id"));
   const { q, pinned } = c.req.valid("query");
-  access.authorize(user, "notes", "update");
-  const [existing] = await c.var.db
-    .select()
-    .from(note)
-    .where(and(eq(note.id, id), ownedBy(user.id)));
+  const existing = await getNoteForEdit(c.var.db, user, id);
   if (!existing) return c.notFound();
 
   const props = { note: existing, query: q, pinnedOnly: pinned };
@@ -136,15 +137,12 @@ notesRoute.post("/:id", filters, async (c) => {
   const user = c.var.auth.user!;
   const id = Number(c.req.param("id"));
   const { q, pinned } = c.req.valid("query");
-  access.authorize(user, "notes", "update");
+  authorizeNote(user, "update");
 
   const inline = c.req.header("HX-Target") === `article#note-${id}`;
   const form = await formValues(c);
   if (!form.success) {
-    const [existing] = await c.var.db
-      .select()
-      .from(note)
-      .where(and(eq(note.id, id), ownedBy(user.id)));
+    const existing = await getNoteForEdit(c.var.db, user, id);
     if (!existing) return c.notFound();
     const props = { ...form, note: existing, query: q, pinnedOnly: pinned };
     if (inline) return c.html(<InlineNoteEditor {...props} />, 422);
@@ -152,18 +150,20 @@ notesRoute.post("/:id", filters, async (c) => {
     return c.render(<NoteFormPage {...props} />, { title: "Edit note" });
   }
 
-  const [changed] = await c.var.db
-    .update(note)
-    .set({ ...form.data, body: form.data.body || null, updatedAt: new Date().toISOString() })
-    .where(and(eq(note.id, id), ownedBy(user.id)))
-    .returning({ id: note.id });
+  const changed = await updateNote(
+    c.var.db,
+    user,
+    id,
+    form.data,
+    inline ? { q, pinned } : undefined,
+  );
   if (!changed) return c.notFound();
 
-  if (inline) {
+  if (changed.notes) {
     // A changed title, pin or timestamp can change the filtered list or its order.
     c.header("HX-Retarget", "#note-grid");
     htmxToast(c, "Note saved");
-    return c.html(results(await gridProps(c, q, pinned), id));
+    return c.html(results(gridProps(c, q, pinned, changed.notes), id));
   }
 
   flashToast(c, "Note saved");
@@ -177,19 +177,14 @@ notesRoute.delete("/:id", filters, async (c) => {
   const user = c.var.auth.user!;
   const id = Number(c.req.param("id"));
 
-  access.authorize(user, "notes", "delete");
-  const [changed] = await c.var.db
-    .update(note)
-    .set({ deletedAt: new Date().toISOString() })
-    .where(and(eq(note.id, id), ownedBy(user.id)))
-    .returning({ id: note.id });
-
+  const { q, pinned } = c.req.valid("query");
+  const refresh = c.req.header("HX-Target") === "div#note-grid";
+  const changed = await deleteNote(c.var.db, user, id, refresh ? { q, pinned } : undefined);
   if (!changed) return c.notFound();
 
   htmxToast(c, "Note deleted");
-  if (c.req.header("HX-Target") === "div#note-grid") {
-    const { q, pinned } = c.req.valid("query");
-    return c.html(results(await gridProps(c, q, pinned), id));
+  if (changed.notes) {
+    return c.html(results(gridProps(c, q, pinned, changed.notes), id));
   }
   return c.body(null, 200);
 });

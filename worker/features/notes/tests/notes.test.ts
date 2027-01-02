@@ -13,6 +13,14 @@ import { createRealDb } from "../../../../tests/utils/realDb";
 import { users } from "@server/schema/auth.schema";
 import { listNotesTool, createNoteTool } from "../tools";
 import { Hono } from "hono";
+import {
+  createNote,
+  listNotes,
+  hasNotes,
+  getNoteForEdit,
+  updateNote,
+  deleteNote,
+} from "../service";
 import { notesRoute } from "../routes";
 import { note, noteFormSchema } from "../schema";
 import { launchChromium } from "../../../../scripts/lib/browser";
@@ -43,7 +51,7 @@ it("registers tools that create and list an owned note", async () => {
   const [other] = await db.insert(users).values({ email: "other@example.test" }).returning();
   await db.insert(note).values({ userId: other.id, title: "Private" });
   const created = await createNoteTool.run(
-    createNoteTool.inputSchema.parse({ title: "From MCP" }),
+    createNoteTool.inputSchema.parse({ title: "From MCP", userId: other.id }),
     ctx,
   );
   expect(created).toMatchObject({ title: "From MCP", userId: user!.id });
@@ -114,6 +122,7 @@ describe("Notes write security", () => {
   beforeEach(async () => {
     database = createRealDb();
     await database.db.insert(users).values({ id: owner.id, email: "owner@example.test" });
+    await database.db.insert(users).values({ id: other.id, email: "other@example.test" });
     const [row] = await database.db
       .insert(note)
       .values({ userId: owner.id, title: "Original title", updatedAt: new Date().toISOString() })
@@ -145,6 +154,7 @@ describe("Notes write security", () => {
       const app = appFor({ ...owner, ...other, roles: [role], permissions: owner.permissions });
       const path = `http://localhost/notes/${noteId}`;
       const edit = await app.request(`${path}/edit`);
+      expect((await app.request(path, form("http://localhost", ""))).status).toBe(404);
       const update = await app.request(path, form("http://localhost"));
       const remove = await app.request(path, {
         method: "DELETE",
@@ -156,6 +166,102 @@ describe("Notes write security", () => {
       ]);
     },
   );
+
+  it("requires action permission at the service boundary", async () => {
+    const actor = { ...owner, permissions: [] };
+    const { db } = database;
+    const data = noteFormSchema.parse({ title: "Unauthorized" });
+    for (const operation of [
+      () => listNotes(db, actor),
+      () => hasNotes(db, actor),
+      () => createNote(db, actor, data),
+      () => getNoteForEdit(db, actor, noteId),
+      () => updateNote(db, actor, noteId, data),
+      () => deleteNote(db, actor, noteId),
+    ])
+      await expect(operation()).rejects.toMatchObject({ status: 403 });
+    expect(await db.select().from(note)).toMatchObject([
+      { title: "Original title", deletedAt: null },
+    ]);
+  });
+
+  it("keeps service operations private even for admins and global permissions", async () => {
+    const { db } = database;
+    const data = noteFormSchema.parse({ title: "Other" });
+    const before = await db.select().from(note);
+    for (const actor of [
+      { ...owner, id: other.id },
+      { ...owner, id: other.id, roles: ["admin"], permissions: [] },
+      { ...owner, id: other.id, permissions: owner.permissions.map((p: string) => p + ".any") },
+    ]) {
+      expect(await listNotes(db, actor)).toEqual([]);
+      expect(await hasNotes(db, actor)).toBe(false);
+      expect(await getNoteForEdit(db, actor, noteId)).toBeUndefined();
+      expect(await updateNote(db, actor, noteId, data)).toBeUndefined();
+      expect(await deleteNote(db, actor, noteId)).toBeUndefined();
+    }
+    expect(await db.select().from(note)).toEqual(before);
+  });
+
+  it("ignores supplied ownership and excludes deleted rows from all operations", async () => {
+    const { db } = database;
+    const data = {
+      ...noteFormSchema.parse({ title: "100% owned", pinned: "on" }),
+      userId: other.id,
+    };
+    const created = await createNote(db, owner, data);
+    expect(created.userId).toBe(owner.id);
+    await updateNote(db, owner, noteId, data);
+    expect((await getNoteForEdit(db, owner, noteId))?.userId).toBe(owner.id);
+    expect(await listNotes(db, owner, { q: "%", pinned: true })).toHaveLength(2);
+    expect(await hasNotes(db, owner)).toBe(true);
+    for (const id of [noteId, created.id]) {
+      await deleteNote(db, owner, id);
+      expect(await getNoteForEdit(db, owner, id)).toBeUndefined();
+      expect(await updateNote(db, owner, id, data)).toBeUndefined();
+      expect(await deleteNote(db, owner, id)).toBeUndefined();
+    }
+    expect(await hasNotes(db, owner)).toBe(false);
+    expect(await listNotes(db, owner)).toEqual([]);
+  });
+
+  it("checks permission before validating a new note or edit", async () => {
+    const app = appFor({ ...owner, permissions: [] });
+    for (const path of ["/notes", `/notes/${noteId}`]) {
+      expect((await app.request(path, form("http://localhost", ""))).status).toBe(403);
+    }
+  });
+
+  it("keeps inline refresh available with only the matching write permission", async () => {
+    const app = createTestApp(
+      { ...owner, permissions: ["notes.update", "notes.delete"] },
+      undefined,
+      true,
+      false,
+      undefined,
+      database.db,
+    );
+    const path = `http://localhost/notes/${noteId}`;
+    const update = await app.fetch(
+      new Request(path, {
+        ...form("http://localhost"),
+        headers: { Origin: "http://localhost", "HX-Target": `article#note-${noteId}` },
+      }),
+      env,
+    );
+    expect(update.status).toBe(200);
+    expect(update.headers.get("HX-Retarget")).toBe("#note-grid");
+    expect(await update.text()).toContain("Changed title");
+    const remove = await app.fetch(
+      new Request(path, {
+        method: "DELETE",
+        headers: { Origin: "http://localhost", "HX-Target": "div#note-grid" },
+      }),
+      env,
+    );
+    expect(remove.status).toBe(200);
+    expect(await remove.text()).not.toContain("Changed title");
+  });
 
   it("rejects foreign-origin Notes writes even with an authenticated session", async () => {
     const app = appFor(owner);

@@ -1,11 +1,9 @@
 // EXAMPLE FEATURE — MCP tools for notes. Delete with the rest of notes.
 import { z } from "zod";
 import { insertNoteSchema, noteFilterSchema, selectNoteSchema } from "./schema";
-import { AccessControl } from "@server/services/access.service";
 import { createNote, listNotes } from "./service";
 import { defineTool } from "@server/mcp/tools/define";
 
-const access = new AccessControl();
 const user = (p: { userId: string; roles: string[]; permissions: string[] }) => ({
   id: p.userId,
   roles: p.roles,
@@ -24,8 +22,7 @@ export const listNotesTool = defineTool({
   }),
   outputSchema: z.object({ notes: z.array(selectNoteSchema) }),
   run: async ({ q, pinnedOnly }, { db, props }) => {
-    access.authorize(user(props), "notes", "read");
-    return { notes: await listNotes(db, props.userId, { q, pinned: pinnedOnly ?? false }) };
+    return { notes: await listNotes(db, user(props), { q, pinned: pinnedOnly ?? false }) };
   },
 });
 
@@ -38,7 +35,6 @@ export const createNoteTool = defineTool({
   inputSchema: insertNoteSchema.pick({ title: true, body: true, pinned: true, accent: true }),
   outputSchema: selectNoteSchema,
   run: async (data, { db, props }) => {
-    access.authorize(user(props), "notes", "create");
-    return createNote(db, props.userId, data);
+    return createNote(db, user(props), data);
   },
 });
