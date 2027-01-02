@@ -191,7 +191,7 @@ describe("analytics report", () => {
     signedIn = null;
     await beacon({ type: "view", path: "/" });
 
-    const c = { var: { db }, env: {} } as any;
+    const c = { var: { db, auth: { user: { id: "admin", roles: ["admin"] } } }, env: {} } as any;
     const r = await report(c, 30);
     expect(r.totals).toMatchObject({ views: 3, visitors: 2, sessions: 2, signedIn: 1, forms: 1 });
     expect(r.pages[0]).toMatchObject({ path: "/", views: 2 });

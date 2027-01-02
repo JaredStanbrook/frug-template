@@ -1,7 +1,7 @@
 // worker/core/schema/session.schema.ts
 import { sqliteTable, text, index, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { relations, sql } from "drizzle-orm";
-import { createSelectSchema } from "drizzle-zod";
+import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
 import { users } from "./auth.schema";
 
@@ -83,6 +83,8 @@ export const sessionsRelations = relations(sessions, ({ one }) => ({
   user: one(users, { fields: [sessions.userId], references: [users.id] }),
 }));
 
+export const insertSessionSchema = createInsertSchema(sessions);
+export type InsertSession = z.infer<typeof insertSessionSchema>;
 export const selectSessionSchema = createSelectSchema(sessions);
 
 /** What a session looks like on the "signed in on these devices" screen. */

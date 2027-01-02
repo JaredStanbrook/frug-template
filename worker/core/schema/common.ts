@@ -1,7 +1,7 @@
 // worker/core/schema/common.ts
 
 import { text } from "drizzle-orm/sqlite-core";
-import { sql } from "drizzle-orm";
+import { sql, type AnyColumn, type TableRelationsHelpers } from "drizzle-orm";
 import { users } from "./auth.schema";
 
 /**
@@ -26,3 +26,11 @@ export const ownershipColumns = {
     .notNull(),
   ...timestampColumns,
 };
+
+/** Declare the owner relation without exposing the user table to feature code. */
+export function ownerRelation<T extends string>(
+  one: TableRelationsHelpers<T>["one"],
+  column: AnyColumn<{ tableName: T }>,
+) {
+  return one(users, { fields: [column], references: [users.id] });
+}

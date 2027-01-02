@@ -5,13 +5,10 @@
 // both answer from the same `where` clause. Delete with the rest of notes.
 
 import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
-import type { Variables } from "@server/types";
-import type { SafeUser } from "@server/schema/auth.schema";
+import type { Db, Actor } from "@server/types";
 import { AccessControl } from "@server/services/access.service";
 import { note, type NoteFilter, type NoteForm } from "./schema";
 
-type Db = Variables["db"];
-type Actor = Pick<SafeUser, "id" | "roles" | "permissions">;
 const access = new AccessControl();
 
 export const authorizeNote = (user: Actor, action: "read" | "create" | "update" | "delete") =>

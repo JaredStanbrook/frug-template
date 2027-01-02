@@ -112,8 +112,11 @@ export type Bindings = Vars & {
   CF_VERSION_METADATA: WorkerVersionMetadata;
 };
 
+export type Db = ReturnType<typeof drizzle>;
+export type Actor = Pick<import("./schema/auth.schema").SafeUser, "id" | "roles" | "permissions">;
+
 export type Variables = {
-  db: ReturnType<typeof drizzle>;
+  db: Db;
   app: AppConfig;
   authConfig: AuthConfig;
   isMethodEnabled: (method: string) => boolean;

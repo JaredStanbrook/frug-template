@@ -3,6 +3,15 @@ import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { relations, sql } from "drizzle-orm";
 import { z } from "zod";
+import { sessions } from "./session.schema";
+// Keep existing import paths while validating the actual device session table.
+export {
+  sessionsRelations,
+  insertSessionSchema,
+  selectSessionSchema,
+  type InsertSession,
+  type Session as SelectSession,
+} from "./session.schema";
 
 // Helper for generating UUIDs
 const genId = () => crypto.randomUUID();
@@ -83,26 +92,6 @@ export const credentials = sqliteTable("credentials", {
 });
 
 /**
- * Sessions table
- */
-const sessions = sqliteTable("sessions", {
-  id: text("id").primaryKey().$defaultFn(genId),
-  userId: text("user_id")
-    .references(() => users.id, { onDelete: "cascade" })
-    .notNull(),
-  secretHash: text("secret_hash").notNull().unique(),
-  ipAddress: text("ip_address"),
-  userAgent: text("user_agent"),
-  expiresAt: text("expires_at").notNull(),
-  createdAt: text("created_at")
-    .default(sql`(current_timestamp)`)
-    .notNull(),
-  lastActivityAt: text("last_activity_at")
-    .default(sql`(current_timestamp)`)
-    .notNull(),
-});
-
-/**
  * Email/SMS verification codes
  */
 export const verificationCodes = sqliteTable("verification_codes", {
@@ -146,13 +135,6 @@ export const usersRelations = relations(users, ({ many }) => ({
 export const credentialsRelations = relations(credentials, ({ one }) => ({
   user: one(users, {
     fields: [credentials.userId],
-    references: [users.id],
-  }),
-}));
-
-export const sessionsRelations = relations(sessions, ({ one }) => ({
-  user: one(users, {
-    fields: [sessions.userId],
     references: [users.id],
   }),
 }));
@@ -316,17 +298,6 @@ export const insertCredentialSchema = createInsertSchema(credentials, {
 export const selectCredentialSchema = createSelectSchema(credentials);
 
 // ==========================================
-// 💻 SESSIONS
-// ==========================================
-
-export const insertSessionSchema = createInsertSchema(sessions, {
-  createdAt: z.date().optional(),
-  lastActivityAt: z.date().optional(),
-  expiresAt: z.date(),
-});
-export const selectSessionSchema = createSelectSchema(sessions);
-
-// ==========================================
 // ✉️ VERIFICATION CODES
 // ==========================================
 
@@ -377,9 +348,6 @@ export type VerifyTotp = z.infer<typeof verifyTotpSchema>;
 
 export type InsertCredential = z.infer<typeof insertCredentialSchema>;
 export type SelectCredential = z.infer<typeof selectCredentialSchema>;
-
-export type InsertSession = z.infer<typeof insertSessionSchema>;
-export type SelectSession = z.infer<typeof selectSessionSchema>;
 
 export type InsertVerificationCode = z.infer<typeof insertVerificationCodeSchema>;
 export type SelectVerificationCode = z.infer<typeof selectVerificationCodeSchema>;

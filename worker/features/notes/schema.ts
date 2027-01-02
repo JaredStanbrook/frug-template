@@ -17,8 +17,7 @@ import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { relations } from "drizzle-orm";
 import { z } from "zod";
 
-import { users } from "../../core/schema/auth.schema";
-import { ownershipColumns } from "../../core/schema/common";
+import { ownerRelation, ownershipColumns } from "../../core/schema/common";
 
 /**
  * Accent slots, not colour names.
@@ -46,10 +45,7 @@ export const note = sqliteTable(
 );
 
 export const noteRelations = relations(note, ({ one }) => ({
-  owner: one(users, {
-    fields: [note.userId],
-    references: [users.id],
-  }),
+  owner: ownerRelation(one, note.userId),
 }));
 
 // ==========================================

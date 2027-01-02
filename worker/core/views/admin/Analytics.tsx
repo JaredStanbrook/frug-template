@@ -9,7 +9,8 @@ import type { AppConfig } from "@server/config/app.config";
 import type { SelectAnalyticsEvent } from "@server/schema/analytics.schema";
 import type { Report } from "@server/services/analytics.service";
 
-export const RANGES = [7, 30, 90] as const;
+import { RANGES } from "@server/services/analytics.service";
+export { RANGES };
 
 const seconds = (ms: number | null) =>
   ms == null ? "–" : ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`;

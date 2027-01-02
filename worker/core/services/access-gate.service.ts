@@ -1,10 +1,50 @@
-import { and, eq, gt, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
 
-import type { AppEnv } from "@server/types";
+import type { Db, Actor } from "@server/types";
 import { accessLink } from "@server/schema/access.schema";
 import type { AccessLinkState, SelectAccessLink } from "@server/schema/access.schema";
 
-type Db = AppEnv["Variables"]["db"];
+import { adminId } from "./access.service";
+import { randomBase64Url } from "../lib/crypto";
+import type { AccessLinkForm } from "../schema/access.schema";
+
+export function listInvitations(db: Db, actor: Actor) {
+  return db
+    .select()
+    .from(accessLink)
+    .where(eq(accessLink.createdBy, adminId(actor)))
+    .orderBy(desc(accessLink.id));
+}
+
+export async function createInvitation(
+  db: Db,
+  actor: Actor,
+  { label, durationHours }: AccessLinkForm,
+) {
+  await db.insert(accessLink).values({
+    token: randomBase64Url(32),
+    label,
+    durationHours,
+    createdBy: adminId(actor),
+    updatedAt: new Date().toISOString(),
+  });
+}
+
+export async function revokeInvitation(db: Db, actor: Actor, id: number) {
+  const now = new Date().toISOString();
+  const [link] = await db
+    .update(accessLink)
+    .set({ revokedAt: now, updatedAt: now })
+    .where(
+      and(
+        eq(accessLink.id, id),
+        eq(accessLink.createdBy, adminId(actor)),
+        isNull(accessLink.revokedAt),
+      ),
+    )
+    .returning();
+  return link ?? null;
+}
 
 /** The cookie that keeps an invited visitor let in on later requests. */
 export const ACCESS_COOKIE = "site_access";

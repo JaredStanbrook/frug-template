@@ -257,6 +257,13 @@ const upgrade = (record: TemplateRecord, target?: string) => {
     ...range,
     "--",
     ".",
+    // A site may have retired Notes without removing the other examples.
+    ...(!stripped &&
+    droppedNotes &&
+    !existsSync("worker/features/notes") &&
+    git(["ls-tree", tags[0], "--", "worker/features/notes/schema.ts"])
+      ? [":(exclude)worker/features/notes"]
+      : []),
     ...NOT_PATCHED.map((p) => ":(exclude)" + p),
   ]);
   try {

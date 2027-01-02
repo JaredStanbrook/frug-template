@@ -75,7 +75,7 @@ that element with `hx-swap-oob="outerHTML"` in the same response.
 ## Services
 
 Put logic in the feature’s service.ts when it is shared across routes or complex
-enough to deserve its own tests. Simple route-only queries may stay inline.
+enough to deserve its own tests. Keep feature persistence in services, including simple reads. See docs/feature-contract.md.
 
 Existing services: `auth.service.ts` (login, registration, WebAuthn, TOTP,
 sessions, audit logging), `roles.service.ts` (effective permissions, merging

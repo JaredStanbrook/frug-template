@@ -10,6 +10,15 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [9.1.0] - 2027-01-02
+
+Features can import Db and Actor from @server/types and ownerRelation from
+@server/schema/common. See [feature boundaries and retirement](docs/feature-contract.md).
+The boundary tests check feature imports, routes and services. Review custom
+imports against that guide. The legacy session validators now use the deployed
+session columns and ISO timestamps. No SQL migration, backfill or config change.
+Invitation management is now scoped to the issuing admin. Direct traffic reports require an admin context. For sites that removed Notes but kept other examples, use this release’s updater.
+
 ## [9.0.0] - 2027-01-02
 
 From 8.2.0, use the [Frugal 9 migration guide](https://github.com/JaredStanbrook/frug-template/blob/v9.0.0/docs/upgrade-9.md)

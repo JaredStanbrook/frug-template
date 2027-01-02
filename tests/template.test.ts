@@ -120,6 +120,8 @@ it("rehearses only tagged releases, reports drift and preserves the source URL",
     }))
       git(source, "config", key, value);
     const release = (v: number) => {
+      mkdirSync(join(source, "worker/features/notes"), { recursive: true });
+      writeFileSync(join(source, "worker/features/notes/schema.ts"), String(v));
       writeFileSync(join(source, "worker/core/shared.ts"), String(v));
       git(source, "add", ".");
       git(source, "commit", "-qm", "release");
@@ -138,7 +140,10 @@ it("rehearses only tagged releases, reports drift and preserves the source URL",
     git(site, "config", "user.name", "Test");
     git(site, "config", "user.email", "test@example.com");
     git(site, "config", "commit.gpgsign", "false");
+    git(site, "rm", "-qr", "worker/features/notes");
+    git(site, "commit", "-qm", "Retire Notes independently");
     const output = run(site, "--from", source);
+    expect(existsSync(join(site, "worker/features/notes/schema.ts"))).toBe(false);
     expect(output).toContain(target);
     expect(output).toContain("unpublished");
     expect(output).toContain("Core matches");

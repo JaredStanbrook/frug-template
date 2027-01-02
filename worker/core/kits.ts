@@ -12,7 +12,7 @@ import { getTableConfig, type SQLiteTable } from "drizzle-orm/sqlite-core";
 
 import frugal from "../../frugal.json";
 import { KITS } from "../../kits/index";
-import { checkKitSet, type Kit, type KitNavItem } from "./lib/kits";
+import { RESERVED_SEGMENTS, checkKitSet, type Kit, type KitNavItem } from "./lib/kits";
 import type { AuthConfig } from "./config/auth.config";
 import type { McpTool } from "./mcp/tools/define";
 import type { AppEnv } from "./types";
@@ -194,3 +194,10 @@ export const loadKits = (kits: Kit[], frugVersion: string) => {
 };
 
 export const kits = loadKits(KITS, frugal.version);
+
+export function reservedSegment(segment: string) {
+  return (
+    RESERVED_SEGMENTS.includes(segment) ||
+    kits.kits.some((kit) => kit.manifest.routePrefix === "/" + segment)
+  );
+}

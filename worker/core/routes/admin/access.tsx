@@ -1,12 +1,15 @@
 import { Hono } from "hono";
-import { and, desc, eq, isNull } from "drizzle-orm";
 import { zValidator } from "@hono/zod-validator";
 
 import type { AppEnv } from "@server/types";
-import { accessLink, accessLinkFormSchema } from "@server/schema/access.schema";
+import { accessLinkFormSchema } from "@server/schema/access.schema";
 import { AccessControl } from "@server/services/access.service";
-import { gateMode } from "@server/services/access-gate.service";
-import { randomBase64Url } from "@server/lib/crypto";
+import {
+  gateMode,
+  listInvitations,
+  createInvitation,
+  revokeInvitation,
+} from "@server/services/access-gate.service";
 import { flashToast, htmxToast } from "@server/lib/htmx-helpers";
 import { AccessPage, AccessLinkRow } from "../../../site/presentation";
 
@@ -18,7 +21,7 @@ const access = new AccessControl();
 accessAdminRoute.get("/", async (c) => {
   access.authorize(c.var.auth.user!, "access", "read");
 
-  const links = await c.var.db.select().from(accessLink).orderBy(desc(accessLink.id));
+  const links = await listInvitations(c.var.db, c.var.auth.user!);
 
   return c.render(<AccessPage links={links} app={c.var.app} mode={gateMode(c.env)} />, {
     title: "Access links",
@@ -38,13 +41,7 @@ accessAdminRoute.post(
     access.authorize(user, "access", "create");
 
     const { label, durationHours } = c.req.valid("form");
-    await c.var.db.insert(accessLink).values({
-      token: randomBase64Url(32),
-      label,
-      durationHours,
-      createdBy: user.id,
-      updatedAt: new Date().toISOString(),
-    });
+    await createInvitation(c.var.db, user, { label, durationHours });
 
     flashToast(c, `Link created for ${label}`);
     return c.redirect("/admin/access");
@@ -55,12 +52,7 @@ accessAdminRoute.post("/:id/revoke", async (c) => {
   access.authorize(c.var.auth.user!, "access", "update");
 
   const id = Number(c.req.param("id"));
-  const now = new Date().toISOString();
-  const [updated] = await c.var.db
-    .update(accessLink)
-    .set({ revokedAt: now, updatedAt: now })
-    .where(and(eq(accessLink.id, id), isNull(accessLink.revokedAt)))
-    .returning();
+  const updated = await revokeInvitation(c.var.db, c.var.auth.user!, id);
 
   if (!updated) {
     htmxToast(c, "That link is already revoked", { type: "error" });

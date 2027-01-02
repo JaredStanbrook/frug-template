@@ -11,6 +11,7 @@ import type { Context } from "hono";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import { and, asc, desc, eq, gte, inArray, isNotNull, lt, sql } from "drizzle-orm";
 
+import { adminId } from "./access.service";
 import type { AppEnv } from "../types";
 import { analyticsEvent, type AnalyticsKind } from "../schema/analytics.schema";
 import { users } from "../schema/auth.schema";
@@ -249,6 +250,7 @@ export interface Report {
 
 /** Everything /admin/analytics shows, for the last `days` days. Single-table queries, run together. */
 export async function report(c: Context<AppEnv>, days: number): Promise<Report> {
+  adminId(c.var.auth?.user);
   const db = c.var.db;
   const e = analyticsEvent;
   const from = since(days);
@@ -392,10 +394,23 @@ export async function report(c: Context<AppEnv>, days: number): Promise<Report> 
 
 /** One signed-in user's recent way through the site, newest first. */
 export async function userJourney(c: Context<AppEnv>, userId: string, limit = 200) {
+  adminId(c.var.auth?.user);
   return c.var.db
     .select()
     .from(analyticsEvent)
     .where(eq(analyticsEvent.userId, userId))
     .orderBy(desc(analyticsEvent.createdAt))
     .limit(limit);
+}
+
+export const RANGES = [7, 30, 90] as const;
+
+export async function journeyDetails(c: Context<AppEnv>, id: string) {
+  adminId(c.var.auth?.user);
+  const [user] = await c.var.db
+    .select({ name: users.displayName, email: users.email })
+    .from(users)
+    .where(eq(users.id, id));
+  if (!user) return null;
+  return { name: user.name || user.email || id, events: await userJourney(c, id) };
 }

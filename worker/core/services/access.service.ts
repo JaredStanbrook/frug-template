@@ -55,3 +55,10 @@ export class AccessControl {
     return true;
   }
 }
+
+/** Admin permission is site-wide, but an owner's records still need an SQL predicate. */
+export function adminId(actor: Pick<SafeUser, "id" | "roles"> | null | undefined) {
+  if (!actor?.id || !actor.roles?.includes("admin"))
+    throw new HTTPException(403, { message: "Admin required." });
+  return actor.id;
+}

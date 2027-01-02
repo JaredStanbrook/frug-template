@@ -1,5 +1,7 @@
 # frug-template
 
+See [feature imports and safe retirement](docs/feature-contract.md) before adding or removing a feature.
+
 Before upgrading from 8.x, follow the [Frugal 9 migration guide](docs/upgrade-9.md).
 
 A production-shaped starter for Cloudflare Workers websites: Hono on the edge,
