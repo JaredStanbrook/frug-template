@@ -7,7 +7,7 @@ import type { AppEnv } from "@server/types";
 import { users } from "@server/schema/auth.schema";
 import { offeredCategories } from "@server/config/cookies.config";
 import { report, userJourney } from "@server/services/analytics.service";
-import { AnalyticsPage, RANGES, UserJourneyPage } from "@views/admin/Analytics";
+import { AnalyticsPage, RANGES, UserJourneyPage } from "../../../site/presentation";
 
 export const analyticsAdminRoute = new Hono<AppEnv>();
 

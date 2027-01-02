@@ -1,6 +1,6 @@
 import { jsxRenderer } from "hono/jsx-renderer";
 import { kits } from "../kits";
-import { Layout } from "../views/Layout";
+import { Layout, gateDescription } from "../../site/presentation";
 import { offeredCategories } from "../config/cookies.config";
 import { readConsent } from "../lib/consent";
 import { resolveMeta, type PageMeta } from "../lib/seo";
@@ -41,7 +41,7 @@ export const globalRenderer = jsxRenderer(
     const gated = isGatedPath(c.env, c.req.path) || c.req.path === "/gone";
     if (gated && isGateEnabled(c.env) && !c.var.accessGranted && !user?.roles.includes("admin")) {
       meta.bare = true;
-      meta.description = "This site is not open to the public yet.";
+      meta.description = gateDescription;
       meta.image = undefined;
       meta.jsonLd = [];
     }

@@ -161,3 +161,39 @@ it("rehearses only tagged releases, reports drift and preserves the source URL",
     rmSync(root, { recursive: true, force: true, maxRetries: 3 });
   }
 }, 20000);
+
+it("refuses a parallel router before advancing the pin", () => {
+  const cwd = mkdtempSync(join(tmpdir(), "router-upgrade-"));
+  const git = (...args: string[]) => execFileSync("git", args, { cwd });
+  try {
+    git("init", "-q");
+    for (const [key, value] of Object.entries({
+      "user.name": "Test",
+      "user.email": "test@example.com",
+      "commit.gpgsign": "false",
+      "tag.gpgsign": "false",
+      "core.fsmonitor": "false",
+    }))
+      git("config", key, value);
+    mkdirSync(join(cwd, "worker"));
+    writeFileSync(
+      join(cwd, "worker/index.ts"),
+      'import routes from "./site/app";\nworker.route("/", routes);',
+    );
+    const pin = JSON.stringify({ template: cwd, version: "8.2.0" });
+    writeFileSync(join(cwd, "frugal.json"), pin);
+    git("add", ".");
+    git("commit", "-qm", "Site");
+    git("tag", "v8.2.0");
+    git("tag", "v9.0.0");
+    expect(() =>
+      execFileSync(process.execPath, [resolve("scripts/template.ts"), "upgrade"], {
+        cwd,
+        stdio: "pipe",
+      }),
+    ).toThrow(/worker\/core\/app/);
+    expect(readFileSync(join(cwd, "frugal.json"), "utf8")).toBe(pin);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});

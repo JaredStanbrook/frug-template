@@ -1,6 +1,6 @@
 # One application router
 
-**Status** Proposed design only. Implementation requires separate approval.
+**Status** Implemented for 9.0.0. See [migration](upgrade-9.md).
 
 ## Problem
 

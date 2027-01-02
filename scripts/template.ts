@@ -208,6 +208,17 @@ const upgrade = (record: TemplateRecord, target?: string) => {
   }
   if (compare(to!, record.version) <= 0) return console.log(`Already on ${record.version}.`);
 
+  if (compare(to!, "9.0.0") >= 0) {
+    const entry = existsSync("worker/index.ts") ? readFileSync("worker/index.ts", "utf8") : "";
+    if (
+      !/^import routes from ["']\.\/core\/app["'];?$/m.test(entry) ||
+      !/^worker\.route\(["']\/["'], routes\);?$/m.test(entry)
+    )
+      die(
+        "Mount worker/core/app in worker/index.ts before upgrading. See docs/upgrade-9.md in Frugal.",
+      );
+  }
+
   const tags = [tag(record.version), tag(to!)];
   const commit = git(["rev-parse", tags[1] + "^{commit}"]);
   console.log(`Target v${to} at ${commit}`);

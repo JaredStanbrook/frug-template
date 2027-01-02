@@ -10,6 +10,13 @@ Sites built from the template read these sections when they upgrade, so write
 each one for a site owner: what changed, and anything they must do by hand.
 See `docs/template-versions.md`.
 
+## [9.0.0] - 2027-01-02
+
+The Worker now shares one application router. Stock sites retain their URLs.
+Before upgrading, follow [the migration guide](docs/upgrade-9.md) using this
+release's updater. Custom routers must move their registrations and views
+into worker/site. No migration, backfill, dependency or binding changes.
+
 ## [8.2.1] - 2027-01-02
 
 Notes now keeps database access and action checks in its feature service.

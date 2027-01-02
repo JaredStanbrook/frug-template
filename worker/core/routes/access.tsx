@@ -8,7 +8,7 @@ import {
   gatedPrefixes,
   openLink,
 } from "@server/services/access-gate.service";
-import { EnterPage, GonePage } from "@views/pages/Gone";
+import { EnterPage, GonePage, gateDescription } from "../../site/presentation";
 
 /**
  * The two public ends of the access gate: the invitation link itself, and
@@ -52,7 +52,7 @@ accessRoute.post("/a/:token", async (c) => {
 accessRoute.get("/gone", (c) =>
   c.render(<GonePage />, {
     title: "Nothing to see here",
-    description: "This site is not open to the public yet.",
+    description: gateDescription,
     noindex: true,
     bare: true,
   }),

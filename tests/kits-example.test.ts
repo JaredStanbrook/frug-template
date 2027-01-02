@@ -171,6 +171,17 @@ describe("template with the example kit installed", () => {
     );
     expect(hook.status).toBe(200);
     expect(await hook.json()).toEqual({ ok: true });
+    for (const headers of [
+      { origin: "https://other.example" },
+      { cookie: "session=x" },
+      { "sec-fetch-site": "cross-site" },
+    ] as HeadersInit[]) {
+      const blocked = await createTestApp(null).fetch(
+        new Request("http://localhost/example/hook", { method: "POST", headers }),
+        gated,
+      );
+      expect(blocked.status).toBe(403);
+    }
   });
 
   it("registers the kit's MCP tool", () => {

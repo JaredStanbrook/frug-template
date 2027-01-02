@@ -8,7 +8,7 @@ import { AccessControl } from "@server/services/access.service";
 import { gateMode } from "@server/services/access-gate.service";
 import { randomBase64Url } from "@server/lib/crypto";
 import { flashToast, htmxToast } from "@server/lib/htmx-helpers";
-import { AccessPage, AccessLinkRow } from "@views/admin/Access";
+import { AccessPage, AccessLinkRow } from "../../../site/presentation";
 
 /** Invitation links for the access gate. Mounted under the admin sub-app. */
 export const accessAdminRoute = new Hono<AppEnv>();

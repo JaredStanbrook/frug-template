@@ -21,6 +21,7 @@ import { emailFlowsAvailable } from "./services/email.service";
 import { cookiesRoute } from "./routes/cookies";
 import { accessGate } from "./middleware/access-gate.middleware.ts";
 import { adminRoutes, siteRoutes } from "../site/routes";
+import { routing } from "../site/router";
 import { profileSections } from "../site/profile";
 import { isGateEnabled } from "./services/access-gate.service";
 import { seoRoute } from "./routes/seo";
@@ -34,9 +35,22 @@ import type { AppEnv } from "./types";
 // ==========================================
 // 1. ADMIN SUB-APP (RBAC protected)
 // ==========================================
-// Everything mounted here is admin-only. Add feature routers below rather
-// than re-declaring the role check on each one.
 const admin = new Hono<AppEnv>();
+const { invitationAnalytics } = routing;
+if (invitationAnalytics) {
+  for (const route of adminRoutes.routes) {
+    if (/^\/(analytics|traffic)(\/|$)/.test(route.path))
+      throw new Error("Admin route collision: " + route.path);
+  }
+  // Only this exact GET can use a live invitation. All other routes require admin.
+  admin.get("/analytics", async (c) => {
+    const user = c.var.auth.user;
+    if (user?.roles.includes("admin")) return invitationAnalytics(c, user.id);
+    const owner = c.var.accessGranted && c.var.accessLink?.createdBy;
+    if (!owner) return c.redirect(c.var.accessGranted ? "/gone" : "/login");
+    return invitationAnalytics(c, owner);
+  });
+}
 admin.use("*", async (c, next) => {
   const path = c.req.path;
   if ((path === "/admin/access" || path.startsWith("/admin/access/")) && !isGateEnabled(c.env))
@@ -45,7 +59,7 @@ admin.use("*", async (c, next) => {
 });
 admin.use("*", requireRole("admin"));
 admin.route("/logs", logsRoute);
-admin.route("/analytics", analyticsAdminRoute);
+admin.route(invitationAnalytics ? "/traffic" : "/analytics", analyticsAdminRoute);
 admin.route("/access", accessAdminRoute);
 admin.route("/", adminRoutes);
 
@@ -53,6 +67,10 @@ admin.route("/", adminRoutes);
 // 2. MAIN APP
 // ==========================================
 const app = new Hono<AppEnv>()
+  .use("*", async (c, next) => {
+    if (routing.gateSettings) c.env = { ...c.env, ...routing.gateSettings(c.env) };
+    await next();
+  })
   // robots.txt and sitemap.xml. Before the renderer, since neither is HTML.
   .route("/", seoRoute)
 
@@ -66,6 +84,7 @@ const app = new Hono<AppEnv>()
   .use("*", (c, next) => {
     // Public kit webhooks can authenticate machine requests independently.
     const machineHook =
+      !routing.strictBrowserWrites &&
       !c.var.auth.user &&
       !c.req.header("Cookie") &&
       !c.req.header("Origin") &&
@@ -168,9 +187,10 @@ const app = new Hono<AppEnv>()
   // ==========================================
   // 3. JSON API
   // ==========================================
-  .basePath("/api")
-  .route("/auth", apiAuth)
-  .route("/analytics", analyticsApi);
+  .route("/api/auth", apiAuth)
+  .route("/api/analytics", analyticsApi);
+
+if (routing.fallbackRoutes) app.route("/", routing.fallbackRoutes);
 
 export type AppType = typeof app;
 export default app;
