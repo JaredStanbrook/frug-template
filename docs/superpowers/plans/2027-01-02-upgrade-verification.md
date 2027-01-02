@@ -1,6 +1,6 @@
 # Upgrade verification implementation plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal** Rehearse an exact tagged upgrade and prove behavior through the Worker.
 
@@ -20,8 +20,8 @@ Check stale tags, local changes beyond the tag, customized core paths, failed wr
 
 ## Steps
 
-- [ ] Extend tests/template.test.ts with tagged local and remote fixtures. Run npm run test -- template.test before and after changing scripts/template.ts.
-- [ ] Report the chosen commit, local divergence and merged core differences. Preserve the configured template URL.
-- [ ] Test tests/utils/workerApp.ts through worker/index.ts with real login, session revocation and SQL failure injection. Verify on Notes and bill-tracker.
-- [ ] Document usage and release notes, then run lint, format, build and test.
-- [ ] Write a separate design for router ownership. No router implementation.
+- [x] Extend tests/template.test.ts with tagged local and remote fixtures. Run npm run test -- template.test before and after changing scripts/template.ts.
+- [x] Report the chosen commit, local divergence and merged core differences. Preserve the configured template URL.
+- [x] Test tests/utils/workerApp.ts through worker/index.ts with real login, session revocation and SQL failure injection. Verify on Notes and bill-tracker.
+- [x] Document usage and release notes, then run lint, format, build and test.
+- [x] Write a separate design for router ownership. No router implementation.
