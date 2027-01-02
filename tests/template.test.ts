@@ -94,3 +94,70 @@ it("carries site behaviour through a rename and refuses a later edited deletion"
     rmSync(cwd, { recursive: true, force: true });
   }
 });
+
+it("rehearses only tagged releases, reports drift and preserves the source URL", () => {
+  const root = mkdtempSync(join(tmpdir(), "frugal-source-"));
+  const source = join(root, "source");
+  const site = join(root, "site");
+  const remote = join(root, "remote.git");
+  const git = (cwd: string, ...args: string[]) =>
+    execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+  const run = (cwd: string, ...args: string[]) =>
+    execFileSync(process.execPath, [resolve("scripts/template.ts"), "upgrade", "2.0.0", ...args], {
+      cwd,
+      encoding: "utf8",
+      stdio: "pipe",
+    });
+  try {
+    mkdirSync(join(source, "worker/core"), { recursive: true });
+    git(source, "init", "-q");
+    git(source, "config", "core.fsmonitor", "false");
+    for (const [key, value] of Object.entries({
+      "commit.gpgsign": "false",
+      "tag.gpgsign": "false",
+      "user.name": "Test",
+      "user.email": "test@example.com",
+    }))
+      git(source, "config", key, value);
+    const release = (v: number) => {
+      writeFileSync(join(source, "worker/core/shared.ts"), String(v));
+      git(source, "add", ".");
+      git(source, "commit", "-qm", "release");
+      git(source, "tag", "v" + v + ".0.0");
+    };
+    writeFileSync(
+      join(source, "frugal.json"),
+      JSON.stringify({ template: remote, version: "1.0.0" }),
+    );
+    release(1);
+    git(root, "clone", "-q", "-c", "core.fsmonitor=false", source, site);
+    release(2);
+    git(root, "clone", "--bare", "-q", source, remote);
+    const target = git(source, "rev-parse", "HEAD");
+    writeFileSync(join(source, "worker/core/shared.ts"), "unpublished");
+    git(site, "config", "user.name", "Test");
+    git(site, "config", "user.email", "test@example.com");
+    git(site, "config", "commit.gpgsign", "false");
+    const output = run(site, "--from", source);
+    expect(output).toContain(target);
+    expect(output).toContain("unpublished");
+    expect(output).toContain("Core matches");
+    expect(readFileSync(join(site, "worker/core/shared.ts"), "utf8")).toBe("2");
+    expect(JSON.parse(readFileSync(join(site, "frugal.json"), "utf8")).template).toBe(remote);
+    const tree = git(site, "write-tree");
+    git(site, "reset", "--hard", "-q", "HEAD");
+    expect(run(site)).toContain("Core matches");
+    expect(git(site, "write-tree")).toBe(tree);
+    git(site, "reset", "--hard", "-q", "HEAD");
+    writeFileSync(join(site, "worker/core/custom.ts"), "site");
+    git(site, "add", ".");
+    git(site, "commit", "-qm", "site");
+    expect(run(site, "--from", source)).toContain("worker/core/custom.ts");
+    git(site, "reset", "--hard", "-q", "HEAD");
+    git(source, "tag", "-d", "v2.0.0");
+    expect(() => run(site, "--from", source)).toThrow(/No template release/);
+    expect(git(site, "status", "--porcelain")).toBe("");
+  } finally {
+    rmSync(root, { recursive: true, force: true, maxRetries: 3 });
+  }
+}, 20000);

@@ -38,12 +38,21 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { stripBlocks, withoutNoteSchema } from "./lib/examples.ts";
 
 const FILE = "frugal.json";
 const DEFAULT_TEMPLATE = "https://github.com/JaredStanbrook/frug-template";
-const TAG_PREFIX = "frugal/v";
+const [command = "status", arg, flag, directory, ...extra] = process.argv.slice(2);
+if (
+  arg === "--from" ||
+  (flag !== undefined && (command !== "upgrade" || flag !== "--from" || !directory || extra.length))
+) {
+  console.error("Usage: npm run template -- upgrade <version> --from <local checkout>");
+  process.exit(1);
+}
+const local = directory && resolve(directory);
+const TAG_PREFIX = local ? "refs/frugal-local/v" : "refs/tags/frugal/v";
 const NOT_PATCHED = ["drizzle", "CHANGELOG.md", FILE, "design/brand.md", "kits"];
 
 type TemplateRecord = { "//"?: string; template: string; version: string };
@@ -83,16 +92,19 @@ const isVersion = (v: string) => /^\d+\.\d+\.\d+$/.test(v);
 /** Fetch the template's release tags and return their versions, oldest first. */
 const fetchReleases = (template: string) => {
   const url =
-    /^https?:/.test(template) && !template.endsWith(".git") ? `${template}.git` : template;
+    local ||
+    (/^https?:/.test(template) && !template.endsWith(".git") ? `${template}.git` : template);
+  // Cached tags from another checkout or a withdrawn release are not candidates.
+  const advertised = tryGit(["ls-remote", "--tags", "--refs", "--", url, "refs/tags/v*"]);
   if (
-    tryGit(["fetch", "--quiet", "--no-tags", url, `+refs/tags/v*:refs/tags/${TAG_PREFIX}*`]) ===
-    null
+    advertised === null ||
+    tryGit(["fetch", "--quiet", "--no-tags", "--", url, `+refs/tags/v*:${TAG_PREFIX}*`]) === null
   ) {
-    die(`Could not fetch the template's releases from ${url}.`);
+    return die(`Could not fetch the template's releases from ${url}.`);
   }
-  return git(["tag", "--list", `${TAG_PREFIX}*`])
+  return advertised
     .split("\n")
-    .map((tag) => tag.slice(TAG_PREFIX.length))
+    .map((line) => line.split("refs/tags/v")[1] ?? "")
     .filter(isVersion)
     .sort(compare);
 };
@@ -197,6 +209,17 @@ const upgrade = (record: TemplateRecord, target?: string) => {
   if (compare(to!, record.version) <= 0) return console.log(`Already on ${record.version}.`);
 
   const tags = [tag(record.version), tag(to!)];
+  const commit = git(["rev-parse", tags[1] + "^{commit}"]);
+  console.log(`Target v${to} at ${commit}`);
+  if (local) {
+    console.log(`Local rehearsal from ${local}. Only tagged content will be applied.`);
+    if (
+      git(["-C", local, "rev-parse", "HEAD"]) !== commit ||
+      git(["-C", local, "status", "--porcelain"])
+    ) {
+      console.log("Local checkout differs from the tag. Review unpublished changes separately.");
+    }
+  }
   const paths = incomingExamples(tags[0]);
   const stripped = paths.length > 0 && !paths.some((path) => existsSync(path));
   const droppedNotes =
@@ -260,6 +283,10 @@ const upgrade = (record: TemplateRecord, target?: string) => {
     );
     gitRaw(["update-index", "--add", "--cacheinfo", "100644", pin, FILE], undefined, env);
     const result = gitRaw(["write-tree"], undefined, env).trim();
+    const drift = git(["diff", "--name-only", range[1], result, "--", "worker/core"]);
+    console.log(
+      drift ? `Review core differences before shipping:\n${drift}` : "Core matches target release.",
+    );
     const changes = gitRaw(["diff", "--binary", "--find-renames", "HEAD", result]);
     if (changes) gitRaw(["apply", "--index", "--whitespace=nowarn"], changes);
   } finally {
@@ -315,7 +342,6 @@ const guess = (template: string) => {
   console.log("\nA site's own features add lines to every row. Read the CHANGELOG, then pin.");
 };
 
-const [command = "status", arg] = process.argv.slice(2);
 const record = readRecord();
 
 if (command === "pin") {
