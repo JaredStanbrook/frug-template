@@ -28,9 +28,15 @@ export interface PageMeta {
   description?: string;
   /** Absolute or root-relative image for link previews. */
   image?: string;
-  /** Keep this page out of search results. */
+  /**
+   * Keep this page out of search results. Set it on search and filter routes
+   * whose query views should not rank: a query string alone does not.
+   */
   noindex?: boolean;
-  /** Override the canonical URL. Defaults to the current path on ORIGIN. */
+  /**
+   * Override the canonical URL. Defaults to the current path on ORIGIN, without
+   * the query string, so paginated routes should pass one including `?page=N`.
+   */
   canonical?: string;
   /** `website` for landing pages, `article` for a single piece of content. */
   type?: "website" | "article";
@@ -92,35 +98,35 @@ const NOINDEX_PATHS = [
   "/api",
 ];
 
+/**
+ * Paths crawlers should not fetch at all. The sign-in pages are left out on
+ * purpose: a crawler has to fetch a page to see its `noindex`.
+ */
+const DISALLOW_PATHS = ["/admin", "/dev", "/api"];
+
 const isNoindexPath = (pathname: string) =>
   NOINDEX_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
 /**
  * Fill in everything the page did not specify.
  *
- * The canonical URL deliberately drops the query string. Filtered and searched
- * views (`?q=…`, `?page=2`) are the same content reached differently; pointing
- * them at the bare path stops a crawler treating each combination as its own
- * thin page, which is how a small site accidentally publishes thousands.
+ * The canonical URL deliberately drops the query string. Tracking parameters
+ * and filtered views (`?utm_source=…`, `?q=…`) then point at the bare path,
+ * which stops a crawler treating each combination as its own thin page.
  */
 export function resolveMeta(meta: PageMeta, app: AppConfig, url: URL): ResolvedMeta {
   const origin = app.origin || url.origin;
-  const canonical = meta.canonical ?? new URL(url.pathname, origin).toString();
-
-  const hasQuery = url.search.length > 0;
+  const canonical = new URL(meta.canonical ?? url.pathname, origin).toString();
+  // A page's own image, else the site default (APP_OG_IMAGE). With neither,
+  // a shared link renders as a small, image-less card.
+  const image = meta.image ?? app.ogImage;
 
   return {
     title: meta.title ? `${meta.title} · ${app.name}` : app.name,
     description: meta.description || app.tagline || "",
     canonical,
-    // A page's own image, else the site default (APP_OG_IMAGE). With neither,
-    // a shared link renders as a small, image-less card.
-    image:
-      (meta.image ?? app.ogImage)
-        ? new URL((meta.image ?? app.ogImage)!, origin).toString()
-        : undefined,
-    // A query string means a filtered view of a page that already exists.
-    noindex: meta.noindex ?? (isNoindexPath(url.pathname) || hasQuery),
+    image: image ? new URL(image, origin).toString() : undefined,
+    noindex: meta.noindex ?? isNoindexPath(url.pathname),
     type: meta.type ?? "website",
     siteName: app.name,
     locale: app.locale,
@@ -147,17 +153,19 @@ export const jsonLdScript = (data: Record<string, unknown>) =>
  * `*.workers.dev` preview indexed alongside the real site splits its ranking
  * and puts the wrong URL in results — and it is invisible until it happens.
  */
-export function robotsTxt(app: AppConfig, environment: string): string {
+export function robotsTxt(app: AppConfig, environment: string, fallbackOrigin?: string): string {
   if (environment !== "production") {
     return ["User-agent: *", "Disallow: /", ""].join("\n");
   }
 
+  const origin = app.origin || fallbackOrigin;
+
   return [
     "User-agent: *",
-    ...NOINDEX_PATHS.map((p) => `Disallow: ${p}`),
+    // `$` and the trailing slash stop `/dev` from also matching `/developers`.
+    ...DISALLOW_PATHS.flatMap((p) => [`Disallow: ${p}$`, `Disallow: ${p}/`]),
     "",
-    `Sitemap: ${new URL("/sitemap.xml", app.origin).toString()}`,
-    "",
+    ...(origin ? [`Sitemap: ${new URL("/sitemap.xml", origin).toString()}`, ""] : []),
   ].join("\n");
 }
 
@@ -175,14 +183,23 @@ const escapeXml = (value: string) =>
     (ch) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[ch]!,
   );
 
-export function sitemapXml(entries: SitemapEntry[], app: AppConfig): string {
+/** `YYYY-MM-DD`, or nothing: one bad date must not take down the whole sitemap. */
+function formatDate(value?: string | Date): string | undefined {
+  if (!value) return undefined;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString().slice(0, 10);
+}
+
+export function sitemapXml(
+  entries: SitemapEntry[],
+  app: AppConfig,
+  fallbackOrigin?: string,
+): string {
+  const origin = app.origin || fallbackOrigin;
+
   const urls = entries.map((entry) => {
-    const loc = escapeXml(new URL(entry.loc, app.origin).toString());
-    const lastmod =
-      entry.lastmod &&
-      (entry.lastmod instanceof Date ? entry.lastmod : new Date(entry.lastmod))
-        .toISOString()
-        .slice(0, 10);
+    const loc = escapeXml(new URL(entry.loc, origin).toString());
+    const lastmod = formatDate(entry.lastmod);
 
     return [
       "  <url>",

@@ -42,14 +42,18 @@ describe("page metadata", () => {
     expect(meta.canonical).toBe("https://example.com/about");
   });
 
-  it("keeps sign-in pages and filtered views out of the index", () => {
+  it("keeps sign-in pages out of the index", () => {
     expect(resolveMeta({}, app, at("/login")).noindex).toBe(true);
     expect(resolveMeta({}, app, at("/register")).noindex).toBe(true);
     expect(resolveMeta({}, app, at("/admin/logs")).noindex).toBe(true);
-    expect(resolveMeta({}, app, at("/notes?q=x")).noindex).toBe(true);
 
     expect(resolveMeta({}, app, at("/")).noindex).toBe(false);
     expect(resolveMeta({}, app, at("/about")).noindex).toBe(false);
+  });
+
+  it("indexes query views unless the route opts out", () => {
+    expect(resolveMeta({}, app, at("/?utm_source=twitter")).noindex).toBe(false);
+    expect(resolveMeta({ noindex: true }, app, at("/notes?q=x")).noindex).toBe(true);
   });
 
   it("lets a route override the default", () => {
