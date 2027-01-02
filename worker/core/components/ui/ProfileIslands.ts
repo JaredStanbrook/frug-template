@@ -78,8 +78,13 @@ export class ProfileEditableName extends LitElement {
     if (this.isEditing) {
       return html`
         <form
-          @submit=${(e: Event) => { e.preventDefault(); this.save(); }}
-          @keydown=${(e: KeyboardEvent) => { if (e.key === "Escape") this.isEditing = false; }}
+          @submit=${(e: Event) => {
+            e.preventDefault();
+            this.save();
+          }}
+          @keydown=${(e: KeyboardEvent) => {
+            if (e.key === "Escape") this.isEditing = false;
+          }}
           class="flex flex-wrap items-center gap-2 max-w-sm animate-in fade-in zoom-in-95"
         >
           ${
@@ -225,7 +230,9 @@ export class ProfilePasswordModal extends LitElement {
           ? html`
               <div
                 tabindex="-1"
-                @keydown=${(e: KeyboardEvent) => { if (e.key === "Escape") this.close(); }}
+                @keydown=${(e: KeyboardEvent) => {
+                  if (e.key === "Escape") this.close();
+                }}
                 class="fixed inset-0 z-50 bg-base-200/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in"
               >
                 <div
@@ -250,7 +257,9 @@ export class ProfilePasswordModal extends LitElement {
                     ${
                       this.hasPassword
                         ? html`<div class="grid gap-2">
-                            <label for="current-password" class="text-sm font-medium">Current password</label>
+                            <label for="current-password" class="text-sm font-medium"
+                              >Current password</label
+                            >
                             <input
                               id="current-password"
                               name="currentPassword"
@@ -520,7 +529,12 @@ export class ProfilePhoneVerify extends LitElement {
           />
           <button type="submit" ?disabled=${this.isLoading} class=${button}>Confirm</button>
         </div>
-        <button type="button" @click=${this.send} ?disabled=${this.isLoading} class="self-start text-sm underline">
+        <button
+          type="button"
+          @click=${this.send}
+          ?disabled=${this.isLoading}
+          class="self-start text-sm underline"
+        >
           Send a new code
         </button>
       </form>
@@ -578,7 +592,9 @@ export class ProfileDeleteModal extends LitElement {
           ? html`
               <div
                 tabindex="-1"
-                @keydown=${(e: KeyboardEvent) => { if (e.key === "Escape") this.close(); }}
+                @keydown=${(e: KeyboardEvent) => {
+                  if (e.key === "Escape") this.close();
+                }}
                 class="fixed inset-0 z-50 bg-base-200/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in"
               >
                 <div
