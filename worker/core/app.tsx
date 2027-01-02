@@ -84,12 +84,22 @@ const app = new Hono<AppEnv>()
   .use("*", (c, next) => {
     // Public kit webhooks can authenticate machine requests independently.
     const machineHook =
-      !routing.strictBrowserWrites &&
       !c.var.auth.user &&
-      !c.req.header("Cookie") &&
-      !c.req.header("Origin") &&
-      !c.req.header("Sec-Fetch-Site") &&
-      kits.publicPaths.some((path) => c.req.path === path || c.req.path.startsWith(`${path}/`));
+      (routing.strictBrowserWrites
+        ? c.req.method === "POST" &&
+          routing.machinePostPaths?.includes(c.req.path) &&
+          kits.publicPaths.includes(c.req.path) &&
+          !c.req.raw.headers.has("Sec-Fetch-Mode") &&
+          !c.req.raw.headers.has("Referer") &&
+          !c.req.raw.headers.has("Origin") &&
+          !c.req.raw.headers.has("Cookie") &&
+          !c.req.raw.headers.has("Sec-Fetch-Site")
+        : !c.req.header("Cookie") &&
+          !c.req.header("Origin") &&
+          !c.req.header("Sec-Fetch-Site") &&
+          kits.publicPaths.some(
+            (path) => c.req.path === path || c.req.path.startsWith(`${path}/`),
+          ));
     return machineHook ? next() : requireSameOriginWrite(c, next);
   })
 

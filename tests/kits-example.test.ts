@@ -206,3 +206,27 @@ describe("template with the example kit installed", () => {
     expect(res.status).toBe(200);
   });
 });
+
+it("limits strict mode exceptions to exact, public, machine-only POST hooks", async () => {
+  const { routing } = await import("../worker/site/router");
+  const original = { ...routing };
+  const path = "/example/hook";
+  const post = (url = path, headers: Record<string, string> = {}, method = "POST") =>
+    createTestApp(null).fetch(new Request("http://localhost" + url, { method, headers }), env());
+  try {
+    routing.strictBrowserWrites = true;
+    routing.machinePostPaths = [];
+    expect((await post()).status).toBe(403);
+    routing.machinePostPaths = [path, "/profile"];
+    expect((await post()).status).toBe(200);
+    for (const url of [path + "/extra", "/profile"]) expect((await post(url)).status).toBe(403);
+    expect((await post(path, {}, "PUT")).status).toBe(403);
+    for (const name of ["origin", "cookie", "sec-fetch-site", "sec-fetch-mode", "referer"]) {
+      expect((await post(path, { [name]: "external" })).status).toBe(403);
+    }
+  } finally {
+    delete routing.strictBrowserWrites;
+    delete routing.machinePostPaths;
+    Object.assign(routing, original);
+  }
+});

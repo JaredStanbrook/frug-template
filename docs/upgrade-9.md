@@ -89,7 +89,9 @@ getNoteForEdit, updateNote or deleteNote from worker/features/notes/service.ts.
 
 Keep defaults for unused options. In worker/site/router.ts a site with a
 late slug router exported as fallbackRoutes from worker/site/fallback.ts
-and strict writes can use this complete file.
+can use this complete file. Omit both write options to preserve 8.2.0
+webhook behavior. For a site deliberately choosing strict writes with the
+example kit's public POST hook, use the two optional lines shown here.
 
 ```ts
 import type { SiteRouting } from "@server/site-routing";
@@ -97,6 +99,7 @@ import { fallbackRoutes } from "./fallback";
 
 export const routing: SiteRouting = {
   strictBrowserWrites: true,
+  machinePostPaths: ["/example/hook"],
   fallbackRoutes,
 };
 ```
@@ -107,7 +110,13 @@ export const routing: SiteRouting = {
   Import your site's gateMode helper. Map legacy on with locking to session,
   on without locking to link, preserve session and link, otherwise use off.
 - **strictBrowserWrites** disables the public kit machine request exception.
-  Leave it unset for stock webhooks. Cross-origin browser writes stay blocked.
+  Leave it unset for stock webhooks. Strict sites that need no exceptions
+  should omit machinePostPaths, as bill-tracker does.
+- **machinePostPaths** in strict mode allows only exact POST paths also
+  declared public by the kit. No subpaths or wildcards. Requests with a
+  signed-in user, Cookie, Origin, Referer, Sec-Fetch-Mode or Sec-Fetch-Site
+  receive no exception. Keep webhook signature verification in the handler.
+  Replace the example with the actual kit path. Cross-origin writes stay blocked.
 - **invitationAnalytics** takes an async function (context, ownerId) returning
   a Response. Import your handler and register it as `invitationAnalytics`.
   Remove its old mount. Core accepts an admin or a live invitation on GET
@@ -124,6 +133,14 @@ export const routing: SiteRouting = {
   UserJourneyPage and LogsPage as needed. Preserve gateDescription and logsTitle.
   Move custom logs markup to a view accepting logs of type LogEntry[] from
   @views/admin/Logs. Core supplies only display name and email for joined users.
+
+Register each new page GET in the sitePages array in worker/site/pages.ts.
+For the example slug, insert this line before the comment about including every
+mounted page GET. Use a real synthetic fixture path for your own site.
+
+```ts
+  { route: "/:slug", path: "/house", role: "visitor" },
+```
 
 Point tests and helpers importing site/app to core/app. Search with
 `git grep -n 'site/app' -- worker tests`. Remove the unused copy with

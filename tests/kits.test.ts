@@ -34,7 +34,9 @@ describe("template with no kits", () => {
   });
 
   it("reserves every first path segment the template serves", () => {
-    const served = new Set(app.routes.map((r) => r.path.split("/")[1]).filter((s) => s !== "*"));
+    const served = new Set(
+      app.routes.map((r) => r.path.split("/")[1]).filter((s) => s !== "*" && !s.startsWith(":")),
+    );
     for (const segment of served) expect(RESERVED_SEGMENTS).toContain(segment);
   });
 
